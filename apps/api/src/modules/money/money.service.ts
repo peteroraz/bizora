@@ -2,6 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import {
   CASH_FLOW_KINDS,
   cashCountSchema,
+  expenseConfirmSchema,
   expenseSchema,
   moneyMovementSchema,
   moneyReasonSchema,
@@ -24,6 +25,7 @@ import {
   branches,
   businesses,
   cashCounts,
+  expenseConfirmations,
   expenses,
   journalEntries,
   journalLines,
@@ -31,6 +33,7 @@ import {
   moneyMovements,
   saleLines,
   sales,
+  syncProblems,
   users,
 } from "../../db/schema.js";
 import { DB } from "../../tokens.js";
@@ -77,6 +80,12 @@ const SOURCE_FLOW: Record<string, CashFlowKind> = {
 
 const DAY_MS = 86_400_000;
 const addDays = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+/** The same day of the month, n months on, for a date on the 1st. */
+const addMonths = (date: string, months: number) => {
+  const moved = new Date(Date.parse(`${date}T00:00:00Z`));
+  moved.setUTCMonth(moved.getUTCMonth() + months);
+  return moved.toISOString().slice(0, 10);
+};
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
 const isDay = (value: string | undefined): value is string =>
   Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value);
@@ -189,6 +198,7 @@ export class MoneyService {
         membershipId: tenant.membershipId,
         deviceId: tenant.deviceId ?? null,
       });
+      await this.undoConfirmations(tx, tenant, business.id, branch.id, date, id);
       await this.record(tx, tenant, business.id, branch.id, "expense.recorded", "expense", id, {
         category: category.name,
         amountMinor: amount.toString(),
@@ -198,6 +208,93 @@ export class MoneyService {
       });
     });
     return this.presentExpense(tenant, id);
+  }
+
+  /**
+   * The owner, a manager or the accountant says a shop's expenses for a day or a month are complete, including
+   * "none" (ADR-075). Estimated profit waits for this. Without a shop, every shop the person can see is confirmed.
+   */
+  async confirmExpenses(tenant: TenantContext, raw: unknown) {
+    const payload = expenseConfirmSchema.parse(raw);
+    return this.db.transaction(async (tx) => {
+      const business = await requireBusiness(tx, tenant);
+      const today = localDate(new Date(), business.timezone);
+      if (payload.date > today) {
+        throw new ApiError("VALIDATION_ERROR", "You can confirm today or a day before, not a day still to come.", 400, [{ field: "date", message: "Choose today or earlier." }]);
+      }
+      const start = payload.period === "day" ? payload.date : `${payload.date.slice(0, 7)}-01`;
+      const monthEnd = addDays(`${addMonths(start, 1)}`, -1);
+      const end = payload.period === "day" ? payload.date : monthEnd < today ? monthEnd : today;
+      const shops =
+        payload.branchId || tenant.membershipBranchId
+          ? [(await resolveBranch(tx, tenant, business.id, payload.branchId)).id]
+          : (await tx.select({ id: branches.id }).from(branches).where(and(eq(branches.tenantId, tenant.tenantId), eq(branches.businessId, business.id), isNull(branches.closedAt)))).map((row) => row.id);
+      for (const shop of shops) {
+        const [spent] = await tx
+          .select({ count: sql<number>`count(*)::int` })
+          .from(expenses)
+          .where(and(eq(expenses.tenantId, tenant.tenantId), eq(expenses.branchId, shop), gte(expenses.expenseDate, start), lte(expenses.expenseDate, end), inArray(expenses.status, ["approved", "awaiting_approval"])));
+        const hadExpenses = (spent?.count ?? 0) > 0;
+        const [standing] = await tx
+          .select()
+          .from(expenseConfirmations)
+          .where(
+            and(
+              eq(expenseConfirmations.tenantId, tenant.tenantId),
+              eq(expenseConfirmations.branchId, shop),
+              eq(expenseConfirmations.period, payload.period),
+              eq(expenseConfirmations.periodStart, start),
+              isNull(expenseConfirmations.undoneAt),
+            ),
+          )
+          .limit(1);
+        if (standing && standing.periodEnd >= end) continue;
+        let confirmationId = standing?.id;
+        if (standing) {
+          // A month confirmed earlier now reaches a later day.
+          await tx
+            .update(expenseConfirmations)
+            .set({ periodEnd: end, hadExpenses, confirmedBy: tenant.userId, confirmedAt: new Date() })
+            .where(and(eq(expenseConfirmations.tenantId, tenant.tenantId), eq(expenseConfirmations.id, standing.id)));
+        } else {
+          confirmationId = newId();
+          await tx.insert(expenseConfirmations).values({
+            id: confirmationId,
+            tenantId: tenant.tenantId,
+            businessId: business.id,
+            branchId: shop,
+            period: payload.period,
+            periodStart: start,
+            periodEnd: end,
+            hadExpenses,
+            confirmedBy: tenant.userId,
+          });
+        }
+        await this.record(tx, tenant, business.id, shop, "expenses.confirmed", "expense_confirmation", confirmationId as string, { period: payload.period, from: start, to: end, hadExpenses });
+      }
+      return { period: payload.period, from: start, to: end, shops: shops.length };
+    });
+  }
+
+  /** An expense recorded in a period confirmed complete undoes that confirmation: it was not complete (ADR-075). */
+  private async undoConfirmations(tx: DbExecutor, tenant: TenantContext, businessId: string, branchId: string, date: string, expenseId: string) {
+    const undone = await tx
+      .update(expenseConfirmations)
+      .set({ undoneAt: new Date(), undoneByExpenseId: expenseId })
+      .where(
+        and(
+          eq(expenseConfirmations.tenantId, tenant.tenantId),
+          eq(expenseConfirmations.businessId, businessId),
+          eq(expenseConfirmations.branchId, branchId),
+          isNull(expenseConfirmations.undoneAt),
+          lte(expenseConfirmations.periodStart, date),
+          gte(expenseConfirmations.periodEnd, date),
+        ),
+      )
+      .returning({ id: expenseConfirmations.id, period: expenseConfirmations.period, from: expenseConfirmations.periodStart, to: expenseConfirmations.periodEnd });
+    for (const row of undone) {
+      await this.record(tx, tenant, businessId, branchId, "expenses.confirmation_undone", "expense_confirmation", row.id, { expenseId, period: row.period, from: row.from, to: row.to });
+    }
   }
 
   async approveExpense(tenant: TenantContext, id: string) {
@@ -828,12 +925,19 @@ export class MoneyService {
       );
     const figures = view(all);
     const coverage = await this.costCoverage(tenant, business, from, to, shop);
+    const readiness = await this.readiness(tenant, business, from, to, shop, coverage.missingByDay, coverage.missingItems, waiting?.count ?? 0);
     const goods = BigInt(coverage.goods);
     const uncosted = BigInt(coverage.uncosted);
     const profitStatus = goods === 0n || uncosted === 0n ? "known" : uncosted === goods ? "unknown" : "partial";
     // The books already leave out a cost that was never recorded. An estimate only fills that gap; it does not
     // take the sale itself out of profit (ADR-051).
     const estimatedProfit = coverage.estimatedCost === null ? null : BigInt(figures.profitMinor) - uncosted + BigInt(coverage.covered) - BigInt(coverage.estimatedCost);
+    const withEstimates = (profitMinor: string, day?: string) => {
+      if (coverage.estimatedCost === null) return profitMinor;
+      if (day === undefined) return (estimatedProfit as bigint).toString();
+      const extra = coverage.estimateByDay.get(day);
+      return extra ? (BigInt(profitMinor) - BigInt(extra.uncosted) + BigInt(extra.covered) - BigInt(extra.cost)).toString() : profitMinor;
+    };
     return {
       currency: business.baseCurrencyCode.trim(),
       today,
@@ -846,12 +950,20 @@ export class MoneyService {
       uncostedSalesMinor: uncosted.toString(),
       costCoverageBps: goods === 0n ? 10000 : Number(((goods - uncosted) * 10000n) / goods),
       estimatedProfitMinor: estimatedProfit?.toString() ?? null,
+      /**
+       * ADR-075: profit is shown only when the figures are complete, and then as estimated profit (with any cost
+       * estimates). Until then the screens show what is missing. The books' figure above is unchanged.
+       */
+      readiness: { ...readiness.summary, estimatedProfitMinor: readiness.summary.ready ? withEstimates(figures.profitMinor) : null },
       expenses: [...byExpense.values()]
         .filter((entry) => entry.amount !== 0n)
         .sort((a, b) => (b.amount > a.amount ? 1 : b.amount < a.amount ? -1 : 0))
         .map((entry) => ({ name: entry.name, amountMinor: entry.amount.toString() })),
       expensesAwaitingApproval: waiting?.count ?? 0,
-      days,
+      days: days?.map((entry) => {
+        const ready = readiness.readyDays.has(entry.date);
+        return { ...entry, ready, estimatedProfitMinor: ready ? withEstimates(entry.profitMinor, entry.date) : null };
+      }) ?? null,
     };
   }
 
@@ -877,10 +989,20 @@ export class MoneyService {
       .innerJoin(sales, and(eq(sales.tenantId, saleLines.tenantId), eq(sales.id, saleLines.saleId)))
       .where(and(...filters));
     const shopSql = shop ? sql`AND s.branch_id = ${shop}` : sql``;
+    // Each goods line with no cost, by day: its estimate if the owner gave one, and which item it is, so readiness
+    // can say how many items still need a cost (ADR-075).
     const estimated = await this.db.execute(sql`
-      SELECT coalesce(sum(covered), 0)::text AS covered, coalesce(sum(cost), 0)::text AS cost, count(cost)::int AS hits
+      SELECT day,
+        count(*)::int AS lines,
+        count(cost)::int AS hits,
+        coalesce(sum(covered), 0)::text AS uncosted,
+        coalesce(sum(covered) FILTER (WHERE cost IS NOT NULL), 0)::text AS covered,
+        coalesce(sum(cost), 0)::text AS cost,
+        coalesce(string_agg(DISTINCT item, '\u001f') FILTER (WHERE cost IS NULL), '') AS missing
       FROM (
-        SELECT sl.line_total_minor AS covered,
+        SELECT (s.sold_at AT TIME ZONE ${business.timezone})::date::text AS day,
+          sl.line_total_minor AS covered,
+          coalesce(sl.product_id::text, lower(btrim(regexp_replace(regexp_replace(sl.description, '\\s+', ' ', 'g'), '[.,;:!?]+$', '')))) AS item,
           (
             SELECT ce.estimated_cost_minor * sl.entered_quantity / 1000
             FROM cost_estimates ce
@@ -904,17 +1026,128 @@ export class MoneyService {
           AND (s.sold_at AT TIME ZONE ${business.timezone})::date <= ${to}::date
           ${shopSql}
       ) lines
-      WHERE cost IS NOT NULL
+      GROUP BY day
     `);
-    const estimateRow = (Array.isArray(estimated) ? estimated[0] : (estimated as { rows?: { covered: string; cost: string; hits: number }[] }).rows?.[0]) as
-      | { covered: string; cost: string; hits: number }
-      | undefined;
-    const hits = Number(estimateRow?.hits ?? 0);
+    type DayRow = { day: string; lines: number; hits: number; uncosted: string; covered: string; cost: string; missing: string };
+    const dayRows = (Array.isArray(estimated) ? estimated : ((estimated as { rows?: DayRow[] }).rows ?? [])) as DayRow[];
+    let hits = 0;
+    let covered = 0n;
+    let cost = 0n;
+    const missing = new Set<string>();
+    const missingByDay = new Map<string, number>();
+    const estimateByDay = new Map<string, { uncosted: string; covered: string; cost: string }>();
+    for (const day of dayRows) {
+      hits += Number(day.hits);
+      covered += BigInt(day.covered);
+      cost += BigInt(day.cost);
+      for (const item of day.missing ? day.missing.split("\u001f") : []) missing.add(item);
+      if (Number(day.lines) > Number(day.hits)) missingByDay.set(day.day, Number(day.lines) - Number(day.hits));
+      if (Number(day.hits) > 0) estimateByDay.set(day.day, { uncosted: day.uncosted, covered: day.covered, cost: day.cost });
+    }
     return {
       goods: row?.goods ?? "0",
       uncosted: row?.uncosted ?? "0",
-      covered: hits > 0 ? (estimateRow?.covered ?? "0") : "0",
-      estimatedCost: hits > 0 ? (estimateRow?.cost ?? "0") : null,
+      covered: hits > 0 ? covered.toString() : "0",
+      estimatedCost: hits > 0 ? cost.toString() : null,
+      /** Items sold with neither a cost nor an estimate, and how many such lines each day has. */
+      missingItems: missing.size,
+      missingByDay,
+      estimateByDay,
+    };
+  }
+
+  /**
+   * Whether the period's figures are complete enough to call the result estimated profit (ADR-075): every item sold
+   * has a cost or an estimate, every shop that traded has confirmed its expenses for each day it traded, and nothing
+   * is waiting (expenses for approval, offline changes the server refused). Also which single days are complete.
+   */
+  private async readiness(
+    tenant: TenantContext,
+    business: Business,
+    from: string,
+    to: string,
+    shop: string | undefined,
+    missingByDay: Map<string, number>,
+    missingItems: number,
+    expensesWaiting: number,
+  ) {
+    const localDay = sql<string>`(${sales.soldAt} AT TIME ZONE ${business.timezone})::date::text`;
+    const traded = await this.db
+      .selectDistinct({ branchId: sales.branchId, day: localDay })
+      .from(sales)
+      .where(
+        and(
+          eq(sales.tenantId, tenant.tenantId),
+          eq(sales.businessId, business.id),
+          inArray(sales.status, ["completed", "awaiting_release"]),
+          sql`${localDay}::date >= ${from}::date`,
+          sql`${localDay}::date <= ${to}::date`,
+          ...(shop ? [eq(sales.branchId, shop)] : []),
+        ),
+      );
+    const confirmed = await this.db
+      .select({ branchId: expenseConfirmations.branchId, start: expenseConfirmations.periodStart, end: expenseConfirmations.periodEnd })
+      .from(expenseConfirmations)
+      .where(
+        and(
+          eq(expenseConfirmations.tenantId, tenant.tenantId),
+          eq(expenseConfirmations.businessId, business.id),
+          isNull(expenseConfirmations.undoneAt),
+          lte(expenseConfirmations.periodStart, to),
+          gte(expenseConfirmations.periodEnd, from),
+          ...(shop ? [eq(expenseConfirmations.branchId, shop)] : []),
+        ),
+      );
+    const open = traded.filter((entry) => !confirmed.some((row) => row.branchId === entry.branchId && row.start <= entry.day && row.end >= entry.day));
+    const names = open.length
+      ? new Map(
+          (
+            await this.db
+              .select({ id: branches.id, name: branches.name })
+              .from(branches)
+              .where(and(eq(branches.tenantId, tenant.tenantId), inArray(branches.id, [...new Set(open.map((entry) => entry.branchId))])))
+          ).map((row) => [row.id, row.name]),
+        )
+      : new Map<string, string>();
+    const byShop = new Map<string, string[]>();
+    for (const entry of open) byShop.set(entry.branchId, [...(byShop.get(entry.branchId) ?? []), entry.day].sort());
+    const waitingDays = new Set(
+      (
+        await this.db
+          .selectDistinct({ day: expenses.expenseDate })
+          .from(expenses)
+          .where(
+            and(
+              eq(expenses.tenantId, tenant.tenantId),
+              eq(expenses.businessId, business.id),
+              eq(expenses.status, "awaiting_approval"),
+              gte(expenses.expenseDate, from),
+              lte(expenses.expenseDate, to),
+              ...(shop ? [eq(expenses.branchId, shop)] : []),
+            ),
+          )
+      ).map((row) => row.day),
+    );
+    const [problems] = await this.db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(syncProblems)
+      .where(and(eq(syncProblems.tenantId, tenant.tenantId), eq(syncProblems.businessId, business.id), isNull(syncProblems.resolvedAt), ...(shop ? [eq(syncProblems.branchId, shop)] : [])));
+    const offlineProblems = problems?.count ?? 0;
+    const openDays = new Set(open.map((entry) => entry.day));
+    const readyDays = new Set<string>();
+    for (let date = from; date <= to; date = addDays(date, 1)) {
+      if (!missingByDay.has(date) && !openDays.has(date) && !waitingDays.has(date) && offlineProblems === 0) readyDays.add(date);
+    }
+    return {
+      readyDays,
+      summary: {
+        ready: missingItems === 0 && open.length === 0 && expensesWaiting === 0 && offlineProblems === 0,
+        missingCostItems: missingItems,
+        expensesNotConfirmed: [...byShop.entries()].map(([branchId, days]) => ({ branchId, name: names.get(branchId) ?? "", days })),
+        expensesWaiting,
+        offlineProblems,
+        canConfirm: tenant.permissions.includes(Permission.EXPENSES_RECORD),
+      },
     };
   }
 

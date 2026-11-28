@@ -3,7 +3,6 @@
 import { Permission } from "@bizora/contracts";
 import { Card, PageHeader } from "@bizora/ui";
 import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { BackLink } from "../../../../components/action-link";
 import { DaySwitcher } from "../../../../components/day-switcher";
@@ -11,13 +10,14 @@ import { RequireAccess } from "../../../../components/require-access";
 import { formatCurrency, formatDay } from "../../../../i18n/format";
 import { api } from "../../../../lib/api";
 import type { Profit } from "../../../../lib/money-client";
-import { uncostedSalesNote } from "../../../../lib/profit-note";
+import { ProfitReadiness } from "../../../../components/profit-readiness";
 
 type View = "day" | "month";
 
 /** Profit for a day or for the month so far, worked out from the books (ADR-028). */
 function ProfitScreen() {
   const t = useTranslations("money");
+  const tr = useTranslations("readiness");
   const locale = useLocale();
   const [view, setView] = useState<View>("day");
   const [day, setDay] = useState("");
@@ -37,8 +37,9 @@ function ProfitScreen() {
   }, [load]);
 
   const money = (minor: string | bigint) => (profit ? formatCurrency(BigInt(minor), profit.currency, locale) : "");
-  const books = profit ? BigInt(profit.profitMinor) : 0n;
-  const missing = profit ? uncostedSalesNote(profit.salesMinor, profit.uncostedSalesMinor, profit.profitStatus) : null;
+  // ADR-075: a profit figure only when the figures are complete, and then called estimated profit.
+  const ready = profit?.readiness?.ready === true;
+  const estimate = ready && profit?.readiness?.estimatedProfitMinor ? BigInt(profit.readiness.estimatedProfitMinor) : 0n;
   const nothing = profit && profit.salesMinor === "0" && profit.expensesMinor === "0" && profit.costOfSalesMinor === "0" && profit.posCashoutFeesMinor === "0";
   const monthName = day ? new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`)) : "";
 
@@ -82,29 +83,17 @@ function ProfitScreen() {
       {profit ? (
         <Card className="space-y-4" data-testid="profit-card">
           <div>
-            <p className="text-sm text-muted">{books < 0n ? t("profit.loss") : t("profit.profit")}</p>
-            <p className={`text-3xl font-semibold tabular-nums ${books < 0n ? "text-danger" : "text-success"}`} data-testid="profit-amount">
-              {money(books < 0n ? -books : books)}
-            </p>
-            {profit.estimatedProfitMinor != null ? (
-              <p className="text-sm text-muted" data-testid="profit-estimate">
-                {t("profit.withEstimates", { amount: money(profit.estimatedProfitMinor) })}
-              </p>
-            ) : null}
-            {missing ? (
-              <div className="mt-2 space-y-1 text-sm text-muted" data-testid="profit-uncosted">
-                <p>
-                  {missing.percent === "under1"
-                    ? t("profit.uncostedTiny", { amount: money(missing.amountMinor) })
-                    : t("profit.uncosted", { amount: money(missing.amountMinor), percent: missing.percent })}
+            {ready ? (
+              <>
+                <p className="text-sm text-muted">{estimate < 0n ? tr("estimatedLoss") : tr("estimatedProfit")}</p>
+                <p className={`text-3xl font-semibold tabular-nums ${estimate < 0n ? "text-danger" : "text-success"}`} data-testid="profit-amount">
+                  {money(estimate < 0n ? -estimate : estimate)}
                 </p>
-                <p>{t("profit.uncostedNote")}</p>
-                <Link href="/app/stock/organize" className="inline-flex min-h-11 items-center text-primary">
-                  {t("profit.addCostsLink")}
-                </Link>
-              </div>
+                <p className="text-xs text-muted">{tr("estimatedNote")}</p>
+              </>
+            ) : profit.readiness ? (
+              <ProfitReadiness readiness={profit.readiness} view={view} day={day} hadExpenses={profit.expensesMinor !== "0"} onChanged={() => void load(view, day)} />
             ) : null}
-            {profit.expensesAwaitingApproval > 0 ? <p className="mt-1 text-xs text-warning">{t("profit.waiting", { count: profit.expensesAwaitingApproval })}</p> : null}
           </div>
           {nothing ? (
             <p className="text-sm text-muted">{t("profit.noActivity")}</p>
@@ -119,7 +108,7 @@ function ProfitScreen() {
               ) : null}
               <Line label={t("profit.revenue")} value={money(profit.netSalesMinor)} strong={profit.discountsMinor !== "0" || profit.returnsMinor !== "0"} bold testId="profit-revenue" />
               <Line label={t("profit.cost")} value={`− ${money(profit.costOfSalesMinor)}`} />
-              <Line label={t("profit.gross")} value={money(profit.grossProfitMinor)} strong />
+              {ready ? <Line label={t("profit.gross")} value={money(profit.grossProfitMinor)} strong /> : null}
               {profit.posCashoutFeesMinor !== "0" ? <Line label={t("profit.posFees")} value={`+ ${money(profit.posCashoutFeesMinor)}`} /> : null}
               <Line label={t("profit.expenses")} value={`− ${money(profit.expensesMinor)}`} />
               <ul className="space-y-1 pl-4 text-muted">
@@ -154,12 +143,16 @@ function ProfitScreen() {
           <p className="text-sm font-medium">{t("profit.byDay")}</p>
           <ul className="mt-2 divide-y divide-border text-sm" data-testid="profit-days">
             {profit.days.map((row) => {
-              const amount = BigInt(row.profitMinor);
+              const amount = row.ready && row.estimatedProfitMinor ? BigInt(row.estimatedProfitMinor) : null;
               return (
                 <li key={row.date} className="flex min-h-10 items-center justify-between gap-3">
                   <span>{formatDay(row.date, locale)}</span>
                   <span className="text-muted tabular-nums">{money(row.netSalesMinor)}</span>
-                  <span className={`tabular-nums ${amount < 0n ? "text-danger" : ""}`}>{money(row.profitMinor)}</span>
+                  {amount === null ? (
+                    <span className="text-muted">{tr("notReadyShort")}</span>
+                  ) : (
+                    <span className={`tabular-nums ${amount < 0n ? "text-danger" : ""}`}>{money(amount)}</span>
+                  )}
                 </li>
               );
             })}

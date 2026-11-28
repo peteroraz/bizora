@@ -284,6 +284,11 @@ function Records({ page, data, currency }: { page: Page; data: Record<string, un
             <p className="text-muted">
               {t("profitParts", { sales: money(profit.netSalesMinor), cost: money(profit.costOfSalesMinor), expenses: money(profit.expensesMinor), fees: money(profit.posCashoutFeesMinor) })}
             </p>
+            {profit.readiness ? (
+              <p className="text-muted" data-testid="records-profit-readiness">
+                {(profit.readiness as { ready?: boolean }).ready ? t("ownerSeesEstimate") : t("ownerSeesNotReady")}
+              </p>
+            ) : null}
             {text(profit.notFromSalesMinor) !== "0" && profit.notFromSalesMinor !== undefined ? <p className="text-muted">{t("notFromSales", { amount: money(profit.notFromSalesMinor) })}</p> : null}
           </div>
         ) : null}

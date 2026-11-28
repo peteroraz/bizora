@@ -30,3 +30,7 @@ The app review found that a product added with stock but no cost was counted as 
 - The Home and Money profit cards now say "Some goods sold have no cost, so the real profit may be lower." when the profit note would show.
 - Sales saved before this change keep the ₦0 they were saved with. Historical records are not rewritten.
 - Known limit: when costed and uncosted stock of the same product are mixed, the average cost is lower than the real cost and the line still counts as costed.
+
+## Addendum, 28 Nov 2026: replaced by estimated profit when complete
+
+The owner decided that a profit figure is shown only when the period's figures are complete, and then as estimated profit (ADR-075, ADR-076). The cost coverage, the "no cost recorded" rule for goods added without a cost, and cost estimates from this ADR stay. The rule "always show the books' profit" no longer holds on the trader's screens. The API still returns the books' figure, and the admin portal labels it "Profit in the books".

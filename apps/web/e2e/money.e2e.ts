@@ -81,17 +81,21 @@ test("expenses, the cash in the drawer, a blind count, money to the bank and the
   await expect(page).toHaveURL(/\/app\/money\/cash$/);
   await expect(page.getByTestId("cash-expected")).toHaveText("₦5,000.00");
 
-  // Profit: ₦10,000 sales − ₦6,000 cost − ₦1,500 transport − ₦500 short = ₦2,000.
+  // Profit waits until today's expenses are confirmed (ADR-075). Then: ₦10,000 sales − ₦6,000 cost − ₦1,500
+  // transport − ₦500 short = ₦2,000, as estimated profit.
   await page.goto("/app/money/profit");
+  await expect(page.getByTestId("profit-amount")).toHaveCount(0);
+  await expect(page.getByTestId("readiness-expenses")).toContainText("are not confirmed.");
+  await page.getByRole("button", { name: "That's all the expenses that day" }).click();
   await expect(page.getByTestId("profit-amount")).toHaveText("₦2,000.00");
-  await expect(page.getByTestId("profit-uncosted")).toHaveCount(0);
+  await expect(page.getByTestId("profit-card")).toContainText("Estimated profit");
   await expect(page.getByTestId("profit-card")).toContainText("Transport and delivery");
   await expect(page.getByTestId("profit-card")).toContainText("Cash short or over");
   await page.getByRole("tab", { name: "This month" }).click();
   await expect(page.getByTestId("profit-amount")).toHaveText("₦2,000.00");
   await page.goto("/app");
   await expect(page.getByTestId("home-profit")).toContainText("₦2,000.00");
-  await expect(page.getByTestId("home-profit-cost-missing")).toHaveCount(0);
+  await expect(page.getByText("Estimated profit today", { exact: true })).toBeVisible();
 });
 
 test("goods added with no cost are not shown as all profit (review, 26 Nov)", async ({ browser, request }) => {
@@ -106,12 +110,19 @@ test("goods added with no cost are not shown as all profit (review, 26 Nov)", as
   const product = await request.post("/api/v1/products", { headers, data: { name: "Semovita 1kg", baseUnit: "bag", priceMinor: "220000", openingQuantity: "20" } });
   await request.post("/api/v1/sales", { headers, data: { lines: [{ productId: (await product.json()).data.product.id, quantity: "2", unit: "bag" }], payments: [{ method: "cash", amountMinor: "440000" }] } });
 
+  // No profit figure at all while the goods have no cost (ADR-075): the checklist says what is missing.
   const { context, page } = await signIn(browser, email);
-  await expect(page.getByTestId("home-profit")).toContainText("₦4,400.00");
-  await expect(page.getByTestId("home-profit-cost-missing")).toHaveText("Some goods sold have no cost, so the real profit may be lower.");
+  await expect(page.getByTestId("home-profit")).toHaveCount(0);
+  await expect(page.getByTestId("home-profit-not-ready")).toContainText("1 item sold has no cost.");
   await page.goto("/app/money");
-  await expect(page.getByTestId("money-profit-cost-missing")).toBeVisible();
+  await expect(page.getByTestId("money-profit").getByTestId("readiness-costs")).toBeVisible();
   await page.goto("/app/money/profit");
-  await expect(page.getByTestId("profit-uncosted")).toContainText("₦4,400.00 of sales (100%) have no cost recorded.");
+  await expect(page.getByTestId("profit-amount")).toHaveCount(0);
+  await expect(page.getByTestId("readiness-costs")).toContainText("1 item sold has no cost.");
+  await expect(page.getByRole("link", { name: "Add costs or estimates" })).toBeVisible();
+  // Confirming expenses alone does not make it ready.
+  await page.getByRole("button", { name: "No expenses that day" }).click();
+  await expect(page.getByTestId("readiness-expenses")).toHaveCount(0);
+  await expect(page.getByTestId("profit-amount")).toHaveCount(0);
   await context.close();
 });

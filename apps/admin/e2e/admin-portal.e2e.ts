@@ -84,7 +84,7 @@ test("Bizora staff sign in with Google, find a business and help it, and every s
   await expect(page.getByTestId("records-customers")).toContainText("Akosua Mensah");
   await expect(page.getByTestId("records-customers")).not.toContainText("1234567");
   await page.getByRole("tab", { name: "Cash and profit" }).click();
-  await expect(page.getByTestId("records-money")).toContainText("Profit for the day");
+  await expect(page.getByTestId("records-money")).toContainText("Profit in the books for the day");
   await page.getByRole("button", { name: "Close support view" }).click();
   await expect(page.getByText("The support view is closed.")).toBeVisible();
   await page.getByRole("link", { name: "Back to the business" }).click();
