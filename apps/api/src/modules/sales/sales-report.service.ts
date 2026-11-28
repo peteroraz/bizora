@@ -107,7 +107,7 @@ export class SalesReportService {
       const abs = value < 0n ? -value : value;
       return `${sign}${abs / 100n}.${(abs % 100n).toString().padStart(2, "0")}`;
     };
-    const rows = [["Period", `Sales (${report.currency})`, "Discounts", "Returns", "Net sales"]];
+    const rows = [["Period", `Sold before discounts and returns (${report.currency})`, "Discounts", "Returns", "Revenue"]];
     for (const point of report.series) rows.push([point.label, money(point.salesMinor), money(point.discountsMinor), money(point.returnsMinor), money(point.netSalesMinor)]);
     rows.push([`${report.from} to ${report.to}`, money(report.salesMinor), money(report.discountsMinor), money(report.returnsMinor), money(report.netSalesMinor)]);
     rows.push([]);

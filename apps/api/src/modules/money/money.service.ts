@@ -50,6 +50,10 @@ const CATEGORY_ROLES = ["expense", "bank_charges", "materials"];
 /** Expense-type accounts that are the cost of what was sold, not running costs. */
 const COST_OF_SALES_ROLES = new Set(["cogs", "materials"]);
 const SALES_ROLES = new Set(["sales", "service_income"]);
+/** Accounts that hold money: the drawer, the bank, and POS or transfer payments on their way (ADR-075). */
+const MONEY_ROLES = new Set(["cash", "bank", "pos_clearing", "transfers_waiting"]);
+/** Postings that bring money from customers, or give it back: sales, payments on credit, job deposits, refunds. */
+const COLLECTED_SOURCES = new Set(["sale", "payment", "job_deposit", "sale_return"]);
 
 const MOVEMENT_FLOW: Record<MoneyMovementKind, CashFlowKind> = {
   owner_in: "owner",
@@ -727,8 +731,8 @@ export class MoneyService {
 
     // Profit comes only from sales (ADR-038), plus fees for POS cash-outs. Money in that is not a sale is shown
     // apart and left out.
-    type Totals = { sales: bigint; discounts: bigint; returns: bigint; cost: bigint; posFees: bigint; expenses: bigint; notFromSales: bigint };
-    const empty = (): Totals => ({ sales: 0n, discounts: 0n, returns: 0n, cost: 0n, posFees: 0n, expenses: 0n, notFromSales: 0n });
+    type Totals = { sales: bigint; discounts: bigint; returns: bigint; cost: bigint; posFees: bigint; expenses: bigint; notFromSales: bigint; collected: bigint };
+    const empty = (): Totals => ({ sales: 0n, discounts: 0n, returns: 0n, cost: 0n, posFees: 0n, expenses: 0n, notFromSales: 0n, collected: 0n });
     const all = empty();
     const byDay = new Map<string, Totals>();
     const byExpense = new Map<string, { name: string; amount: bigint }>();
@@ -759,6 +763,31 @@ export class MoneyService {
       }
       byDay.set(row.day, day);
     }
+    // Money collected (ADR-075): what reached the drawer, the bank or POS from sales, customers paying what they owed
+    // and job deposits, less refunds. It is not revenue: a credit sale is revenue now and money collected later.
+    const collected = await this.db
+      .select({ day: journalEntries.entryDate, amount: sql<string>`coalesce(sum(${journalLines.debitMinor} - ${journalLines.creditMinor}), 0)::text` })
+      .from(journalLines)
+      .innerJoin(journalEntries, and(eq(journalEntries.tenantId, journalLines.tenantId), eq(journalEntries.id, journalLines.entryId)))
+      .innerJoin(ledgerAccounts, and(eq(ledgerAccounts.tenantId, journalLines.tenantId), eq(ledgerAccounts.id, journalLines.accountId)))
+      .where(
+        and(
+          eq(journalLines.tenantId, tenant.tenantId),
+          eq(journalEntries.businessId, business.id),
+          gte(journalEntries.entryDate, from),
+          lte(journalEntries.entryDate, to),
+          inArray(ledgerAccounts.role, [...MONEY_ROLES]),
+          inArray(journalEntries.sourceType, [...COLLECTED_SOURCES]),
+          ...(shop ? [eq(journalEntries.branchId, shop)] : []),
+        ),
+      )
+      .groupBy(journalEntries.entryDate);
+    for (const row of collected) {
+      const day = byDay.get(row.day) ?? empty();
+      day.collected += BigInt(row.amount);
+      all.collected += BigInt(row.amount);
+      byDay.set(row.day, day);
+    }
     const view = (totals: Totals) => {
       const netSales = totals.sales - totals.discounts - totals.returns;
       const gross = netSales - totals.cost;
@@ -773,6 +802,7 @@ export class MoneyService {
         expensesMinor: totals.expenses.toString(),
         profitMinor: (gross + totals.posFees - totals.expenses).toString(),
         notFromSalesMinor: totals.notFromSales.toString(),
+        collectedMinor: totals.collected.toString(),
       };
     };
     const span = daysBetween(from, to) + 1;

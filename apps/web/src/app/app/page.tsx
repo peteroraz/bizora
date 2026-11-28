@@ -281,7 +281,7 @@ export default function AppHomePage() {
             ) : (id === "sales" || id === "mySales") && sales && sales.count > 0 ? (
               <>
                 <p className="mt-1 text-xl font-semibold tabular-nums" data-testid="home-sales-total">
-                  {formatCurrency(BigInt(sales.totalMinor), sales.currency, locale)}
+                  {formatCurrency(BigInt(id === "sales" ? (sales.revenueMinor ?? sales.totalMinor) : sales.totalMinor), sales.currency, locale)}
                 </p>
                 <p className="text-sm text-muted">{t("salesCount", { count: sales.count })}</p>
                 <Link href="/app/sales" className="mt-2 inline-block text-sm text-primary">

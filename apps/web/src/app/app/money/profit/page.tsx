@@ -110,9 +110,14 @@ function ProfitScreen() {
             <p className="text-sm text-muted">{t("profit.noActivity")}</p>
           ) : (
             <dl className="space-y-1 text-sm">
-              <Line label={t("profit.sales")} value={money(profit.salesMinor)} />
-              {profit.discountsMinor !== "0" ? <Line label={t("profit.discounts")} value={`− ${money(profit.discountsMinor)}`} /> : null}
-              {profit.returnsMinor !== "0" ? <Line label={t("profit.returns")} value={`− ${money(profit.returnsMinor)}`} /> : null}
+              {profit.discountsMinor !== "0" || profit.returnsMinor !== "0" ? (
+                <>
+                  <Line label={t("profit.sales")} value={money(profit.salesMinor)} />
+                  {profit.discountsMinor !== "0" ? <Line label={t("profit.discounts")} value={`− ${money(profit.discountsMinor)}`} /> : null}
+                  {profit.returnsMinor !== "0" ? <Line label={t("profit.returns")} value={`− ${money(profit.returnsMinor)}`} /> : null}
+                </>
+              ) : null}
+              <Line label={t("profit.revenue")} value={money(profit.netSalesMinor)} strong={profit.discountsMinor !== "0" || profit.returnsMinor !== "0"} bold testId="profit-revenue" />
               <Line label={t("profit.cost")} value={`− ${money(profit.costOfSalesMinor)}`} />
               <Line label={t("profit.gross")} value={money(profit.grossProfitMinor)} strong />
               {profit.posCashoutFeesMinor !== "0" ? <Line label={t("profit.posFees")} value={`+ ${money(profit.posCashoutFeesMinor)}`} /> : null}
@@ -127,6 +132,15 @@ function ProfitScreen() {
               </ul>
             </dl>
           )}
+          {!nothing ? (
+            <div className="rounded-control bg-sidebar px-3 py-2 text-sm" data-testid="profit-collected">
+              <p className="flex justify-between gap-3 font-medium">
+                <span>{t("profit.collected")}</span>
+                <span className="tabular-nums">{money(profit.collectedMinor)}</span>
+              </p>
+              <p className="mt-1 text-xs text-muted">{t("profit.collectedHint")}</p>
+            </div>
+          ) : null}
           {profit.notFromSalesMinor !== "0" ? (
             <p className="rounded-control bg-sidebar px-3 py-2 text-sm" data-testid="profit-not-from-sales">
               {t("profit.notFromSales", { amount: money(profit.notFromSalesMinor) })}
@@ -156,9 +170,9 @@ function ProfitScreen() {
   );
 }
 
-function Line({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+function Line({ label, value, strong, bold, testId }: { label: string; value: string; strong?: boolean; bold?: boolean; testId?: string }) {
   return (
-    <div className={`flex justify-between gap-3 ${strong ? "border-t border-border pt-1 font-medium" : ""}`}>
+    <div className={`flex justify-between gap-3 ${strong ? "border-t border-border pt-1 font-medium" : bold ? "font-medium" : ""}`} data-testid={testId}>
       <dt>{label}</dt>
       <dd className="tabular-nums">{value}</dd>
     </div>

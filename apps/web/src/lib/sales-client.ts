@@ -128,6 +128,9 @@ export type SaleSummary = {
   mine: boolean;
   count: number;
   totalMinor: string;
+  /** Today's sales less goods returned today (ADR-075). Shown on Home as revenue to people who see all sales. */
+  revenueMinor?: string;
+  returnsMinor?: string;
   creditMinor: string;
   byMethod: Partial<Record<"cash" | "transfer" | "pos", string>>;
 };
