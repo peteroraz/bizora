@@ -34,6 +34,13 @@ test("expenses, the cash in the drawer, a blind count, money to the bank and the
 
   const { page } = await signIn(browser, email);
   await expect(page.getByTestId("home-cash")).toContainText("₦10,000.00");
+  // ADR-075: the money from selling is revenue; what came in is money collected.
+  await expect(page.getByText("Revenue today", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("home-sales-total")).toHaveText("₦10,000.00");
+  await page.goto("/app/money/profit");
+  await expect(page.getByTestId("profit-revenue")).toContainText("Revenue₦10,000.00");
+  await expect(page.getByTestId("profit-collected")).toContainText("Money collected₦10,000.00");
+  await page.goto("/app");
 
   // An expense paid from the drawer.
   await page.goto("/app/money/expenses/new");

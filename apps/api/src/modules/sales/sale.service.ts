@@ -774,6 +774,21 @@ export class SaleService {
       })
       .from(sales)
       .where(and(...filters));
+    // Revenue (ADR-075): the day's sales less goods returned that day. Shown to people who see all sales.
+    const [returned] = all
+      ? await this.db
+          .select({ total: sql<string>`coalesce(sum(${saleReturns.totalMinor}), 0)` })
+          .from(saleReturns)
+          .where(
+            and(
+              eq(saleReturns.tenantId, tenant.tenantId),
+              eq(saleReturns.businessId, business.id),
+              sql`${saleReturns.createdAt} >= ${day.start.toISOString()}::timestamptz`,
+              sql`${saleReturns.createdAt} < ${day.end.toISOString()}::timestamptz`,
+              ...(tenant.membershipBranchId ? [eq(saleReturns.branchId, tenant.membershipBranchId)] : []),
+            ),
+          )
+      : [{ total: "0" }];
     const methods = await this.db
       .select({ method: salePayments.method, amount: sql<string>`coalesce(sum(${salePayments.amountMinor}), 0)` })
       .from(salePayments)
@@ -786,6 +801,8 @@ export class SaleService {
       mine: !all,
       count: Number(totals?.count ?? 0),
       totalMinor: BigInt(totals?.total ?? 0).toString(),
+      returnsMinor: BigInt(returned?.total ?? 0).toString(),
+      revenueMinor: (BigInt(totals?.total ?? 0) - BigInt(returned?.total ?? 0)).toString(),
       creditMinor: BigInt(totals?.credit ?? 0).toString(),
       byMethod: Object.fromEntries(methods.map((row) => [row.method, BigInt(row.amount).toString()])),
     };

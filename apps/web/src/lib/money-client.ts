@@ -75,6 +75,8 @@ export type ProfitFigures = {
   profitMinor: string;
   /** Money in that is not from sales (cash found in counts, other money in). Never part of profit (ADR-038). */
   notFromSalesMinor: string;
+  /** Money collected (ADR-075): what reached the drawer, bank or POS from customers, less refunds. Not revenue. */
+  collectedMinor: string;
 };
 
 export type Profit = ProfitFigures & {

@@ -363,7 +363,7 @@
     },
     "walkIn": "Walk-in",
     "profit": "Profit for the day: {amount}",
-    "profitParts": "Sales {sales} · cost of goods {cost} · running costs {expenses} · POS fees {fees}",
+    "profitParts": "Revenue {sales} · cost of goods {cost} · running costs {expenses} · POS fees {fees}",
     "notFromSales": "Not from sales (not profit): {amount}",
     "bizoraSupport": "Bizora support",
     "system": "System",
