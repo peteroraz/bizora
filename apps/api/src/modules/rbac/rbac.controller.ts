@@ -1,16 +1,20 @@
-import { Body, Controller, Get, Inject, Param, Post, Req, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Inject, Param, ParseUUIDPipe, Patch, Post, Req, UseGuards } from "@nestjs/common";
 import { ThrottlerGuard } from "@nestjs/throttler";
 import { Permission, success } from "@bizora/contracts";
 import type { Request } from "express";
 import { CurrentTenant, type TenantContext } from "../../common/tenant-context.js";
 import { PermissionGuard } from "./permission.guard.js";
-import { RequirePermissions } from "./permissions.js";
+import { RequireAnyPermission, RequirePermissions } from "./permissions.js";
 import { InvitationService } from "./invitation.service.js";
+import { MembershipService } from "./membership.service.js";
 import { TenantGuard } from "../tenant/tenant.guard.js";
 
 @Controller("api/v1")
 export class RbacController {
-  constructor(@Inject(InvitationService) private readonly invitations: InvitationService) {}
+  constructor(
+    @Inject(InvitationService) private readonly invitations: InvitationService,
+    @Inject(MembershipService) private readonly members: MembershipService,
+  ) {}
 
   @Get("memberships")
   @UseGuards(TenantGuard, PermissionGuard)
@@ -18,6 +22,14 @@ export class RbacController {
   async memberships(@CurrentTenant() tenant: TenantContext) {
     const items = await this.invitations.listPeople(tenant.tenantId);
     return success({ items }, tenant.correlationId);
+  }
+
+  /** Move someone to another shop, another job, or both (ADR-077). Who may change whom is checked inside. */
+  @Patch("memberships/:id")
+  @UseGuards(TenantGuard, PermissionGuard)
+  @RequireAnyPermission(Permission.USERS_MANAGE, Permission.STAFF_MANAGE)
+  async updateMembership(@CurrentTenant() tenant: TenantContext, @Param("id", new ParseUUIDPipe()) id: string, @Body() body: unknown) {
+    return success({ member: await this.members.update(tenant, id, body) }, tenant.correlationId);
   }
 
   @Get("invitations")
@@ -30,6 +42,7 @@ export class RbacController {
         items: items.map((item) => ({
           id: item.id,
           email: item.email,
+          phoneE164: item.phoneE164,
           role: item.role,
           status: item.status,
           businessId: item.businessId,
@@ -63,6 +76,12 @@ export class RbacController {
   async resend(@CurrentTenant() tenant: TenantContext, @Param("id") id: string) {
     const invitation = await this.invitations.resend(tenant, id);
     return success({ invitation }, tenant.correlationId);
+  }
+
+  @Post("invitations/peek")
+  @UseGuards(ThrottlerGuard)
+  async peek(@Body() body: unknown, @Req() req: Request & { correlationId?: string }) {
+    return success(await this.invitations.peek(body), req.correlationId ?? "unknown");
   }
 
   @Post("invitations/accept")

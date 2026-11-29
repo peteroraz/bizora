@@ -10,6 +10,9 @@ import { usePlace } from "../../../lib/access-context";
 import { checkTypedPhone, PhoneInput } from "../../../components/phone-input";
 import { DigitsInput, NameInput, SentenceInput } from "../../../components/typing";
 import { clearDevice, summary } from "../../../lib/offline/outbox";
+import { InviteStaff, PeopleList, ShopSelect, shopValue, type Invitation, type Person } from "../../../components/staff-people";
+import { useAccess } from "../../../lib/access-context";
+import { can } from "../../../lib/access";
 
 type Staff = {
   id: string;
@@ -50,6 +53,10 @@ function StaffPageScreen() {
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [plan, setPlan] = useState<Plan | null>(null);
   const [staff, setStaff] = useState<Staff[]>([]);
+  const [people, setPeople] = useState<Person[]>([]);
+  const [invitations, setInvitations] = useState<Invitation[]>([]);
+  const access = useAccess();
+  const managesPinStaff = can(access, Permission.STAFF_MANAGE);
   const [devices, setDevices] = useState<Device[]>([]);
   const [branches, setBranches] = useState<Branch[]>([]);
   const [thisDeviceEnrolled, setThisDeviceEnrolled] = useState(false);
@@ -59,19 +66,24 @@ function StaffPageScreen() {
   const [resetFor, setResetFor] = useState<Staff | null>(null);
 
   async function refresh() {
-    const [staffResponse, deviceResponse, branchResponse, planResponse, shopResponse] = await Promise.all([
+    // Everyone who works here, in one place (ADR-077): people with their own sign-in, PIN staff, invitations.
+    const [staffResponse, peopleResponse, inviteResponse, deviceResponse, branchResponse, planResponse, shopResponse] = await Promise.all([
       api("/api/v1/staff"),
+      api("/api/v1/memberships"),
+      api("/api/v1/invitations"),
       api("/api/v1/shop-devices"),
       api("/api/v1/branches"),
       api("/api/v1/plan"),
       fetch("/api/v1/shop/device", { credentials: "include" }),
     ]);
-    if (staffResponse.status === 403) {
+    if (staffResponse.status === 403 && peopleResponse.status === 403) {
       setAllowed(false);
       return;
     }
     setAllowed(true);
     setStaff(staffResponse.ok ? ((await staffResponse.json()).data?.items ?? []) : []);
+    setPeople(peopleResponse.ok ? ((await peopleResponse.json()).data?.items ?? []) : []);
+    setInvitations(inviteResponse.ok ? ((await inviteResponse.json()).data?.items ?? []) : []);
     setDevices(deviceResponse.ok ? ((await deviceResponse.json()).data?.items ?? []) : []);
     setBranches(branchResponse.ok ? ((await branchResponse.json()).data?.items ?? []) : []);
     setPlan(planResponse.ok ? ((await planResponse.json()).data ?? null) : null);
@@ -127,7 +139,7 @@ function StaffPageScreen() {
           body: JSON.stringify({
             displayName: data.get("displayName"),
             role: data.get("role"),
-            branchId: data.get("branchId"),
+            branchId: shopValue(data.get("branchId")) ?? null,
             ...(phone ? { phoneE164: phone } : {}),
             pin,
           }),
@@ -229,55 +241,37 @@ function StaffPageScreen() {
 
       <Card className="space-y-4">
         <h2 className="text-lg font-semibold">{t("listTitle")}</h2>
-        {staff.length === 0 ? <p className="text-sm text-muted">{t("listEmpty")}</p> : null}
-        <ul className="divide-y divide-border">
-          {staff.map((member) => (
-            <li key={member.id} className="flex flex-wrap items-center gap-3 py-3">
-              <div className="min-w-0 flex-1">
-                <p className="font-medium">{member.displayName}</p>
-                <p className="text-sm text-muted">
-                  {roleLabel(member.role)}
-                  {member.branchName ? ` · ${member.branchName}` : ""}
-                </p>
-              </div>
-              <Badge tone={member.status === "active" ? "success" : "neutral"}>
-                {member.status === "active" ? t("statusActive") : t("statusInactive")}
-              </Badge>
-              <Button size="sm" variant="outline" disabled={pending} onClick={() => setResetFor(member)}>
-                {t("resetPin")}
-              </Button>
-              {member.status === "active" ? (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={pending}
-                  onClick={() =>
-                    void run(
-                      () => api(`/api/v1/staff/${member.id}/deactivate`, { method: "POST" }),
-                      t("deactivated", { name: member.displayName }),
-                    )
-                  }
-                >
-                  {t("deactivate")}
+        {people.length === 0 && staff.length === 0 ? <p className="text-sm text-muted">{t("listEmpty")}</p> : null}
+        <PeopleList
+          people={people.length > 0 ? people : staff.map((member) => ({ membershipId: member.id, displayName: member.displayName, email: null, kind: "staff" as const, role: member.role, branchId: member.branchId, defaultBranchId: null, status: member.status === "active" ? "ACTIVE" : "INACTIVE" }))}
+          branches={branches}
+          onChanged={async (message) => {
+            setError(null);
+            setNotice(message);
+            await refresh();
+          }}
+          pinActions={(membershipId) => {
+            const member = staff.find((item) => item.id === membershipId);
+            if (!member || !managesPinStaff) return null;
+            return (
+              <>
+                <Badge tone={member.status === "active" ? "success" : "neutral"}>{member.status === "active" ? t("statusActive") : t("statusInactive")}</Badge>
+                <Button size="sm" variant="outline" disabled={pending} onClick={() => setResetFor(member)}>
+                  {t("resetPin")}
                 </Button>
-              ) : (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={pending}
-                  onClick={() =>
-                    void run(
-                      () => api(`/api/v1/staff/${member.id}/reactivate`, { method: "POST" }),
-                      t("reactivated", { name: member.displayName }),
-                    )
-                  }
-                >
-                  {t("reactivate")}
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
+                {member.status === "active" ? (
+                  <Button size="sm" variant="ghost" disabled={pending} onClick={() => void run(() => api(`/api/v1/staff/${member.id}/deactivate`, { method: "POST" }), t("deactivated", { name: member.displayName }))}>
+                    {t("deactivate")}
+                  </Button>
+                ) : (
+                  <Button size="sm" variant="ghost" disabled={pending} onClick={() => void run(() => api(`/api/v1/staff/${member.id}/reactivate`, { method: "POST" }), t("reactivated", { name: member.displayName }))}>
+                    {t("reactivate")}
+                  </Button>
+                )}
+              </>
+            );
+          }}
+        />
         {resetFor ? (
           <SafeForm className="grid gap-3 rounded-control border border-border p-4 sm:grid-cols-2" pending={pending} onSubmit={savePin}>
             <h3 className="font-medium sm:col-span-2">{t("resetPinTitle", { name: resetFor.displayName })}</h3>
@@ -299,8 +293,21 @@ function StaffPageScreen() {
         ) : null}
       </Card>
 
+      {can(access, Permission.USERS_INVITE) ? (
+        <InviteStaff
+          branches={branches}
+          invitations={invitations}
+          onChanged={async (message) => {
+            setError(null);
+            setNotice(message);
+            await refresh();
+          }}
+        />
+      ) : null}
+      {managesPinStaff ? (
       <Card className="space-y-4">
         <h2 className="text-lg font-semibold">{t("addTitle")}</h2>
+        <p className="text-sm text-muted">{t("addLead")}</p>
         <SafeForm className="grid gap-3 sm:grid-cols-2" pending={pending} onSubmit={addStaff}>
           <FormField id="staff-name" label={t("name")}>
             <NameInput id="staff-name" name="displayName" maxLength={120} required />
@@ -314,14 +321,13 @@ function StaffPageScreen() {
               ))}
             </Select>
           </FormField>
-          <FormField id="staff-branch" label={t("shop")}>
-            <Select id="staff-branch" name="branchId" required>
-              {branches.map((branch) => (
-                <option key={branch.id} value={branch.id}>
-                  {branch.name}
-                </option>
-              ))}
-            </Select>
+          <FormField id="staff-branch" label={t("shop")} hint={branches.length > 1 ? t("shopHint") : undefined}>
+            <ShopSelect
+              id="staff-branch"
+              name="branchId"
+              branches={access.membershipBranchId ? branches.filter((branch) => branch.id === access.membershipBranchId) : branches}
+              allowAll={!access.membershipBranchId}
+            />
           </FormField>
           <FormField id="staff-phone" label={t("phone")}>
             <PhoneInput id="staff-phone" name="phone" country={place.country} autoComplete="off" />
@@ -339,6 +345,7 @@ function StaffPageScreen() {
           </div>
         </SafeForm>
       </Card>
+      ) : null}
 
       <Card className="space-y-4">
         <div>

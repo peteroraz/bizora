@@ -48,7 +48,7 @@ const moduleRules: Record<string, readonly string[] | null> = {
   debtors: [Permission.DEBTORS_READ],
   suppliers: [Permission.PURCHASES_MANAGE, Permission.MONEY_READ],
   money: [Permission.MONEY_READ, Permission.BANK_RECONCILE, Permission.CASH_CLOSE, Permission.EXPENSES_RECORD],
-  staff: [Permission.STAFF_MANAGE, Permission.DEVICES_MANAGE],
+  staff: [Permission.STAFF_MANAGE, Permission.DEVICES_MANAGE, Permission.USERS_READ, Permission.USERS_INVITE],
   reports: [Permission.REPORTS_SALES_READ, Permission.REPORTS_STOCK_READ, Permission.REPORTS_PROFIT_READ],
 };
 
@@ -117,7 +117,6 @@ export const settingsTabs = [
   "business",
   "shop",
   "branches",
-  "team",
   "hours",
   "appearance",
   "security",
@@ -128,7 +127,7 @@ export type SettingsTab = (typeof settingsTabs)[number];
 /** Settings tabs this person can use. "appearance" (theme and language) is personal, so everyone gets it. */
 export function visibleSettingsTabs(
   access: Access,
-  staffFeatures: boolean,
+  _staffFeatures: boolean,
 ): SettingsTab[] {
   return settingsTabs.filter((tab) => {
     switch (tab) {
@@ -145,8 +144,6 @@ export function visibleSettingsTabs(
           Permission.BRANCH_SETTINGS_MANAGE,
           Permission.BRANCHES_MANAGE,
         );
-      case "team":
-        return staffFeatures && can(access, Permission.USERS_READ);
       case "hours":
         // Opening hours, shop locks and permission to work late are the owner's alone (ADR-034).
         return access.role === "OWNER" && !access.staffSession;

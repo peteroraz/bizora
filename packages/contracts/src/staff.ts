@@ -16,7 +16,8 @@ export const pinSchema = z
 export const createStaffSchema = z.object({
   displayName: z.string().trim().min(1).max(120),
   role: staffRoleSchema,
-  branchId: z.string().uuid(),
+  /** One shop, null for all shops (their PIN works on any shop phone), or left out for the first shop (ADR-077). */
+  branchId: z.string().uuid().nullable().optional(),
   phoneE164: optionalPhoneSchema,
   pin: pinSchema,
 });

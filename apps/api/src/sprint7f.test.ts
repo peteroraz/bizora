@@ -101,7 +101,7 @@ describe("sprint 7f: default shops, closing shops, reasons on stock, customer ad
 
   it("opens each person's Bizora in their default shop", async () => {
     // A manager for the whole business opens in "all shops" until a default is set.
-    const invited = await request(http).post("/api/v1/invitations").set(auth(owner)).send({ email: "manager@shops.test", role: "MANAGER", businessId }).expect(201);
+    const invited = await request(http).post("/api/v1/invitations").set(auth(owner)).send({ email: "manager@shops.test", role: "MANAGER", businessId, branchId: null }).expect(201);
     await request(http).post("/api/v1/invitations/accept").send({ token: invited.body.data.invitation.token, displayName: "Ada Manager", password }).expect(201);
     const before = await login("manager@shops.test");
     expect(before.tenant.branchId).toBeNull();

@@ -280,15 +280,24 @@ describe("tenant isolation", () => {
     expect(me.body.data.tenant.tenantId).toBeTruthy();
   });
 
-  it("does not default an org-wide invite onto the selected business", async () => {
+  it("places an invitation with no shop in the first shop, and an administrator for all shops across the organization (ADR-077)", async () => {
+    const me = (await request(app.getHttpServer()).get("/api/v1/auth/me").set("authorization", `Bearer ${tenantAToken}`).expect(200)).body.data.tenant;
     const created = await request(app.getHttpServer())
       .post("/api/v1/invitations")
       .set("authorization", `Bearer ${tenantAToken}`)
-      .send({ email: "orgwide@tenant-a.test", role: "SALES" })
+      .send({ email: "firstshop@tenant-a.test", role: "SALES" })
       .expect(201);
-
-    expect(created.body.data.invitation.businessId ?? null).toBeNull();
-    expect(created.body.data.invitation.branchId ?? null).toBeNull();
+    if (me.businessId) {
+      expect(created.body.data.invitation.businessId).toBe(me.businessId);
+      expect(created.body.data.invitation.branchId).toBeTruthy();
+    }
+    const admin = await request(app.getHttpServer())
+      .post("/api/v1/invitations")
+      .set("authorization", `Bearer ${tenantAToken}`)
+      .send({ email: "orgwide@tenant-a.test", role: "ADMINISTRATOR", branchId: null })
+      .expect(201);
+    expect(admin.body.data.invitation.businessId ?? null).toBeNull();
+    expect(admin.body.data.invitation.branchId ?? null).toBeNull();
   });
 
   it("rejects inviting a role higher than the inviter and IDs outside membership scope", async () => {

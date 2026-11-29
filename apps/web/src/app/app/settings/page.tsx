@@ -26,13 +26,11 @@ import { BrandSettings } from "../../../components/brand-settings";
 import { can, settingsTabs as tabs, visibleSettingsTabs } from "../../../lib/access";
 import { useAccess, usePlace } from "../../../lib/access-context";
 import { checkTypedPhone, PhoneInput } from "../../../components/phone-input";
-import { EmailInput, NameInput, SentenceInput, WholeNumberInput } from "../../../components/typing";
+import { NameInput, SentenceInput, WholeNumberInput } from "../../../components/typing";
 import { api } from "../../../lib/api";
 import { hasPlace, persistOwnerAddress } from "../../../lib/address-client";
 import { emptyAddress, type AddressValue, type CountryOption, type SubdivisionOption } from "../../../lib/reference";
 
-type Person = { membershipId: string; email: string | null; displayName: string | null; role: string; branchId?: string | null; defaultBranchId?: string | null };
-type Invitation = { id: string; email: string; role: string; status: string };
 type Business = {
   id: string;
   name: string;
@@ -58,7 +56,6 @@ type Business = {
 type Branch = { id: string; name: string; phoneE164: string | null; address: AddressValue | null; kind?: "shop" | "warehouse" };
 type BranchDraft = { name: string; phone: string; address: AddressValue; kind: "shop" | "warehouse" };
 
-const roles = ["ADMINISTRATOR", "MANAGER", "SALES", "CASHIER", "INVENTORY", "ACCOUNTANT", "EMPLOYEE", "AUDITOR"] as const;
 const locales = ["en-NG", "pcm", "ha", "ig", "yo"] as const;
 
 function fromAddress(address: Partial<AddressValue> | null, countryCode: string): AddressValue {
@@ -90,18 +87,18 @@ function SettingsScreen() {
   }
   const common = useTranslations("common");
   const nav = useTranslations("nav");
-  const roleLabels = useTranslations("roles");
   const themeLabels = useTranslations("theme");
   const localeLabels = useTranslations("locales");
   const onboarding = useTranslations("onboarding");
   const locale = useLocale();
   const access = useAccess();
-  const canSeePeople = can(access, Permission.USERS_READ);
-  const canInvite = can(access, Permission.USERS_INVITE);
-  const canManagePeople = can(access, Permission.USERS_MANAGE);
   const isOwner = access.role === "OWNER" && !access.staffSession;
   const params = useSearchParams();
   const requested = params.get("tab") === "password" ? "security" : (params.get("tab") ?? "organization");
+  // Staff moved to the Staff page (ADR-077): old links to Settings → Staff go there.
+  useEffect(() => {
+    if (params.get("tab") === "team") window.location.replace("/app/staff");
+  }, [params]);
   const { theme, setTheme } = useTheme();
   const [tab, setTab] = useState(tabs.includes(requested as (typeof tabs)[number]) ? requested : "organization");
   const [error, setError] = useState<string | null>(null);
@@ -118,8 +115,6 @@ function SettingsScreen() {
   const [branches, setBranches] = useState<Branch[]>([]);
   const [branchDrafts, setBranchDrafts] = useState<Record<string, BranchDraft>>({});
   const [branchSubs, setBranchSubs] = useState<Record<string, SubdivisionOption[]>>({});
-  const [people, setPeople] = useState<Person[]>([]);
-  const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [businessType, setBusinessType] = useState<BusinessType>("shop");
   const [otherCurrencies, setOtherCurrencies] = useState(false);
   const [staffBand, setStaffBand] = useState<StaffCountBand>("1");
@@ -163,12 +158,10 @@ function SettingsScreen() {
   }
 
   async function refresh() {
-    const [orgResponse, businessResponse, branchResponse, peopleResponse, inviteResponse, countryResponse] = await Promise.all([
+    const [orgResponse, businessResponse, branchResponse, countryResponse] = await Promise.all([
       api("/api/v1/organizations/current"),
       api("/api/v1/businesses"),
       api("/api/v1/branches"),
-      canSeePeople ? api("/api/v1/memberships") : Promise.resolve(null),
-      canSeePeople ? api("/api/v1/invitations") : Promise.resolve(null),
       api("/api/v1/reference/countries"),
     ]);
     const organization = orgResponse.ok ? (await orgResponse.json()).data?.organization : null;
@@ -224,8 +217,6 @@ function SettingsScreen() {
     }
     setBranchDrafts(drafts);
     setBranchSubs(subs);
-    setPeople(peopleResponse?.ok ? ((await peopleResponse.json()).data?.items ?? []) : []);
-    setInvitations(inviteResponse?.ok ? ((await inviteResponse.json()).data?.items ?? []) : []);
   }
 
   useEffect(() => {
@@ -323,18 +314,6 @@ function SettingsScreen() {
     }
   }
 
-  async function setDefaultShop(membershipId: string, branchId: string | null) {
-    setError(null);
-    const response = await api(`/api/v1/memberships/${membershipId}/default-shop`, { method: "PUT", body: JSON.stringify({ branchId }) }).catch(() => null);
-    if (!response?.ok) {
-      const payload = response ? await response.json().catch(() => null) : null;
-      setError(payload?.error?.message ?? t("defaultShopFailed"));
-      return;
-    }
-    setPeople((current) => current.map((person) => (person.membershipId === membershipId ? { ...person, defaultBranchId: branchId } : person)));
-    setNotice(t("defaultShopSaved"));
-  }
-
   async function saveBranch(branchId: string) {
     const draft = branchDrafts[branchId];
     if (!draft) return;
@@ -382,45 +361,6 @@ function SettingsScreen() {
     }
     form.reset();
     await refresh();
-  }
-
-  async function invite(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    setPending(true);
-    const response = await api("/api/v1/invitations", {
-      method: "POST",
-      body: JSON.stringify({ email: new FormData(form).get("email"), role: new FormData(form).get("role") }),
-    });
-    const payload = await response.json();
-    setPending(false);
-    if (!response.ok) {
-      setError(payload.error?.message ?? t("inviteFailed"));
-      return;
-    }
-    setNotice(payload.data?.invitation?.inviteUrl ? t("inviteLink", { url: payload.data.invitation.inviteUrl }) : t("inviteSent"));
-    form.reset();
-    await refresh();
-  }
-
-  async function invitationAction(id: string, action: "resend" | "revoke") {
-    const response = await api(`/api/v1/invitations/${id}/${action}`, { method: "POST" });
-    const payload = await response.json();
-    if (!response.ok) {
-      setError(t("actionFailed"));
-      return;
-    }
-    if (action === "resend" && payload.data?.invitation?.inviteUrl) setNotice(t("inviteLink", { url: payload.data.invitation.inviteUrl }));
-    await refresh();
-  }
-
-  function statusLabel(status: string) {
-    if (status === "PENDING" || status === "ACCEPTED" || status === "REVOKED") return t(`status.${status}`);
-    return status;
-  }
-
-  function roleLabel(role: string) {
-    return roleLabels.has(role) ? roleLabels(role) : role;
   }
 
   const zones = countries.find((item) => item.code === businessAddress.countryCode)?.timezones ?? [];
@@ -754,75 +694,6 @@ function SettingsScreen() {
               </SafeForm>
             </Card>
           </div>
-        </TabPanel>
-        <TabPanel value="team">
-          <Card className="space-y-4">
-            <ul className="space-y-2 text-sm">
-              {people.map((person) => (
-                <li key={person.membershipId} className="space-y-1">
-                  <p>
-                    {person.displayName}
-                    {person.email ? ` (${person.email})` : ""} · {roleLabel(person.role)}
-                  </p>
-                  {person.branchId ? (
-                    <p className="text-muted">{t("worksIn", { shop: branches.find((branch) => branch.id === person.branchId)?.name ?? "" })}</p>
-                  ) : branches.length > 1 && canManagePeople ? (
-                    // The shop Bizora opens in for this person (ADR-032).
-                    <label className="flex flex-wrap items-center gap-2 text-muted">
-                      {t("opensIn")}
-                      <Select
-                        className="w-auto"
-                        aria-label={t("opensInLabel", { name: person.displayName ?? person.email ?? "" })}
-                        value={person.defaultBranchId ?? ""}
-                        onChange={(event) => void setDefaultShop(person.membershipId, event.target.value || null)}
-                      >
-                        <option value="">{t("allShopsOption")}</option>
-                        {branches.map((branch) => (
-                          <option key={branch.id} value={branch.id}>
-                            {branch.name}
-                          </option>
-                        ))}
-                      </Select>
-                    </label>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-            {canInvite ? (
-              <SafeForm className="grid gap-3 md:grid-cols-[1fr_180px_auto]" pending={pending} onSubmit={invite}>
-                <EmailInput name="email" aria-label={t("inviteEmail")} placeholder={t("invitePlaceholder")} required />
-                <Select name="role" aria-label={t("inviteRole")} defaultValue="SALES">
-                  {roles.map((role) => (
-                    <option key={role} value={role}>
-                      {roleLabel(role)}
-                    </option>
-                  ))}
-                </Select>
-                <SubmitButton pending={pending} pendingLabel={common("saving")}>
-                  {t("invite")}
-                </SubmitButton>
-              </SafeForm>
-            ) : null}
-            <ul className="space-y-2 text-sm">
-              {invitations.map((invitation) => (
-                <li key={invitation.id} className="flex flex-wrap items-center gap-2">
-                  <span>
-                    {invitation.email} · {roleLabel(invitation.role)} · {statusLabel(invitation.status)}
-                  </span>
-                  {invitation.status === "PENDING" && canInvite ? (
-                    <>
-                      <button type="button" className="font-medium text-primary" onClick={() => void invitationAction(invitation.id, "resend")}>
-                        {t("resend")}
-                      </button>
-                      <button type="button" className="font-medium text-muted" onClick={() => void invitationAction(invitation.id, "revoke")}>
-                        {t("revoke")}
-                      </button>
-                    </>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </Card>
         </TabPanel>
         <TabPanel value="hours">
           <WorkRulesSettings />

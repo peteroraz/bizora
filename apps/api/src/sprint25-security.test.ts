@@ -203,7 +203,8 @@ describe("sprint 2.5 security", () => {
     const invite = await request(app.getHttpServer())
       .post("/api/v1/invitations")
       .set("authorization", `Bearer ${ownerToken}`)
-      .send({ email: "picker@tenant-p.test", role: "SALES" })
+      // An administrator for all shops covers the whole organization, so they pick a business (ADR-077).
+      .send({ email: "picker@tenant-p.test", role: "ADMINISTRATOR", branchId: null })
       .expect(201);
     await request(app.getHttpServer())
       .post("/api/v1/invitations/accept")

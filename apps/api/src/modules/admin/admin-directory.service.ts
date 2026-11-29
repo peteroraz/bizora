@@ -217,6 +217,7 @@ export class AdminDirectoryService {
       invitations: pending.map((invite) => ({
         id: invite.id,
         email: invite.email,
+        phoneE164: invite.phoneE164,
         role: invite.role,
         shop: shopName(invite.branchId),
         sentAt: invite.createdAt.toISOString(),

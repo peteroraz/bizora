@@ -1,0 +1,332 @@
+"use client";
+
+import { isHigherPrivilege, Permission, STAFF_ROLES, type Role } from "@bizora/contracts";
+import { Badge, Button, Card, FormField, SafeForm, Select, SubmitButton } from "@bizora/ui";
+import { useTranslations } from "next-intl";
+import { type FormEvent, useState } from "react";
+import { useAccess, usePlace } from "../lib/access-context";
+import { can } from "../lib/access";
+import { api } from "../lib/api";
+import { checkTypedPhone, PhoneInput } from "./phone-input";
+import { EmailInput } from "./typing";
+
+/** Jobs a person can be given from the Staff page. The owner is never one of them. */
+export const PERSON_ROLES = ["ADMINISTRATOR", "MANAGER", "SALES", "CASHIER", "INVENTORY", "ACCOUNTANT", "EMPLOYEE", "AUDITOR"] as const;
+
+export type Person = {
+  membershipId: string;
+  displayName: string | null;
+  email: string | null;
+  kind: "person" | "staff";
+  role: string;
+  branchId: string | null;
+  defaultBranchId: string | null;
+  status: string;
+};
+export type Invitation = { id: string; email: string | null; phoneE164: string | null; role: string; status: string; branchId: string | null };
+type Branch = { id: string; name: string; createdAt?: string };
+
+/** Shops oldest first, so the first in the list is the business's first shop, as the server picks it (ADR-077). */
+export const firstShopFirst = <T extends Branch>(branches: T[]) => [...branches].sort((a, b) => (a.createdAt ?? "").localeCompare(b.createdAt ?? ""));
+
+/** "All shops" plus each shop, with the first shop chosen unless told otherwise (ADR-077). */
+function ShopSelect({ id, name, branches, allowAll }: { id: string; name: string; branches: Branch[]; allowAll: boolean }) {
+  const t = useTranslations("staff");
+  const ordered = firstShopFirst(branches);
+  // Shops arrive after the form: start again on the first shop once they do.
+  return (
+    <Select key={ordered.map((branch) => branch.id).join(",")} id={id} name={name} defaultValue={ordered[0]?.id ?? "all"}>
+      {ordered.map((branch) => (
+        <option key={branch.id} value={branch.id}>
+          {branch.name}
+        </option>
+      ))}
+      {allowAll ? <option value="all">{t("allShops")}</option> : null}
+    </Select>
+  );
+}
+
+const shopValue = (value: FormDataEntryValue | string | null) => (value === "all" ? null : value ? String(value) : undefined);
+
+/** Everyone who works here: people who sign in with their own email, and staff with a PIN, in one list. */
+export function PeopleList({
+  people,
+  branches,
+  pinActions,
+  onChanged,
+}: {
+  people: Person[];
+  branches: Branch[];
+  /** Reset PIN and deactivate buttons for PIN staff, from the Staff page. */
+  pinActions?: (membershipId: string) => React.ReactNode;
+  onChanged: (message: string) => Promise<void> | void;
+}) {
+  const t = useTranslations("staff");
+  const roles = useTranslations("roles");
+  const access = useAccess();
+  const [editing, setEditing] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const shopName = (id: string | null) => (id ? (branches.find((branch) => branch.id === id)?.name ?? "") : t("allShops"));
+  const keptToShop = access.membershipBranchId ?? null;
+
+  function canChange(person: Person) {
+    if (person.role === "OWNER" || person.membershipId === access.owner?.membershipId) return false;
+    if (!can(access, person.kind === "staff" ? Permission.STAFF_MANAGE : Permission.USERS_MANAGE)) return false;
+    if (access.role && isHigherPrivilege(person.role as Role, access.role as Role)) return false;
+    return !keptToShop || person.branchId === keptToShop;
+  }
+
+  async function save(person: Person, event: FormEvent<HTMLFormElement>) {
+    const data = new FormData(event.currentTarget);
+    setError(null);
+    setPending(true);
+    const response = await api(`/api/v1/memberships/${person.membershipId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ role: String(data.get("role")), branchId: shopValue(data.get("branchId")) ?? null }),
+    }).catch(() => null);
+    setPending(false);
+    const payload = await response?.json().catch(() => null);
+    if (!response?.ok) {
+      setError(payload?.error?.message ?? t("actionFailed"));
+      return;
+    }
+    setEditing(null);
+    await onChanged(t("changed", { name: person.displayName ?? person.email ?? "" }));
+  }
+
+  async function setDefaultShop(person: Person, branchId: string | null) {
+    const response = await api(`/api/v1/memberships/${person.membershipId}/default-shop`, { method: "PUT", body: JSON.stringify({ branchId }) }).catch(() => null);
+    if (response?.ok) await onChanged(t("opensInSaved", { name: person.displayName ?? person.email ?? "" }));
+  }
+
+  const jobs = (person: Person) =>
+    (person.kind === "staff" ? STAFF_ROLES : PERSON_ROLES).filter((role) => !access.role || !isHigherPrivilege(role as Role, access.role as Role));
+
+  return (
+    <ul className="divide-y divide-border" data-testid="staff-people">
+      {people.map((person) => (
+        <li key={person.membershipId} className="space-y-3 py-3" data-testid="staff-person">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
+              <p className="font-medium">{person.displayName ?? person.email}</p>
+              <p className="text-sm text-muted">
+                {roles(person.role)} · {shopName(person.branchId)}
+              </p>
+              <p className="text-xs text-muted">{person.kind === "staff" ? t("kindPin") : (person.email ?? "")}</p>
+            </div>
+            {person.status !== "ACTIVE" && person.kind === "person" ? <Badge tone="neutral">{t("statusInactive")}</Badge> : null}
+            {canChange(person) && editing !== person.membershipId ? (
+              <Button size="sm" variant="outline" onClick={() => setEditing(person.membershipId)}>
+                {t("change")}
+              </Button>
+            ) : null}
+            {person.kind === "staff" ? pinActions?.(person.membershipId) : null}
+          </div>
+          {person.kind === "person" && !person.branchId && branches.length > 1 && can(access, Permission.USERS_MANAGE) ? (
+            // The shop Bizora opens in for someone who works in all shops (ADR-032).
+            <label className="flex flex-wrap items-center gap-2 text-sm text-muted">
+              {t("opensIn")}
+              <Select
+                className="w-auto"
+                aria-label={t("opensInLabel", { name: person.displayName ?? person.email ?? "" })}
+                value={person.defaultBranchId ?? ""}
+                onChange={(event) => void setDefaultShop(person, event.target.value || null)}
+              >
+                <option value="">{t("allShops")}</option>
+                {branches.map((branch) => (
+                  <option key={branch.id} value={branch.id}>
+                    {branch.name}
+                  </option>
+                ))}
+              </Select>
+            </label>
+          ) : null}
+          {editing === person.membershipId ? (
+            <SafeForm className="grid gap-3 rounded-control border border-border p-3 sm:grid-cols-2" pending={pending} onSubmit={(event) => save(person, event)}>
+              <p className="font-medium sm:col-span-2">{t("changeTitle", { name: person.displayName ?? person.email ?? "" })}</p>
+              <FormField id={`job-${person.membershipId}`} label={t("role")}>
+                <Select id={`job-${person.membershipId}`} name="role" defaultValue={person.role}>
+                  {jobs(person).map((role) => (
+                    <option key={role} value={role}>
+                      {roles(role)}
+                    </option>
+                  ))}
+                </Select>
+              </FormField>
+              <FormField id={`shop-${person.membershipId}`} label={t("shop")}>
+                <Select id={`shop-${person.membershipId}`} name="branchId" defaultValue={person.branchId ?? "all"}>
+                  {(keptToShop ? branches.filter((branch) => branch.id === keptToShop) : branches).map((branch) => (
+                    <option key={branch.id} value={branch.id}>
+                      {branch.name}
+                    </option>
+                  ))}
+                  {keptToShop ? null : <option value="all">{t("allShops")}</option>}
+                </Select>
+              </FormField>
+              <p className="text-xs text-muted sm:col-span-2">{t("changeNote")}</p>
+              {error ? (
+                <p className="text-sm text-danger sm:col-span-2" role="alert">
+                  {error}
+                </p>
+              ) : null}
+              <div className="flex gap-2 sm:col-span-2">
+                <SubmitButton pending={pending} pendingLabel={t("saving")}>
+                  {t("saveChange")}
+                </SubmitButton>
+                <Button type="button" variant="ghost" onClick={() => setEditing(null)}>
+                  {t("cancel")}
+                </Button>
+              </div>
+            </SafeForm>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Invite someone who will sign in on their own phone: by email, or by WhatsApp from the owner's own WhatsApp. */
+export function InviteStaff({ branches, invitations, onChanged }: { branches: Branch[]; invitations: Invitation[]; onChanged: (message: string) => Promise<void> | void }) {
+  const t = useTranslations("staff");
+  const roles = useTranslations("roles");
+  const access = useAccess();
+  const place = usePlace();
+  const [by, setBy] = useState<"email" | "whatsapp">("email");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const [whatsApp, setWhatsApp] = useState<string | null>(null);
+  const keptToShop = access.membershipBranchId ?? null;
+  const shops = keptToShop ? branches.filter((branch) => branch.id === keptToShop) : branches;
+  const jobs = PERSON_ROLES.filter((role) => !access.role || !isHigherPrivilege(role as Role, access.role as Role));
+  const shopName = (id: string | null) => (id ? (branches.find((branch) => branch.id === id)?.name ?? "") : t("allShops"));
+
+  async function invite(event: FormEvent<HTMLFormElement>) {
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setError(null);
+    setWhatsApp(null);
+    let contact: Record<string, string>;
+    if (by === "email") {
+      contact = { email: String(data.get("email") ?? "").trim() };
+    } else {
+      const checked = await checkTypedPhone(String(data.get("phone") ?? "").trim(), place.country);
+      if (!checked?.ok) {
+        setError(t("phoneCheck"));
+        return;
+      }
+      contact = { phoneE164: checked.e164 };
+    }
+    setPending(true);
+    const response = await api("/api/v1/invitations", {
+      method: "POST",
+      body: JSON.stringify({ ...contact, role: String(data.get("role")), branchId: shopValue(data.get("branchId")) ?? null }),
+    }).catch(() => null);
+    setPending(false);
+    const payload = await response?.json().catch(() => null);
+    if (!response?.ok) {
+      setError(payload?.error?.message ?? t("inviteFailed"));
+      return;
+    }
+    form.reset();
+    const href = payload?.data?.invitation?.whatsApp?.href as string | undefined;
+    if (href) setWhatsApp(href);
+    await onChanged(href ? t("invitedWhatsApp") : t("invitedEmail"));
+  }
+
+  async function act(invitation: Invitation, action: "resend" | "revoke") {
+    const response = await api(`/api/v1/invitations/${invitation.id}/${action}`, { method: "POST" }).catch(() => null);
+    const payload = await response?.json().catch(() => null);
+    if (!response?.ok) {
+      setError(payload?.error?.message ?? t("actionFailed"));
+      return;
+    }
+    const href = payload?.data?.invitation?.whatsApp?.href as string | undefined;
+    setWhatsApp(action === "resend" && href ? href : null);
+    await onChanged(action === "revoke" ? t("inviteRevoked") : href ? t("invitedWhatsApp") : t("inviteResent"));
+  }
+
+  const open = invitations.filter((invitation) => invitation.status === "PENDING");
+  return (
+    <Card className="space-y-4" data-testid="staff-invite">
+      <div>
+        <h2 className="text-lg font-semibold">{t("inviteTitle")}</h2>
+        <p className="text-sm text-muted">{t("inviteLead")}</p>
+      </div>
+      <div className="flex gap-2" role="radiogroup" aria-label={t("inviteBy")}>
+        {(["email", "whatsapp"] as const).map((choice) => (
+          <button
+            key={choice}
+            type="button"
+            role="radio"
+            aria-checked={by === choice}
+            className={`min-h-11 rounded-control border px-4 text-sm ${by === choice ? "border-primary bg-primary text-primary-fg" : "border-border"}`}
+            onClick={() => setBy(choice)}
+          >
+            {choice === "email" ? t("byEmail") : t("byWhatsApp")}
+          </button>
+        ))}
+      </div>
+      <SafeForm className="grid gap-3 sm:grid-cols-2" pending={pending} onSubmit={invite}>
+        {by === "email" ? (
+          <FormField id="invite-email" label={t("emailLabel")}>
+            <EmailInput id="invite-email" name="email" placeholder={t("emailPlaceholder")} required />
+          </FormField>
+        ) : (
+          <FormField id="invite-phone" label={t("whatsAppLabel")} hint={t("whatsAppHint")}>
+            <PhoneInput id="invite-phone" name="phone" country={place.country} autoComplete="off" required />
+          </FormField>
+        )}
+        <FormField id="invite-role" label={t("inviteRole")}>
+          <Select id="invite-role" name="role" defaultValue="SALES">
+            {jobs.map((role) => (
+              <option key={role} value={role}>
+                {roles(role)}
+              </option>
+            ))}
+          </Select>
+        </FormField>
+        <FormField id="invite-shop" label={t("inviteShop")} hint={shops.length > 1 ? t("shopHint") : undefined}>
+          <ShopSelect id="invite-shop" name="branchId" branches={shops} allowAll={!keptToShop} />
+        </FormField>
+        <div className="sm:col-span-2">
+          <SubmitButton pending={pending} pendingLabel={t("saving")}>
+            {by === "email" ? t("sendInvite") : t("makeWhatsAppInvite")}
+          </SubmitButton>
+        </div>
+      </SafeForm>
+      {whatsApp ? (
+        <a href={whatsApp} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-control bg-success px-4 text-sm font-medium text-white" data-testid="invite-whatsapp-open">
+          {t("openWhatsApp")}
+        </a>
+      ) : null}
+      {error ? (
+        <p className="text-sm text-danger" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {open.length > 0 ? (
+        <div className="space-y-2">
+          <h3 className="font-medium">{t("pendingTitle")}</h3>
+          <ul className="space-y-2 text-sm" data-testid="staff-invitations">
+            {open.map((invitation) => (
+              <li key={invitation.id} className="flex flex-wrap items-center gap-2">
+                <span className="w-full min-w-0 sm:w-auto sm:flex-1">
+                  {invitation.email ?? t("whatsAppTo", { phone: invitation.phoneE164 ?? "" })} · {roles(invitation.role)} · {shopName(invitation.branchId)}
+                </span>
+                <Button size="sm" variant="outline" onClick={() => void act(invitation, "resend")}>
+                  {invitation.email ? t("resend") : t("sendAgainWhatsApp")}
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => void act(invitation, "revoke")}>
+                  {t("cancelInvite")}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </Card>
+  );
+}
+
+export { ShopSelect, shopValue };

@@ -97,6 +97,14 @@ export class SessionService {
     return rows.filter((row) => (seen.has(row.familyId) ? false : (seen.add(row.familyId), true)));
   }
 
+  /** Signs a person out of one workspace only, so a new shop or job takes effect cleanly (ADR-077). */
+  async revokeInTenant(tenantId: string, userId: string) {
+    await this.db
+      .update(sessions)
+      .set({ revokedAt: new Date() })
+      .where(and(eq(sessions.tenantId, tenantId), eq(sessions.userId, userId), isNull(sessions.revokedAt)));
+  }
+
   async revokeAllForUser(userId: string) {
     await this.db
       .update(sessions)
