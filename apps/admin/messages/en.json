@@ -362,7 +362,9 @@
       "actor": "Who"
     },
     "walkIn": "Walk-in",
-    "profit": "Profit for the day: {amount}",
+    "profit": "Profit in the books for the day: {amount}",
+    "ownerSeesEstimate": "The owner sees this as estimated profit: the day's figures are complete.",
+    "ownerSeesNotReady": "The owner sees \"Profit not ready\": costs, expense confirmations or records to check are missing for the day.",
     "profitParts": "Revenue {sales} · cost of goods {cost} · running costs {expenses} · POS fees {fees}",
     "notFromSales": "Not from sales (not profit): {amount}",
     "bizoraSupport": "Bizora support",

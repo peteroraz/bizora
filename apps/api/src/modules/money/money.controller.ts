@@ -118,6 +118,13 @@ export class MoneyController {
     );
   }
 
+  /** Expenses for a day or a month are complete, including "none" (ADR-075). Estimated profit waits for this. */
+  @Post("expense-confirmations")
+  @RequirePermissions(Permission.REPORTS_PROFIT_READ, Permission.EXPENSES_RECORD)
+  async confirmExpenses(@CurrentTenant() tenant: TenantContext, @Body() body: unknown) {
+    return success(await this.money.confirmExpenses(tenant, body), tenant.correlationId);
+  }
+
   @Get("profit")
   @RequirePermissions(Permission.REPORTS_PROFIT_READ)
   async profit(@CurrentTenant() tenant: TenantContext, @Query("from") from?: string, @Query("to") to?: string, @Query("branchId") branchId?: string) {

@@ -11,7 +11,7 @@ import { formatCurrency } from "../../../../../i18n/format";
 import { can } from "../../../../../lib/access";
 import { useAccess, usePlace } from "../../../../../lib/access-context";
 import { api } from "../../../../../lib/api";
-import { problemOf } from "../../../../../lib/money-client";
+import { type Profit, problemOf } from "../../../../../lib/money-client";
 
 /**
  * Counting a drawer (ADR-028). The person counting enters what they counted without seeing what was expected (a
@@ -23,6 +23,8 @@ function CountScreen() {
   const access = useAccess();
   const place = usePlace();
   const seesExpected = can(access, Permission.CASH_EXPECTED_READ);
+  // ADR-075: the end-of-day count is a good moment to confirm the day's expenses.
+  const confirmsExpenses = can(access, Permission.REPORTS_PROFIT_READ) && can(access, Permission.EXPENSES_RECORD);
   const [shop, setShop] = useState<string | null>(null);
   const [counted, setCounted] = useState("");
   const [note, setNote] = useState("");
@@ -84,6 +86,7 @@ function CountScreen() {
           {result}
         </p>
       ) : null}
+      {result && confirmsExpenses ? <ExpensesPrompt shop={shop} /> : null}
       <Card>
         <form className="space-y-4" onSubmit={(event) => void save(event)}>
           <FormField id="count-amount" label={t("cash.counted")} hint={t("cash.countedHint")}>
@@ -103,6 +106,61 @@ function CountScreen() {
         </form>
       </Card>
     </div>
+  );
+}
+
+/** After a count: confirm that today's expenses for this shop are all recorded, or that there were none (ADR-075). */
+function ExpensesPrompt({ shop }: { shop: string | null }) {
+  const t = useTranslations("readiness");
+  const [day, setDay] = useState<{ date: string; hadExpenses: boolean } | null>(null);
+  const [done, setDone] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    void api(`/api/v1/money/profit${shop ? `?branchId=${shop}` : ""}`)
+      .then(async (response) => {
+        if (!response.ok) return;
+        const profit = (await response.json()).data as Profit;
+        if (profit.readiness?.canConfirm && profit.readiness.expensesNotConfirmed.some((entry) => entry.days.includes(profit.to))) {
+          setDay({ date: profit.to, hadExpenses: profit.expensesMinor !== "0" });
+        }
+      })
+      .catch(() => undefined);
+  }, [shop]);
+
+  async function confirm(date: string) {
+    setFailed(false);
+    const response = await api("/api/v1/money/expense-confirmations", { method: "POST", body: JSON.stringify({ period: "day", date, ...(shop ? { branchId: shop } : {}) }) }).catch(() => null);
+    if (response?.ok) setDone(true);
+    else setFailed(true);
+  }
+
+  if (!day) return null;
+  return (
+    <Card data-testid="count-expenses-prompt">
+      {done ? (
+        <p className="text-sm" role="status">
+          {t("countDone")}
+        </p>
+      ) : (
+        <div className="space-y-3">
+          <p className="text-sm">{t("countAsk")}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" size="sm" variant="secondary" onClick={() => void confirm(day.date)}>
+              {day.hadExpenses ? t("confirmDayAll") : t("confirmDayNone")}
+            </Button>
+            <a href="/app/money/expenses/new" className="inline-flex min-h-11 items-center px-2 text-sm text-primary">
+              {t("recordExpense")}
+            </a>
+          </div>
+          {failed ? (
+            <p className="text-sm text-danger" role="alert">
+              {t("confirmFailed")}
+            </p>
+          ) : null}
+        </div>
+      )}
+    </Card>
   );
 }
 

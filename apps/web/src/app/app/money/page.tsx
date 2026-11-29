@@ -12,11 +12,12 @@ import { can } from "../../../lib/access";
 import { useAccess, usePlace } from "../../../lib/access-context";
 import { api } from "../../../lib/api";
 import type { CashPosition, Profit, TransferList } from "../../../lib/money-client";
-import { uncostedSalesNote } from "../../../lib/profit-note";
+import { ProfitReadiness } from "../../../components/profit-readiness";
 
 /** Money (ADR-020, ADR-028): cash in each shop, profit, expenses, money in and out, and bank statements. */
 function MoneyScreen() {
   const t = useTranslations("money");
+  const tr = useTranslations("readiness");
   const locale = useLocale();
   const access = useAccess();
   const place = usePlace();
@@ -34,6 +35,10 @@ function MoneyScreen() {
   const seesSuppliers = can(access, Permission.PURCHASES_MANAGE, Permission.MONEY_READ);
   const [suppliers, setSuppliers] = useState<{ currency: string; owedMinor: string; overdueMinor: string } | null>(null);
   const [transfers, setTransfers] = useState<TransferList | null>(null);
+  const reloadProfit = async () => {
+    const response = await api("/api/v1/money/profit").catch(() => null);
+    if (response?.ok) setProfit((await response.json()).data as Profit);
+  };
 
   useEffect(() => {
     const load = <T,>(path: string, set: (data: T) => void) =>
@@ -100,15 +105,24 @@ function MoneyScreen() {
         {seesProfit ? (
           <Card data-testid="money-profit">
             <p className="text-sm font-medium">{t("profitTitle")}</p>
-            {profit ? (
+            {profit?.readiness?.ready && profit.readiness.estimatedProfitMinor ? (
               <>
-                <p className={`mt-1 text-xl font-semibold tabular-nums ${BigInt(profit.profitMinor) < 0n ? "text-danger" : ""}`}>{money(profit.profitMinor, profit.currency)}</p>
-                {uncostedSalesNote(profit.salesMinor, profit.uncostedSalesMinor, profit.profitStatus) ? (
-                  <p className="mt-1 text-sm text-muted" data-testid="money-profit-cost-missing">
-                    {t("profitCostMissing")}
-                  </p>
-                ) : null}
+                <p className="mt-1 text-sm text-muted">{tr("estimatedProfit")}</p>
+                <p className={`text-xl font-semibold tabular-nums ${BigInt(profit.readiness.estimatedProfitMinor) < 0n ? "text-danger" : ""}`} data-testid="money-profit-amount">
+                  {money(profit.readiness.estimatedProfitMinor, profit.currency)}
+                </p>
               </>
+            ) : profit?.readiness ? (
+              <div className="mt-2">
+                <ProfitReadiness
+                  readiness={profit.readiness}
+                  view="day"
+                  day={profit.to}
+                  hadExpenses={profit.expensesMinor !== "0"}
+                  onChanged={() => void reloadProfit()}
+                  compact
+                />
+              </div>
             ) : (
               <p className="mt-1 text-sm text-muted">{t("profitLead")}</p>
             )}

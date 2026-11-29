@@ -3,7 +3,7 @@
 import { Card, PageHeader } from "@bizora/ui";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Permission } from "@bizora/contracts";
 import { can, homeCards } from "../../lib/access";
 import { useAccess } from "../../lib/access-context";
@@ -12,7 +12,7 @@ import { ActionLink } from "../../components/action-link";
 import { useStockText } from "../../components/stock-quantity";
 import { formatCurrency, formatWhen } from "../../i18n/format";
 import type { Profit } from "../../lib/money-client";
-import { uncostedSalesNote } from "../../lib/profit-note";
+import { ProfitReadiness } from "../../components/profit-readiness";
 import type { SaleSummary } from "../../lib/sales-client";
 
 type Check = { id: string; done: boolean; href: string };
@@ -20,6 +20,7 @@ type Followup = { id: string; customerId: string; customerName: string; reason: 
 
 export default function AppHomePage() {
   const t = useTranslations("home");
+  const tr = useTranslations("readiness");
   const locale = useLocale();
   const access = useAccess();
   const shown = homeCards(access);
@@ -50,8 +51,15 @@ export default function AppHomePage() {
   const seesProfit = can(access, Permission.REPORTS_PROFIT_READ) && shown.includes("money");
   const approvesExpenses = can(access, Permission.EXPENSES_APPROVE);
   const [cash, setCash] = useState<{ currency: string; totalMinor: bigint; shops: number } | null>(null);
-  const [profit, setProfit] = useState<{ currency: string; profitMinor: string; active: boolean; costMissing: boolean } | null>(null);
+  const [profit, setProfit] = useState<{ currency: string; active: boolean; data: Profit } | null>(null);
   const [expensesToApprove, setExpensesToApprove] = useState(0);
+
+  const loadProfit = useCallback(async () => {
+    const response = await api("/api/v1/money/profit").catch(() => null);
+    if (!response?.ok) return;
+    const data = (await response.json()).data as Profit;
+    setProfit({ currency: data.currency, active: data.salesMinor !== "0" || data.expensesMinor !== "0", data });
+  }, []);
 
   useEffect(() => {
     if (seesCash) {
@@ -63,26 +71,13 @@ export default function AppHomePage() {
         })
         .catch(() => undefined);
     }
-    if (seesProfit) {
-      void api("/api/v1/money/profit")
-        .then(async (response) => {
-          if (!response.ok) return;
-          const data = (await response.json()).data as Pick<Profit, "currency" | "profitMinor" | "salesMinor" | "expensesMinor" | "uncostedSalesMinor" | "profitStatus">;
-          setProfit({
-            currency: data.currency,
-            profitMinor: data.profitMinor,
-            active: data.salesMinor !== "0" || data.expensesMinor !== "0",
-            costMissing: uncostedSalesNote(data.salesMinor, data.uncostedSalesMinor, data.profitStatus) !== null,
-          });
-        })
-        .catch(() => undefined);
-    }
+    if (seesProfit) void loadProfit();
     if (approvesExpenses) {
       void api("/api/v1/money/expenses/waiting")
         .then(async (response) => (response.ok ? setExpensesToApprove((await response.json()).data.count) : undefined))
         .catch(() => undefined);
     }
-  }, [seesCash, seesProfit, approvesExpenses]);
+  }, [seesCash, seesProfit, approvesExpenses, loadProfit]);
 
   useEffect(() => {
     if (!reconciles) return;
@@ -164,7 +159,7 @@ export default function AppHomePage() {
       ["toRelease", t("toRelease"), t("toReleaseEmpty")],
       ["sales", t("sales"), t("emptySales")],
       ["mySales", t("mySales"), t("emptySales")],
-      ["money", seesProfit ? t("profit") : t("bankTitle"), seesProfit ? t("emptyProfit") : t("emptyMoney")],
+      ["money", seesProfit ? (profit?.data.readiness?.ready ? tr("homeTitle") : t("profit")) : t("bankTitle"), seesProfit ? t("emptyProfit") : t("emptyMoney")],
       ["cash", t("cash"), t("emptyCash")],
       ["debtors", t("debtors"), t("emptyDebtors")],
       ["stock", t("stock"), t("emptyStock")],
@@ -314,18 +309,28 @@ export default function AppHomePage() {
                 <span className="block text-sm text-muted">{t("cashTotal", { count: cash.shops })}</span>
                 <span className="text-sm text-primary">{t("seeCash")}</span>
               </Link>
-            ) : id === "money" && profit && profit.active ? (
+            ) : id === "money" && profit && profit.active && profit.data.readiness?.ready && profit.data.readiness.estimatedProfitMinor ? (
+              // ADR-075: estimated profit, shown only once the day's figures are complete.
               <Link href="/app/money/profit" className="mt-1 block" data-testid="home-profit">
-                <span className={`block text-xl font-semibold tabular-nums ${BigInt(profit.profitMinor) < 0n ? "text-danger" : ""}`}>
-                  {formatCurrency(BigInt(profit.profitMinor), profit.currency, locale)}
+                <span className={`block text-xl font-semibold tabular-nums ${BigInt(profit.data.readiness.estimatedProfitMinor) < 0n ? "text-danger" : ""}`}>
+                  {formatCurrency(BigInt(profit.data.readiness.estimatedProfitMinor), profit.currency, locale)}
                 </span>
-                {profit.costMissing ? (
-                  <span className="block text-sm text-muted" data-testid="home-profit-cost-missing">
-                    {t("profitCostMissing")}
-                  </span>
-                ) : null}
                 <span className="text-sm text-primary">{t("seeProfit")}</span>
               </Link>
+            ) : id === "money" && profit && profit.active && profit.data.readiness ? (
+              <div className="mt-2 space-y-1" data-testid="home-profit-not-ready">
+                <ProfitReadiness
+                  readiness={profit.data.readiness}
+                  view="day"
+                  day={profit.data.to}
+                  hadExpenses={profit.data.expensesMinor !== "0"}
+                  onChanged={() => void loadProfit()}
+                  compact
+                />
+                <Link href="/app/money/profit" className="inline-flex min-h-11 items-center text-sm text-primary">
+                  {tr("homeSee")}
+                </Link>
+              </div>
             ) : (
               <p className="mt-2 text-sm">{empty}</p>
             )}

@@ -1567,6 +1567,26 @@ export const businessLifecycleEvents = pgTable("business_lifecycle_events", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** A shop's expenses for a day or a month, confirmed complete (ADR-075). Undone, never deleted, when an expense is added later. */
+export const expenseConfirmations = pgTable(
+  "expense_confirmations",
+  {
+    id: uuid("id").primaryKey(),
+    tenantId: uuid("tenant_id").notNull(),
+    businessId: uuid("business_id").notNull(),
+    branchId: uuid("branch_id").notNull(),
+    period: varchar("period", { length: 5 }).$type<"day" | "month">().notNull(),
+    periodStart: date("period_start", { mode: "string" }).notNull(),
+    periodEnd: date("period_end", { mode: "string" }).notNull(),
+    hadExpenses: boolean("had_expenses").notNull(),
+    confirmedBy: uuid("confirmed_by").notNull(),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }).notNull().defaultNow(),
+    undoneAt: timestamp("undone_at", { withTimezone: true }),
+    undoneByExpenseId: uuid("undone_by_expense_id"),
+  },
+  (table) => [index("expense_confirmations_lookup_idx").on(table.tenantId, table.businessId, table.periodStart, table.periodEnd)],
+);
+
 export const schema = {
   addresses,
   organizations,
@@ -1622,6 +1642,7 @@ export const schema = {
   statementLines,
   organizationLogos,
   businessLifecycleEvents,
+  expenseConfirmations,
 };
 
 export type DatabaseSchema = typeof schema;

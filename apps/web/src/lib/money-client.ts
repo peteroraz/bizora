@@ -79,6 +79,18 @@ export type ProfitFigures = {
   collectedMinor: string;
 };
 
+/** What stands between the period's figures and estimated profit (ADR-075). */
+export type ProfitReadiness = {
+  ready: boolean;
+  missingCostItems: number;
+  expensesNotConfirmed: { branchId: string; name: string; days: string[] }[];
+  expensesWaiting: number;
+  offlineProblems: number;
+  canConfirm: boolean;
+  /** Set only when ready: the books' profit, with any cost estimates. */
+  estimatedProfitMinor: string | null;
+};
+
 export type Profit = ProfitFigures & {
   currency: string;
   today: string;
@@ -86,7 +98,9 @@ export type Profit = ProfitFigures & {
   to: string;
   expenses: { name: string; amountMinor: string }[];
   expensesAwaitingApproval: number;
-  days: (ProfitFigures & { date: string })[] | null;
+  days: (ProfitFigures & { date: string; ready?: boolean; estimatedProfitMinor?: string | null })[] | null;
+  /** ADR-075: whether the figures are complete enough to show estimated profit, and what is missing. */
+  readiness?: ProfitReadiness;
   /** known when every goods line has a cost, partial when some do, unknown when none do. The figure is always profitMinor (ADR-051). */
   profitStatus?: "known" | "partial" | "unknown";
   uncostedSalesMinor?: string;

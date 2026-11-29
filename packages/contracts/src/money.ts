@@ -110,3 +110,14 @@ export const CASH_FLOW_KINDS = [
   "other",
 ] as const;
 export type CashFlowKind = (typeof CASH_FLOW_KINDS)[number];
+
+/**
+ * A shop's expenses for a day or a month are complete, including "none" (ADR-075). Without a shop, every shop the
+ * person can see is confirmed. A month confirmed before it ends covers it up to today.
+ */
+export const expenseConfirmSchema = z.object({
+  period: z.enum(["day", "month"]),
+  date: day,
+  branchId: z.string().uuid().optional(),
+});
+export type ExpenseConfirmInput = z.infer<typeof expenseConfirmSchema>;
