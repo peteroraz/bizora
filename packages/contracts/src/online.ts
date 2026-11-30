@@ -1,0 +1,112 @@
+import { z } from "zod";
+import { optionalPhoneSchema } from "./address.js";
+
+/**
+ * Bizora Online (ADR-078): a business's public storefront at its link name, built from chosen products, services and
+ * remembered typed items. Nothing here ever carries a cost, a stock count, a supplier or a customer.
+ */
+
+/** How a listed item's price shows: the selling price, "Request price", or no price line. */
+export const ONLINE_PRICE_MODES = ["price", "request", "hidden"] as const;
+export type OnlinePriceMode = (typeof ONLINE_PRICE_MODES)[number];
+
+/** How availability shows: worked out from stock as words, or always "Contact seller". */
+export const ONLINE_AVAILABILITY_MODES = ["stock", "contact"] as const;
+export type OnlineAvailabilityMode = (typeof ONLINE_AVAILABILITY_MODES)[number];
+
+/** What a customer sees about availability. Never a number. */
+export type OnlineAvailability = "in_stock" | "low" | "out" | "contact";
+
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2026-12-24.");
+const shortText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .transform((value) => (value === "" ? null : value))
+    .nullable();
+
+export const onlineSettingsSchema = z.object({
+  published: z.boolean().optional(),
+  headline: shortText(160).optional(),
+  whatsappE164: optionalPhoneSchema,
+  hoursText: shortText(280).optional(),
+  showPhone: z.boolean().optional(),
+  /** ADR-078: search engines may list the storefront only when the owner turns this on. */
+  showOnGoogle: z.boolean().optional(),
+});
+export type OnlineSettingsInput = z.infer<typeof onlineSettingsSchema>;
+
+const listingFields = {
+  category: shortText(60).optional(),
+  description: shortText(1000).optional(),
+  priceMode: z.enum(ONLINE_PRICE_MODES).optional(),
+  availabilityMode: z.enum(ONLINE_AVAILABILITY_MODES).optional(),
+  featured: z.boolean().optional(),
+  newUntil: day.nullable().optional(),
+  promoText: shortText(80).optional(),
+  promoFrom: day.nullable().optional(),
+  promoTo: day.nullable().optional(),
+  position: z.number().int().min(0).max(100000).optional(),
+};
+
+/** List one item: a product or service, or a remembered typed item. */
+export const onlineListingCreateSchema = z
+  .object({ productId: z.string().uuid().optional(), savedItemId: z.string().uuid().optional(), ...listingFields })
+  .refine((value) => Boolean(value.productId) !== Boolean(value.savedItemId), { message: "Choose one item.", path: ["productId"] })
+  .refine((value) => !value.promoFrom || !value.promoTo || value.promoFrom <= value.promoTo, { message: "The promotion ends before it starts.", path: ["promoTo"] });
+
+export const onlineListingUpdateSchema = z
+  .object(listingFields)
+  .refine((value) => !value.promoFrom || !value.promoTo || value.promoFrom <= value.promoTo, { message: "The promotion ends before it starts.", path: ["promoTo"] });
+
+/** One item as the public sees it. */
+export type PublicOnlineItem = {
+  slug: string;
+  name: string;
+  kind: "product" | "service" | "item";
+  description: string | null;
+  category: string | null;
+  priceMinor: string | null;
+  priceMode: OnlinePriceMode;
+  unit: string | null;
+  availability: OnlineAvailability | null;
+  /** Photo ids with a short version, so their addresses change when a photo changes. */
+  photos: { id: string; v: string }[];
+  featured: boolean;
+  isNew: boolean;
+  promo: string | null;
+};
+
+export type PublicStorefront = {
+  handle: string;
+  name: string;
+  about: string | null;
+  headline: string | null;
+  phone: string | null;
+  whatsapp: string | null;
+  address: string | null;
+  hours: string | null;
+  color: string | null;
+  hasLogo: boolean;
+  currency: string;
+  showOnGoogle: boolean;
+  items: PublicOnlineItem[];
+};
+
+/** Lowercase letters, numbers and single dashes, from an item's name: "Samsung 55\" Smart TV" → "samsung-55-smart-tv". */
+export function onlineSlug(name: string) {
+  const slug = name
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60)
+    .replace(/-+$/g, "");
+  return slug || "item";
+}
+
+/** Where a shared link came from, kept on the link as ?via= for counting later. No cookies. */
+export const SHARE_NETWORKS = ["whatsapp", "facebook", "instagram", "tiktok", "linkedin", "copy", "more"] as const;
+export type ShareNetwork = (typeof SHARE_NETWORKS)[number];

@@ -49,6 +49,7 @@ const moduleRules: Record<string, readonly string[] | null> = {
   suppliers: [Permission.PURCHASES_MANAGE, Permission.MONEY_READ],
   money: [Permission.MONEY_READ, Permission.BANK_RECONCILE, Permission.CASH_CLOSE, Permission.EXPENSES_RECORD],
   staff: [Permission.STAFF_MANAGE, Permission.DEVICES_MANAGE, Permission.USERS_READ, Permission.USERS_INVITE],
+  online: [Permission.ONLINE_MANAGE],
   reports: [Permission.REPORTS_SALES_READ, Permission.REPORTS_STOCK_READ, Permission.REPORTS_PROFIT_READ],
 };
 

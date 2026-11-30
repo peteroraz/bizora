@@ -5,6 +5,7 @@ import type { SupportActor } from "../../common/support-actor.js";
 import { FeatureService } from "../entitlements/feature.service.js";
 import { AdminAuditService } from "./admin-audit.service.js";
 import { AdminLifecycleService } from "./admin-lifecycle.service.js";
+import { AdminStorefrontService } from "./admin-storefront.service.js";
 import { AdminMeasuresService } from "./admin-measures.service.js";
 import { AdminLimitsService } from "./admin-limits.service.js";
 import { AdminRecordsService, SUPPORT_PAGES, type SupportPage } from "./admin-records.service.js";
@@ -38,6 +39,7 @@ export class AdminBusinessController {
     @Inject(AdminAuditService) private readonly adminAudit: AdminAuditService,
     @Inject(AdminMeasuresService) private readonly measures: AdminMeasuresService,
     @Inject(AdminLifecycleService) private readonly lifecycle: AdminLifecycleService,
+    @Inject(AdminStorefrontService) private readonly storefront: AdminStorefrontService,
   ) {}
 
   /** Whether Bizora has suspended this business, and every change with who, why and when (ADR-071). */
@@ -59,6 +61,27 @@ export class AdminBusinessController {
   @AdminCan("business.reinstate")
   async reinstate(@Param("id", ParseUUIDPipe) id: string, @Body() body: unknown, @CurrentAdmin() admin: AdminStaffMember, @Req() req: AdminRequest) {
     return success({ lifecycle: await this.lifecycle.reinstate(id, body, admin, actorMeta(admin, req)) }, req.correlationId ?? "admin");
+  }
+
+  /** The business's Bizora Online storefront, and whether support has taken it down (ADR-078). */
+  @Get("storefront")
+  @AdminCan("businesses.read")
+  async storefrontState(@Param("id", ParseUUIDPipe) id: string, @Req() req: AdminRequest) {
+    return success({ storefront: await this.storefront.state(id) }, req.correlationId ?? "admin");
+  }
+
+  @Post("storefront/take-down")
+  @HttpCode(200)
+  @AdminCan("storefront.take_down")
+  async takeDownStorefront(@Param("id", ParseUUIDPipe) id: string, @Body() body: unknown, @CurrentAdmin() admin: AdminStaffMember, @Req() req: AdminRequest) {
+    return success({ storefront: await this.storefront.takeDown(id, body, admin, actorMeta(admin, req)) }, req.correlationId ?? "admin");
+  }
+
+  @Post("storefront/restore")
+  @HttpCode(200)
+  @AdminCan("storefront.take_down")
+  async restoreStorefront(@Param("id", ParseUUIDPipe) id: string, @Body() body: unknown, @CurrentAdmin() admin: AdminStaffMember, @Req() req: AdminRequest) {
+    return success({ storefront: await this.storefront.restore(id, body, admin, actorMeta(admin, req)) }, req.correlationId ?? "admin");
   }
 
   /** For support (ADR-045): sync refusals, voice problems and sign-ins of the last 7 days. Codes and counts only. */

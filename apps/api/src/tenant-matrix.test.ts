@@ -49,6 +49,7 @@ function idFor(path: string, param: string): string {
     ["memberships", ids.membership!],
     ["money/expenses", ids.expense!],
     ["money/movements", ids.movement!],
+    ["online/listings", ids.listing!],
     ["payments", ids.payment!],
     ["products", ids.product!],
     ["reconciliation", randomUUID()],
@@ -211,6 +212,8 @@ describe("tenant isolation matrix (ADR-043)", () => {
       .expect(200);
     if (missed.body.data.results[0].status !== "rejected" || missed.body.data.results[0].stored !== true) throw new Error(JSON.stringify(missed.body));
     ids.problem = (await h.client.query<{ id: string }>("SELECT id FROM sync_problems WHERE tenant_id = $1 ORDER BY created_at DESC LIMIT 1", [b.tenantId])).rows[0]!.id;
+    // ADR-078: B's storefront listing.
+    ids.listing = (await request(h.http).post("/api/v1/online/listings").set(auth(bt)).send({ productId: ids.product, description: "Bravotenant listing" }).expect(201)).body.data.listing.id;
     // A has its own records too, so lists are not empty for the wrong reason.
     await product(h.http, a.token, "Alpha beans", "4000000");
     before = await fingerprint(b.tenantId);
@@ -270,6 +273,9 @@ describe("tenant isolation matrix (ADR-043)", () => {
       ["post", "/api/v1/pricing/lists", { name: "Probe prices" }],
       ["put", "/api/v1/customers/" + ids.customer + "/price-list", { priceListId: ids.priceList }],
       ["put", "/api/v1/suppliers/" + ids.supplier + "/products", { productId: ids.product, supplierSku: "PROBE" }],
+      // A storefront listing of B's product or remembered item (ADR-078).
+      ["post", "/api/v1/online/listings", { productId: ids.product }],
+      ["post", "/api/v1/online/listings", { savedItemId: ids.savedItem }],
       // A report for B's shop (ADR-058).
       ["get", `/api/v1/sales/report?branchId=${b.branchId}`, {}],
       ["get", `/api/v1/sales/report.csv?branchId=${b.branchId}`, {}],

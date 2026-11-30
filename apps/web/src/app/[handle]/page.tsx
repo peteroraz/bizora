@@ -1,13 +1,27 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { StorefrontView } from "../../components/online/storefront-view";
 import { ShopHeading } from "../../components/shop-heading";
 import { loadProfile } from "../../lib/public-profile";
+import { loadStorefront, siteOrigin } from "../../lib/storefront";
 
 type Params = { params: Promise<{ handle: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { handle } = await params;
+  const storefront = await loadStorefront(handle);
+  if (storefront) {
+    const description = storefront.headline ?? storefront.about ?? (await getTranslations("profile"))("defaultAbout", { business: storefront.name });
+    return {
+      title: storefront.name,
+      description,
+      // Listed by search engines only when the owner turned on "Show my storefront on Google" (ADR-078).
+      robots: storefront.showOnGoogle ? { index: true, follow: true } : { index: false, follow: false },
+      alternates: { canonical: `/${storefront.handle}` },
+      openGraph: { title: storefront.name, description, siteName: storefront.name, type: "website", url: `/${storefront.handle}` },
+    };
+  }
   const profile = await loadProfile(handle);
   if (!profile) return { robots: { index: false, follow: false } };
   const description = profile.about ?? (await getTranslations("profile"))("defaultAbout", { business: profile.name });
@@ -20,9 +34,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-/** A business's own page (ADR-024): who they are and how to reach them. Every receipt and statement links here. */
+/**
+ * A business's own page (ADR-024): who they are and how to reach them. Every receipt and statement links here.
+ * When the business is on Bizora Online, the same address shows its storefront instead (ADR-078).
+ */
 export default async function BusinessProfilePage({ params }: Params) {
   const { handle } = await params;
+  const storefront = await loadStorefront(handle);
+  if (storefront) return <StorefrontView storefront={storefront} url={`${await siteOrigin()}/${storefront.handle}`} />;
   const profile = await loadProfile(handle);
   if (!profile) notFound();
   const t = await getTranslations("profile");

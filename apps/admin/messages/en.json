@@ -473,5 +473,23 @@
       "payment_dispute": "Payment dispute",
       "other": "Other"
     }
+  },
+  "storefront": {
+    "title": "Bizora Online",
+    "live": "Online",
+    "offline": "Offline",
+    "none": "Not set up",
+    "takenDown": "Taken down",
+    "line": "{business} · {items, plural, one {# item} other {# items}} · {link}",
+    "noLink": "no link name yet",
+    "takenDownLine": "Taken down {since}: {reason}",
+    "takeDown": "Take storefront down",
+    "takeDownTitle": "Take this storefront down?",
+    "takeDownDescription": "Customers will no longer see it. The business keeps selling. The owner sees your reason, so write what they need to fix.",
+    "takeDownDone": "Storefront taken down.",
+    "restore": "Put storefront back",
+    "restoreTitle": "Put this storefront back?",
+    "restoreDescription": "The owner can go online again. Say what changed.",
+    "restoreDone": "Storefront can go online again."
   }
 }

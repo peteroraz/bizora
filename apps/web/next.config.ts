@@ -9,6 +9,17 @@ const nextConfig: NextConfig = {
   // Linux CI and Cloud Run images still emit the standalone output.
   output: process.platform === "win32" ? undefined : "standalone",
   transpilePackages: ["@bizora/ui", "@bizora/contracts"],
+  // Storefront photos (ADR-078) stay in the database; the image optimiser makes the smaller copies phones need and
+  // keeps them, since each photo's address carries its version. Only storefront photos may be resized here.
+  images: {
+    localPatterns: [{ pathname: "/api/v1/public/storefronts/**" }],
+    deviceSizes: [640, 828, 1080],
+    imageSizes: [256, 384],
+    formats: ["image/webp"],
+    minimumCacheTTL: 86_400,
+  },
+  // The fonts share pictures are drawn with (ADR-078), so the standalone server has them.
+  outputFileTracingIncludes: { "/**": ["./assets/fonts/*.woff"] },
   experimental: {
     // Import only the components and contracts a page uses, not whole packages (Spec §8 JavaScript budget).
     optimizePackageImports: ["@bizora/ui", "@bizora/contracts", "@bizora/money"],
