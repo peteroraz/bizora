@@ -172,4 +172,20 @@ describe("ADR-071: Bizora suspends and reinstates a business", () => {
     const viewer = await request(http).get(`${lifecycleUrl(other.tenantId)}/lifecycle`).set("cookie", helper).expect(200);
     expect(viewer.body.data.lifecycle.events).toHaveLength(2);
   });
+  it("hides the business page while suspended, but customers' receipts still open", async () => {
+    const handle = (await request(http).get("/api/v1/organizations/current").set(auth(other.token)).expect(200)).body.data.organization.handle as string;
+    const beans = await product(http, other.token, "Beans 1kg", "200000", "10", "bag");
+    const sold = await request(http).post("/api/v1/sales").set(auth(other.token)).send({ lines: [{ productId: beans, quantity: "1", unit: "bag" }], payments: [{ method: "cash", amountMinor: "200000" }] }).expect(201);
+    const token = (sold.body.data.sale.receiptPath as string).split("/").pop() ?? "";
+    await request(http).get(`/api/v1/public/profiles/${handle}`).expect(200);
+
+    await request(http).post(`${lifecycleUrl(other.tenantId)}/suspend`).set(as(ops)).send({ reasonCode: "payment_dispute", reason: "Bank asked us to pause while they check" }).expect(200);
+    const hidden = await request(http).get(`/api/v1/public/profiles/${handle}`).expect(404);
+    expect(hidden.body.error.message).toBe("Business not found.");
+    await request(http).get(`/api/v1/public/profiles/${handle}/logo`).expect(404);
+    await request(http).get(`/api/v1/public/receipts/${token}`).expect(200);
+
+    await request(http).post(`${lifecycleUrl(other.tenantId)}/reinstate`).set(as(ops)).send({ reason: "Bank finished checking" }).expect(200);
+    await request(http).get(`/api/v1/public/profiles/${handle}`).expect(200);
+  });
 });

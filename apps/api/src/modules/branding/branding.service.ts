@@ -204,7 +204,9 @@ export class BrandingService {
       .select({ id: organizations.id, name: organizations.name, handle: organizations.handle, about: organizations.about, phone: organizations.phoneE164, color: organizations.primaryColor, addressId: organizations.addressId, logo: organizationLogos.tenantId })
       .from(organizations)
       .leftJoin(organizationLogos, eq(organizationLogos.tenantId, organizations.id))
-      .where(eq(organizations.handle, parsed.data))
+      // A business Bizora has suspended has no public page while suspended (ADR-071 addendum). Its customers'
+      // receipts and statements still open: they are the customer's records.
+      .where(and(eq(organizations.handle, parsed.data), eq(organizations.bizoraHold, "none")))
       .limit(1);
     if (!org) throw new ApiError("NOT_FOUND", "Business not found.", 404);
     // The company's own phone and address, or else its first shop's.
@@ -232,7 +234,11 @@ export class BrandingService {
   async publicLogo(handle: string) {
     const parsed = handleSchema.safeParse(handle);
     if (!parsed.success) throw new ApiError("NOT_FOUND", "Business not found.", 404);
-    const [org] = await this.db.select({ id: organizations.id }).from(organizations).where(eq(organizations.handle, parsed.data)).limit(1);
+    const [org] = await this.db
+      .select({ id: organizations.id })
+      .from(organizations)
+      .where(and(eq(organizations.handle, parsed.data), eq(organizations.bizoraHold, "none")))
+      .limit(1);
     if (!org) throw new ApiError("NOT_FOUND", "Business not found.", 404);
     return this.logoForTenant(org.id);
   }
