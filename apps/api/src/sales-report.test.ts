@@ -65,6 +65,9 @@ describe("ADR-058: sales by week, month and year", () => {
   const auth = (token: string) => ({ authorization: `Bearer ${token}` });
   const today = lagosDay(new Date());
   const yesterday = addDays(today, -1);
+  // On the first day of a month (or year), yesterday's offline sale belongs to the month before: the month then has
+  // 3 sales, not 4. Every month figure below is checked either way, so the test passes on any day.
+  const sameMonth = yesterday.slice(0, 7) === today.slice(0, 7);
   const report = async (token: string, query: Record<string, string>) => (await request(http).get("/api/v1/sales/report").query(query).set(auth(token)).expect(200)).body.data;
 
   beforeAll(async () => {
@@ -128,20 +131,20 @@ describe("ADR-058: sales by week, month and year", () => {
     const profit = (await request(http).get("/api/v1/money/profit").query({ from: range.from, to: range.to }).set(auth(owner)).expect(200)).body.data;
     expect(month).toMatchObject({ salesMinor: profit.salesMinor, discountsMinor: profit.discountsMinor, returnsMinor: profit.returnsMinor, netSalesMinor: profit.netSalesMinor });
     // 5 bags at ₦80,000, less ₦5,000 off.
-    if (yesterday.slice(0, 7) === today.slice(0, 7)) {
+    if (sameMonth) {
       expect(month).toMatchObject({ salesMinor: "40000000", discountsMinor: "500000", netSalesMinor: "39500000", salesCount: 4, averageSaleMinor: "9875000" });
     }
     const byDay = new Map((month.series as { label: string; netSalesMinor: string }[]).map((point) => [point.label, point.netSalesMinor]));
     expect(byDay.get(today)).toBe("31500000");
-    if (yesterday.slice(0, 7) === today.slice(0, 7)) expect(byDay.get(yesterday)).toBe("8000000");
+    if (sameMonth) expect(byDay.get(yesterday)).toBe("8000000");
     expect(month.series).toHaveLength(Number(range.to.slice(8, 10)));
-    expect(month.payments).toEqual(expect.arrayContaining([{ method: "cash", amountMinor: "32000000" }, { method: "transfer", amountMinor: "7500000" }]));
+    expect(month.payments).toEqual(expect.arrayContaining([{ method: "cash", amountMinor: sameMonth ? "32000000" : "24000000" }, { method: "transfer", amountMinor: "7500000" }]));
     expect(month.stillOwedMinor).toBe("0");
-    expect(month.topItems[0]).toMatchObject({ name: "Rice 50kg", unit: "bag", quantity: "5000", costKnown: true });
-    expect(month.byShop).toEqual([expect.objectContaining({ name: "Main", netSalesMinor: "39500000" })]);
+    expect(month.topItems[0]).toMatchObject({ name: "Rice 50kg", unit: "bag", quantity: sameMonth ? "5000" : "4000", costKnown: true });
+    expect(month.byShop).toEqual([expect.objectContaining({ name: "Main", netSalesMinor: sameMonth ? "39500000" : "31500000" })]);
     expect(month.byStaff.map((row: { name: string; salesCount: number }) => [row.name, row.salesCount])).toEqual(
       expect.arrayContaining([
-        ["cashier@report.test", 3],
+        ["cashier@report.test", sameMonth ? 3 : 2],
         ["Bisi Owner", 1],
       ]),
     );
@@ -178,7 +181,7 @@ describe("ADR-058: sales by week, month and year", () => {
     const file = await request(http).get("/api/v1/sales/report.csv").query({ period: "month", date: today }).set(auth(owner)).expect(200);
     expect(file.headers["content-type"]).toContain("text/csv");
     expect(file.headers["content-disposition"]).toContain(`bizora-sales-month-${today.slice(0, 7)}-01.csv`);
-    expect(file.text).toContain("Number of sales,4");
+    expect(file.text).toContain(`Number of sales,${sameMonth ? 4 : 3}`);
     expect(file.text).toContain("Rice 50kg,bag");
   });
 });
