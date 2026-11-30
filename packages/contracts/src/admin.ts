@@ -28,6 +28,8 @@ export const ADMIN_ABILITIES = {
   "business.suspend": ["super_admin", "operations"],
   /** Lift a suspension. For fraud or security, a different person from the one who suspended (ADR-071). */
   "business.reinstate": ["super_admin", "operations"],
+  /** Take a Bizora Online storefront offline when it breaks the rules, or put it back. The business keeps selling (ADR-078). */
+  "storefront.take_down": ["super_admin", "support", "operations"],
 } as const satisfies Record<string, readonly AdminRole[]>;
 export type AdminAbility = keyof typeof ADMIN_ABILITIES;
 

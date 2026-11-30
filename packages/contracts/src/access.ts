@@ -100,8 +100,8 @@ const runTheShop: PermissionCode[] = [
  * - Checking the books (ACCOUNTANT, AUDITOR) comes without taking sales or payments.
  */
 export const ROLE_PERMISSIONS: Record<RoleName, readonly PermissionCode[]> = {
-  OWNER: [...base, ...settingsAll, ...runTheShop, P.EXPENSES_APPROVE, P.CUSTOMERS_EXPORT, P.AUDIT_READ, P.BANK_RECONCILE, P.CATALOG_MERGE],
-  ADMINISTRATOR: [...base, ...settingsAll, ...runTheShop, P.EXPENSES_APPROVE, P.CUSTOMERS_EXPORT, P.AUDIT_READ, P.BANK_RECONCILE, P.CATALOG_MERGE],
+  OWNER: [...base, ...settingsAll, ...runTheShop, P.EXPENSES_APPROVE, P.CUSTOMERS_EXPORT, P.AUDIT_READ, P.BANK_RECONCILE, P.CATALOG_MERGE, P.ONLINE_MANAGE],
+  ADMINISTRATOR: [...base, ...settingsAll, ...runTheShop, P.EXPENSES_APPROVE, P.CUSTOMERS_EXPORT, P.AUDIT_READ, P.BANK_RECONCILE, P.CATALOG_MERGE, P.ONLINE_MANAGE],
   MANAGER: [
     ...base,
     P.USERS_READ,

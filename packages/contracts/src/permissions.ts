@@ -77,6 +77,8 @@ export const Permission = {
   REPORTS_STOCK_READ: "reports.stock.read",
   REPORTS_PROFIT_READ: "reports.profit.read",
   AUDIT_READ: "audit.read",
+  /** Bizora Online (ADR-078): turn the storefront on, choose what shows and how. */
+  ONLINE_MANAGE: "online.manage",
 } as const;
 
 export type PermissionCode = (typeof Permission)[keyof typeof Permission];

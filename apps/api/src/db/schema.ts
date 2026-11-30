@@ -1589,6 +1589,57 @@ export const expenseConfirmations = pgTable(
   (table) => [index("expense_confirmations_lookup_idx").on(table.tenantId, table.businessId, table.periodStart, table.periodEnd)],
 );
 
+/** Bizora Online storefront settings, one row per business (migration 0057, ADR-078). */
+export const onlineSettings = pgTable(
+  "online_settings",
+  {
+    tenantId: uuid("tenant_id").notNull(),
+    businessId: uuid("business_id").notNull(),
+    published: boolean("published").notNull().default(false),
+    headline: varchar("headline", { length: 160 }),
+    whatsappE164: varchar("whatsapp_e164", { length: 20 }),
+    hoursText: varchar("hours_text", { length: 280 }),
+    showPhone: boolean("show_phone").notNull().default(true),
+    showOnGoogle: boolean("show_on_google").notNull().default(false),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    takenDownAt: timestamp("taken_down_at", { withTimezone: true }),
+    takenDownReason: varchar("taken_down_reason", { length: 500 }),
+    takenDownBy: uuid("taken_down_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedBy: uuid("updated_by"),
+  },
+  (table) => [primaryKey({ columns: [table.tenantId, table.businessId] })],
+);
+
+/** One item shown on a Bizora Online storefront: a product or service, or a remembered typed item (ADR-078). */
+export const onlineListings = pgTable(
+  "online_listings",
+  {
+    id: uuid("id").primaryKey(),
+    tenantId: uuid("tenant_id").notNull(),
+    businessId: uuid("business_id").notNull(),
+    productId: uuid("product_id"),
+    savedItemId: uuid("saved_item_id"),
+    slug: varchar("slug", { length: 80 }).notNull(),
+    category: varchar("category", { length: 60 }),
+    description: varchar("description", { length: 1000 }),
+    priceMode: varchar("price_mode", { length: 8 }).$type<"price" | "request" | "hidden">().notNull().default("price"),
+    availabilityMode: varchar("availability_mode", { length: 8 }).$type<"stock" | "contact">().notNull().default("stock"),
+    featured: boolean("featured").notNull().default(false),
+    newUntil: date("new_until", { mode: "string" }),
+    promoText: varchar("promo_text", { length: 80 }),
+    promoFrom: date("promo_from", { mode: "string" }),
+    promoTo: date("promo_to", { mode: "string" }),
+    position: integer("position").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    createdBy: uuid("created_by"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedBy: uuid("updated_by"),
+  },
+  (table) => [index("online_listings_business_idx").on(table.tenantId, table.businessId, table.position)],
+);
+
 export const schema = {
   addresses,
   organizations,
@@ -1645,6 +1696,8 @@ export const schema = {
   organizationLogos,
   businessLifecycleEvents,
   expenseConfirmations,
+  onlineSettings,
+  onlineListings,
 };
 
 export type DatabaseSchema = typeof schema;

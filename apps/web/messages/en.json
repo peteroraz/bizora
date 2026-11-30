@@ -508,7 +508,8 @@
     "money": "Money",
     "staff": "Staff",
     "reports": "Reports",
-    "settings": "Settings"
+    "settings": "Settings",
+    "online": "Bizora Online"
   },
   "comingSoon": {
     "badge": "Soon",
@@ -2044,7 +2045,9 @@
       "work_after_hours_offline": "{name} recorded work offline outside opening hours. It was kept; check it in the activity log.",
       "serial_conflict": "A sale made offline used a serial number already sold: {summary} The sale was kept without it.",
       "business_suspended": "Bizora has suspended this business. You can still see and download its records. Contact Bizora support.",
-      "business_reinstated": "Bizora has lifted the suspension. The business can record sales again."
+      "business_reinstated": "Bizora has lifted the suspension. The business can record sales again.",
+      "online_taken_down": "Bizora support took your storefront offline: {summary} Fix this, then contact Bizora support.",
+      "online_restored": "Bizora support put your storefront back. You can go online again."
     }
   },
   "suspended": {
@@ -3378,5 +3381,162 @@
     "countAsk": "Did this shop spend money on anything else today? Record it, or confirm the day's expenses are complete.",
     "countDone": "Today's expenses are confirmed.",
     "recordExpense": "Record an expense"
+  },
+  "online": {
+    "title": "Bizora Online",
+    "lead": "Show your items on your own page. Customers see prices and what is in stock, then message you on WhatsApp.",
+    "status": {
+      "live": "Online",
+      "offline": "Offline",
+      "takenDown": "Taken down",
+      "liveLine": "Customers can see your storefront at {link}.",
+      "offlineLine": "Customers cannot see your storefront. Your link shows only your business details.",
+      "switch": "Show my storefront online",
+      "google": "Show my storefront on Google",
+      "googleHint": "Off: only people with your link find it. On: Google can list it, usually within a few days.",
+      "open": "Open my storefront",
+      "noHandle": "Choose your link name first, in Settings, under Your brand.",
+      "noHandleAction": "Go to Settings",
+      "takenDownLine": "Bizora support took your storefront offline: {reason}",
+      "takenDownHelp": "Fix this, then contact Bizora support to put it back.",
+      "otherBusiness": "Another business of your company is online at this link. Only one can be online at a time.",
+      "suspended": "Bizora has suspended this business, so the storefront is hidden.",
+      "published": "Your storefront is online.",
+      "unpublished": "Your storefront is offline.",
+      "googleOn": "Google can now list your storefront.",
+      "googleOff": "Your storefront is no longer offered to Google."
+    },
+    "details": {
+      "title": "Storefront details",
+      "headline": "One line for customers",
+      "headlineHint": "For example: Fresh food stuff at fair prices, delivered in Ikeja.",
+      "whatsapp": "WhatsApp number for orders",
+      "whatsappHint": "Leave empty to use your business phone.",
+      "hours": "Opening hours",
+      "hoursHint": "For example: Mon to Sat, 8am to 7pm.",
+      "showPhone": "Show my phone number",
+      "save": "Save details",
+      "saving": "Saving…",
+      "saved": "Details saved.",
+      "phoneCheck": "Check this number. Use the number customers send WhatsApp messages to."
+    },
+    "items": {
+      "title": "Items on your storefront",
+      "count": "{count, plural, =0 {No items yet} one {# item} other {# items}}",
+      "add": "Add items",
+      "emptyTitle": "Nothing on your storefront yet",
+      "emptyBody": "Add the products and services you want customers to see. Costs and stock counts are never shown.",
+      "edit": "Change {name}",
+      "featured": "Featured",
+      "new": "New",
+      "promo": "Promotion",
+      "archived": "No longer sold",
+      "noPrice": "No price yet: shows as Ask for price",
+      "noPhoto": "No photo",
+      "hiddenPrice": "Price hidden",
+      "requestPrice": "Ask for price"
+    },
+    "picker": {
+      "title": "Add items",
+      "search": "Search your products and services",
+      "searching": "Looking…",
+      "none": "Nothing found that is not already on your storefront.",
+      "product": "Product",
+      "service": "Service",
+      "item": "Typed item",
+      "noPrice": "No price",
+      "added": "{name} added to your storefront.",
+      "addOne": "Add {name}",
+      "done": "Done",
+      "add": "Add"
+    },
+    "editor": {
+      "description": "What customers should know",
+      "descriptionHint": "Size, colour, condition, what is included.",
+      "category": "Group",
+      "categoryHint": "Items with the same group show together, for example Rice or Phones.",
+      "price": "Price",
+      "priceModes": {
+        "price": "Show my price",
+        "request": "Ask for price",
+        "hidden": "Do not show a price"
+      },
+      "availability": "Stock",
+      "availabilityModes": {
+        "stock": "Show In stock, Few left or Out of stock",
+        "contact": "Ask customers to check with me"
+      },
+      "availabilityHint": "The number in stock is never shown.",
+      "featured": "Feature this item at the top",
+      "newUntil": "Show New until",
+      "promoText": "Promotion",
+      "promoTextHint": "For example: 10% off this week.",
+      "promoFrom": "Promotion starts",
+      "promoTo": "Promotion ends",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "remove": "Remove from storefront",
+      "removed": "{name} removed from your storefront.",
+      "open": "See it as customers do"
+    },
+    "errors": {
+      "generic": "That did not work. Check your connection and try again."
+    }
+  },
+  "storefront": {
+    "whatsapp": "Order on WhatsApp",
+    "call": "Call",
+    "callNumber": "Call {phone}",
+    "hours": "Open {hours}",
+    "all": "All",
+    "other": "Other items",
+    "featured": "Featured",
+    "new": "New",
+    "askPrice": "Ask for price",
+    "perUnit": "per {unit}",
+    "availability": {
+      "in_stock": "In stock",
+      "low": "Few left",
+      "out": "Out of stock",
+      "contact": "Ask if available"
+    },
+    "service": "Service",
+    "empty": "Nothing to show yet. Message us to ask what is available.",
+    "back": "All items from {business}",
+    "ask": "Ask about this on WhatsApp",
+    "askText": "Hello {business}, I saw {item} on your Bizora page. Is it available? {link}",
+    "orderText": "Hello {business}, I saw your Bizora page. {link}",
+    "photo": "Photo {n} of {total} of {item}",
+    "photos": "Photos of {item}",
+    "share": "Share",
+    "footer": "Shop page made with Bizora.",
+    "footerLink": "Get yours"
+  },
+  "share": {
+    "title": "Share",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "tiktok": "TikTok",
+    "linkedin": "LinkedIn",
+    "copy": "Copy link",
+    "copied": "Link copied.",
+    "copyFailed": "Could not copy. Press and hold the link to copy it.",
+    "more": "More",
+    "message": "{name}: {link}",
+    "pictureTitle": "Share on {network}",
+    "pictureLead": "{network} does not let websites post for you. Post a picture and add your link.",
+    "steps": {
+      "instagram1": "Download the picture below.",
+      "instagram2": "Copy your link.",
+      "instagram3": "In Instagram, post the picture to your story and add a Link sticker with your link, or put the link in your bio.",
+      "tiktok1": "Download the picture below.",
+      "tiktok2": "Copy your link.",
+      "tiktok3": "In TikTok, post the picture as a photo and put your link in the caption or in your bio."
+    },
+    "square": "Download square picture",
+    "story": "Download story picture",
+    "close": "Close"
   }
 }

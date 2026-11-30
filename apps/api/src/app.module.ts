@@ -30,6 +30,7 @@ import { JobsModule } from "./modules/jobs/jobs.module.js";
 import { SupplierModule } from "./modules/suppliers/supplier.module.js";
 import { PricingModule } from "./modules/pricing/pricing.module.js";
 import { BrandingModule } from "./modules/branding/branding.module.js";
+import { OnlineModule } from "./modules/online/online.module.js";
 import { ReconciliationModule } from "./modules/reconciliation/reconciliation.module.js";
 import { LedgerModule } from "./modules/ledger/ledger.module.js";
 import { StaffModule } from "./modules/staff/staff.module.js";
@@ -89,6 +90,7 @@ export class AppModule {
         PricingModule,
         ReconciliationModule,
     BrandingModule,
+    OnlineModule,
       ],
     };
   }

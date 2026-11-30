@@ -9,6 +9,8 @@ export const primaryNav = [
   { id: "suppliers", href: "/app/suppliers", icon: "suppliers", enabled: true },
   { id: "money", href: "/app/money", icon: "money", enabled: true },
   { id: "staff", href: "/app/staff", icon: "staff", enabled: true },
+  // Bizora Online (ADR-078): the business's storefront.
+  { id: "online", href: "/app/online", icon: "online", enabled: true },
   { id: "reports", href: "/app/reports", icon: "reports", enabled: false },
   { id: "settings", href: "/app/settings", icon: "settings", enabled: true },
 ] as const;

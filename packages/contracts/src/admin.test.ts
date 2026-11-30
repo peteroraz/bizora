@@ -8,12 +8,15 @@ describe("Admin portal roles (ADR-037)", () => {
     expect(adminCan(["support"], "audit.read")).toBe(false);
     expect(adminCan(["operations"], "audit.read")).toBe(true);
     expect(adminCan(["finance", "viewer"], "support.act")).toBe(false);
-    expect(adminAbilities(["super_admin"])).toHaveLength(10);
+    expect(adminAbilities(["super_admin"])).toHaveLength(11);
     // Suspending a business (ADR-071): operations and super admins only, never support, finance or viewers.
     expect(adminCan(["operations"], "business.suspend")).toBe(true);
     expect(adminCan(["support"], "business.suspend")).toBe(false);
     expect(adminCan(["finance", "viewer"], "business.reinstate")).toBe(false);
     expect(adminCan(["owner"], "businesses.read")).toBe(false);
+    // Taking a storefront down (ADR-078): support may, finance and viewers may not.
+    expect(adminCan(["support"], "storefront.take_down")).toBe(true);
+    expect(adminCan(["finance", "viewer"], "storefront.take_down")).toBe(false);
   });
 
   it("only accepts known roles and real emails when adding staff", () => {

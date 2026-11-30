@@ -16,6 +16,7 @@ import { StaffModule } from "../staff/staff.module.js";
 import { TenantModule } from "../tenant/tenant.module.js";
 import { AdminMeasuresService } from "./admin-measures.service.js";
 import { AdminLifecycleService } from "./admin-lifecycle.service.js";
+import { AdminStorefrontService } from "./admin-storefront.service.js";
 import { NotificationsModule } from "../notifications/notifications.module.js";
 import { AdminAuditService } from "./admin-audit.service.js";
 import { AdminAuthController } from "./admin-auth.controller.js";
@@ -30,6 +31,6 @@ import { AdminStaffService } from "./admin-staff.service.js";
 @Module({
   imports: [NotificationsModule, IdentityModule, RbacModule, StaffModule, TenantModule, EntitlementsModule, SalesModule, InventoryModule, CustomersModule, DebtorsModule, MoneyModule],
   controllers: [AdminAuthController, AdminController, AdminStaffController, AdminBusinessController, SupportActivityController],
-  providers: [AdminLifecycleService, AdminMeasuresService, AdminAuditService, AdminSessionService, AdminDirectoryService, AdminStaffService, AdminRecordsService, AdminLimitsService, AdminGuard, PermissionGuard],
+  providers: [AdminLifecycleService, AdminStorefrontService, AdminMeasuresService, AdminAuditService, AdminSessionService, AdminDirectoryService, AdminStaffService, AdminRecordsService, AdminLimitsService, AdminGuard, PermissionGuard],
 })
 export class AdminModule {}

@@ -25,6 +25,7 @@ import {
   Package,
   Settings,
   ShoppingCart,
+  Store,
   Users,
   Wrench,
 } from "lucide-react";
@@ -56,6 +57,7 @@ const icons = {
   suppliers: Truck,
   money: Banknote,
   staff: IdCard,
+  online: Store,
   reports: BarChart3,
   settings: Settings,
 } as const;

@@ -1,0 +1,138 @@
+import { Inject, Injectable } from "@nestjs/common";
+import type { PublicOnlineItem, PublicStorefront } from "@bizora/contracts";
+import { handleSchema } from "@bizora/contracts";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { ApiError } from "../../common/errors.js";
+import { localDate } from "../../common/zoned-day.js";
+import type { AppDatabase } from "../../db/database.js";
+import { businesses, onlineListings, onlineSettings, organizations, productPhotos } from "../../db/schema.js";
+import { DB } from "../../tokens.js";
+import { BrandingService } from "../branding/branding.service.js";
+import { availabilityOf, listedItems } from "./online.service.js";
+
+const notFound = () => new ApiError("NOT_FOUND", "This page is not available.", 404);
+
+/**
+ * Bizora Online for the public (ADR-078). No sign-in. Every answer is built here from an allow-list of fields, never
+ * from the internal product data, so a cost, a stock count, a supplier or a customer cannot reach a storefront.
+ * A storefront shows only while it is published, not taken down by Bizora support, and the business not suspended.
+ */
+@Injectable()
+export class OnlinePublicService {
+  constructor(
+    @Inject(DB) private readonly db: AppDatabase,
+    @Inject(BrandingService) private readonly branding: BrandingService,
+  ) {}
+
+  async storefront(handle: string): Promise<PublicStorefront> {
+    const live = await this.live(handle);
+    const profile = await this.branding.publicProfile(live.handle);
+    const items = await listedItems(this.db, live.tenantId, live.businessId);
+    const visible = items.filter((item) => !item.archived);
+    const photos = await this.photosFor(live.tenantId, visible.flatMap((item) => (item.listing.productId && item.kind !== "service" ? [item.listing.productId] : [])));
+    const today = localDate(new Date(), live.timezone);
+    return {
+      handle: live.handle,
+      name: profile.name,
+      about: profile.about,
+      headline: live.settings.headline,
+      // The phone of the business that is online, or else the company's.
+      phone: live.settings.showPhone ? (live.businessPhone ?? profile.phone) : null,
+      whatsapp: live.settings.whatsappE164 ?? (live.settings.showPhone ? (live.businessPhone ?? profile.phone) : null),
+      address: profile.address,
+      hours: live.settings.hoursText,
+      color: profile.color,
+      hasLogo: profile.hasLogo,
+      currency: live.currency,
+      showOnGoogle: live.settings.showOnGoogle,
+      items: visible.map((item): PublicOnlineItem => {
+        const promoActive = Boolean(item.listing.promoText && (!item.listing.promoFrom || item.listing.promoFrom <= today) && (!item.listing.promoTo || item.listing.promoTo >= today));
+        const priced = item.listing.priceMode === "price" && item.priceMinor !== null;
+        return {
+          slug: item.listing.slug,
+          name: item.name,
+          kind: item.kind,
+          description: item.listing.description,
+          category: item.category,
+          priceMinor: priced ? (item.priceMinor as bigint).toString() : null,
+          // No price on record shows as "Request price", not as an empty price.
+          priceMode: priced ? "price" : item.listing.priceMode === "hidden" ? "hidden" : "request",
+          unit: item.unit,
+          availability: availabilityOf(item, item.quantity),
+          photos: item.listing.productId ? (photos.get(item.listing.productId) ?? []) : [],
+          featured: item.listing.featured,
+          isNew: Boolean(item.listing.newUntil && item.listing.newUntil >= today),
+          promo: promoActive ? item.listing.promoText : null,
+        };
+      }),
+    };
+  }
+
+  async item(handle: string, slug: string) {
+    const storefront = await this.storefront(handle);
+    const item = storefront.items.find((entry) => entry.slug === slug);
+    if (!item) throw new ApiError("NOT_FOUND", "This item is no longer available.", 404);
+    return { storefront: { ...storefront, items: [] }, item };
+  }
+
+  /** A photo of a listed product on a live storefront, and nothing else. */
+  async photo(handle: string, photoId: string) {
+    if (!/^[0-9a-f-]{36}$/i.test(photoId)) throw notFound();
+    const live = await this.live(handle);
+    const [row] = await this.db
+      .select({ data: productPhotos.data, contentType: productPhotos.contentType, sha256: productPhotos.sha256 })
+      .from(productPhotos)
+      .innerJoin(onlineListings, and(eq(onlineListings.tenantId, productPhotos.tenantId), eq(onlineListings.productId, productPhotos.productId)))
+      .where(and(eq(productPhotos.tenantId, live.tenantId), eq(productPhotos.id, photoId), eq(onlineListings.businessId, live.businessId)))
+      .limit(1);
+    if (!row) throw notFound();
+    return row;
+  }
+
+  /** Storefronts whose owners chose to be on Google, for the sitemap (ADR-078). */
+  async forSearchEngines() {
+    const rows = await this.db
+      .select({ handle: organizations.handle, tenantId: onlineSettings.tenantId, businessId: onlineSettings.businessId, updatedAt: onlineSettings.updatedAt })
+      .from(onlineSettings)
+      .innerJoin(organizations, eq(organizations.id, onlineSettings.tenantId))
+      .where(and(eq(onlineSettings.published, true), eq(onlineSettings.showOnGoogle, true), isNull(onlineSettings.takenDownAt), eq(organizations.bizoraHold, "none")))
+      .limit(5000);
+    const listings = rows.length
+      ? await this.db
+          .select({ tenantId: onlineListings.tenantId, businessId: onlineListings.businessId, slug: onlineListings.slug, updatedAt: onlineListings.updatedAt })
+          .from(onlineListings)
+          .where(inArray(onlineListings.tenantId, rows.map((row) => row.tenantId)))
+      : [];
+    return rows.map((row) => ({
+      handle: row.handle,
+      updatedAt: row.updatedAt.toISOString(),
+      items: listings.filter((listing) => listing.tenantId === row.tenantId && listing.businessId === row.businessId).map((listing) => ({ slug: listing.slug, updatedAt: listing.updatedAt.toISOString() })),
+    }));
+  }
+
+  private async live(handle: string) {
+    const parsed = handleSchema.safeParse(handle);
+    if (!parsed.success) throw notFound();
+    const [row] = await this.db
+      .select({ tenantId: organizations.id, handle: organizations.handle, settings: onlineSettings, timezone: businesses.timezone, currency: businesses.baseCurrencyCode, businessPhone: businesses.phoneE164 })
+      .from(organizations)
+      .innerJoin(onlineSettings, eq(onlineSettings.tenantId, organizations.id))
+      .innerJoin(businesses, and(eq(businesses.tenantId, onlineSettings.tenantId), eq(businesses.id, onlineSettings.businessId)))
+      .where(and(eq(organizations.handle, parsed.data), eq(organizations.bizoraHold, "none"), eq(onlineSettings.published, true), isNull(onlineSettings.takenDownAt)))
+      .limit(1);
+    if (!row) throw notFound();
+    return { ...row, businessId: row.settings.businessId };
+  }
+
+  private async photosFor(tenantId: string, productIds: string[]) {
+    const map = new Map<string, { id: string; v: string }[]>();
+    if (productIds.length === 0) return map;
+    const rows = await this.db
+      .select({ id: productPhotos.id, productId: productPhotos.productId, sha256: productPhotos.sha256 })
+      .from(productPhotos)
+      .where(and(eq(productPhotos.tenantId, tenantId), inArray(productPhotos.productId, productIds)))
+      .orderBy(asc(productPhotos.position));
+    for (const row of rows) map.set(row.productId, [...(map.get(row.productId) ?? []), { id: row.id, v: row.sha256.slice(0, 12) }]);
+    return map;
+  }
+}
