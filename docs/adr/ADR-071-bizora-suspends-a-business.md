@@ -63,3 +63,7 @@ The design proposal said staff would be signed out. In building it, keeping thei
 - Tests:
   - `apps/api/src/business-suspension.test.ts`: who may act; reasons; fresh sign-in; owner reads and downloads only; staff and sync refused; nothing recorded; other business unaffected; note never reaches the business; append-only log and database checks; second person for fraud; queued sale recorded once after reinstatement.
   - `apps/admin/e2e/suspension.e2e.ts`: suspend and reinstate from the portal.
+
+## Addendum, 30 Nov 2026: the public business page
+
+While a business is suspended, its public page (`/<handle>`), its logo and its preview card are not shown: the API answers 404 "Business not found", as for an unknown name, and the preview card falls back to the plain Bizora card. Receipts and statements the business already sent still open, because they are the customer's records. The page returns when the business is reinstated. Bizora Online storefronts follow the same rule.
