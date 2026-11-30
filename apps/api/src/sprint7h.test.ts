@@ -131,7 +131,7 @@ describe("sprint 7h: shop locks, opening hours, permission to work late, store-k
     const status = await request(http).get("/api/v1/work-rules/status").set(auth(sales)).expect(200);
     expect(status.body.data).toMatchObject({ owner: false, locked: { shop: "Main", note: "Stock check tomorrow" }, blocked: { code: "SHOP_LOCKED" } });
     // A move into the locked shop from elsewhere is refused too.
-    const invited = await request(http).post("/api/v1/invitations").set(auth(owner)).send({ email: "area@rules.test", role: "MANAGER", businessId }).expect(201);
+    const invited = await request(http).post("/api/v1/invitations").set(auth(owner)).send({ email: "area@rules.test", role: "MANAGER", businessId, branchId: null }).expect(201);
     await request(http).post("/api/v1/invitations/accept").send({ token: invited.body.data.invitation.token, displayName: "Area Manager", password }).expect(201);
     const area = (await request(http).post("/api/v1/auth/login").send({ email: "area@rules.test", password }).expect(201)).body.data.accessToken as string;
     const inMarket = (await request(http).post("/api/v1/auth/select-context").set(auth(area)).send({ organizationId: tenantId, businessId, branchId: marketId }).expect(201)).body.data.accessToken as string;

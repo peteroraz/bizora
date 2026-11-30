@@ -3,12 +3,12 @@
 import { passwordRules } from "@bizora/contracts/password";
 import { Card, FormField, SafeForm, SubmitButton } from "@bizora/ui";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { OauthButtons } from "../../components/oauth-buttons";
 import { PasswordWithConfirmation } from "../../components/password-fields";
 import { confirmPasswordError } from "../../lib/password";
-import { NameInput } from "../../components/typing";
+import { EmailInput, NameInput } from "../../components/typing";
 
 function InviteForm() {
   const t = useTranslations("invite");
@@ -21,6 +21,19 @@ function InviteForm() {
   const [pending, setPending] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  // An invitation sent by WhatsApp has no email yet: the person chooses the one they will sign in with (ADR-077).
+  const [needsEmail, setNeedsEmail] = useState(false);
+
+  useEffect(() => {
+    if (!token) return;
+    void fetch("/api/v1/invitations/peek", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token }) })
+      .then(async (response) => {
+        const payload = await response.json().catch(() => null);
+        if (response.ok) setNeedsEmail(payload?.data?.needsEmail === true);
+        else setError(payload?.error?.message ?? null);
+      })
+      .catch(() => undefined);
+  }, [token]);
 
   function mismatchFor(nextPassword: string, nextConfirmation: string) {
     return confirmPasswordError(nextPassword, nextConfirmation) ? passwordText("mismatch") : null;
@@ -46,6 +59,7 @@ function InviteForm() {
         token: form.get("token"),
         displayName: form.get("displayName"),
         password,
+        ...(needsEmail ? { email: form.get("email") } : {}),
       }),
     });
     const payload = await response.json();
@@ -85,6 +99,11 @@ function InviteForm() {
           <FormField id="displayName" label={t("name")}>
             <NameInput id="displayName" name="displayName" autoComplete="name" required />
           </FormField>
+          {needsEmail ? (
+            <FormField id="email" label={t("email")} hint={t("emailHint")}>
+              <EmailInput id="email" name="email" autoComplete="email" required />
+            </FormField>
+          ) : null}
           <PasswordWithConfirmation
             passwordId="password"
             confirmId="confirmPassword"

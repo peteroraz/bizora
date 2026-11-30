@@ -38,12 +38,12 @@ describe("settings tabs", () => {
       "business",
       "shop",
       "branches",
-      "team",
       "hours",
       "appearance",
       "security",
     ]);
-    expect(visibleSettingsTabs(owner, false)).not.toContain("team");
+    // Staff are managed on the Staff page, not in Settings (ADR-077).
+    expect(visibleSettingsTabs(owner, true)).not.toContain("team");
   });
 
   it("gives a PIN cashier only theme and language", () => {
@@ -62,6 +62,8 @@ describe("menu", () => {
   it("hides Staff from anyone who cannot manage staff or devices", () => {
     expect(navAllowed(owner, "staff")).toBe(true);
     expect(navAllowed(pinCashier, "staff")).toBe(false);
+    // Someone who can see the team, such as an auditor, finds it on the Staff page.
+    expect(navAllowed({ permissions: ["users.read"], staffSession: false }, "staff")).toBe(true);
   });
 
   it("hides Customers from roles without customer access", () => {
@@ -117,8 +119,9 @@ describe("job functions (real ROLE_PERMISSIONS)", () => {
     expect(customerMode(as("EMPLOYEE", true))).toBe("none");
   });
 
-  it("gives a manager only shop and staff settings", () => {
-    expect(visibleSettingsTabs(as("MANAGER"), true)).toEqual(["branches", "team", "appearance", "security"]);
+  it("gives a manager only shop settings, and staff on the Staff page", () => {
+    expect(visibleSettingsTabs(as("MANAGER"), true)).toEqual(["branches", "appearance", "security"]);
+    expect(navAllowed(as("MANAGER"), "staff")).toBe(true);
     expect(visibleSettingsTabs(as("ACCOUNTANT"), true)).toEqual(["appearance", "security"]);
   });
 });

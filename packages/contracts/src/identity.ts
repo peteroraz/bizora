@@ -1,6 +1,6 @@
 /** Account, workspace, onboarding and settings contracts (moved out of index.ts so the entry stays re-exports only). */
 import { z } from "zod";
-import { addressInputSchema, optionalPhoneSchema } from "./address.js";
+import { addressInputSchema, optionalPhoneSchema, phoneE164Schema } from "./address.js";
 import { passwordSchema } from "./password.js";
 import { businessTypeSchema, staffCountBandSchema, traderModuleSchema } from "./trader.js";
 
@@ -265,18 +265,38 @@ export const updateOrganizationSchema = z.object({
   phoneE164: optionalPhoneSchema,
 });
 
-export const createInvitationSchema = z.object({
-  email: z.string().email(),
-  role: roleSchema,
-  businessId: z.string().uuid().optional(),
-  branchId: z.string().uuid().optional(),
-});
+/**
+ * Invite a person who signs in on their own phone (ADR-077): by email, or by WhatsApp number, in which case the
+ * owner's own WhatsApp sends the link. The shop: one shop, null for all shops, or left out for the first shop.
+ */
+export const createInvitationSchema = z
+  .object({
+    email: z.string().trim().email().optional(),
+    phoneE164: phoneE164Schema.optional(),
+    role: roleSchema,
+    businessId: z.string().uuid().optional(),
+    branchId: z.string().uuid().nullable().optional(),
+  })
+  .refine((value) => Boolean(value.email) !== Boolean(value.phoneE164), { message: "Enter an email or a WhatsApp number.", path: ["email"] });
 
 export const acceptInvitationSchema = z.object({
   token: z.string().min(16),
   displayName: z.string().min(1).max(120),
   password: passwordSchema.optional(),
+  /** For an invitation sent by WhatsApp: the email the person will sign in with. */
+  email: z.string().trim().email().optional(),
 });
+
+/**
+ * Move a person or a PIN staff member to another shop, another job, or both (ADR-077). branchId null means all
+ * shops. Their default shop is cleared when they are tied to one shop.
+ */
+export const updateMembershipSchema = z
+  .object({
+    role: roleSchema.optional(),
+    branchId: z.string().uuid().nullable().optional(),
+  })
+  .refine((value) => value.role !== undefined || value.branchId !== undefined, { message: "Choose a new shop or a new job." });
 
 export const createBranchSchema = z.object({
   name: z.string().min(1).max(160),

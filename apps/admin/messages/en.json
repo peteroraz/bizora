@@ -56,6 +56,7 @@
     "unconfirmed": "Email not confirmed"
   },
   "business": {
+    "byWhatsApp": "WhatsApp {phone} (the owner sends it again)",
     "back": "Back to search",
     "link": "Link name: {handle}",
     "signedUp": "Signed up {date}",

@@ -8,10 +8,11 @@ import {
   resetStaffPinSchema,
   uuidSchema,
 } from "@bizora/contracts";
-import { and, asc, desc, eq, gt, inArray, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, or, type SQL } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
 import { newId } from "../../common/ids.js";
 import type { TenantContext } from "../../common/tenant-context.js";
+import { resolveStaffShop } from "../../common/staff-shop.js";
 import { canManageBranchSettings } from "../../common/tenant-scope.js";
 import type { AppDatabase } from "../../db/database.js";
 import { branches, memberships, shopDevices, staffCredentials, staffPinAttempts, users } from "../../db/schema.js";
@@ -28,11 +29,17 @@ type PinCheck =
   | { ok: true; membership: typeof memberships.$inferSelect }
   | { ok: false; code: "INVALID_PIN" | "STAFF_LOCKED" | "DEVICE_SUSPENDED"; minutes?: number; justSuspended?: boolean };
 
+/** Staff who work at this shop phone: those of its shop, and those set to all shops of its business (ADR-077). */
+function workHere(device: { businessId: string; branchId: string }) {
+  return or(eq(memberships.branchId, device.branchId), and(isNull(memberships.branchId), eq(memberships.businessId, device.businessId))) as SQL;
+}
+
 /**
  * Shop staff without email (Addendum v1.2 §6). Staff are users with kind = 'staff', no email and no
  * password, one membership (branch-scoped) and a PIN. PIN sign-in only works on an enrolled shop
  * device for the staff member's branch, with lockouts per staff member and per device.
  */
+
 @Injectable()
 export class StaffService {
   constructor(
@@ -76,10 +83,17 @@ export class StaffService {
     if (isHigherPrivilege(payload.role, tenant.role)) {
       throw new ApiError("ROLE_ESCALATION_FORBIDDEN", "You cannot give a role above your own.", 403);
     }
-    const branch = await this.tenants.findBranch(tenant.tenantId, payload.branchId);
-    if (!branch || !canManageBranchSettings(tenant, branch)) {
-      throw new ApiError("FORBIDDEN", "That shop is outside your access.", 403);
+    const businessId = tenant.membershipBusinessId ?? tenant.businessId;
+    if (!businessId) throw new ApiError("VALIDATION_ERROR", "Choose a business first.", 400);
+    // One shop, all shops, or the first shop when nobody chose (ADR-077).
+    const branchId = await resolveStaffShop(this.db, tenant, businessId, payload.branchId);
+    if (branchId) {
+      const branch = await this.tenants.findBranch(tenant.tenantId, branchId);
+      if (!branch || !canManageBranchSettings(tenant, branch)) {
+        throw new ApiError("FORBIDDEN", "That shop is outside your access.", 403);
+      }
     }
+    const branch = { businessId, id: branchId };
     await this.entitlements.assertWithinLimit(tenant.tenantId, "max_staff");
 
     const pinHash = await hashPassword(payload.pin);
@@ -123,7 +137,7 @@ export class StaffService {
           correlationId: tenant.correlationId,
           businessId: branch.businessId,
           branchId: branch.id,
-          metadata: { role: payload.role },
+          metadata: { role: payload.role, allShops: branchId === null },
           ip: meta.ip ?? null,
           userAgent: meta.userAgent ?? null,
         },
@@ -183,7 +197,7 @@ export class StaffService {
       .where(
         and(
           eq(memberships.tenantId, device.tenantId),
-          eq(memberships.branchId, device.branchId),
+          workHere(device),
           eq(memberships.status, "ACTIVE"),
           eq(users.kind, "staff"),
         ),
@@ -292,7 +306,7 @@ export class StaffService {
         and(
           eq(memberships.id, staffId),
           eq(memberships.tenantId, device.tenantId),
-          eq(memberships.branchId, device.branchId),
+          workHere(device),
           eq(memberships.status, "ACTIVE"),
           eq(users.kind, "staff"),
         ),

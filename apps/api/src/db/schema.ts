@@ -312,7 +312,9 @@ export const invitations = pgTable(
   {
     id: uuid("id").primaryKey(),
     tenantId: uuid("tenant_id").notNull(),
-    email: varchar("email", { length: 320 }).notNull(),
+    /** Null for an invitation sent by WhatsApp until it is accepted (ADR-077). */
+    email: varchar("email", { length: 320 }),
+    phoneE164: varchar("phone_e164", { length: 20 }),
     role: varchar("role", { length: 32 }).notNull(),
     businessId: uuid("business_id"),
     branchId: uuid("branch_id"),

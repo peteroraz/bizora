@@ -50,8 +50,10 @@ export class TenantGuard implements CanActivate {
       throw new ApiError("FORBIDDEN", "Branch is outside your membership scope.", 403);
     }
 
+    // A PIN staff member set to all shops works in the shop of the shop phone they signed in on (ADR-077).
+    const membershipBranchId = membership.branchId ?? (identity.session.deviceId ? (sessionBranchId ?? null) : null);
     const businessId = membership.businessId ?? sessionBusinessId ?? null;
-    let branchId = membership.branchId ?? sessionBranchId ?? null;
+    let branchId = membershipBranchId ?? sessionBranchId ?? null;
 
     if (businessId) {
       const business = await this.tenants.findBusiness(membership.tenantId, businessId);
@@ -66,7 +68,7 @@ export class TenantGuard implements CanActivate {
         throw new ApiError("FORBIDDEN", "Branch is outside the authenticated tenant.", 403);
       }
       // A shop closed since this sign-in (ADR-032): carry on in "all shops" rather than in a closed shop.
-      if (branch.closedAt && !membership.branchId) branchId = null;
+      if (branch.closedAt && !membershipBranchId) branchId = null;
       if (businessId && branch.businessId !== businessId) {
         throw new ApiError("FORBIDDEN", "Branch does not belong to the selected business.", 403);
       }
@@ -80,7 +82,7 @@ export class TenantGuard implements CanActivate {
       businessId,
       branchId,
       membershipBusinessId: membership.businessId,
-      membershipBranchId: membership.branchId,
+      membershipBranchId,
       membershipId: membership.id,
       role: membership.role as TenantContext["role"],
       permissions,

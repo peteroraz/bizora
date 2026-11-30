@@ -28,7 +28,7 @@ type Profile = {
   businesses: { id: string; name: string; type: string | null; country: string; currency: string; timezone: string }[];
   shops: { id: string; name: string; business: string | null; status: "open" | "locked" | "closed"; aiReadsToday: number; aiReads30Days: number }[];
   people: { userId: string; name: string; email: string | null; signsInWith: "email" | "pin"; role: string; status: string; shop: string | null; emailVerified: boolean; lastSeenAt: string | null }[];
-  invitations: { id: string; email: string; role: string; shop: string | null; sentAt: string; expiresAt: string; expired: boolean }[];
+  invitations: { id: string; email: string | null; phoneE164?: string | null; role: string; shop: string | null; sentAt: string; expiresAt: string; expired: boolean }[];
   devices: { id: string; name: string; shop: string | null; addedAt: string; lastSeenAt: string | null; status: "active" | "suspended" | "stopped" }[];
   storage: { productPhotos: number; bytes: number };
   usage: { sales30Days: number; products: number; customers: number };
@@ -245,13 +245,13 @@ export default function BusinessPage() {
             <TableBody>
               {profile.invitations.map((invite) => (
                 <TableRow key={invite.id}>
-                  <TableCell>{invite.email}</TableCell>
+                  <TableCell>{invite.email ?? t("byWhatsApp", { phone: invite.phoneE164 ?? "" })}</TableCell>
                   <TableCell>{invite.role}</TableCell>
                   <TableCell>{invite.shop ?? t("allShops")}</TableCell>
                   <TableCell>{day(invite.sentAt)}</TableCell>
                   <TableCell>{invite.expired ? <Badge tone="warning">{t("expired")}</Badge> : day(invite.expiresAt)}</TableCell>
                   <TableCell className="text-right">
-                    {canAct ? (
+                    {canAct && invite.email ? (
                       <ReasonDialog
                         title={reason("resendInvitation.title")}
                         description={reason("resendInvitation.description", { email: invite.email })}
