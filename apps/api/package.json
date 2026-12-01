@@ -36,6 +36,7 @@
     "pino": "^9.7.0",
     "pino-http": "^10.5.0",
     "postgres": "^3.4.7",
+    "qrcode": "^1.5.4",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "zod": "^3.25.76"
@@ -48,6 +49,7 @@
     "@types/express": "^5.0.2",
     "@types/node": "^22.15.21",
     "@types/pdfkit": "^0.17.7",
+    "@types/qrcode": "^1.5.6",
     "@types/supertest": "^6.0.3",
     "eslint": "^9.28.0",
     "supertest": "^7.1.1",

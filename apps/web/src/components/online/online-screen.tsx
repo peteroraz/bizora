@@ -108,6 +108,14 @@ export function OnlineScreen() {
           </div>
         </div>
         {data.live && link ? <ShareRow url={link} title={data.name} cardBase={`/${data.handle}/card`} /> : null}
+        {data.live && data.handle ? (
+          <div className="space-y-1">
+            <a href={`/${data.handle}/poster`} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "outline", size: "sm" })}>
+              {t("status.poster")}
+            </a>
+            <p className="text-xs text-muted">{t("status.posterHint")}</p>
+          </div>
+        ) : null}
       </Card>
 
       <Card className="space-y-4 p-4">
