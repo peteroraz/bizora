@@ -34,7 +34,17 @@ test("invite by WhatsApp for a shop, join with an email, then change the job and
   const invite = page.getByTestId("staff-invite");
   await expect(invite.getByLabel("Their shop")).toHaveValue(me.branchId);
   await invite.getByRole("radio", { name: "By WhatsApp" }).click();
-  await invite.getByLabel("Their WhatsApp number").fill("0803 123 4567");
+  // WhatsApp numbers can be from any country. One written another country's local way is refused, with how to
+  // type it; the same number with its country code is read as that country's, + or not.
+  const number = invite.getByLabel("Their WhatsApp number");
+  await number.fill("07400 123456");
+  await number.blur();
+  await expect(invite.getByTestId("phone-problem")).toContainText("From another country? Start with + and its country code");
+  await number.fill("44 7400 123456");
+  await number.blur();
+  await expect(invite.getByTestId("phone-problem")).toHaveCount(0);
+  await expect(invite.getByText("United Kingdom", { exact: false })).toBeVisible();
+  await number.fill("0803 123 4567");
   await invite.getByLabel("Their job").selectOption("CASHIER");
   await invite.getByLabel("Their shop").selectOption({ label: "Market shop" });
   await invite.getByRole("button", { name: "Make WhatsApp invitation" }).click();

@@ -212,7 +212,7 @@ export function InviteStaff({ branches, invitations, onChanged }: { branches: Br
     } else {
       const checked = await checkTypedPhone(String(data.get("phone") ?? "").trim(), place.country);
       if (!checked?.ok) {
-        setError(t("phoneCheck"));
+        setError(t("whatsAppCheck"));
         return;
       }
       contact = { phoneE164: checked.e164 };

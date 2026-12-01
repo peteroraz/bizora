@@ -1057,7 +1057,7 @@
     "inviteShop": "Their shop",
     "emailPlaceholder": "person@shop.com",
     "whatsAppLabel": "Their WhatsApp number",
-    "whatsAppHint": "Bizora opens your WhatsApp with the invitation ready to send. They enter their email when they open it.",
+    "whatsAppHint": "Bizora opens your WhatsApp with the invitation ready to send. They enter their email when they open it. A number from another country works: start it with + and its country code.",
     "sendInvite": "Send invitation",
     "makeWhatsAppInvite": "Make WhatsApp invitation",
     "openWhatsApp": "Open WhatsApp to send it",
@@ -1072,7 +1072,8 @@
     "sendAgainWhatsApp": "Send again on WhatsApp",
     "cancelInvite": "Cancel",
     "addLead": "For staff who work only on the shop's phone and have no email. They sign in with a PIN.",
-    "phoneCheck": "Check the phone number, or leave it empty."
+    "phoneCheck": "Check the phone number, or leave it empty.",
+    "whatsAppCheck": "Check the WhatsApp number. From another country? Start with + and its country code, like +44 7400 123456."
   },
   "shop": {
     "title": "Who is selling?",
@@ -2527,7 +2528,8 @@
     "phoneTooLong": "This number is too long for {country}. Numbers there look like {example}.",
     "phoneInvalid": "This is not a {country} number. Numbers there look like {example}.",
     "phoneUnknown": "Start a number from another country with + and its country code.",
-    "phoneOtherCountry": "A {country} number."
+    "phoneOtherCountry": "A {country} number.",
+    "phoneAbroad": "From another country? Start with + and its country code, like +44 7400 123456."
   },
   "suppliers": {
     "title": "Suppliers",
@@ -3411,14 +3413,14 @@
       "headline": "One line for customers",
       "headlineHint": "For example: Fresh food stuff at fair prices, delivered in Ikeja.",
       "whatsapp": "WhatsApp number for orders",
-      "whatsappHint": "Leave empty to use your business phone.",
+      "whatsappHint": "Leave empty to use your business phone. A number from another country works: start it with + and its country code.",
       "hours": "Opening hours",
       "hoursHint": "For example: Mon to Sat, 8am to 7pm.",
       "showPhone": "Show my phone number",
       "save": "Save details",
       "saving": "Saving…",
       "saved": "Details saved.",
-      "phoneCheck": "Check this number. Use the number customers send WhatsApp messages to."
+      "phoneCheck": "Check this number. From another country? Start with + and its country code."
     },
     "items": {
       "title": "Items on your storefront",

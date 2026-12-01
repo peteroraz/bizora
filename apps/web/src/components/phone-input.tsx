@@ -42,6 +42,7 @@ export function PhoneInput({
   const [rules, setRules] = useState<PhoneRules | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [other, setOther] = useState<string | null>(null);
+  const [abroadHint, setAbroadHint] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -70,6 +71,7 @@ export function PhoneInput({
     }
     const where = { country: name(result.country), example: rules.phoneExample(result.country) ?? "" };
     setOther(null);
+    setAbroadHint(!text.trim().startsWith("+") && !text.trim().startsWith("00"));
     setProblem(
       result.problem === "too_short"
         ? t("phoneTooShort", where)
@@ -101,9 +103,11 @@ export function PhoneInput({
         }}
       />
       {problem ? (
-        <p className="text-xs font-medium text-danger" role="alert" data-testid="phone-problem">
-          {problem}
-        </p>
+        <div role="alert" data-testid="phone-problem">
+          <p className="text-xs font-medium text-danger">{problem}</p>
+          {/* A number read as local may be from abroad: say how to type one (WhatsApp numbers can be from anywhere). */}
+          {abroadHint ? <p className="text-xs text-muted">{t("phoneAbroad")}</p> : null}
+        </div>
       ) : other ? (
         <p className="text-xs font-medium text-muted">{t("phoneOtherCountry", { country: other })}</p>
       ) : null}
