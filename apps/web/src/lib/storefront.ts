@@ -32,6 +32,11 @@ export function photoSrc(handle: string, photo: { id: string; v: string }) {
   return `/api/v1/public/storefronts/${handle}/photos/${photo.id}?v=${photo.v}`;
 }
 
+/** A welcome-page photo's address (ADR-079), with its version. */
+export function homePhotoSrc(handle: string, photo: { id: string; v: string }) {
+  return `/api/v1/public/storefronts/${handle}/home-photos/${photo.id}?v=${photo.v}`;
+}
+
 /** A photo as a data address, for pictures drawn on the server (share cards). JPEG and PNG only. */
 export async function loadPhotoDataUrl(handle: string, photo: { id: string; v: string } | undefined): Promise<string | null> {
   if (!photo) return null;

@@ -3,7 +3,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { AddToList } from "../../../../components/online/add-to-list";
+import { ContactBar } from "../../../../components/online/contact-bar";
 import { priceText, unitText, whatsappHref } from "../../../../components/online/item-text";
+import { OrderListBar } from "../../../../components/online/order-list-bar";
 import { ShareRow } from "../../../../components/online/share-row";
 import { formatPhone } from "../../../../i18n/format";
 import { loadStorefrontItem, photoSrc, siteOrigin } from "../../../../lib/storefront";
@@ -44,7 +47,7 @@ export default async function StorefrontItemPage({ params }: Params) {
     <div className="min-h-screen bg-card pb-24 text-fg sm:pb-10" data-testid="storefront-item-page">
       <div className="h-2" style={{ backgroundColor: color }} aria-hidden="true" />
       <main className="mx-auto max-w-3xl px-4 pt-4">
-        <a href={`/${storefront.handle}`} className="inline-flex h-10 items-center text-sm text-muted hover:text-fg hover:underline">
+        <a href={`/${storefront.handle}/shop`} className="inline-flex h-10 items-center text-sm text-muted hover:text-fg hover:underline">
           {t("back", { business: storefront.name })}
         </a>
         <div className="mt-2 grid gap-6 sm:grid-cols-2 sm:gap-8">
@@ -86,6 +89,9 @@ export default async function StorefrontItemPage({ params }: Params) {
               {item.kind === "service" ? <p className="text-sm text-muted">{t("service")}</p> : null}
             </div>
             {item.description ? <p className="whitespace-pre-line text-base leading-relaxed">{item.description}</p> : null}
+            {storefront.whatsapp && item.availability !== "out" ? (
+              <AddToList handle={storefront.handle} item={{ slug: item.slug, name: item.name, priceMinor: item.priceMode === "price" ? item.priceMinor : null, unit: item.unit }} color={color} />
+            ) : null}
             <div className="hidden flex-wrap gap-2 sm:flex">
               {ask ? (
                 <a href={ask} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center rounded-control px-5 font-medium text-white" style={{ backgroundColor: color }}>
@@ -104,20 +110,19 @@ export default async function StorefrontItemPage({ params }: Params) {
           </section>
         </div>
       </main>
-      {ask || storefront.phone ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-border bg-card/95 p-3 backdrop-blur sm:hidden">
-          {ask ? (
-            <a href={ask} target="_blank" rel="noreferrer" className="flex h-12 flex-1 items-center justify-center rounded-control font-semibold text-white" style={{ backgroundColor: color }}>
-              {t("ask")}
-            </a>
-          ) : null}
-          {storefront.phone ? (
-            <a href={`tel:${storefront.phone}`} className="flex h-12 items-center justify-center rounded-control border border-border px-5 font-medium">
-              {t("call")}
-            </a>
-          ) : null}
-        </div>
-      ) : null}
+      {storefront.whatsapp ? (
+        <OrderListBar
+          handle={storefront.handle}
+          business={storefront.name}
+          whatsapp={storefront.whatsapp}
+          currency={storefront.currency}
+          link={`${await siteOrigin()}/${storefront.handle}`}
+          color={color}
+          fallback={<ContactBar order={ask} phone={storefront.phone} color={color} label={t("ask")} call={t("call")} />}
+        />
+      ) : (
+        <ContactBar order={ask} phone={storefront.phone} color={color} label={t("ask")} call={t("call")} />
+      )}
     </div>
   );
 }

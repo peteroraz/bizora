@@ -50,3 +50,16 @@ export function groupItems(items: PublicOnlineItem[]) {
 export function groupAnchor(name: string) {
   return `group-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "items"}`;
 }
+
+/** "Ends today", "Ends tomorrow", "Ends in 3 days": only for promotions ending within a week (ADR-079). */
+export function endsText(promoEnds: string | null, today: string, t: T) {
+  if (!promoEnds) return null;
+  const days = Math.round((Date.parse(`${promoEnds}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
+  if (!Number.isFinite(days) || days < 0 || days > 7) return null;
+  return days === 0 ? t("endsToday") : days === 1 ? t("endsTomorrow") : t("endsIn", { days });
+}
+
+/** What the customer's search matches: the name, the group and the words about the item, in lower case. */
+export function searchText(item: Pick<PublicOnlineItem, "name" | "category" | "description">) {
+  return [item.name, item.category, item.description].filter(Boolean).join(" ").toLowerCase().slice(0, 400);
+}

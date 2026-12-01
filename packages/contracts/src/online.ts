@@ -34,6 +34,8 @@ export const onlineSettingsSchema = z.object({
   showPhone: z.boolean().optional(),
   /** ADR-078: search engines may list the storefront only when the owner turns this on. */
   showOnGoogle: z.boolean().optional(),
+  /** ADR-079: off shows every item as "Ask for price". */
+  showPrices: z.boolean().optional(),
 });
 export type OnlineSettingsInput = z.infer<typeof onlineSettingsSchema>;
 
@@ -56,6 +58,16 @@ export const onlineListingCreateSchema = z
   .refine((value) => Boolean(value.productId) !== Boolean(value.savedItemId), { message: "Choose one item.", path: ["productId"] })
   .refine((value) => !value.promoFrom || !value.promoTo || value.promoFrom <= value.promoTo, { message: "The promotion ends before it starts.", path: ["promoTo"] });
 
+/** ADR-079: add every item the search finds, of one kind or all, in one go. */
+export const ONLINE_ADD_ALL_KINDS = ["all", "product", "service", "item"] as const;
+export const onlineAddAllSchema = z.object({
+  q: z.string().trim().max(80).optional(),
+  kind: z.enum(ONLINE_ADD_ALL_KINDS).optional(),
+});
+
+/** Photos on a storefront's welcome page (ADR-079). */
+export const ONLINE_HOME_PHOTO_MAX = 6;
+
 export const onlineListingUpdateSchema = z
   .object(listingFields)
   .refine((value) => !value.promoFrom || !value.promoTo || value.promoFrom <= value.promoTo, { message: "The promotion ends before it starts.", path: ["promoTo"] });
@@ -76,6 +88,8 @@ export type PublicOnlineItem = {
   featured: boolean;
   isNew: boolean;
   promo: string | null;
+  /** The last day of the promotion, when it has one (ADR-079: "Ends in 2 days"). */
+  promoEnds: string | null;
 };
 
 export type PublicStorefront = {
@@ -91,6 +105,10 @@ export type PublicStorefront = {
   hasLogo: boolean;
   currency: string;
   showOnGoogle: boolean;
+  /** ADR-079: the welcome page's photos, in order. */
+  homePhotos: { id: string; v: string }[];
+  /** ADR-079: the business's own day, for "Ends today" on promotions. */
+  today: string;
   items: PublicOnlineItem[];
 };
 

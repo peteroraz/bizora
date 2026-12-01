@@ -50,6 +50,7 @@ function idFor(path: string, param: string): string {
     ["money/expenses", ids.expense!],
     ["money/movements", ids.movement!],
     ["online/listings", ids.listing!],
+    ["online/home-photos", ids.homePhoto!],
     ["payments", ids.payment!],
     ["products", ids.product!],
     ["reconciliation", randomUUID()],
@@ -214,6 +215,14 @@ describe("tenant isolation matrix (ADR-043)", () => {
     ids.problem = (await h.client.query<{ id: string }>("SELECT id FROM sync_problems WHERE tenant_id = $1 ORDER BY created_at DESC LIMIT 1", [b.tenantId])).rows[0]!.id;
     // ADR-078: B's storefront listing.
     ids.listing = (await request(h.http).post("/api/v1/online/listings").set(auth(bt)).send({ productId: ids.product, description: "Bravotenant listing" }).expect(201)).body.data.listing.id;
+    // ADR-079: B's welcome-page photo.
+    const welcomePng = Buffer.alloc(33);
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(welcomePng, 0);
+    welcomePng.writeUInt32BE(13, 8);
+    welcomePng.write("IHDR", 12, "latin1");
+    welcomePng.writeUInt32BE(800, 16);
+    welcomePng.writeUInt32BE(600, 20);
+    ids.homePhoto = (await request(h.http).post("/api/v1/online/home-photos").set(auth(bt)).send({ contentType: "image/png", dataBase64: Buffer.concat([welcomePng, Buffer.from("Bravotenant welcome")]).toString("base64") }).expect(201)).body.data.items[0].id;
     // A has its own records too, so lists are not empty for the wrong reason.
     await product(h.http, a.token, "Alpha beans", "4000000");
     before = await fingerprint(b.tenantId);

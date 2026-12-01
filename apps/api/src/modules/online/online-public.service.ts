@@ -5,9 +5,10 @@ import { and, asc, eq, inArray, isNull, ne, or } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
 import { localDate } from "../../common/zoned-day.js";
 import type { AppDatabase } from "../../db/database.js";
-import { businesses, catalogItems, onlineListings, onlineSettings, organizations, productPhotos, products, savedItems } from "../../db/schema.js";
+import { businesses, catalogItems, onlineHomePhotos, onlineListings, onlineSettings, organizations, productPhotos, products, savedItems } from "../../db/schema.js";
 import { DB } from "../../tokens.js";
 import { BrandingService } from "../branding/branding.service.js";
+import { homePhotoList } from "./online-home-photos.service.js";
 import { availabilityOf, listedItems } from "./online.service.js";
 
 const notFound = () => new ApiError("NOT_FOUND", "This page is not available.", 404);
@@ -45,9 +46,12 @@ export class OnlinePublicService {
       hasLogo: profile.hasLogo,
       currency: live.currency,
       showOnGoogle: live.settings.showOnGoogle,
+      homePhotos: await homePhotoList(this.db, live.tenantId, live.businessId),
+      today,
       items: visible.map((item): PublicOnlineItem => {
         const promoActive = Boolean(item.listing.promoText && (!item.listing.promoFrom || item.listing.promoFrom <= today) && (!item.listing.promoTo || item.listing.promoTo >= today));
-        const priced = item.listing.priceMode === "price" && item.priceMinor !== null;
+        // ADR-079: with prices switched off for the storefront, every price shows as "Ask for price".
+        const priced = live.settings.showPrices && item.listing.priceMode === "price" && item.priceMinor !== null;
         return {
           slug: item.listing.slug,
           name: item.name,
@@ -63,6 +67,7 @@ export class OnlinePublicService {
           featured: item.listing.featured,
           isNew: Boolean(item.listing.newUntil && item.listing.newUntil >= today),
           promo: promoActive ? item.listing.promoText : null,
+          promoEnds: promoActive ? item.listing.promoTo : null,
         };
       }),
     };
@@ -97,6 +102,19 @@ export class OnlinePublicService {
           or(isNull(catalogItems.itemType), ne(catalogItems.itemType, "service")),
         ),
       )
+      .limit(1);
+    if (!row) throw notFound();
+    return row;
+  }
+
+  /** A welcome-page photo of a live storefront (ADR-079). */
+  async homePhoto(handle: string, photoId: string) {
+    if (!/^[0-9a-f-]{36}$/i.test(photoId)) throw notFound();
+    const live = await this.live(handle);
+    const [row] = await this.db
+      .select({ data: onlineHomePhotos.data, contentType: onlineHomePhotos.contentType })
+      .from(onlineHomePhotos)
+      .where(and(eq(onlineHomePhotos.tenantId, live.tenantId), eq(onlineHomePhotos.businessId, live.businessId), eq(onlineHomePhotos.id, photoId)))
       .limit(1);
     if (!row) throw notFound();
     return row;

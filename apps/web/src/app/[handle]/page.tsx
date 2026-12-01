@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { StorefrontView } from "../../components/online/storefront-view";
+import { WelcomeView } from "../../components/online/welcome-view";
 import { ShopHeading } from "../../components/shop-heading";
 import { loadProfile } from "../../lib/public-profile";
 import { loadStorefront, siteOrigin } from "../../lib/storefront";
@@ -36,12 +36,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 /**
  * A business's own page (ADR-024): who they are and how to reach them. Every receipt and statement links here.
- * When the business is on Bizora Online, the same address shows its storefront instead (ADR-078).
+ * When the business is on Bizora Online, the same address shows its storefront's welcome page instead (ADR-078,
+ * ADR-079); the goods and services are at /<handle>/shop.
  */
 export default async function BusinessProfilePage({ params }: Params) {
   const { handle } = await params;
   const storefront = await loadStorefront(handle);
-  if (storefront) return <StorefrontView storefront={storefront} url={`${await siteOrigin()}/${storefront.handle}`} />;
+  if (storefront) return <WelcomeView storefront={storefront} url={`${await siteOrigin()}/${storefront.handle}`} />;
   const profile = await loadProfile(handle);
   if (!profile) notFound();
   const t = await getTranslations("profile");
