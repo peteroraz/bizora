@@ -1,11 +1,11 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { PublicOnlineItem, PublicStorefront } from "@bizora/contracts";
 import { handleSchema } from "@bizora/contracts";
-import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne, or } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
 import { localDate } from "../../common/zoned-day.js";
 import type { AppDatabase } from "../../db/database.js";
-import { businesses, onlineListings, onlineSettings, organizations, productPhotos } from "../../db/schema.js";
+import { businesses, catalogItems, onlineListings, onlineSettings, organizations, productPhotos, products, savedItems } from "../../db/schema.js";
 import { DB } from "../../tokens.js";
 import { BrandingService } from "../branding/branding.service.js";
 import { availabilityOf, listedItems } from "./online.service.js";
@@ -75,7 +75,10 @@ export class OnlinePublicService {
     return { storefront: { ...storefront, items: [] }, item };
   }
 
-  /** A photo of a listed product on a live storefront, and nothing else. */
+  /**
+   * A photo of a listed product on a live storefront, and nothing else: not of a product no longer sold, nor of a
+   * service (the storefront shows no photos for services).
+   */
   async photo(handle: string, photoId: string) {
     if (!/^[0-9a-f-]{36}$/i.test(photoId)) throw notFound();
     const live = await this.live(handle);
@@ -83,7 +86,17 @@ export class OnlinePublicService {
       .select({ data: productPhotos.data, contentType: productPhotos.contentType, sha256: productPhotos.sha256 })
       .from(productPhotos)
       .innerJoin(onlineListings, and(eq(onlineListings.tenantId, productPhotos.tenantId), eq(onlineListings.productId, productPhotos.productId)))
-      .where(and(eq(productPhotos.tenantId, live.tenantId), eq(productPhotos.id, photoId), eq(onlineListings.businessId, live.businessId)))
+      .innerJoin(products, and(eq(products.tenantId, productPhotos.tenantId), eq(products.id, productPhotos.productId)))
+      .leftJoin(catalogItems, and(eq(catalogItems.tenantId, products.tenantId), eq(catalogItems.id, products.catalogItemId)))
+      .where(
+        and(
+          eq(productPhotos.tenantId, live.tenantId),
+          eq(productPhotos.id, photoId),
+          eq(onlineListings.businessId, live.businessId),
+          isNull(products.archivedAt),
+          or(isNull(catalogItems.itemType), ne(catalogItems.itemType, "service")),
+        ),
+      )
       .limit(1);
     if (!row) throw notFound();
     return row;
@@ -101,7 +114,10 @@ export class OnlinePublicService {
       ? await this.db
           .select({ tenantId: onlineListings.tenantId, businessId: onlineListings.businessId, slug: onlineListings.slug, updatedAt: onlineListings.updatedAt })
           .from(onlineListings)
-          .where(inArray(onlineListings.tenantId, rows.map((row) => row.tenantId)))
+          // Items no longer sold have no page, so they stay out of the sitemap.
+          .leftJoin(products, and(eq(products.tenantId, onlineListings.tenantId), eq(products.id, onlineListings.productId)))
+          .leftJoin(savedItems, and(eq(savedItems.tenantId, onlineListings.tenantId), eq(savedItems.id, onlineListings.savedItemId)))
+          .where(and(inArray(onlineListings.tenantId, rows.map((row) => row.tenantId)), isNull(products.archivedAt), isNull(savedItems.archivedAt)))
       : [];
     return rows.map((row) => ({
       handle: row.handle,

@@ -78,11 +78,14 @@ export class PublicStorefrontController {
     return success(await this.storefronts.item(handle, slug), "public");
   }
 
-  /** The URL carries the photo's version, so a changed photo has a new URL and this one can be cached for a long time. */
+  /**
+   * The URL carries the photo's version, so a changed photo gets a new URL. Kept for 10 minutes only, so a photo
+   * stops showing soon after its storefront is taken down or the item is removed (ADR-078 addendum).
+   */
   @Get(":handle/photos/:photoId")
   @Header("X-Content-Type-Options", "nosniff")
   @Header("Content-Security-Policy", "default-src 'none'")
-  @Header("Cache-Control", "public, max-age=86400")
+  @Header("Cache-Control", "public, max-age=600")
   async photo(@Param("handle") handle: string, @Param("photoId") photoId: string) {
     const photo = await this.storefronts.photo(handle, photoId);
     return new StreamableFile(photo.data, { type: photo.contentType, disposition: "inline", length: photo.data.length });

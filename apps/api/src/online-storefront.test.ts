@@ -125,7 +125,8 @@ describe("ADR-078: Bizora Online storefront", () => {
   it("serves photos of listed products only", async () => {
     const photo = await request(h.http).get(`/api/v1/public/storefronts/mama-ada/photos/${ricePhoto}`).expect(200);
     expect(photo.headers["content-type"]).toMatch(/^image\//);
-    expect(photo.headers["cache-control"]).toContain("public");
+    // Kept only briefly, so a photo stops showing soon after a takedown or removal.
+    expect(photo.headers["cache-control"]).toBe("public, max-age=600");
     // Not listed any more: its photo goes too.
     const beansListing = (await request(h.http).get("/api/v1/online").set(auth(owner.token))).body.data.online.listings.find((item: { productId: string }) => item.productId === beansId).id;
     await request(h.http).delete(`/api/v1/online/listings/${beansListing}`).set(auth(owner.token)).expect(200);
@@ -142,6 +143,26 @@ describe("ADR-078: Bizora Online storefront", () => {
     map = await request(h.http).get("/api/v1/public/storefronts/_sitemap").expect(200);
     expect(map.body.data.storefronts).toEqual([{ handle: "mama-ada", updatedAt: expect.any(String), items: [{ slug: "rice-50kg", updatedAt: expect.any(String) }] }]);
     expect((await request(h.http).get("/api/v1/public/storefronts/mama-ada")).body.data.storefront.showOnGoogle).toBe(true);
+  });
+
+  it("drops a product no longer sold from the page, its photo and the sitemap", async () => {
+    const yam = await product(h.http, owner.token, "Yam tuber", "350000", "40");
+    const yamPhoto = await addPhoto(h.http, owner.token, yam);
+    await request(h.http).post("/api/v1/online/listings").set(auth(owner.token)).send({ productId: yam }).expect(201);
+    await request(h.http).get(`/api/v1/public/storefronts/mama-ada/photos/${yamPhoto}`).expect(200);
+    let map = (await request(h.http).get("/api/v1/public/storefronts/_sitemap")).body.data.storefronts[0];
+    expect(map.items.map((item: { slug: string }) => item.slug)).toContain("yam-tuber");
+
+    await request(h.http).post(`/api/v1/products/${yam}/archive`).set(auth(owner.token)).send({ reason: "Stopped selling yam" }).expect(200);
+    const page = (await request(h.http).get("/api/v1/public/storefronts/mama-ada")).body.data.storefront;
+    expect(page.items.map((item: { slug: string }) => item.slug)).not.toContain("yam-tuber");
+    await request(h.http).get("/api/v1/public/storefronts/mama-ada/items/yam-tuber").expect(404);
+    await request(h.http).get(`/api/v1/public/storefronts/mama-ada/photos/${yamPhoto}`).expect(404);
+    map = (await request(h.http).get("/api/v1/public/storefronts/_sitemap")).body.data.storefronts[0];
+    expect(map.items).toEqual([{ slug: "rice-50kg", updatedAt: expect.any(String) }]);
+    // The owner still sees it, marked, to remove or bring back.
+    const listed = (await request(h.http).get("/api/v1/online").set(auth(owner.token))).body.data.online.listings;
+    expect(listed.find((item: { slug: string }) => item.slug === "yam-tuber")).toMatchObject({ archived: true, warnings: expect.arrayContaining(["archived"]) });
   });
 
   it("lets only one business of a company be online", async () => {
