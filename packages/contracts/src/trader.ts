@@ -27,6 +27,8 @@ export const traderModuleSchema = z.enum([
   "debtors",
   "money",
   "staff",
+  // Bizora Online (ADR-078). Only owners and administrators see it, through online.manage.
+  "online",
   "reports",
   "settings",
 ]);
@@ -41,6 +43,7 @@ export const TRADER_MODULES: TraderModule[] = [
   "debtors",
   "money",
   "staff",
+  "online",
   "reports",
   "settings",
 ];

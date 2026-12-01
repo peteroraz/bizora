@@ -76,3 +76,7 @@ Public storefront reads are not rate limited per caller. The web server and its 
 - **Items no longer sold are fully gone.** Their photos are no longer served, and they are left out of the sitemap, which had listed pages that no longer exist. Photos of services are not served either, matching the storefront, which shows none.
 - **Links use the site's configured address.** The web server now gets `PUBLIC_WEB_ORIGIN` from Terraform, the same value the API gets. Storefront links, share pictures and the sitemap use it, so a forged `X-Forwarded-Host` header cannot put another site's address in them. Without it (on a developer's machine) the request's own `Host` is used, never the forwarded one. Until `terraform apply` adds the variable on staging, links use the `Host` that Cloud Run receives, which is the real address.
 - Still to do with release 2: a rate limit for callers of the public storefront API other than the web server.
+
+## Addendum, 1 Dec 2026: Bizora Online in the side menu
+
+The menu shows only the items each business keeps in its list (Settings › Setup, `visible_modules`). Bizora Online was added to the menu but not to that list (`TRADER_MODULES`), so no business showed it and owners could not turn it on; the e2e test had opened the screen by its address. It is now in the list, new businesses get it, and migration 0058 adds it to every existing business. Owners can still hide it in Settings › Setup, and only people with `online.manage` see it. The e2e test now opens it from the side menu.
