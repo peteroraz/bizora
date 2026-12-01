@@ -32,10 +32,11 @@ const KINDS = [
   "business.reinstated",
   "online.taken_down",
   "online.restored",
+  "online.enquiry",
 ];
 /** Where each notification opens: transfers to check go to the transfers (ADR-031), stock changes to Stock (ADR-034). */
 const hrefOf = (item: Notification) =>
-  item.kind === "transfer.waiting" ? "/app/money/transfers" : item.kind.startsWith("online.") ? "/app/online" : item.kind.startsWith("stock.") ? "/app/stock" : item.saleId ? `/app/sales/${item.saleId}` : "/app";
+  item.kind === "transfer.waiting" ? "/app/money/transfers" : item.kind === "online.enquiry" ? "/app/enquiries" : item.kind.startsWith("online.") ? "/app/online" : item.kind.startsWith("stock.") ? "/app/stock" : item.saleId ? `/app/sales/${item.saleId}` : "/app";
 const keyOf = (item: Notification) => {
   if (item.kind === "sale.credit_offline") {
     const reason = item.data?.reason === "over_limit" || item.data?.reason === "both" ? item.data.reason : "not_approved";

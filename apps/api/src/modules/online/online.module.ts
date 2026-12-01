@@ -1,16 +1,18 @@
 import { Module } from "@nestjs/common";
 import { BrandingModule } from "../branding/branding.module.js";
+import { NotificationsModule } from "../notifications/notifications.module.js";
 import { PermissionGuard } from "../rbac/permission.guard.js";
 import { TenantModule } from "../tenant/tenant.module.js";
-import { OnlineController, PublicStorefrontController } from "./online.controller.js";
+import { EnquiryController, OnlineController, PublicStorefrontController } from "./online.controller.js";
+import { OnlineEnquiryService } from "./online-enquiry.service.js";
 import { OnlineHomePhotoService } from "./online-home-photos.service.js";
 import { OnlinePublicService } from "./online-public.service.js";
 import { OnlineService } from "./online.service.js";
 
 @Module({
-  imports: [TenantModule, BrandingModule],
-  controllers: [OnlineController, PublicStorefrontController],
-  providers: [OnlineService, OnlinePublicService, OnlineHomePhotoService, PermissionGuard],
+  imports: [TenantModule, BrandingModule, NotificationsModule],
+  controllers: [OnlineController, PublicStorefrontController, EnquiryController],
+  providers: [OnlineService, OnlinePublicService, OnlineHomePhotoService, OnlineEnquiryService, PermissionGuard],
   exports: [OnlineService],
 })
 export class OnlineModule {}

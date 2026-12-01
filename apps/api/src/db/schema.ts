@@ -261,6 +261,8 @@ export const memberships = pgTable(
     defaultBranchId: uuid("default_branch_id"),
     status: varchar("status", { length: 24 }).notNull().default("ACTIVE"),
     phoneE164: varchar("phone_e164", { length: 20 }),
+    /** Gets storefront enquiries, besides the owner and managers (ADR-080). */
+    receivesEnquiries: boolean("receives_enquiries").notNull().default(false),
     ...timestamps,
   },
   (table) => [
@@ -318,6 +320,8 @@ export const invitations = pgTable(
     role: varchar("role", { length: 32 }).notNull(),
     businessId: uuid("business_id"),
     branchId: uuid("branch_id"),
+    /** ADR-080: copied to the membership when the invitation is accepted. */
+    receivesEnquiries: boolean("receives_enquiries").notNull().default(false),
     tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
     status: varchar("status", { length: 24 }).notNull().default("PENDING"),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
@@ -1634,6 +1638,33 @@ export const onlineHomePhotos = pgTable(
   (table) => [index("online_home_photos_business_idx").on(table.tenantId, table.businessId, table.position)],
 );
 
+/** Enquiries sent from a storefront (ADR-080). Kept 12 months. */
+export const onlineEnquiries = pgTable(
+  "online_enquiries",
+  {
+    id: uuid("id").primaryKey(),
+    tenantId: uuid("tenant_id").notNull(),
+    businessId: uuid("business_id").notNull(),
+    listingId: uuid("listing_id"),
+    itemName: varchar("item_name", { length: 200 }),
+    name: varchar("name", { length: 120 }).notNull(),
+    phoneE164: varchar("phone_e164", { length: 20 }).notNull(),
+    location: varchar("location", { length: 200 }),
+    comment: varchar("comment", { length: 1000 }),
+    status: varchar("status", { length: 16 }).notNull().default("new"),
+    handledBy: uuid("handled_by"),
+    handledAt: timestamp("handled_at", { withTimezone: true }),
+    customerId: uuid("customer_id"),
+    via: varchar("via", { length: 16 }),
+    consentedAt: timestamp("consented_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("online_enquiries_list_idx").on(table.tenantId, table.businessId, table.status, table.createdAt),
+    index("online_enquiries_phone_idx").on(table.tenantId, table.businessId, table.phoneE164, table.createdAt),
+  ],
+);
+
 export const onlineListings = pgTable(
   "online_listings",
   {
@@ -1720,6 +1751,7 @@ export const schema = {
   onlineSettings,
   onlineListings,
   onlineHomePhotos,
+  onlineEnquiries,
 };
 
 export type DatabaseSchema = typeof schema;

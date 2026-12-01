@@ -97,6 +97,7 @@ export class InvitationService {
       role: payload.role,
       businessId,
       branchId,
+      receivesEnquiries: payload.receivesEnquiries ?? false,
       tokenHash: sha256Hex(token),
       status: "PENDING",
       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
@@ -303,6 +304,7 @@ export class InvitationService {
         role: invitation.role,
         businessId: invitation.businessId,
         branchId: invitation.branchId,
+        receivesEnquiries: invitation.receivesEnquiries,
         status: "ACTIVE",
         createdBy: user.id,
         updatedBy: user.id,
@@ -425,6 +427,7 @@ export class InvitationService {
         role: invitation.role,
         businessId: invitation.businessId,
         branchId: invitation.branchId,
+        receivesEnquiries: invitation.receivesEnquiries,
         status: "ACTIVE",
         createdBy: user.id,
         updatedBy: user.id,
@@ -477,6 +480,8 @@ export class InvitationService {
         branchId: membership.branchId,
         defaultBranchId: membership.defaultBranchId,
         status: membership.status,
+        /** ADR-080: owners and managers always get storefront enquiries; others when chosen. */
+        receivesEnquiries: membership.receivesEnquiries,
       });
     }
     return result;

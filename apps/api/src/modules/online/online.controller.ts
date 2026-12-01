@@ -5,6 +5,7 @@ import { PermissionGuard } from "../rbac/permission.guard.js";
 import { RequirePermissions } from "../rbac/permissions.js";
 import { TenantGuard } from "../tenant/tenant.guard.js";
 import { OnlineHomePhotoService } from "./online-home-photos.service.js";
+import { OnlineEnquiryService } from "./online-enquiry.service.js";
 import { OnlinePublicService } from "./online-public.service.js";
 import { OnlineService } from "./online.service.js";
 
@@ -100,7 +101,10 @@ export class OnlineController {
  */
 @Controller("api/v1/public/storefronts")
 export class PublicStorefrontController {
-  constructor(@Inject(OnlinePublicService) private readonly storefronts: OnlinePublicService) {}
+  constructor(
+    @Inject(OnlinePublicService) private readonly storefronts: OnlinePublicService,
+    @Inject(OnlineEnquiryService) private readonly enquiries: OnlineEnquiryService,
+  ) {}
 
   /** Listed here, before ":handle", so a business called "sitemap" cannot shadow it — handles cannot start with "_". */
   @Get("_sitemap")
@@ -125,6 +129,17 @@ export class PublicStorefrontController {
     return new StreamableFile(photo.data, { type: photo.contentType, disposition: "inline", length: photo.data.length });
   }
 
+  /**
+   * ADR-080: an enquiry from a customer. Guarded in the service: a field people never see, a minimum time to fill
+   * in, and limits per phone number and per business. Not limited per address: every visitor reaches the API
+   * through the web server, so an address limit would count all visitors together.
+   */
+  @Post(":handle/enquiries")
+  @HttpCode(201)
+  async enquire(@Param("handle") handle: string, @Body() body: unknown) {
+    return success(await this.enquiries.create(handle, body), "public");
+  }
+
   @Get(":handle/items/:slug")
   @Header("Cache-Control", "public, max-age=60")
   async item(@Param("handle") handle: string, @Param("slug") slug: string) {
@@ -142,5 +157,23 @@ export class PublicStorefrontController {
   async photo(@Param("handle") handle: string, @Param("photoId") photoId: string) {
     const photo = await this.storefronts.photo(handle, photoId);
     return new StreamableFile(photo.data, { type: photo.contentType, disposition: "inline", length: photo.data.length });
+  }
+}
+
+/** ADR-080: enquiries, for the owner, managers and the people the owner chose (checked in the service). */
+@Controller("api/v1/enquiries")
+@UseGuards(TenantGuard)
+export class EnquiryController {
+  constructor(@Inject(OnlineEnquiryService) private readonly enquiries: OnlineEnquiryService) {}
+
+  @Get()
+  async list(@CurrentTenant() tenant: TenantContext, @Query("status") status?: string) {
+    const which = status === "handled" || status === "all" ? status : "new";
+    return success(await this.enquiries.list(tenant, which), tenant.correlationId);
+  }
+
+  @Patch(":id")
+  async update(@CurrentTenant() tenant: TenantContext, @Param("id") id: string, @Body() body: unknown) {
+    return success({ enquiry: await this.enquiries.update(tenant, id, body) }, tenant.correlationId);
   }
 }

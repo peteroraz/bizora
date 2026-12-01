@@ -3,6 +3,7 @@ import { themeColor } from "@bizora/ui";
 import { getTranslations } from "next-intl/server";
 import { formatPhone } from "../../i18n/format";
 import { ContactBar } from "./contact-bar";
+import { EnquiryButton } from "./enquiry-button";
 import { ItemCard } from "./item-card";
 import { groupAnchor, groupItems, whatsappHref } from "./item-text";
 import { OrderListBar } from "./order-list-bar";
@@ -87,6 +88,10 @@ export async function StorefrontView({ storefront, url }: { storefront: PublicSt
             </>
           )}
         </div>
+
+        <section className="mb-8 rounded-card border border-border p-4">
+          <EnquiryButton handle={storefront.handle} business={storefront.name} color={color} wide />
+        </section>
 
         <footer className="space-y-6 border-t border-border py-8">
           <ShareRow url={url} title={storefront.name} cardBase={`/${storefront.handle}/card`} label={t("share")} />

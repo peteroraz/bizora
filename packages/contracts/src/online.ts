@@ -128,3 +128,30 @@ export function onlineSlug(name: string) {
 /** Where a shared link came from, kept on the link as ?via= for counting later. No cookies. */
 export const SHARE_NETWORKS = ["whatsapp", "facebook", "instagram", "tiktok", "linkedin", "copy", "more"] as const;
 export type ShareNetwork = (typeof SHARE_NETWORKS)[number];
+
+/**
+ * ADR-080: an enquiry from a storefront. Name and phone are needed; where they are and what they want are not. The
+ * phone is read as the business's country unless it has a country code. `website` is a field people never see:
+ * anything in it means a robot filled the form. `openedMs` is how long the form was open.
+ */
+export const enquiryCreateSchema = z.object({
+  name: z.string().trim().min(1, "Enter your name.").max(120),
+  phone: z.string().trim().min(5, "Enter your phone number.").max(30),
+  location: shortText(200).optional(),
+  comment: shortText(1000).optional(),
+  item: z.string().trim().max(80).optional(),
+  consent: z.literal(true, { errorMap: () => ({ message: "Tick the box to agree to be contacted." }) }),
+  website: z.string().max(200).optional(),
+  openedMs: z.number().int().min(0).max(86_400_000).optional(),
+  via: z.enum(SHARE_NETWORKS).optional(),
+});
+export type EnquiryCreateInput = z.infer<typeof enquiryCreateSchema>;
+
+export const ENQUIRY_STATUSES = ["new", "handled"] as const;
+export type EnquiryStatus = (typeof ENQUIRY_STATUSES)[number];
+export const enquiryUpdateSchema = z
+  .object({ status: z.enum(ENQUIRY_STATUSES).optional(), customerId: z.string().uuid().optional() })
+  .refine((value) => value.status !== undefined || value.customerId !== undefined, { message: "Nothing to change." });
+
+/** How long enquiries are kept (ADR-080). */
+export const ENQUIRY_KEEP_MONTHS = 12;
