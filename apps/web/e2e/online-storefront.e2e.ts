@@ -45,8 +45,12 @@ test("ADR-078: the owner puts items online, and a customer sees prices and stock
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/app$/);
 
-  await page.goto("/app/online");
+  // Reached from the side menu, not only by its address.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByRole("link", { name: "Bizora Online" }).click();
+  await expect(page).toHaveURL(/\/app\/online$/);
   await expect(page.getByTestId("online-screen")).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 780 });
   await expect(page.getByText("Offline", { exact: true })).toBeVisible();
   await expect(page.getByText("Nothing on your storefront yet")).toBeVisible();
 

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fakeGoogle } from "./test-admin-oidc.js";
@@ -67,6 +68,22 @@ describe("ADR-078: Bizora Online storefront", () => {
     await request(h.http).post("/api/v1/online/listings").set(auth(cashier)).send({ productId: riceId }).expect(403);
     const overview = await request(h.http).get("/api/v1/online").set(auth(owner.token)).expect(200);
     expect(overview.body.data.online).toMatchObject({ handle: "mama-ada", live: false, listings: [], settings: { published: false, showOnGoogle: false } });
+  });
+
+  it("is in the side menu of new businesses, and the migration adds it to existing ones", async () => {
+    const menu = async () => (await request(h.http).get("/api/v1/businesses").set(auth(owner.token)).expect(200)).body.data.items[0].visibleModules as string[];
+    expect(await menu()).toContain("online");
+    // A business set up before Bizora Online had no such menu item.
+    await h.client.query("UPDATE businesses SET visible_modules = array_remove(visible_modules, 'online') WHERE id = $1", [owner.businessId]);
+    expect(await menu()).not.toContain("online");
+    await h.client.exec(readFileSync(new URL("../drizzle/0058_online_menu.sql", import.meta.url), "utf8"));
+    expect(await menu()).toContain("online");
+    // Owners can still hide it in Settings › Setup.
+    const hidden = (await menu()).filter((item) => item !== "online");
+    await request(h.http).patch(`/api/v1/businesses/${owner.businessId}`).set(auth(owner.token)).send({ visibleModules: hidden }).expect(200);
+    expect(await menu()).not.toContain("online");
+    await request(h.http).patch(`/api/v1/businesses/${owner.businessId}`).set(auth(owner.token)).send({ visibleModules: [...hidden, "online"] }).expect(200);
+    expect(await menu()).toContain("online");
   });
 
   it("will not go online with nothing on it", async () => {
