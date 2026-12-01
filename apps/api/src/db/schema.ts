@@ -1601,6 +1601,7 @@ export const onlineSettings = pgTable(
     hoursText: varchar("hours_text", { length: 280 }),
     showPhone: boolean("show_phone").notNull().default(true),
     showOnGoogle: boolean("show_on_google").notNull().default(false),
+    showPrices: boolean("show_prices").notNull().default(true),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     takenDownAt: timestamp("taken_down_at", { withTimezone: true }),
     takenDownReason: varchar("taken_down_reason", { length: 500 }),
@@ -1613,6 +1614,26 @@ export const onlineSettings = pgTable(
 );
 
 /** One item shown on a Bizora Online storefront: a product or service, or a remembered typed item (ADR-078). */
+/** Up to 6 welcome-page photos per storefront (ADR-079). */
+export const onlineHomePhotos = pgTable(
+  "online_home_photos",
+  {
+    id: uuid("id").primaryKey(),
+    tenantId: uuid("tenant_id").notNull(),
+    businessId: uuid("business_id").notNull(),
+    position: smallint("position").notNull(),
+    contentType: varchar("content_type", { length: 20 }).notNull(),
+    data: bytea("data").notNull(),
+    byteSize: integer("byte_size").notNull(),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    sha256: char("sha256", { length: 64 }).notNull(),
+    createdBy: uuid("created_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("online_home_photos_business_idx").on(table.tenantId, table.businessId, table.position)],
+);
+
 export const onlineListings = pgTable(
   "online_listings",
   {
@@ -1698,6 +1719,7 @@ export const schema = {
   expenseConfirmations,
   onlineSettings,
   onlineListings,
+  onlineHomePhotos,
 };
 
 export type DatabaseSchema = typeof schema;

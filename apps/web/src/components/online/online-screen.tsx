@@ -9,6 +9,7 @@ import { usePlace } from "../../lib/access-context";
 import { checkTypedPhone, PhoneInput } from "../phone-input";
 import { SentenceInput } from "../typing";
 import { failure, type OnlineOverview, type OwnerListing } from "./online-types";
+import { HomePhotos } from "./home-photos";
 import { ShareRow } from "./share-row";
 
 const ListingEditor = lazy(() => import("./listing-editor"));
@@ -101,6 +102,10 @@ export function OnlineScreen() {
             <Switch label={t("status.google")} checked={data.settings.showOnGoogle} disabled={busy} onCheckedChange={(showOnGoogle) => void saveSettings({ showOnGoogle }, showOnGoogle ? t("status.googleOn") : t("status.googleOff"))} />
             <p className="text-xs text-muted">{t("status.googleHint")}</p>
           </div>
+          <div className="space-y-1">
+            <Switch label={t("status.prices")} checked={data.settings.showPrices} disabled={busy} onCheckedChange={(showPrices) => void saveSettings({ showPrices }, showPrices ? t("status.pricesOn") : t("status.pricesOff"))} />
+            <p className="text-xs text-muted">{t("status.pricesHint")}</p>
+          </div>
         </div>
         {data.live && link ? <ShareRow url={link} title={data.name} cardBase={`/${data.handle}/card`} /> : null}
       </Card>
@@ -123,6 +128,8 @@ export function OnlineScreen() {
           </ul>
         )}
       </Card>
+
+      <HomePhotos photos={data.homePhotos} onChange={() => void load()} />
 
       <DetailsForm data={data} busy={busy} onSave={(body) => saveSettings(body, t("details.saved"))} />
 

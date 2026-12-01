@@ -41,10 +41,12 @@ export type OnlineOverview = {
     hoursText: string | null;
     showPhone: boolean;
     showOnGoogle: boolean;
+    showPrices: boolean;
     publishedAt: string | null;
     takenDown: { at: string; reason: string | null } | null;
   };
   listings: OwnerListing[];
+  homePhotos: { id: string; v: string }[];
 };
 
 export async function failure(response: Response | null, fallback: string) {

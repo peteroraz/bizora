@@ -2,131 +2,110 @@ import type { PublicStorefront } from "@bizora/contracts";
 import { themeColor } from "@bizora/ui";
 import { getTranslations } from "next-intl/server";
 import { formatPhone } from "../../i18n/format";
+import { ContactBar } from "./contact-bar";
 import { ItemCard } from "./item-card";
 import { groupAnchor, groupItems, whatsappHref } from "./item-text";
+import { OrderListBar } from "./order-list-bar";
 import { ShareRow } from "./share-row";
+import { ShopFilter } from "./shop-filter";
+import { StorefrontFooter } from "./storefront-footer";
 
 /**
- * A business's storefront (ADR-078): built for a phone opened from WhatsApp. The business's own colour is the only
- * accent; the photos carry the page. Ordering is a WhatsApp message, so the main button is always in reach.
+ * A storefront's goods and services (ADR-078, ADR-079): search and group chips, featured items first, then the rest
+ * by group. Customers add items to a list and send it as one WhatsApp message.
  */
 export async function StorefrontView({ storefront, url }: { storefront: PublicStorefront; url: string }) {
   const t = await getTranslations("storefront");
   const color = storefront.color ?? themeColor;
   const featured = storefront.items.filter((item) => item.featured);
   const { named, rest } = groupItems(storefront.items.filter((item) => !item.featured));
+  const groups = [...new Set(storefront.items.map((item) => item.category?.trim()).filter((name): name is string => Boolean(name)))].sort((a, b) => a.localeCompare(b));
   const order = storefront.whatsapp ? whatsappHref(storefront.whatsapp, t("orderText", { business: storefront.name, link: url })) : null;
+  const listable = Boolean(storefront.whatsapp);
+  const card = (item: PublicStorefront["items"][number], wide?: boolean) => (
+    <ItemCard key={item.slug} handle={storefront.handle} item={item} currency={storefront.currency} color={color} today={storefront.today} wide={wide} listable={listable} />
+  );
   return (
-    <div className="min-h-screen bg-card pb-24 text-fg sm:pb-10" data-testid="storefront">
+    <div className="min-h-screen bg-card pb-24 text-fg" data-testid="storefront" style={{ ["--brand" as string]: color }}>
       <div className="h-2" style={{ backgroundColor: color }} aria-hidden="true" />
       <main className="mx-auto max-w-3xl px-4">
-        <header className="flex items-start gap-4 pb-6 pt-6 sm:pt-10">
-          {storefront.hasLogo ? (
-            <img src={`/api/v1/public/profiles/${storefront.handle}/logo`} alt="" className="h-16 w-16 shrink-0 rounded-card object-contain sm:h-20 sm:w-20" />
-          ) : (
-            <span aria-hidden="true" className="flex h-16 w-16 shrink-0 items-center justify-center rounded-card text-3xl font-semibold text-white sm:h-20 sm:w-20" style={{ backgroundColor: color }}>
-              {storefront.name.slice(0, 1).toUpperCase()}
+        <header className="flex items-center gap-3 pb-4 pt-4 sm:pt-8">
+          <a href={`/${storefront.handle}`} className="flex min-w-0 items-center gap-3" aria-label={t("backHome", { business: storefront.name })}>
+            {storefront.hasLogo ? (
+              <img src={`/api/v1/public/profiles/${storefront.handle}/logo`} alt="" className="h-12 w-12 shrink-0 rounded-card object-contain" />
+            ) : (
+              <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-card text-2xl font-semibold text-white" style={{ backgroundColor: color }}>
+                {storefront.name.slice(0, 1).toUpperCase()}
+              </span>
+            )}
+            <span className="min-w-0">
+              <span className="block truncate text-lg font-semibold leading-tight">{storefront.name}</span>
+              <span className="block text-sm text-muted">{t("goodsTitle")}</span>
             </span>
-          )}
-          <div className="min-w-0 space-y-1">
-            <h1 className="text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{storefront.name}</h1>
-            {storefront.headline ?? storefront.about ? <p className="text-base text-muted">{storefront.headline ?? storefront.about}</p> : null}
-            {storefront.address ? <p className="text-sm text-muted">{storefront.address}</p> : null}
-            {storefront.hours ? <p className="text-sm text-muted">{t("hours", { hours: storefront.hours })}</p> : null}
-          </div>
-        </header>
-
-        <div className="hidden gap-2 pb-6 sm:flex">
+          </a>
+          <span className="flex-1" />
           {order ? (
-            <a href={order} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center rounded-control px-5 font-medium text-white" style={{ backgroundColor: color }}>
+            <a href={order} target="_blank" rel="noreferrer" className="hidden h-10 shrink-0 items-center rounded-control px-4 text-sm font-medium text-white sm:inline-flex" style={{ backgroundColor: color }}>
               {t("whatsapp")}
             </a>
           ) : null}
           {storefront.phone ? (
-            <a href={`tel:${storefront.phone}`} className="inline-flex h-11 items-center rounded-control border border-border px-5 font-medium">
+            <a href={`tel:${storefront.phone}`} className="hidden h-10 shrink-0 items-center rounded-control border border-border px-4 text-sm font-medium sm:inline-flex">
               {t("callNumber", { phone: formatPhone(storefront.phone) })}
             </a>
           ) : null}
+        </header>
+
+        <div className="sticky top-0 z-20 -mx-4 bg-card/95 px-4 pb-3 pt-2 backdrop-blur">
+          <ShopFilter groups={groups} color={color} targetId="shop-items" />
         </div>
 
-        {named.length > 1 || (named.length > 0 && rest.length > 0) ? (
-          <nav aria-label={t("all")} className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1">
-            {named.map(([name]) => (
-              <a key={name} href={`#${groupAnchor(name)}`} className="shrink-0 rounded-pill border border-border px-3 py-1.5 text-sm hover:bg-sidebar">
-                {name}
-              </a>
-            ))}
-            {rest.length > 0 ? (
-              <a href={`#${groupAnchor("other")}`} className="shrink-0 rounded-pill border border-border px-3 py-1.5 text-sm hover:bg-sidebar">
-                {t("other")}
-              </a>
-            ) : null}
-          </nav>
-        ) : null}
-
-        {storefront.items.length === 0 ? <p className="py-10 text-muted">{t("empty")}</p> : null}
-
-        {named.length === 0 ? (
-          // A short list: one grid, featured items first, the first one wide on phones.
-          <div className="mb-10 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3">
-            {[...featured, ...rest].map((item, index) => (
-              <ItemCard key={item.slug} handle={storefront.handle} item={item} currency={storefront.currency} color={color} wide={index === 0 && item.featured && (featured.length + rest.length) % 2 === 1} />
-            ))}
-          </div>
-        ) : (
-          <>
-            {featured.length > 0 ? (
-              <section aria-labelledby="group-featured" className="mb-10">
-                <h2 id="group-featured" className="mb-3 text-lg font-semibold">
-                  {t("featured")}
-                </h2>
-                <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3">
-                  {featured.map((item, index) => (
-                    <ItemCard key={item.slug} handle={storefront.handle} item={item} currency={storefront.currency} color={color} wide={index === 0 && featured.length % 2 === 1} />
-                  ))}
-                </div>
-              </section>
-            ) : null}
-            {[...named, ...(rest.length > 0 ? ([["", rest]] as const) : [])].map(([name, items]) => (
-              <section key={name || "other"} aria-labelledby={groupAnchor(name || "other")} className="mb-10 scroll-mt-4">
-                <h2 id={groupAnchor(name || "other")} className="mb-3 text-lg font-semibold">
-                  {name || t("other")}
-                </h2>
-                <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3">
-                  {items.map((item) => (
-                    <ItemCard key={item.slug} handle={storefront.handle} item={item} currency={storefront.currency} color={color} />
-                  ))}
-                </div>
-              </section>
-            ))}
-          </>
-        )}
+        <div id="shop-items" className="pt-4">
+          {storefront.items.length === 0 ? <p className="py-10 text-muted">{t("empty")}</p> : null}
+          {named.length === 0 ? (
+            <div className="mb-10 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3" data-section="">
+              {[...featured, ...rest].map((item, index) => card(item, index === 0 && item.featured && (featured.length + rest.length) % 2 === 1))}
+            </div>
+          ) : (
+            <>
+              {featured.length > 0 ? (
+                <section aria-labelledby="group-featured" className="mb-10" data-section="">
+                  <h2 id="group-featured" className="mb-3 text-lg font-semibold">
+                    {t("featured")}
+                  </h2>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3">{featured.map((item, index) => card(item, index === 0 && featured.length % 2 === 1))}</div>
+                </section>
+              ) : null}
+              {[...named, ...(rest.length > 0 ? ([["", rest]] as const) : [])].map(([name, items]) => (
+                <section key={name || "other"} aria-labelledby={groupAnchor(name || "other")} className="mb-10 scroll-mt-24" data-section="">
+                  <h2 id={groupAnchor(name || "other")} className="mb-3 text-lg font-semibold">
+                    {name || t("other")}
+                  </h2>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3">{items.map((item) => card(item))}</div>
+                </section>
+              ))}
+            </>
+          )}
+        </div>
 
         <footer className="space-y-6 border-t border-border py-8">
           <ShareRow url={url} title={storefront.name} cardBase={`/${storefront.handle}/card`} label={t("share")} />
-          <p className="text-xs text-muted">
-            {t("footer")}{" "}
-            <a href="/" className="text-primary underline-offset-2 hover:underline">
-              {t("footerLink")}
-            </a>
-          </p>
+          <StorefrontFooter />
         </footer>
       </main>
-
-      {order || storefront.phone ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-border bg-card/95 p-3 backdrop-blur sm:hidden">
-          {order ? (
-            <a href={order} target="_blank" rel="noreferrer" className="flex h-12 flex-1 items-center justify-center rounded-control font-semibold text-white" style={{ backgroundColor: color }}>
-              {t("whatsapp")}
-            </a>
-          ) : null}
-          {storefront.phone ? (
-            <a href={`tel:${storefront.phone}`} className="flex h-12 items-center justify-center rounded-control border border-border px-5 font-medium">
-              {t("call")}
-            </a>
-          ) : null}
-        </div>
-      ) : null}
+      {storefront.whatsapp ? (
+        <OrderListBar
+          handle={storefront.handle}
+          business={storefront.name}
+          whatsapp={storefront.whatsapp}
+          currency={storefront.currency}
+          link={url}
+          color={color}
+          fallback={<ContactBar order={order} phone={storefront.phone} color={color} label={t("whatsapp")} call={t("call")} />}
+        />
+      ) : (
+        <ContactBar order={order} phone={storefront.phone} color={color} label={t("whatsapp")} call={t("call")} />
+      )}
     </div>
   );
 }

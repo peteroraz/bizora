@@ -1,10 +1,12 @@
 import { Inject, Injectable } from "@nestjs/common";
 import {
+  onlineAddAllSchema,
   onlineListingCreateSchema,
   onlineListingUpdateSchema,
   onlineSettingsSchema,
   onlineSlug,
   type OnlineAvailability,
+  type ONLINE_ADD_ALL_KINDS,
   type OnlineAvailabilityMode,
   type OnlinePriceMode,
 } from "@bizora/contracts";
@@ -18,6 +20,7 @@ import { branches, catalogItems, onlineListings, onlineSettings, organizations, 
 import { DB } from "../../tokens.js";
 import { AuditService } from "../audit/audit.service.js";
 import { requireBusiness, type BusinessRow } from "../inventory/inventory-scope.js";
+import { homePhotoList } from "./online-home-photos.service.js";
 
 type ListingRow = typeof onlineListings.$inferSelect;
 type SettingsRow = typeof onlineSettings.$inferSelect;
@@ -34,6 +37,10 @@ export type ListedItem = {
   lowStockLevel: bigint | null;
   archived: boolean;
 };
+
+type OnlineAddAllKind = (typeof ONLINE_ADD_ALL_KINDS)[number];
+/** The most "Add all" adds at once (ADR-079). */
+const ADD_ALL_MAX = 2000;
 
 /** Below this many units (in thousandths), stock shows as "Low" when the product has no low-stock level of its own. */
 const DEFAULT_LOW = 3000n;
@@ -168,6 +175,7 @@ export class OnlineService {
       suspended: org?.hold === "suspended",
       currency: business.baseCurrencyCode,
       settings: this.presentSettings(settings),
+      homePhotos: await homePhotoList(this.db, tenant.tenantId, business.id),
       live: Boolean(settings?.published && !settings.takenDownAt && org?.hold !== "suspended"),
       otherBusinessOnline: Boolean(otherOnline),
       listings: items.map((item) => ({
@@ -204,6 +212,7 @@ export class OnlineService {
         hoursText: payload.hoursText === undefined ? (current?.hoursText ?? null) : payload.hoursText,
         showPhone: payload.showPhone ?? current?.showPhone ?? true,
         showOnGoogle: payload.showOnGoogle ?? current?.showOnGoogle ?? false,
+        showPrices: payload.showPrices ?? current?.showPrices ?? true,
       };
       const publishedAt = next.published && !current?.published ? new Date() : (current?.publishedAt ?? null);
       await tx
@@ -228,38 +237,126 @@ export class OnlineService {
   }
 
   /** Items the owner can add: products, services and remembered typed items not listed yet. */
-  async candidates(tenant: TenantContext, query: string) {
+  async candidates(tenant: TenantContext, query: string, kind: OnlineAddAllKind = "all") {
     const business = await requireBusiness(this.db, tenant);
+    const found = await this.findCandidates(this.db, tenant.tenantId, business.id, query, kind, 60);
+    return {
+      // How many "Add all" would add, beyond the first 40 shown.
+      total: (await this.findCandidates(this.db, tenant.tenantId, business.id, query, kind, ADD_ALL_MAX)).length,
+      items: found.slice(0, 40).map((row) => ({ productId: row.productId, savedItemId: row.savedItemId, name: row.name, kind: row.kind, priceMinor: row.priceMinor?.toString() ?? null })),
+    };
+  }
+
+  /**
+   * ADR-079: add every item the search finds (of one kind, or all) in one go, each with the same starting choices as
+   * adding it alone. Up to 2,000 at a time.
+   */
+  async addAll(tenant: TenantContext, raw: unknown) {
+    const payload = onlineAddAllSchema.parse(raw ?? {});
+    return this.db.transaction(async (tx) => {
+      const business = await requireBusiness(tx, tenant);
+      // One "Add all" at a time per business, so two taps cannot list the same item twice.
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`online-add-all:${business.id}`}))`);
+      const found = await this.findCandidates(tx, tenant.tenantId, business.id, payload.q ?? "", payload.kind ?? "all", ADD_ALL_MAX);
+      if (found.length === 0) return { added: 0 };
+      const taken = new Set(
+        (await tx.select({ slug: onlineListings.slug }).from(onlineListings).where(and(eq(onlineListings.tenantId, tenant.tenantId), eq(onlineListings.businessId, business.id)))).map((row) => row.slug),
+      );
+      const [{ next } = { next: 0 }] = await tx
+        .select({ next: sql<number>`coalesce(max(${onlineListings.position}) + 1, 0)::int` })
+        .from(onlineListings)
+        .where(and(eq(onlineListings.tenantId, tenant.tenantId), eq(onlineListings.businessId, business.id)));
+      const rows = found.map((item, index) => {
+        const base = onlineSlug(item.name);
+        let slug = base;
+        for (let n = 2; taken.has(slug); n += 1) slug = `${base}-${n}`;
+        taken.add(slug);
+        return {
+          id: newId(),
+          tenantId: tenant.tenantId,
+          businessId: business.id,
+          productId: item.productId,
+          savedItemId: item.savedItemId,
+          slug,
+          category: item.category,
+          description: null,
+          priceMode: (item.priceMinor === null ? "request" : "price") as OnlinePriceMode,
+          availabilityMode: (item.countsStock ? "stock" : "contact") as OnlineAvailabilityMode,
+          featured: false,
+          position: next + index,
+          createdBy: tenant.userId,
+          updatedBy: tenant.userId,
+        };
+      });
+      for (let start = 0; start < rows.length; start += 500) await tx.insert(onlineListings).values(rows.slice(start, start + 500));
+      await this.audit.record(
+        {
+          tenantId: tenant.tenantId,
+          actorUserId: tenant.userId,
+          action: "online.listed_many",
+          entityType: "online_settings",
+          entityId: business.id,
+          correlationId: tenant.correlationId,
+          businessId: business.id,
+          metadata: { count: rows.length, search: payload.q ?? "", kind: payload.kind ?? "all" },
+        },
+        tx,
+      );
+      return { added: rows.length };
+    });
+  }
+
+  private async findCandidates(executor: DbExecutor, tenantId: string, businessId: string, query: string, kind: OnlineAddAllKind, limit: number) {
     const term = query.trim().slice(0, 80);
     const like = term ? `%${term.replace(/[%_\\]/g, (match) => `\\${match}`)}%` : "%";
-    const listed = await this.db
+    const listed = await executor
       .select({ productId: onlineListings.productId, savedItemId: onlineListings.savedItemId })
       .from(onlineListings)
-      .where(and(eq(onlineListings.tenantId, tenant.tenantId), eq(onlineListings.businessId, business.id)));
+      .where(and(eq(onlineListings.tenantId, tenantId), eq(onlineListings.businessId, businessId)));
     const listedProducts = new Set(listed.flatMap((row) => (row.productId ? [row.productId] : [])));
     const listedSaved = new Set(listed.flatMap((row) => (row.savedItemId ? [row.savedItemId] : [])));
-    const productRows = await this.db
-      .select({ id: products.id, name: products.name, priceMinor: products.priceMinor, itemType: catalogItems.itemType })
-      .from(products)
-      .leftJoin(catalogItems, and(eq(catalogItems.tenantId, products.tenantId), eq(catalogItems.id, products.catalogItemId)))
-      .where(and(eq(products.tenantId, tenant.tenantId), eq(products.businessId, business.id), isNull(products.archivedAt), ilike(products.name, like)))
-      .orderBy(asc(products.name))
-      .limit(60);
+    const productRows =
+      kind === "item"
+        ? []
+        : await executor
+            .select({ id: products.id, name: products.name, priceMinor: products.priceMinor, trackStock: products.trackStock, category: products.category, itemType: catalogItems.itemType })
+            .from(products)
+            .leftJoin(catalogItems, and(eq(catalogItems.tenantId, products.tenantId), eq(catalogItems.id, products.catalogItemId)))
+            .where(and(eq(products.tenantId, tenantId), eq(products.businessId, businessId), isNull(products.archivedAt), ilike(products.name, like)))
+            .orderBy(asc(products.name))
+            .limit(limit + listedProducts.size);
     // A remembered item already linked to a product is offered as that product.
-    const savedRows = await this.db
-      .select({ id: savedItems.id, name: savedItems.name, lastPriceMinor: savedItems.lastPriceMinor })
-      .from(savedItems)
-      .where(and(eq(savedItems.tenantId, tenant.tenantId), eq(savedItems.businessId, business.id), isNull(savedItems.archivedAt), isNull(savedItems.productId), ilike(savedItems.name, like)))
-      .orderBy(asc(savedItems.name))
-      .limit(60);
+    const savedRows =
+      kind === "all" || kind === "item"
+        ? await executor
+            .select({ id: savedItems.id, name: savedItems.name, lastPriceMinor: savedItems.lastPriceMinor })
+            .from(savedItems)
+            .where(and(eq(savedItems.tenantId, tenantId), eq(savedItems.businessId, businessId), isNull(savedItems.archivedAt), isNull(savedItems.productId), ilike(savedItems.name, like)))
+            .orderBy(asc(savedItems.name))
+            .limit(limit + listedSaved.size)
+        : [];
     return [
       ...productRows
         .filter((row) => !listedProducts.has(row.id))
-        .map((row) => ({ productId: row.id, savedItemId: null, name: row.name, kind: row.itemType === "service" ? "service" : "product", priceMinor: row.priceMinor?.toString() ?? null })),
-      ...savedRows.filter((row) => !listedSaved.has(row.id)).map((row) => ({ productId: null, savedItemId: row.id, name: row.name, kind: "item", priceMinor: row.lastPriceMinor?.toString() ?? null })),
+        .map((row) => {
+          const service = row.itemType === "service";
+          return {
+            productId: row.id as string | null,
+            savedItemId: null as string | null,
+            name: row.name,
+            kind: (service ? "service" : "product") as "product" | "service" | "item",
+            priceMinor: row.priceMinor,
+            category: row.category,
+            countsStock: !service && row.trackStock && (row.itemType ?? "physical") === "physical",
+          };
+        })
+        .filter((row) => kind === "all" || row.kind === kind),
+      ...savedRows
+        .filter((row) => !listedSaved.has(row.id))
+        .map((row) => ({ productId: null, savedItemId: row.id, name: row.name, kind: "item" as const, priceMinor: row.lastPriceMinor, category: null, countsStock: false })),
     ]
       .sort((a, b) => a.name.localeCompare(b.name))
-      .slice(0, 40);
+      .slice(0, limit);
   }
 
   async addListing(tenant: TenantContext, raw: unknown) {
@@ -430,6 +527,7 @@ export class OnlineService {
       hoursText: row?.hoursText ?? null,
       showPhone: row?.showPhone ?? true,
       showOnGoogle: row?.showOnGoogle ?? false,
+      showPrices: row?.showPrices ?? true,
       publishedAt: row?.publishedAt?.toISOString() ?? null,
       takenDown: row?.takenDownAt ? { at: row.takenDownAt.toISOString(), reason: row.takenDownReason } : null,
     };

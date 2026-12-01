@@ -18,7 +18,7 @@ function png(width: number, height: number) {
 const addPhoto = async (http: Harness["http"], token: string, productId: string) =>
   ((await request(http).post(`/api/v1/products/${productId}/photos`).set(auth(token)).send({ contentType: "image/png", dataBase64: png(400, 400) }).expect(201)).body.data.items as { id: string }[])[0]!.id;
 /** Fields a storefront item may carry (ADR-078). Anything else is a leak. */
-const ITEM_FIELDS = ["availability", "category", "description", "featured", "isNew", "kind", "name", "photos", "priceMinor", "priceMode", "promo", "slug", "unit"];
+const ITEM_FIELDS = ["availability", "category", "description", "featured", "isNew", "kind", "name", "photos", "priceMinor", "priceMode", "promo", "promoEnds", "slug", "unit"];
 
 describe("ADR-078: Bizora Online storefront", () => {
   let h: Harness;

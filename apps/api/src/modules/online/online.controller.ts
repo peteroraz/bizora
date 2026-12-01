@@ -1,9 +1,10 @@
-import { Body, Controller, Delete, Get, Header, Inject, Param, Patch, Post, Put, Query, StreamableFile, UseGuards } from "@nestjs/common";
-import { Permission, success } from "@bizora/contracts";
+import { Body, Controller, Delete, Get, Header, HttpCode, Inject, Param, Patch, Post, Put, Query, StreamableFile, UseGuards } from "@nestjs/common";
+import { ONLINE_ADD_ALL_KINDS, Permission, success } from "@bizora/contracts";
 import { CurrentTenant, type TenantContext } from "../../common/tenant-context.js";
 import { PermissionGuard } from "../rbac/permission.guard.js";
 import { RequirePermissions } from "../rbac/permissions.js";
 import { TenantGuard } from "../tenant/tenant.guard.js";
+import { OnlineHomePhotoService } from "./online-home-photos.service.js";
 import { OnlinePublicService } from "./online-public.service.js";
 import { OnlineService } from "./online.service.js";
 
@@ -11,7 +12,10 @@ import { OnlineService } from "./online.service.js";
 @Controller("api/v1/online")
 @UseGuards(TenantGuard, PermissionGuard)
 export class OnlineController {
-  constructor(@Inject(OnlineService) private readonly online: OnlineService) {}
+  constructor(
+    @Inject(OnlineService) private readonly online: OnlineService,
+    @Inject(OnlineHomePhotoService) private readonly homePhotos: OnlineHomePhotoService,
+  ) {}
 
   @Get()
   @RequirePermissions(Permission.ONLINE_MANAGE)
@@ -27,8 +31,47 @@ export class OnlineController {
 
   @Get("candidates")
   @RequirePermissions(Permission.ONLINE_MANAGE)
-  async candidates(@CurrentTenant() tenant: TenantContext, @Query("q") q?: string) {
-    return success({ candidates: await this.online.candidates(tenant, typeof q === "string" ? q : "") }, tenant.correlationId);
+  async candidates(@CurrentTenant() tenant: TenantContext, @Query("q") q?: string, @Query("kind") kind?: string) {
+    const which = ONLINE_ADD_ALL_KINDS.find((entry) => entry === kind) ?? "all";
+    const found = await this.online.candidates(tenant, typeof q === "string" ? q : "", which);
+    return success({ candidates: found.items, total: found.total }, tenant.correlationId);
+  }
+
+  /** ADR-079: add everything the search finds, of one kind or all. */
+  @Post("listings/add-all")
+  @HttpCode(200)
+  @RequirePermissions(Permission.ONLINE_MANAGE)
+  async addAll(@CurrentTenant() tenant: TenantContext, @Body() body: unknown) {
+    return success(await this.online.addAll(tenant, body), tenant.correlationId);
+  }
+
+  @Post("home-photos")
+  @RequirePermissions(Permission.ONLINE_MANAGE)
+  async addHomePhoto(@CurrentTenant() tenant: TenantContext, @Body() body: unknown) {
+    return success({ items: await this.homePhotos.add(tenant, body) }, tenant.correlationId);
+  }
+
+  @Get("home-photos/:id")
+  @Header("X-Content-Type-Options", "nosniff")
+  @Header("Content-Security-Policy", "default-src 'none'")
+  @Header("Cache-Control", "private, max-age=600")
+  @RequirePermissions(Permission.ONLINE_MANAGE)
+  async homePhoto(@CurrentTenant() tenant: TenantContext, @Param("id") id: string) {
+    const photo = await this.homePhotos.read(tenant, id);
+    return new StreamableFile(photo.data, { type: photo.contentType, disposition: "inline", length: photo.data.length });
+  }
+
+  @Post("home-photos/:id/first")
+  @HttpCode(200)
+  @RequirePermissions(Permission.ONLINE_MANAGE)
+  async firstHomePhoto(@CurrentTenant() tenant: TenantContext, @Param("id") id: string) {
+    return success({ items: await this.homePhotos.makeFirst(tenant, id) }, tenant.correlationId);
+  }
+
+  @Delete("home-photos/:id")
+  @RequirePermissions(Permission.ONLINE_MANAGE)
+  async removeHomePhoto(@CurrentTenant() tenant: TenantContext, @Param("id") id: string) {
+    return success({ items: await this.homePhotos.remove(tenant, id) }, tenant.correlationId);
   }
 
   @Post("listings")
@@ -70,6 +113,16 @@ export class PublicStorefrontController {
   @Header("Cache-Control", "public, max-age=60")
   async storefront(@Param("handle") handle: string) {
     return success({ storefront: await this.storefronts.storefront(handle) }, "public");
+  }
+
+  /** A welcome-page photo. Its address carries its version; kept 10 minutes, as product photos (ADR-078). */
+  @Get(":handle/home-photos/:photoId")
+  @Header("X-Content-Type-Options", "nosniff")
+  @Header("Content-Security-Policy", "default-src 'none'")
+  @Header("Cache-Control", "public, max-age=600")
+  async homePhoto(@Param("handle") handle: string, @Param("photoId") photoId: string) {
+    const photo = await this.storefronts.homePhoto(handle, photoId);
+    return new StreamableFile(photo.data, { type: photo.contentType, disposition: "inline", length: photo.data.length });
   }
 
   @Get(":handle/items/:slug")

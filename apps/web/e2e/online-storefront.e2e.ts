@@ -37,6 +37,7 @@ test("ADR-078: the owner puts items online, and a customer sees prices and stock
   expect((await request.patch("/api/v1/organizations/current/profile", { headers, data: { handle } })).ok()).toBeTruthy();
   const rice = (await (await request.post("/api/v1/products", { headers, data: { name: "Rice 50kg", baseUnit: "bag", priceMinor: "7500000", openingQuantity: "20", openingCostMinor: "120000000" } })).json()).data.product.id as string;
   await request.post("/api/v1/products", { headers, data: { name: "Beans 25kg", baseUnit: "bag", priceMinor: "4000000", openingQuantity: "20", openingCostMinor: "64000000" } });
+  await request.post("/api/v1/products", { headers, data: { name: "Garri 10kg", baseUnit: "bag", priceMinor: "1200000", openingQuantity: "20", openingCostMinor: "19200000" } });
   expect((await request.post(`/api/v1/products/${rice}/photos`, { headers, data: { contentType: "image/png", dataBase64: png(400, 400).toString("base64") } })).ok()).toBeTruthy();
 
   await page.goto("/login");
@@ -57,8 +58,16 @@ test("ADR-078: the owner puts items online, and a customer sees prices and stock
   await page.getByRole("button", { name: "Add items" }).click();
   await page.getByRole("button", { name: "Add Rice 50kg" }).click();
   await expect(page.getByText("Rice 50kg added to your storefront.")).toBeVisible();
-  await page.getByRole("button", { name: "Done" }).click();
-  await expect(page.getByTestId("online-listing")).toHaveCount(1);
+  // ADR-079: the rest in one go.
+  await page.getByRole("button", { name: "Add all 2" }).click();
+  await page.getByRole("button", { name: "Yes, add 2" }).click();
+  await expect(page.getByText("2 items added to your storefront.")).toBeVisible();
+  await page.getByRole("button", { name: "Done" }).last().click();
+  await expect(page.getByTestId("online-listing")).toHaveCount(3);
+
+  // Welcome page photos, shrunk on the phone before sending.
+  await page.getByTestId("home-photo-input").setInputFiles({ name: "shop-front.png", mimeType: "image/png", buffer: png(900, 600) });
+  await expect(page.getByRole("img", { name: "Welcome photo 1" })).toBeVisible();
 
   await page.getByRole("button", { name: "Change Rice 50kg" }).click();
   await page.getByLabel("Promotion", { exact: true }).fill("10% off this week");
@@ -75,18 +84,43 @@ test("ADR-078: the owner puts items online, and a customer sees prices and stock
   await expect(page.getByText("Online", { exact: true })).toBeVisible();
   await expect(page.getByTestId("share-row")).toBeVisible();
 
-  // A customer, not signed in, opens the link from WhatsApp.
+  // Groups, so customers can filter.
+  const listed = (await (await request.get("/api/v1/online", { headers })).json()).data.online.listings as { id: string; name: string }[];
+  for (const item of listed) {
+    await request.patch(`/api/v1/online/listings/${item.id}`, { headers, data: { category: item.name.startsWith("Garri") ? "Swallow" : "Grains" } });
+  }
+
+  // A customer, not signed in, opens the link from WhatsApp: the welcome page, with the owner's photo.
   const visitor = await (await browser.newContext({ viewport: { width: 360, height: 780 } })).newPage();
   await visitor.goto(`/${handle}`);
+  await expect(visitor.getByTestId("storefront-welcome")).toBeVisible();
+  await expect(visitor.getByRole("img", { name: "Photo 1 of 1 of Ada Provisions" })).toHaveAttribute("src", /home-photos/);
+  const welcome = visitor.getByTestId("welcome-button");
+  await expect(welcome).toContainText("Welcome to Ada Provisions");
+  await expect(welcome).toContainText("Tap to see our goods and services");
+  // The deal shows under the button, for visitors who do not tap.
+  await expect(visitor.getByRole("region", { name: "Deals" })).toContainText("Rice 50kg");
+  await welcome.click();
+  await expect(visitor).toHaveURL(new RegExp(`/${handle}/shop$`));
   await expect(visitor.getByTestId("storefront")).toBeVisible();
-  await expect(visitor.getByRole("heading", { name: "Ada Provisions" })).toBeVisible();
-  const card = visitor.getByTestId("storefront-item");
-  await expect(card).toHaveCount(1);
+  const cards = visitor.locator('[data-testid="storefront-item"]:visible');
+  await expect(cards).toHaveCount(3);
+
+  // Search and group chips.
+  await visitor.getByRole("searchbox", { name: "Search goods and services" }).fill("rice");
+  await expect(cards).toHaveCount(1);
+  await expect(visitor.getByText("1 item", { exact: true })).toBeVisible();
+  await visitor.getByRole("searchbox", { name: "Search goods and services" }).fill("");
+  await visitor.getByRole("button", { name: "Swallow" }).click();
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText("Garri 10kg");
+  await visitor.getByRole("button", { name: "All", exact: true }).click();
+  await expect(cards).toHaveCount(3);
+  const card = cards.filter({ hasText: "Rice 50kg" });
   await expect(card).toContainText("Rice 50kg");
   await expect(card).toContainText("75,000");
   await expect(card).toContainText("In stock");
   await expect(card).toContainText("10% off this week");
-  await expect(visitor.getByText("Beans 25kg")).toHaveCount(0);
   // The photo comes through the image optimiser, resized.
   const photo = card.locator("img");
   await expect(photo).toHaveAttribute("src", /\/_next\/image\?url=%2Fapi%2Fv1%2Fpublic%2Fstorefronts/);
@@ -98,7 +132,20 @@ test("ADR-078: the owner puts items online, and a customer sees prices and stock
   expect(html).not.toMatch(/"quantity"/);
   await expect(visitor.getByRole("link", { name: "Order on WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/2348031234567\?text=.*Ada%20Provisions/);
 
-  await card.click();
+  // The order list: two bags, sent as one WhatsApp message with the total.
+  await visitor.getByRole("button", { name: "Add Rice 50kg to my list" }).click();
+  await visitor.getByRole("button", { name: "One more Rice 50kg" }).first().click();
+  await expect(visitor.getByTestId("order-list-bar")).toContainText("2 items on my list");
+  await visitor.getByRole("button", { name: "Send my list" }).click();
+  const send = visitor.getByTestId("order-list-send");
+  const message = decodeURIComponent(((await send.getAttribute("href")) ?? "").split("?text=")[1] ?? "");
+  expect(message).toContain("Hello Ada Provisions, I would like to order:");
+  expect(message).toContain("2 × Rice 50kg (₦75,000 each)");
+  expect(message).toContain("Total: ₦150,000");
+  await expect(send).toHaveAttribute("href", /^https:\/\/wa\.me\/2348031234567\?text=/);
+  await visitor.getByRole("button", { name: "Keep looking" }).click();
+
+  await card.getByRole("link", { name: "Rice 50kg" }).click();
   await expect(visitor.getByTestId("storefront-item-page")).toBeVisible();
   await expect(visitor.getByRole("heading", { name: "Rice 50kg" })).toBeVisible();
   await expect(visitor.getByText("Long grain. No stones.")).toBeVisible();
@@ -119,6 +166,7 @@ test("ADR-078: the owner puts items online, and a customer sees prices and stock
   await expect(page.getByText("Google can now list your storefront.")).toBeVisible();
   const sitemap = await (await visitor.request.get("/sitemap.xml")).text();
   expect(sitemap).toContain(`/${handle}/p/rice-50kg`);
+  expect(sitemap).toContain(`/${handle}/shop`);
   const robots = await (await visitor.request.get("/robots.txt")).text();
   expect(robots).toContain("Disallow: /app");
 

@@ -7,6 +7,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const storefronts = await loadSitemapEntries();
   return storefronts.flatMap((storefront) => [
     { url: `${origin}/${storefront.handle}`, lastModified: storefront.updatedAt, changeFrequency: "daily" as const },
+    { url: `${origin}/${storefront.handle}/shop`, lastModified: storefront.updatedAt, changeFrequency: "daily" as const },
     ...storefront.items.map((item) => ({ url: `${origin}/${storefront.handle}/p/${item.slug}`, lastModified: item.updatedAt, changeFrequency: "weekly" as const })),
   ]);
 }

@@ -3406,7 +3406,11 @@
       "published": "Your storefront is online.",
       "unpublished": "Your storefront is offline.",
       "googleOn": "Google can now list your storefront.",
-      "googleOff": "Your storefront is no longer offered to Google."
+      "googleOff": "Your storefront is no longer offered to Google.",
+      "prices": "Show prices",
+      "pricesHint": "Off: every item shows Ask for price. You can still hide or ask for single items.",
+      "pricesOn": "Prices show on your storefront.",
+      "pricesOff": "Customers now see Ask for price."
     },
     "details": {
       "title": "Storefront details",
@@ -3450,7 +3454,18 @@
       "added": "{name} added to your storefront.",
       "addOne": "Add {name}",
       "done": "Done",
-      "add": "Add"
+      "add": "Add",
+      "kinds": {
+        "all": "All",
+        "product": "Products",
+        "service": "Services",
+        "item": "Typed items"
+      },
+      "addAll": "Add all {count}",
+      "addAllConfirm": "Add all {count} to your storefront? Each one starts with its price shown and stock in words. You can change or remove any of them.",
+      "addAllYes": "Yes, add {count}",
+      "addAllDone": "{count, plural, one {# item added} other {# items added}} to your storefront.",
+      "more": "Showing 40 of {count}. Search to find others, or add all {count}."
     },
     "editor": {
       "description": "What customers should know",
@@ -3484,6 +3499,20 @@
     },
     "errors": {
       "generic": "That did not work. Check your connection and try again."
+    },
+    "home": {
+      "title": "Welcome page photos",
+      "lead": "Up to {max} photos of your shop, your goods or your team. They slide across the top of your welcome page. Without any, your item photos are used.",
+      "add": "Add photos",
+      "adding": "Adding…",
+      "count": "{count} of {max}",
+      "first": "Show first",
+      "isFirst": "Shows first",
+      "remove": "Remove",
+      "photo": "Welcome photo {n}",
+      "full": "You have {max} photos. Remove one to add another.",
+      "unreadable": "That photo could not be read. Try a JPEG or PNG photo.",
+      "removed": "Photo removed."
     }
   },
   "storefront": {
@@ -3513,7 +3542,57 @@
     "photos": "Photos of {item}",
     "share": "Share",
     "footer": "Shop page made with Bizora.",
-    "footerLink": "Get yours"
+    "footerLink": "Get yours",
+    "backHome": "{business}: welcome page",
+    "goodsTitle": "Goods and services",
+    "goodsPageTitle": "Goods and services from {business}",
+    "endsToday": "Ends today",
+    "endsTomorrow": "Ends tomorrow",
+    "endsIn": "Ends in {days} days",
+    "madeWith": "This shop page was made with Bizora.",
+    "madeWithLead": "Bizora keeps your stock, sales and receipts, and gives you a page like this one for free.",
+    "madeWithAction": "Get your free shop page",
+    "welcome": {
+      "title": "Welcome to {business}",
+      "subtitle": "Tap to see our goods and services",
+      "slideshow": "slideshow",
+      "photos": "Photos of {business}",
+      "photo": "Photo {n} of {total} of {business}",
+      "show": "Show photo {n} of {total}",
+      "directions": "Directions",
+      "deals": "Deals",
+      "new": "New in",
+      "seeAll": "See all",
+      "seeEverything": "See all {count, plural, one {# item} other {# goods and services}}"
+    },
+    "filter": {
+      "search": "Search goods and services",
+      "groups": "Groups",
+      "all": "All",
+      "none": "Nothing matches. Try another word, or message us to ask.",
+      "shown": "{count, plural, one {# item} other {# items}}"
+    },
+    "list": {
+      "add": "Add to my list",
+      "addOne": "Add {item} to my list",
+      "less": "One less {item}",
+      "more": "One more {item}",
+      "count": "{count, plural, one {# item on my list} other {# items on my list}}",
+      "open": "Send my list",
+      "title": "My list",
+      "lead": "Send it to the business on WhatsApp. They confirm prices, stock and delivery with you there.",
+      "askPrice": "Ask for price",
+      "total": "Total",
+      "noTotal": "Some items have no price shown, so the business will tell you the total.",
+      "send": "Send on WhatsApp",
+      "clear": "Empty my list",
+      "keepLooking": "Keep looking",
+      "messageHello": "Hello {business}, I would like to order:",
+      "messageLine": "{quantity} × {item}",
+      "messageLinePriced": "{quantity} × {item} ({price} each)",
+      "messageTotal": "Total: {total}",
+      "messageLink": "From your Bizora page: {link}"
+    }
   },
   "share": {
     "title": "Share",
