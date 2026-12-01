@@ -55,11 +55,26 @@ function lengthAgainstMobile(nationalNumber: string | undefined, country: string
 
 /**
  * Checks a typed number for a business in `countryCode`. A local number ("0803 123 4567") is read as that
- * country's; one starting with "+" or "00" may be from anywhere ("+233 24 123 4567"). Null when nothing was typed.
+ * country's; one starting with "+" or "00" may be from anywhere ("+233 24 123 4567"), and so may one that is only
+ * valid with its country code read as such ("233 24 123 4567"). Null when nothing was typed.
  */
 export function checkPhone(input: string, countryCode: string): PhoneCheck | null {
   const text = input.trim().replace(/^00(?=\d)/, "+");
   if (!text) return null;
+  const local = checkAs(text, countryCode);
+  if (local.ok || text.startsWith("+")) return local;
+  // A number from another country typed with its country code but no "+" ("44 7400 123456", "233 24 412 3456"):
+  // accepted when it is not a valid local number but is a valid international one. The phone box says which
+  // country it was read as. WhatsApp numbers can be from any country.
+  const digits = text.replace(/\D/g, "");
+  if (digits.length >= 8 && !digits.startsWith("0")) {
+    const abroad = checkAs(`+${digits}`, countryCode);
+    if (abroad.ok) return abroad;
+  }
+  return local;
+}
+
+function checkAs(text: string, countryCode: string): PhoneCheck {
   const fallback = countryOf(countryCode);
   if (!/\d/.test(text) || (!fallback && !text.startsWith("+"))) return { ok: false, problem: "invalid", country: fallback };
   const country = typedCountry(text, fallback);

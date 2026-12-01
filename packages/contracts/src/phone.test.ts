@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatAddressDisplay } from "./address.js";
-import { normalizePhoneToE164, whatsAppHref } from "./phone.js";
+import { checkPhone, normalizePhoneToE164, whatsAppHref } from "./phone.js";
 import { businessTypeFromIndustry, deriveTraderSetup, industryForBusinessType } from "./trader.js";
 
 describe("Nigerian phone numbers", () => {
@@ -13,6 +13,22 @@ describe("Nigerian phone numbers", () => {
   it("rejects a number that is not a real phone", () => {
     expect(normalizePhoneToE164("123", "NG")).toBeNull();
     expect(normalizePhoneToE164("", "NG")).toBeNull();
+  });
+
+  it("takes WhatsApp numbers from any country, with or without the +", () => {
+    expect(normalizePhoneToE164("+44 7400 123456", "NG")).toBe("+447400123456");
+    expect(normalizePhoneToE164("0044 7400 123456", "NG")).toBe("+447400123456");
+    // Country code typed without the +: not a Nigerian number, but a valid UK, Ghana or US one.
+    expect(checkPhone("44 7400 123456", "NG")).toMatchObject({ ok: true, e164: "+447400123456", country: "GB" });
+    expect(checkPhone("233244123456", "NG")).toMatchObject({ ok: true, e164: "+233244123456", country: "GH" });
+    expect(checkPhone("14155552671", "NG")).toMatchObject({ ok: true, e164: "+14155552671", country: "US" });
+    // Local numbers are read as local first, as before.
+    expect(checkPhone("2348031234567", "NG")).toMatchObject({ ok: true, e164: "+2348031234567", country: "NG" });
+    expect(checkPhone("803 123 4567", "NG")).toMatchObject({ ok: true, e164: "+2348031234567", country: "NG" });
+    // A number written another country's local way cannot be told from a mistyped local one: refused, with the
+    // box saying to start it with + and its country code.
+    expect(checkPhone("07400 123456", "NG")).toMatchObject({ ok: false, country: "NG" });
+    expect(checkPhone("080312345678", "NG")).toMatchObject({ ok: false, problem: "too_long" });
   });
 
   it("builds a WhatsApp link without a plus sign", () => {
