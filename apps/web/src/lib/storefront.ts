@@ -42,10 +42,14 @@ export async function loadPhotoDataUrl(handle: string, photo: { id: string; v: s
   return `data:${type};base64,${Buffer.from(await response.arrayBuffer()).toString("base64")}`;
 }
 
-/** The address visitors came in on, for links people share and for search engines. */
+/**
+ * The site's own address, for links people share and for search engines. Set PUBLIC_WEB_ORIGIN on servers (Terraform
+ * does), so a forged X-Forwarded-Host header cannot put another site's address in links or the sitemap. Without it
+ * (on a developer's machine), the request's own Host is used.
+ */
 export async function siteOrigin() {
-  const incoming = await headers();
-  const host = incoming.get("x-forwarded-host") ?? incoming.get("host") ?? "localhost:3000";
-  const protocol = incoming.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${protocol}://${host}`;
+  const configured = process.env.PUBLIC_WEB_ORIGIN?.replace(/\/+$/, "");
+  if (configured && /^https?:\/\/[^/]+$/.test(configured)) return configured;
+  const host = (await headers()).get("host") ?? "localhost:3000";
+  return `${/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) ? "http" : "https"}://${host}`;
 }

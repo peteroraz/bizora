@@ -69,3 +69,10 @@ Public storefront reads are not rate limited per caller. The web server and its 
 - A storefront reflects price and stock changes within about a minute.
 - Release 2 adds enquiries and leads on top of these listings. Release 3 adds counts per item and network from `?via=`, opening hours per shop, and revenue from Bizora Online.
 - Phone push alerts need VAPID secrets and are a separate change.
+
+## Addendum, 1 Dec 2026: review follow-ups
+
+- **Photos stop soon after a takedown.** The photo route and Next's image optimiser now keep photos for 10 minutes, not a day. Before, resized copies could still be opened for up to 24 hours after a takedown, a suspension or an item's removal. A photo's address still changes when the photo changes.
+- **Items no longer sold are fully gone.** Their photos are no longer served, and they are left out of the sitemap, which had listed pages that no longer exist. Photos of services are not served either, matching the storefront, which shows none.
+- **Links use the site's configured address.** The web server now gets `PUBLIC_WEB_ORIGIN` from Terraform, the same value the API gets. Storefront links, share pictures and the sitemap use it, so a forged `X-Forwarded-Host` header cannot put another site's address in them. Without it (on a developer's machine) the request's own `Host` is used, never the forwarded one. Until `terraform apply` adds the variable on staging, links use the `Host` that Cloud Run receives, which is the real address.
+- Still to do with release 2: a rate limit for callers of the public storefront API other than the web server.

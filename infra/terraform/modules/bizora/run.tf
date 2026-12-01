@@ -237,6 +237,12 @@ resource "google_cloud_run_v2_service" "web" {
         name  = "API_ORIGIN"
         value = local.api_origin
       }
+
+      # The site's own address for storefront links, share pictures and the sitemap (ADR-078).
+      env {
+        name  = "PUBLIC_WEB_ORIGIN"
+        value = local.web_origin
+      }
     }
   }
 
