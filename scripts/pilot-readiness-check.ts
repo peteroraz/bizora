@@ -129,6 +129,10 @@ async function liveChecks(base: string, write: boolean) {
     if (response.status === 429) limited += 1;
   }
   record("Sign-in limit holds against forged X-Forwarded-For (S-3)", limited > 0, limited ? `${limited} of 30 attempts limited` : "30 wrong passwords, each with a different forged address, and none was limited");
+  // ADR-082: calls through the web app must be recognised, or every visitor shares the web server's address.
+  const seen = await get("/api/v1/meta/address").catch(() => null);
+  const address = ((await seen?.json().catch(() => ({}))) as { data?: { address?: string; throughWeb?: boolean } } | undefined)?.data ?? {};
+  record("API sees the visitor's own address through the web app (ADR-082)", address.throughWeb === true, `status ${seen?.status ?? "no answer"}, through web ${address.throughWeb === true ? "yes" : "NO: WEB_PROXY_SECRET missing or different"}, address ${address.address ?? "none"}`);
 }
 
 const args = process.argv.slice(2);

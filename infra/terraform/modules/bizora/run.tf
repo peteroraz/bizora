@@ -160,6 +160,16 @@ resource "google_cloud_run_v2_service" "api" {
           }
         }
       }
+      # ADR-082: marks calls passed on by the web and admin apps, so the API reads the visitor's address.
+      env {
+        name = "WEB_PROXY_SECRET"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.web_proxy.secret_id
+            version = "latest"
+          }
+        }
+      }
 
       volume_mounts {
         name       = "cloudsql"
@@ -202,6 +212,8 @@ resource "google_cloud_run_v2_service" "api" {
     google_secret_manager_secret_version.database_url,
     google_secret_manager_secret_iam_member.api_database_url,
     google_secret_manager_secret_iam_member.api_jwt,
+    google_secret_manager_secret_version.web_proxy,
+    google_secret_manager_secret_iam_member.web_proxy,
     google_secret_manager_secret_iam_member.api_google_oauth,
     google_secret_manager_secret_iam_member.api_email,
     google_project_iam_member.api_cloudsql,
@@ -243,6 +255,16 @@ resource "google_cloud_run_v2_service" "web" {
         name  = "PUBLIC_WEB_ORIGIN"
         value = local.web_origin
       }
+      # ADR-082: marks calls passed on by the web and admin apps, so the API reads the visitor's address.
+      env {
+        name = "WEB_PROXY_SECRET"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.web_proxy.secret_id
+            version = "latest"
+          }
+        }
+      }
     }
   }
 
@@ -254,7 +276,11 @@ resource "google_cloud_run_v2_service" "web" {
     ]
   }
 
-  depends_on = [google_project_service.required]
+  depends_on = [
+    google_project_service.required,
+    google_secret_manager_secret_version.web_proxy,
+    google_secret_manager_secret_iam_member.web_proxy,
+  ]
 }
 
 # The Admin portal (ADR-037). Public like the web app; only allow-listed Google accounts get past its sign-in, and
@@ -290,6 +316,16 @@ resource "google_cloud_run_v2_service" "admin" {
         name  = "BIZORA_ENVIRONMENT"
         value = var.environment
       }
+      # ADR-082: marks calls passed on by the web and admin apps, so the API reads the visitor's address.
+      env {
+        name = "WEB_PROXY_SECRET"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.web_proxy.secret_id
+            version = "latest"
+          }
+        }
+      }
     }
   }
 
@@ -301,7 +337,11 @@ resource "google_cloud_run_v2_service" "admin" {
     ]
   }
 
-  depends_on = [google_project_service.required]
+  depends_on = [
+    google_project_service.required,
+    google_secret_manager_secret_version.web_proxy,
+    google_secret_manager_secret_iam_member.web_proxy,
+  ]
 }
 
 resource "google_cloud_run_v2_service_iam_member" "admin_public" {

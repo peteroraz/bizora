@@ -119,3 +119,16 @@ resource "google_service_account_iam_member" "deployer_admin" {
   role               = "roles/iam.serviceAccountUser"
   member             = "serviceAccount:${google_service_account.deployer.email}"
 }
+
+# ADR-082: the web, admin and API services all read the shared web proxy secret.
+resource "google_secret_manager_secret_iam_member" "web_proxy" {
+  for_each = {
+    api   = google_service_account.api.email
+    web   = google_service_account.web.email
+    admin = google_service_account.admin.email
+  }
+  project   = var.project_id
+  secret_id = google_secret_manager_secret.web_proxy.secret_id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${each.value}"
+}

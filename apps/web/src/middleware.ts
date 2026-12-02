@@ -4,6 +4,7 @@ import { cookiePair, passNeedsRenewal, REFRESH_COOKIE, REFRESH_PATH, SESSION_COO
 
 const apiOrigin = process.env.API_ORIGIN ?? "http://localhost:3001";
 const RENEW_PATHS = /^\/(app(\/|$)|select-workspace$)/;
+const WEB_PROXY_HEADER = "x-bizora-web-proxy";
 
 /**
  * Every page: a fresh nonce and the content security policy (ADR-036).
@@ -11,6 +12,8 @@ const RENEW_PATHS = /^\/(app(\/|$)|select-workspace$)/;
  * is signed in, instead of sending a working person to the sign-in page (ADR-026).
  */
 export async function middleware(request: NextRequest) {
+  // Requests passed on to the API carry the web app's secret, so the API reads the visitor's address (ADR-082).
+  if (request.nextUrl.pathname.startsWith("/api/")) return NextResponse.next({ request: { headers: throughWeb(request.headers) } });
   const setCookies = RENEW_PATHS.test(request.nextUrl.pathname) ? await renewPass(request) : [];
   // The page rendered for this request already sees the new pass; the browser keeps it for the next ones.
   for (const header of setCookies) {
@@ -30,17 +33,32 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
+/**
+ * Marks a request to the API as coming through the web app (ADR-082), with the visitor's forwarded address chain, so
+ * the API can tell visitors apart. `base` is the headers to send; the incoming request's are used when absent.
+ */
+function throughWeb(incoming: Headers, base?: Record<string, string>) {
+  const headers = new Headers(base ?? incoming);
+  // Never from the browser: only the web app's own secret counts.
+  headers.delete(WEB_PROXY_HEADER);
+  const secret = process.env.WEB_PROXY_SECRET;
+  if (secret) headers.set(WEB_PROXY_HEADER, secret);
+  const forwarded = incoming.get("x-forwarded-for");
+  if (base && forwarded) headers.set("x-forwarded-for", forwarded);
+  return headers;
+}
+
 async function renewPass(request: NextRequest): Promise<string[]> {
   const refresh = request.cookies.get(REFRESH_COOKIE)?.value;
   if (!refresh || !passNeedsRenewal(request.cookies.get(SESSION_COOKIE)?.value)) return [];
   try {
     const renewed = await fetch(`${apiOrigin}${REFRESH_PATH}`, {
       method: "POST",
-      headers: {
+      headers: throughWeb(request.headers, {
         "content-type": "application/json",
         cookie: request.headers.get("cookie") ?? "",
         "user-agent": request.headers.get("user-agent") ?? "",
-      },
+      }),
       body: "{}",
       cache: "no-store",
     });
@@ -53,6 +71,8 @@ async function renewPass(request: NextRequest): Promise<string[]> {
 
 export const config = {
   matcher: [
+    // ADR-082: calls passed on to the API.
+    "/api/:path*",
     {
       // Pages only: not the API, Next.js files, or public files.
       source: "/((?!api/|_next/static|_next/image|health|ready|favicon.ico|icon.svg|sw.js|manifest.webmanifest|screens/|providers/).*)",
