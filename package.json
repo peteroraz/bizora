@@ -27,6 +27,7 @@
   },
   "pnpm": {
     "overrides": {
+      "cross-spawn": ">=7.1.0",
       "postcss": ">=8.5.23",
       "tinypool": ">=2.1.2"
     },

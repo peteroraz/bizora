@@ -7,7 +7,7 @@ Pilot readiness, item 27. Reviewed on 23 Nov 2026 against `main` (lockfile `pnpm
 | Check | Result |
 | --- | --- |
 | `pnpm audit --prod` (CI gate) | **Passes.** 1 high advisory (zod), ignored with an ADR (below). No critical issues. |
-| `pnpm audit` (including development tools) | 4 moderate advisories, all in test and lint tools that never run in a deployed service. |
+| `pnpm audit` (including development tools) | **Clean** since 2 Dec 2026, apart from the ignored zod advisory. |
 | Production packages | 367 (name and version), across the API, web, admin and shared packages. |
 | Licences of production packages | 238 MIT, 26 Apache-2.0, 16 BSD-3-Clause, 11 ISC, and others. No GPL or AGPL. Notes below. |
 | Lockfile | Committed; CI installs with `--frozen-lockfile`, so a build cannot pick up an unreviewed version. |
@@ -32,9 +32,12 @@ Pilot readiness, item 27. Reviewed on 23 Nov 2026 against `main` (lockfile `pnpm
 
 | Advisory | Package | Severity | Path | Plan |
 | --- | --- | --- | --- | --- |
-| GHSA-82fw-gwwq-j7x9 | vitest, @vitest/mocker below 4.1.11 | moderate | test runner | Upgrade vitest to 4.1.12 or later after the pilot starts. It runs only on developers' machines and CI, against this repository's own tests. |
-| GHSA-qxg6-89mg-rqv8 | @vitest/mocker below 4.1.12 | moderate | test runner | Same upgrade. |
-| GHSA-g3hv-75wg-m249 | minimatch 7 to 11.0.0 | moderate | `typescript-eslint` (lint) | Comes with the next typescript-eslint update; lint runs only on this repository's files. |
+| GHSA-82fw-gwwq-j7x9 | vitest, @vitest/mocker below 4.1.11 | moderate | test runner | **Fixed** 2 Dec 2026: vitest 4.1.12. |
+| GHSA-qxg6-89mg-rqv8 | @vitest/mocker below 4.1.12 | moderate | test runner | **Fixed**: same upgrade. |
+| GHSA-g3hv-75wg-m249 and the later minimatch.escape advisory | minimatch below 11.0.8 | moderate | `typescript-eslint` (lint) | **Fixed**: typescript-eslint 8.74.0 brings minimatch 11.0.10. |
+| cross-spawn command injection on Windows | cross-spawn 7.0.x | critical (Windows only) | `eslint` | **Fixed**: `cross-spawn` held at 7.1.0 or later in `pnpm.overrides` until eslint requires it. Never ran in a deployed service; Bizora's servers are Linux. |
+
+Vitest 4 no longer skips `dist/` or brings Node's type definitions along, so the packages that build to `dist/` run `vitest run --dir src`, and `@bizora/contracts` lists `@types/node` itself. The API tests still run one file at a time in one worker (`maxWorkers: 1` replaces `poolOptions.forks.singleFork`).
 
 None of these is reachable by a trader, an owner or anyone on the internet.
 
