@@ -1,0 +1,7 @@
+# Gitleaks false positives, one fingerprint per line (commit:file:rule:line). Real secrets never go here: rotate them.
+# A stand-in browser key made up for the phone alerts e2e test (#103, #104), never used anywhere; the test now makes
+# its stand-ins when it runs.
+722b6dc16ae4df9b436543c948f837e30de64159:apps/web/e2e/phone-alerts.e2e.ts:generic-api-key:19
+8685d2f09d70f0ec7993f1b8689790d42b3144c0:apps/web/e2e/phone-alerts.e2e.ts:generic-api-key:19
+# The "replace me" placeholder for JWT_SECRET in the first .env.example.
+f8692f1515289b093dd9eec7dd2eaccd68e078dd:.env.example:generic-api-key:13
