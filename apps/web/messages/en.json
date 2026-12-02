@@ -3417,7 +3417,9 @@
       "prices": "Show prices",
       "pricesHint": "Off: every item shows Ask for price. You can still hide or ask for single items.",
       "pricesOn": "Prices show on your storefront.",
-      "pricesOff": "Customers now see Ask for price."
+      "pricesOff": "Customers now see Ask for price.",
+      "poster": "Print my shop poster",
+      "posterHint": "A page with a big QR code to your storefront, for your wall or counter. Receipts and invoices also carry your link and QR code while you are online."
     },
     "details": {
       "title": "Storefront details",
@@ -3523,6 +3525,15 @@
     }
   },
   "storefront": {
+    "fromReceipt": "See more from {business}",
+    "poster": {
+      "print": "Print poster",
+      "scan": "Scan to see our goods and services",
+      "qr": "QR code that opens the storefront of {business}",
+      "whatsapp": "Order on WhatsApp: {phone}",
+      "hours": "Open {hours}",
+      "footer": "Shop page made with Bizora"
+    },
     "whatsapp": "Order on WhatsApp",
     "call": "Call",
     "callNumber": "Call {phone}",

@@ -1,13 +1,15 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { BRAND_MIN_CONTRAST, contrastWithWhite, formatAddressDisplay, handleSchema, logoUploadSchema, updateBrandingSchema, updatePublicProfileSchema, type BrandingView, type LogoType } from "@bizora/contracts";
 import { formatMoney } from "@bizora/money/format";
-import { and, asc, eq } from "drizzle-orm";
+import { publicWebOrigin, type AppEnv } from "@bizora/config/env";
+import { and, asc, eq, isNull } from "drizzle-orm";
+import QRCode from "qrcode";
 import { ApiError } from "../../common/errors.js";
 import { canManageOrganizationSettings } from "../../common/tenant-scope.js";
 import type { TenantContext } from "../../common/tenant-context.js";
 import type { AppDatabase, DbExecutor } from "../../db/database.js";
-import { addresses, branches, businesses, organizationLogos, organizations } from "../../db/schema.js";
-import { DB } from "../../tokens.js";
+import { addresses, branches, businesses, onlineSettings, organizationLogos, organizations } from "../../db/schema.js";
+import { APP_ENV, DB } from "../../tokens.js";
 import { AuditService } from "../audit/audit.service.js";
 import { brandFor, renderPdf, type BrandedDocument, type CompanyBranding, type DocumentBrand, type DocumentModel } from "../sales/sale-document.js";
 import { inspectLogo, type LogoProblem } from "./logo-image.js";
@@ -26,6 +28,7 @@ export class BrandingService {
   constructor(
     @Inject(DB) private readonly db: AppDatabase,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(APP_ENV) private readonly env: AppEnv,
   ) {}
 
   async view(tenant: TenantContext): Promise<BrandingView> {
@@ -252,7 +255,29 @@ export class BrandingService {
 
   /** Branding for one kind of document, read in the same transaction or connection as the document. */
   async documentBrand(executor: DbExecutor, tenantId: string, kind: BrandedDocument): Promise<DocumentBrand> {
-    return brandFor(await this.companyBranding(executor, tenantId), kind);
+    const brand = brandFor(await this.companyBranding(executor, tenantId), kind);
+    const shop = await this.storefrontLink(executor, tenantId);
+    return shop ? { ...brand, shop } : brand;
+  }
+
+  /**
+   * ADR-081: while the business's storefront is online, receipts and invoices carry its link and a QR code, so every
+   * sale points the customer back to the shop. Nothing when it is offline, taken down or the business suspended.
+   */
+  private async storefrontLink(executor: DbExecutor, tenantId: string) {
+    const [row] = await executor
+      .select({ handle: organizations.handle })
+      .from(organizations)
+      .innerJoin(onlineSettings, eq(onlineSettings.tenantId, organizations.id))
+      .where(and(eq(organizations.id, tenantId), eq(organizations.bizoraHold, "none"), eq(onlineSettings.published, true), isNull(onlineSettings.takenDownAt)))
+      .limit(1);
+    if (!row?.handle) return null;
+    const link = `${publicWebOrigin(this.env)}/${row.handle}`;
+    try {
+      return { link, qr: await QRCode.toBuffer(link, { type: "png", errorCorrectionLevel: "M", margin: 1, width: 240 }) };
+    } catch {
+      return { link, qr: null };
+    }
   }
 
   private async companyBranding(executor: DbExecutor, tenantId: string): Promise<CompanyBranding | null> {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { loadStorefront } from "../../../../lib/storefront";
 import { getTranslations } from "next-intl/server";
 import { loadReceipt, ReceiptView } from "../../../../components/public-receipt";
 
@@ -28,5 +29,23 @@ export default async function BusinessReceiptPage({ params }: Params) {
   if (!receipt) notFound();
   // The address must name the business the receipt belongs to; an old or wrong name moves to the right one.
   if (receipt.handle && receipt.handle !== handle) redirect(`/${receipt.handle}/r/${token}`);
-  return <ReceiptView token={token} receipt={receipt} />;
+  // ADR-081: while the business is on Bizora Online, the receipt points to its goods and services.
+  const storefront = receipt.handle ? await loadStorefront(receipt.handle) : null;
+  if (!storefront) return <ReceiptView token={token} receipt={receipt} />;
+  const t = await getTranslations("storefront");
+  return (
+    <>
+      <ReceiptView token={token} receipt={receipt} />
+      <div className="mx-auto max-w-md px-6 pb-10 print:hidden">
+        <a
+          href={`/${storefront.handle}?via=receipt`}
+          className="flex h-12 w-full items-center justify-center rounded-control border-2 font-semibold"
+          style={{ borderColor: storefront.color ?? undefined, color: storefront.color ?? undefined }}
+          data-testid="receipt-storefront"
+        >
+          {t("fromReceipt", { business: storefront.name })}
+        </a>
+      </div>
+    </>
+  );
 }
