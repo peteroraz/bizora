@@ -3518,6 +3518,15 @@
     }
   },
   "storefront": {
+    "fromReceipt": "See more from {business}",
+    "poster": {
+      "print": "Print poster",
+      "scan": "Scan to see our goods and services",
+      "qr": "QR code that opens the storefront of {business}",
+      "whatsapp": "Order on WhatsApp: {phone}",
+      "hours": "Open {hours}",
+      "footer": "Shop page made with Bizora"
+    },
     "whatsapp": "Order on WhatsApp",
     "call": "Call",
     "callNumber": "Call {phone}",
@@ -3594,15 +3603,6 @@
       "messageLinePriced": "{quantity} × {item} ({price} each)",
       "messageTotal": "Total: {total}",
       "messageLink": "From your Bizora page: {link}"
-    },
-    "fromReceipt": "See more from {business}",
-    "poster": {
-      "print": "Print poster",
-      "scan": "Scan to see our goods and services",
-      "qr": "QR code that opens the storefront of {business}",
-      "whatsapp": "Order on WhatsApp: {phone}",
-      "hours": "Open {hours}",
-      "footer": "Shop page made with Bizora"
     }
   },
   "share": {
