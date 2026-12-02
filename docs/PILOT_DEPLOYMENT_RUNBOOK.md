@@ -62,13 +62,13 @@ node --experimental-strip-types scripts/pilot-readiness-check.ts --url https://b
 
 ## 4. Rate limits see the person's real address (security review S-3)
 
-Requests reach the API through the web service's rewrite. If the API trusts the wrong number of hops, every sign-in looks as if it came from the web service. Then either the whole country shares one limit, or anyone can forge a fresh allowance.
+Requests reach the API through the web service's rewrite. The web app marks them with a shared secret so the API reads the visitor's address, not the web server's (ADR-082). Terraform makes the secret and gives it to the api, web and admin services.
 
-1. Step 3's last line must pass. If it fails, the forged address was trusted:
-   1. set `TRUST_PROXY_HOPS` one lower and deploy again;
-   2. if every attempt was limited at once, even the first, set it one higher;
-   3. repeat step 3.
-2. Sign in once from a phone on mobile data. Do the same from a second phone on a different network. The two `identity.login` rows in the activity log (`audit_events.ip`) must show the two phones' public addresses, not one Google address.
+1. Step 3's last two lines must pass:
+   1. "Sign-in limit holds": if it fails, the forged address was trusted. Check `TRUST_PROXY_HOPS` is 1 (unless a load balancer was added) and repeat step 3.
+   2. "API sees the visitor's own address": if it fails, `WEB_PROXY_SECRET` is missing on a service. Run `terraform apply`, deploy again, and repeat step 3.
+2. On two phones on different networks (one on mobile data), open `https://bizora-staging.baseportals.app/api/v1/meta/address`. Each must show `"throughWeb":true` and that phone's own public address, and the two must differ.
+3. Sign in once from a phone on mobile data. Do the same from a second phone on a different network. The two `identity.login` rows in the activity log (`audit_events.ip`) must show the two phones' public addresses, not one Google address.
 
 **Evidence:** write the hop count and the address seen in `docs/PILOT_SECURITY_REVIEW.md`, under S-3.
 

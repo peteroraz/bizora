@@ -4,6 +4,7 @@ import { json, urlencoded } from "express";
 import type { AppEnv } from "@bizora/config/env";
 import type { Logger } from "pino";
 import { AppModule } from "./app.module.js";
+import { clientAddressMiddleware } from "./common/client-address.js";
 import { correlationMiddleware } from "./common/correlation.js";
 import { ErrorEnvelopeFilter } from "./common/errors.js";
 import type { AppDatabase } from "./db/database.js";
@@ -30,6 +31,8 @@ export async function createApp(env: AppEnv, db: AppDatabase, logger: Logger) {
   if (env.TRUST_PROXY) {
     app.getHttpAdapter().getInstance().set("trust proxy", env.TRUST_PROXY_HOPS ?? 1);
   }
+  // The visitor's own address for rate limits and logs, also when they came through the web app (ADR-082).
+  app.use(clientAddressMiddleware(env));
   app.use(CUSTOMER_IMPORT_PATH, json({ limit: CUSTOMER_IMPORT_BODY_LIMIT }));
   // Product and sales imports (up to 2,000 rows) get the same larger limit; every other route keeps the small one.
   app.use(IMPORTS_PATH, json({ limit: CUSTOMER_IMPORT_BODY_LIMIT }));

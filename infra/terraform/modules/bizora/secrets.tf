@@ -76,3 +76,32 @@ resource "google_secret_manager_secret" "email_api_key" {
 
   depends_on = [google_project_service.required]
 }
+
+# Shared by the web, admin and API services (ADR-082). The web and admin apps send it with every call they pass on
+# to the API, so the API knows to read the visitor's address one step further back. Generated here, so the value is
+# in this secret version and in Terraform state, like the database password. Nothing else needs it.
+resource "random_password" "web_proxy" {
+  length  = 48
+  special = false
+}
+
+resource "google_secret_manager_secret" "web_proxy" {
+  project             = var.project_id
+  secret_id           = "bizora-web-proxy-secret"
+  deletion_protection = true
+
+  replication {
+    user_managed {
+      replicas {
+        location = var.region
+      }
+    }
+  }
+
+  depends_on = [google_project_service.required]
+}
+
+resource "google_secret_manager_secret_version" "web_proxy" {
+  secret      = google_secret_manager_secret.web_proxy.id
+  secret_data = random_password.web_proxy.result
+}

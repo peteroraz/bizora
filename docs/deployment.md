@@ -323,6 +323,8 @@ Swap the project id for production.
 
 `TRUST_PROXY` is set to `true` on `bizora-api`. The NestJS adapter calls `trust proxy` with **1 hop**, which is correct for a service reached directly by Cloud Run's front end.
 
+Calls passed on by the web and admin apps carry `WEB_PROXY_SECRET` (Secret Manager `bizora-web-proxy-secret`, made by Terraform). For those, the API reads one entry further back, which is the visitor's own address (ADR-082). `GET /api/v1/meta/address` shows what the API sees.
+
 If you add a Google external Application Load Balancer in front of Cloud Run, there are two forwarding hops. Raise `trust proxy` to **2** (or the hop count of your path) so rate limits and audit `ip` use the real client address instead of the load balancer.
 
 ## Rate limiting
