@@ -23,6 +23,7 @@ import {
   Menu,
   MoreHorizontal,
   Package,
+  Inbox,
   Settings,
   ShoppingCart,
   Store,
@@ -58,6 +59,7 @@ const icons = {
   money: Banknote,
   staff: IdCard,
   online: Store,
+  enquiries: Inbox,
   reports: BarChart3,
   settings: Settings,
 } as const;
@@ -97,7 +99,7 @@ export type ShellProfile = {
   onboardingCompleted?: boolean;
   /** Switches for this business (ADR-045). Missing: as before. */
   features?: Partial<Record<"offline_voice" | "photo_reads" | "support_view", boolean>>;
-  membership?: { businessId: string | null; branchId: string | null; defaultBranchId?: string | null } | null;
+  membership?: { businessId: string | null; branchId: string | null; defaultBranchId?: string | null; receivesEnquiries?: boolean } | null;
   businesses: ShellBusiness[];
   branches: ShellBranch[];
   workspaces?: AuthWorkspace[];
@@ -136,6 +138,7 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
     () => ({
       permissions: profile.tenant?.permissions ?? [],
       ...(profile.tenant?.role ? { role: profile.tenant.role } : {}),
+      receivesEnquiries: ["OWNER", "MANAGER"].includes(profile.tenant?.role ?? "") || profile.membership?.receivesEnquiries === true,
       staffSession: Boolean(profile.tenant?.deviceId),
       // The shop goes with the owner, so work saved offline keeps the shop it was done in (ADR-044).
       owner: tenantId && membershipId ? { tenantId, membershipId, ...(profile.tenant?.branchId ? { branchId: profile.tenant.branchId } : {}) } : null,
@@ -152,6 +155,7 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
     [
       profile.tenant?.permissions,
       profile.tenant?.role,
+      profile.membership?.receivesEnquiries,
       profile.tenant?.deviceId,
       tenantId,
       membershipId,

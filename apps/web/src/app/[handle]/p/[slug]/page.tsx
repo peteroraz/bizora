@@ -7,6 +7,7 @@ import { AddToList } from "../../../../components/online/add-to-list";
 import { ContactBar } from "../../../../components/online/contact-bar";
 import { priceText, unitText, whatsappHref } from "../../../../components/online/item-text";
 import { OrderListBar } from "../../../../components/online/order-list-bar";
+import { EnquiryButton } from "../../../../components/online/enquiry-button";
 import { ShareRow } from "../../../../components/online/share-row";
 import { formatPhone } from "../../../../i18n/format";
 import { loadStorefrontItem, photoSrc, siteOrigin } from "../../../../lib/storefront";
@@ -92,6 +93,7 @@ export default async function StorefrontItemPage({ params }: Params) {
             {storefront.whatsapp && item.availability !== "out" ? (
               <AddToList handle={storefront.handle} item={{ slug: item.slug, name: item.name, priceMinor: item.priceMode === "price" ? item.priceMinor : null, unit: item.unit }} color={color} />
             ) : null}
+            <EnquiryButton handle={storefront.handle} business={storefront.name} item={{ slug: item.slug, name: item.name }} color={color} wide />
             <div className="hidden flex-wrap gap-2 sm:flex">
               {ask ? (
                 <a href={ask} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center rounded-control px-5 font-medium text-white" style={{ backgroundColor: color }}>

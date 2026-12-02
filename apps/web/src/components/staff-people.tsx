@@ -1,7 +1,7 @@
 "use client";
 
 import { isHigherPrivilege, Permission, STAFF_ROLES, type Role } from "@bizora/contracts";
-import { Badge, Button, Card, FormField, SafeForm, Select, SubmitButton } from "@bizora/ui";
+import { Badge, Button, Card, FormField, SafeForm, Select, SubmitButton, Switch } from "@bizora/ui";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 import { useAccess, usePlace } from "../lib/access-context";
@@ -13,6 +13,9 @@ import { EmailInput } from "./typing";
 /** Jobs a person can be given from the Staff page. The owner is never one of them. */
 export const PERSON_ROLES = ["ADMINISTRATOR", "MANAGER", "SALES", "CASHIER", "INVENTORY", "ACCOUNTANT", "EMPLOYEE", "AUDITOR"] as const;
 
+/** Owners and managers always get storefront enquiries (ADR-080). */
+const ALWAYS_ENQUIRIES = ["OWNER", "MANAGER"];
+
 export type Person = {
   membershipId: string;
   displayName: string | null;
@@ -22,6 +25,8 @@ export type Person = {
   branchId: string | null;
   defaultBranchId: string | null;
   status: string;
+  /** ADR-080: gets storefront enquiries (owners and managers always do). */
+  receivesEnquiries?: boolean;
 };
 export type Invitation = { id: string; email: string | null; phoneE164: string | null; role: string; status: string; branchId: string | null };
 type Branch = { id: string; name: string; createdAt?: string };
@@ -95,6 +100,15 @@ export function PeopleList({
     await onChanged(t("changed", { name: person.displayName ?? person.email ?? "" }));
   }
 
+  async function setEnquiries(person: Person, receivesEnquiries: boolean) {
+    setError(null);
+    const response = await api(`/api/v1/memberships/${person.membershipId}`, { method: "PATCH", body: JSON.stringify({ receivesEnquiries }) }).catch(() => null);
+    const payload = await response?.json().catch(() => null);
+    if (!response?.ok) return setError(payload?.error?.message ?? t("actionFailed"));
+    const name = person.displayName ?? person.email ?? "";
+    await onChanged(receivesEnquiries ? t("receivesEnquiriesOn", { name }) : t("receivesEnquiriesOff", { name }));
+  }
+
   async function setDefaultShop(person: Person, branchId: string | null) {
     const response = await api(`/api/v1/memberships/${person.membershipId}/default-shop`, { method: "PUT", body: JSON.stringify({ branchId }) }).catch(() => null);
     if (response?.ok) await onChanged(t("opensInSaved", { name: person.displayName ?? person.email ?? "" }));
@@ -141,6 +155,15 @@ export function PeopleList({
                 ))}
               </Select>
             </label>
+          ) : null}
+          {person.kind === "person" && !ALWAYS_ENQUIRIES.includes(person.role) && (canChange(person) || person.receivesEnquiries) ? (
+            // ADR-080: storefront enquiries go to owners and managers, and to the people chosen here.
+            <Switch
+              label={t("receivesEnquiries")}
+              checked={person.receivesEnquiries === true}
+              disabled={!canChange(person)}
+              onCheckedChange={(value) => void setEnquiries(person, value)}
+            />
           ) : null}
           {editing === person.membershipId ? (
             <SafeForm className="grid gap-3 rounded-control border border-border p-3 sm:grid-cols-2" pending={pending} onSubmit={(event) => save(person, event)}>
@@ -220,7 +243,7 @@ export function InviteStaff({ branches, invitations, onChanged }: { branches: Br
     setPending(true);
     const response = await api("/api/v1/invitations", {
       method: "POST",
-      body: JSON.stringify({ ...contact, role: String(data.get("role")), branchId: shopValue(data.get("branchId")) ?? null }),
+      body: JSON.stringify({ ...contact, role: String(data.get("role")), branchId: shopValue(data.get("branchId")) ?? null, receivesEnquiries: data.get("receivesEnquiries") === "on" }),
     }).catch(() => null);
     setPending(false);
     const payload = await response?.json().catch(() => null);
@@ -289,6 +312,13 @@ export function InviteStaff({ branches, invitations, onChanged }: { branches: Br
         <FormField id="invite-shop" label={t("inviteShop")} hint={shops.length > 1 ? t("shopHint") : undefined}>
           <ShopSelect id="invite-shop" name="branchId" branches={shops} allowAll={!keptToShop} />
         </FormField>
+        <label className="flex items-start gap-2 text-sm sm:col-span-2">
+          <input type="checkbox" name="receivesEnquiries" className="mt-1" />
+          <span>
+            <span className="block font-medium">{t("receivesEnquiries")}</span>
+            <span className="block text-muted">{t("receivesEnquiriesHint")}</span>
+          </span>
+        </label>
         <div className="sm:col-span-2">
           <SubmitButton pending={pending} pendingLabel={t("saving")}>
             {by === "email" ? t("sendInvite") : t("makeWhatsAppInvite")}

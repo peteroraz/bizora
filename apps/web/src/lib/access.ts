@@ -5,6 +5,8 @@ export type Access = {
   permissions: readonly string[];
   /** The person's job function (OWNER, MANAGER, …). Only the owner closes a shop (ADR-032). */
   role?: string;
+  /** ADR-080: gets storefront enquiries (owners and managers always; others when the owner chose them). */
+  receivesEnquiries?: boolean;
   /** True when a shop staff member signed in with a PIN on an enrolled shop device. */
   staffSession: boolean;
   /** Who owns work saved offline on this device (see lib/offline/outbox.ts). */
@@ -50,6 +52,8 @@ const moduleRules: Record<string, readonly string[] | null> = {
   money: [Permission.MONEY_READ, Permission.BANK_RECONCILE, Permission.CASH_CLOSE, Permission.EXPENSES_RECORD],
   staff: [Permission.STAFF_MANAGE, Permission.DEVICES_MANAGE, Permission.USERS_READ, Permission.USERS_INVITE],
   online: [Permission.ONLINE_MANAGE],
+  // ADR-080: not a job permission but the person's own setting, checked in navAllowed.
+  enquiries: null,
   reports: [Permission.REPORTS_SALES_READ, Permission.REPORTS_STOCK_READ, Permission.REPORTS_PROFIT_READ],
 };
 
@@ -64,6 +68,7 @@ export function moduleRule(id: string): readonly string[] | null {
 export function navAllowed(access: Access, id: string) {
   const rule = moduleRules[id];
   if (rule === undefined) return false;
+  if (id === "enquiries") return access.receivesEnquiries === true && !access.staffSession;
   // A store keeper only needs Sales in the desk flow, to see what goods to give out.
   if (id === "sales" && access.salesFlow !== "desk") {
     return can(access, Permission.SALES_CREATE, Permission.SALES_READ_OWN, Permission.SALES_READ_ALL, Permission.SALES_COLLECT);

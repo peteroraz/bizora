@@ -276,6 +276,8 @@ export const createInvitationSchema = z
     role: roleSchema,
     businessId: z.string().uuid().optional(),
     branchId: z.string().uuid().nullable().optional(),
+    /** ADR-080: also gets storefront enquiries (owners and managers always do). */
+    receivesEnquiries: z.boolean().optional(),
   })
   .refine((value) => Boolean(value.email) !== Boolean(value.phoneE164), { message: "Enter an email or a WhatsApp number.", path: ["email"] });
 
@@ -295,8 +297,10 @@ export const updateMembershipSchema = z
   .object({
     role: roleSchema.optional(),
     branchId: z.string().uuid().nullable().optional(),
+    /** ADR-080: gets storefront enquiries. */
+    receivesEnquiries: z.boolean().optional(),
   })
-  .refine((value) => value.role !== undefined || value.branchId !== undefined, { message: "Choose a new shop or a new job." });
+  .refine((value) => value.role !== undefined || value.branchId !== undefined || value.receivesEnquiries !== undefined, { message: "Choose a new shop or a new job." });
 
 export const createBranchSchema = z.object({
   name: z.string().min(1).max(160),

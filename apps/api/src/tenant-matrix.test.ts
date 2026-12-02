@@ -51,6 +51,7 @@ function idFor(path: string, param: string): string {
     ["money/movements", ids.movement!],
     ["online/listings", ids.listing!],
     ["online/home-photos", ids.homePhoto!],
+    ["enquiries", ids.enquiry!],
     ["payments", ids.payment!],
     ["products", ids.product!],
     ["reconciliation", randomUUID()],
@@ -223,6 +224,11 @@ describe("tenant isolation matrix (ADR-043)", () => {
     welcomePng.writeUInt32BE(800, 16);
     welcomePng.writeUInt32BE(600, 20);
     ids.homePhoto = (await request(h.http).post("/api/v1/online/home-photos").set(auth(bt)).send({ contentType: "image/png", dataBase64: Buffer.concat([welcomePng, Buffer.from("Bravotenant welcome")]).toString("base64") }).expect(201)).body.data.items[0].id;
+    // ADR-080: an enquiry to B's storefront.
+    await request(h.http).patch("/api/v1/organizations/current/profile").set(auth(bt)).send({ handle: "bravotenant" }).expect(200);
+    await request(h.http).put("/api/v1/online/settings").set(auth(bt)).send({ published: true }).expect(200);
+    await request(h.http).post("/api/v1/public/storefronts/bravotenant/enquiries").send({ name: "Bravotenant Buyer", phone: "08035550999", comment: "Bravotenant enquiry", consent: true, openedMs: 9000 }).expect(201);
+    ids.enquiry = (await request(h.http).get("/api/v1/enquiries").set(auth(bt)).expect(200)).body.data.items[0].id;
     // A has its own records too, so lists are not empty for the wrong reason.
     await product(h.http, a.token, "Alpha beans", "4000000");
     before = await fingerprint(b.tenantId);

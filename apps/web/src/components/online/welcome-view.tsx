@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { formatPhone } from "../../i18n/format";
 import { homePhotoSrc, photoSrc } from "../../lib/storefront";
 import { ContactBar } from "./contact-bar";
+import { EnquiryButton } from "./enquiry-button";
 import { ItemCard } from "./item-card";
 import { whatsappHref } from "./item-text";
 import { OrderListBar } from "./order-list-bar";
@@ -109,6 +110,9 @@ export async function WelcomeView({ storefront, url }: { storefront: PublicStore
         <a href={shop} className="flex h-14 w-full items-center justify-center rounded-control border-2 text-base font-semibold" style={{ borderColor: color, color }}>
           {t("welcome.seeEverything", { count: storefront.items.length })}
         </a>
+
+        {/* ADR-080: a question for the business, without needing WhatsApp. */}
+        <EnquiryButton handle={storefront.handle} business={storefront.name} color={color} wide />
 
         <footer className="space-y-6 border-t border-border py-8">
           <ShareRow url={url} title={storefront.name} cardBase={`/${storefront.handle}/card`} label={t("share")} />

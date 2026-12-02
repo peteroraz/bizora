@@ -509,7 +509,8 @@
     "staff": "Staff",
     "reports": "Reports",
     "settings": "Settings",
-    "online": "Bizora Online"
+    "online": "Bizora Online",
+    "enquiries": "Enquiries"
   },
   "comingSoon": {
     "badge": "Soon",
@@ -1073,7 +1074,12 @@
     "cancelInvite": "Cancel",
     "addLead": "For staff who work only on the shop's phone and have no email. They sign in with a PIN.",
     "phoneCheck": "Check the phone number, or leave it empty.",
-    "whatsAppCheck": "Check the WhatsApp number. From another country? Start with + and its country code, like +44 7400 123456."
+    "whatsAppCheck": "Check the WhatsApp number. From another country? Start with + and its country code, like +44 7400 123456.",
+    "receivesEnquiries": "Gets storefront enquiries",
+    "receivesEnquiriesHint": "Owners and managers always get them. Tick for anyone else who should reply to customers.",
+    "receivesEnquiriesOn": "{name} now gets storefront enquiries.",
+    "receivesEnquiriesOff": "{name} no longer gets storefront enquiries.",
+    "receivesEnquiriesAlways": "Gets storefront enquiries (owners and managers always do)"
   },
   "shop": {
     "title": "Who is selling?",
@@ -2048,7 +2054,8 @@
       "business_suspended": "Bizora has suspended this business. You can still see and download its records. Contact Bizora support.",
       "business_reinstated": "Bizora has lifted the suspension. The business can record sales again.",
       "online_taken_down": "Bizora support took your storefront offline: {summary} Fix this, then contact Bizora support.",
-      "online_restored": "Bizora support put your storefront back. You can go online again."
+      "online_restored": "Bizora support put your storefront back. You can go online again.",
+      "online_enquiry": "New enquiry from your storefront: {summary}."
     }
   },
   "suspended": {
@@ -3592,6 +3599,26 @@
       "messageLinePriced": "{quantity} × {item} ({price} each)",
       "messageTotal": "Total: {total}",
       "messageLink": "From your Bizora page: {link}"
+    },
+    "enquiry": {
+      "open": "Ask us a question",
+      "openItem": "Request details",
+      "title": "Send {business} a message",
+      "titleItem": "Ask about {item}",
+      "lead": "{business} will contact you. Only your name and phone are needed.",
+      "name": "Your name",
+      "phone": "Your phone number",
+      "phoneHint": "From another country? Start with + and its country code.",
+      "location": "Where are you? (optional)",
+      "locationHint": "Area or town, so they can tell you about delivery.",
+      "comment": "Your message (optional)",
+      "consent": "I agree that {business} may contact me about this. Bizora keeps this message for 12 months.",
+      "robot": "Leave this empty",
+      "send": "Send message",
+      "sending": "Sending…",
+      "sent": "Sent. {business} will contact you soon.",
+      "close": "Close",
+      "failed": "That did not send. Check your connection and try again."
     }
   },
   "share": {
@@ -3619,5 +3646,33 @@
     "square": "Download square picture",
     "story": "Download story picture",
     "close": "Close"
+  },
+  "enquiries": {
+    "title": "Enquiries",
+    "lead": "Messages customers sent from your storefront. Reply on WhatsApp or call, then mark them handled. Kept 12 months.",
+    "tabs": {
+      "new": "New",
+      "handled": "Handled"
+    },
+    "newCount": "{count, plural, =0 {Nothing new} one {# new} other {# new}}",
+    "emptyNew": "No new enquiries. When customers send a message from your storefront, it shows here.",
+    "emptyHandled": "Nothing handled yet.",
+    "about": "About {item}",
+    "from": "From {location}",
+    "cameFrom": "Came from {network}",
+    "received": "Received {when}",
+    "handledBy": "Handled by {name}, {when}",
+    "handledByUnknown": "Handled {when}",
+    "reply": "Reply on WhatsApp",
+    "call": "Call",
+    "markHandled": "Mark handled",
+    "reopen": "Mark as new",
+    "makeCustomer": "Save as customer",
+    "isCustomer": "Saved as a customer",
+    "customerSaved": "{name} saved as a customer.",
+    "replyText": "Hello {name}, thank you for asking about {item}.",
+    "replyTextPlain": "Hello {name}, thank you for your message.",
+    "failed": "That did not work. Check your connection and try again.",
+    "noAccess": "Only the owner, managers and people the owner chose can see enquiries."
   }
 }

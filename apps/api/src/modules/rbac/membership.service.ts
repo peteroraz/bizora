@@ -61,8 +61,14 @@ export class MembershipService {
     const branchId = payload.branchId === undefined ? membership.branchId : await resolveStaffShop(this.db, tenant, currentBusiness, payload.branchId);
     // An administrator for all shops covers the whole organization, as when invited (ADR-077).
     const businessId = role === "ADMINISTRATOR" && branchId === null && !tenant.membershipBusinessId ? null : currentBusiness;
+    // ADR-080: storefront enquiries go to people who sign in on their own phone, not to a shared shop phone.
+    if (payload.receivesEnquiries && pinStaff) {
+      throw new ApiError("VALIDATION_ERROR", "Staff who sign in with a PIN on a shop phone cannot get enquiries. Invite them to sign in on their own phone.", 400, [{ field: "receivesEnquiries", message: "Not for PIN staff." }]);
+    }
+    const receivesEnquiries = payload.receivesEnquiries ?? membership.receivesEnquiries;
+    const placeChanged = role !== membership.role || branchId !== membership.branchId || businessId !== membership.businessId;
 
-    if (role === membership.role && branchId === membership.branchId && businessId === membership.businessId) return this.present(membership, row.displayName, row.kind);
+    if (!placeChanged && receivesEnquiries === membership.receivesEnquiries) return this.present(membership, row.displayName, row.kind);
 
     const [updated] = await this.db
       .update(memberships)
@@ -70,6 +76,7 @@ export class MembershipService {
         role,
         branchId,
         businessId,
+        receivesEnquiries,
         // Someone tied to one shop opens in it; the default shop only matters for all shops (ADR-032).
         ...(branchId ? { defaultBranchId: null } : {}),
         updatedAt: new Date(),
@@ -86,9 +93,13 @@ export class MembershipService {
       correlationId: tenant.correlationId,
       businessId,
       branchId,
-      metadata: { from: { role: membership.role, branchId: membership.branchId }, to: { role, branchId } },
+      metadata:
+        receivesEnquiries === membership.receivesEnquiries
+          ? { from: { role: membership.role, branchId: membership.branchId }, to: { role, branchId } }
+          : { from: { role: membership.role, branchId: membership.branchId, receivesEnquiries: membership.receivesEnquiries }, to: { role, branchId, receivesEnquiries } },
     });
-    await this.sessions.revokeInTenant(tenant.tenantId, membership.userId);
+    // A new job or shop takes effect at once; getting enquiries or not needs no new sign-in.
+    if (placeChanged) await this.sessions.revokeInTenant(tenant.tenantId, membership.userId);
     return this.present(updated ?? membership, row.displayName, row.kind);
   }
 
@@ -100,6 +111,6 @@ export class MembershipService {
           .where(and(eq(branches.tenantId, membership.tenantId), eq(branches.id, membership.branchId)))
           .limit(1)
       : [];
-    return { membershipId: membership.id, displayName, kind, role: membership.role, branchId: membership.branchId, branchName: shop?.name ?? null };
+    return { membershipId: membership.id, displayName, kind, role: membership.role, branchId: membership.branchId, branchName: shop?.name ?? null, receivesEnquiries: membership.receivesEnquiries };
   }
 }
