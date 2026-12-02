@@ -46,6 +46,7 @@ None of these is reachable by a trader, an owner or anyone on the internet.
 | Package | Licence | Why it is acceptable |
 | --- | --- | --- |
 | `@img/sharp-libvips-linux-x64`, `@img/sharp-libvips-linuxmusl-x64` | LGPL-3.0-or-later | libvips, loaded dynamically by `sharp` (images in Next.js), unmodified. LGPL allows this; keep it as a separate, replaceable library and do not change its source. |
+| `web-push` | MPL-2.0 | Phone alerts (ADR-083), used unmodified. MPL's conditions apply only to changes made to its own files; if those files are ever changed, publish the changes. |
 | `dejavu-fonts-ttf` | Reported as "Unknown" | The DejaVu fonts' own licence is a permissive Bitstream Vera derivative. Used for PDF receipts. |
 | One CC-BY-4.0 package (data), one SIL Open Font Licence font, one Unlicense, one 0BSD | Permissive | Attribution is kept in the packages. |
 

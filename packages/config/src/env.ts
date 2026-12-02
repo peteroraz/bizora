@@ -64,6 +64,8 @@ const envSchema = z
     DEFAULT_PLAN_CODE: z.enum(["starter", "business"]).optional(),
     // Lifetime of a staff PIN session's refresh token on a shop device.
     STAFF_SESSION_TTL: z.string().default("12h"),
+    // Phone alerts (ADR-083): the VAPID private key, 32 random bytes in base64, made by Terraform. Unset: no alerts.
+    VAPID_PRIVATE_KEY: optionalText.refine((value) => value === undefined || /^[A-Za-z0-9+/_-]{43}=?$/.test(value), "must be 32 bytes in base64"),
     EMAIL_PROVIDER: z.enum(["console", "resend"]).default("console"),
     EMAIL_API_KEY: optionalText,
     EMAIL_FROM: optionalText,
@@ -119,6 +121,7 @@ export type AppEnv = Omit<
   | "WEB_PROXY_SECRET"
   | "DATABASE_SOCKET_DIR"
   | "EMAIL_PROVIDER"
+  | "VAPID_PRIVATE_KEY"
   | "EMAIL_API_KEY"
   | "EMAIL_FROM"
   | "PUBLIC_WEB_ORIGIN"
@@ -147,6 +150,7 @@ export type AppEnv = Omit<
   WEB_PROXY_SECRET?: string;
   DATABASE_SOCKET_DIR?: string;
   EMAIL_PROVIDER?: "console" | "resend";
+  VAPID_PRIVATE_KEY?: string;
   EMAIL_API_KEY?: string;
   EMAIL_FROM?: string;
   PUBLIC_WEB_ORIGIN?: string;

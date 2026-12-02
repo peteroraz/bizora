@@ -19,6 +19,7 @@ const ALWAYS_ALLOWED = [
   /^\/api\/v1\/sync\/push$/,
   /^\/api\/v1\/shop-devices\/current\/exit$/,
   /^\/api\/v1\/notifications\/read$/,
+  /^\/api\/v1\/push\/subscriptions$/,
   /^\/api\/v1\/invitations\/accept$/,
   /^\/api\/v1\/memberships\/[^/]+\/default-shop$/,
 ];

@@ -1478,11 +1478,34 @@ export const notifications = pgTable(
     data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
     readAt: timestamp("read_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /** When its phone alert was handled (ADR-083). */
+    pushedAt: timestamp("pushed_at", { withTimezone: true }),
   },
   (table) => [
     index("notifications_inbox_idx").on(table.tenantId, table.membershipId, table.createdAt),
     foreignKey({ name: "notifications_membership_fk", columns: [table.tenantId, table.membershipId], foreignColumns: [memberships.tenantId, memberships.id] }),
     foreignKey({ name: "notifications_sale_fk", columns: [table.tenantId, table.saleId], foreignColumns: [sales.tenantId, sales.id] }),
+  ],
+);
+
+/** A phone (browser) that turned on alerts (ADR-083). The endpoint is never shown back. */
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    id: uuid("id").primaryKey(),
+    tenantId: uuid("tenant_id").notNull(),
+    membershipId: uuid("membership_id").notNull(),
+    userId: uuid("user_id").notNull(),
+    endpoint: varchar("endpoint", { length: 1000 }).notNull(),
+    p256dh: varchar("p256dh", { length: 100 }).notNull(),
+    auth: varchar("auth", { length: 32 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastSentAt: timestamp("last_sent_at", { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("push_subscriptions_endpoint_key").on(table.endpoint),
+    index("push_subscriptions_member_idx").on(table.tenantId, table.membershipId),
+    foreignKey({ name: "push_subscriptions_membership_fk", columns: [table.tenantId, table.membershipId], foreignColumns: [memberships.tenantId, memberships.id] }).onDelete("cascade"),
   ],
 );
 
@@ -1752,6 +1775,7 @@ export const schema = {
   onlineListings,
   onlineHomePhotos,
   onlineEnquiries,
+  pushSubscriptions,
 };
 
 export type DatabaseSchema = typeof schema;

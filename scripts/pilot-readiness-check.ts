@@ -66,7 +66,7 @@ function repositoryChecks() {
   const drills = drillLog.split("\n").filter((line) => /^\|\s*\d{4}-\d{2}-\d{2}/.test(line));
   record("Restore drill run and logged (docs/runbooks/restore.md)", drills.length > 0, drills.length ? `${drills.length} drill(s), last: ${drills.at(-1)}` : "the drill log is empty");
   const matrix = read("docs/PILOT_MOBILE_TEST_MATRIX.md");
-  // Results rows: | Phone | Android / browser | Installed app | Flows passed | … |, with every flow passed ("11/11").
+  // Results rows: | Phone | Android / browser | Installed app | Flows passed | … |, with every flow passed ("12/12").
   const results = matrix.slice(Math.max(0, matrix.indexOf("## Results")));
   const devices = results.split("\n").filter((line) => {
     const cells = line.split("|").map((cell) => cell.trim());
