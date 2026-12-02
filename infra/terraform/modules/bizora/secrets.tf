@@ -105,3 +105,32 @@ resource "google_secret_manager_secret_version" "web_proxy" {
   secret      = google_secret_manager_secret.web_proxy.id
   secret_data = random_password.web_proxy.result
 }
+
+# Phone alerts (ADR-083): the VAPID private key. Any 32 random bytes are a P-256 private key (the API works out the
+# public key and turns alerts off in the 1-in-4-billion case that they are not). In this secret version and in
+# Terraform state, like the database password. Replacing it stops alerts to every phone until each person opens
+# the app again, which turns them back on.
+resource "random_bytes" "vapid" {
+  length = 32
+}
+
+resource "google_secret_manager_secret" "vapid" {
+  project             = var.project_id
+  secret_id           = "bizora-vapid-private-key"
+  deletion_protection = true
+
+  replication {
+    user_managed {
+      replicas {
+        location = var.region
+      }
+    }
+  }
+
+  depends_on = [google_project_service.required]
+}
+
+resource "google_secret_manager_secret_version" "vapid" {
+  secret      = google_secret_manager_secret.vapid.id
+  secret_data = random_bytes.vapid.base64
+}

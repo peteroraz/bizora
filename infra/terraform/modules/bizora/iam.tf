@@ -132,3 +132,10 @@ resource "google_secret_manager_secret_iam_member" "web_proxy" {
   role      = "roles/secretmanager.secretAccessor"
   member    = "serviceAccount:${each.value}"
 }
+
+resource "google_secret_manager_secret_iam_member" "api_vapid" {
+  project   = var.project_id
+  secret_id = google_secret_manager_secret.vapid.secret_id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.api.email}"
+}

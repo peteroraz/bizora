@@ -42,6 +42,7 @@ import { setShopMode } from "../../lib/shop-mode";
 import { navAllowed } from "../../lib/access";
 import { AccessProvider } from "../../lib/access-context";
 import { signOutEverywhere } from "../../lib/offline/sw-client";
+import { useAlertTexts } from "../../lib/push-texts";
 import { bottomItemsFor, primaryNav, type NavId } from "../../lib/nav";
 import { rememberVerifyBannerHidden, VERIFY_BANNER_HIDE_SECONDS } from "../../lib/verify-banner";
 
@@ -275,6 +276,15 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
     await signOutEverywhere();
     window.location.assign(staffMode ? "/shop" : "/login");
   }
+
+  // Phone alerts already on (ADR-083): tell the server which business this phone is in now, and give the service
+  // worker this release's wording. Loaded only on phones that allowed alerts.
+  const alertTexts = useAlertTexts();
+  useEffect(() => {
+    if (staffMode || typeof Notification === "undefined" || Notification.permission !== "granted") return;
+    void import("../../lib/push").then((module) => module.refreshAlerts(alertTexts)).catch(() => undefined);
+    // Once per app load, for the business signed in to.
+  }, [staffMode, profile.tenant?.membershipId]);
 
   // Shop mode: lock back to the staff list after a few minutes without a tap, key press or scroll. A warning
   // shows first, so someone reading a long list or waiting for a customer can keep the screen with one tap.

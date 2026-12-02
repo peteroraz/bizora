@@ -15,9 +15,10 @@ Pilot readiness, item 25. 23 Nov 2026; the pilot section went live on 24 Nov 202
   - the pilot may end, with at least 30 days' notice and time to download records.
 
   Every owner is asked to accept the new version the next time they open the app. `admin-part2.test.ts` checks it.
-- **Privacy notice** (`/privacy`). Two paragraphs are added:
+- **Privacy notice** (`/privacy`). Paragraphs added:
   - **offline storage:** what the phone keeps, and that it is removed when Shop mode is signed out with nothing waiting;
   - **on-phone voice:** speech is turned into words on the phone, the recording never leaves it, and only a confirmed sale is sent.
+  - **phone alerts** (2 Dec 2026, ADR-083): alerts go through the browser's push service (Google, Apple, Mozilla or Microsoft), encrypted so that service cannot read them, never with amounts; they can show on the lock screen; turning them off or signing out stops them.
 
   Already there: the pilot measures, and the owner's records download. A privacy notice can be updated without asking people to accept it again.
 - **Both are still marked "Draft — to be reviewed by counsel".** Counsel's review is needed before general availability. If they change the terms, `TERMS_VERSION` moves again and owners accept once more.

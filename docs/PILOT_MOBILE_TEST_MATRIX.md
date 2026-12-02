@@ -37,6 +37,7 @@ For each phone, test in **Chrome** and as an **installed app** (Add to home scre
 | 9 | Voice: download Standard in Settings, then record a sale with airplane mode on | Size shown before download; Stop works; review shown; nothing saved until Confirm sale |
 | 10 | Sign out and sign in again | Refused while anything is waiting; works after sync |
 | 11 | Open Settings tabs, Money, Debtors | No sideways scrolling; tabs tappable |
+| 12 | Phone alerts (ADR-083): Notifications › **Turn on alerts**, allow; close Bizora; from a second phone, send an enquiry from the storefront (or have a cashier mark a sale paid) | Alert arrives within a few seconds with the business name and the same words as the list; tapping it opens the enquiry or sale; after **Turn off alerts** or signing out, none arrive. iPhone: only after Add to Home Screen |
 
 ## Results
 

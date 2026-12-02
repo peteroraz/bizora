@@ -7,10 +7,15 @@
  * - API calls are never cached.
  * - Offline voice files (/voice/, ADR-040) are kept in their own cache by the voice set-up, not here; they are served
  *   from that cache first so voice works with no network, and an update of this worker never deletes them.
+ * - Phone alerts (ADR-083): shows each push as a notification, worded with the texts the app hands over (message
+ *   "alert-texts", kept in their own cache), and opens the right screen when tapped. Alerts stop on sign-out and
+ *   when a shop phone locks ("purge-pages").
  */
 const VERSION = "v3";
 const STATIC_CACHE = `bizora-static-${VERSION}`;
 const PAGES_CACHE = `bizora-pages-${VERSION}`;
+const ALERTS_CACHE = "bizora-alerts";
+const ALERT_TEXTS = "/__bizora/alert-texts";
 // The sales list opens offline too, to show sales waiting to sync (ADR-040).
 const OFFLINE_PAGES = ["/app", "/app/sales", "/app/sales/new", "/app/stock", "/app/customers/new", "/shop"];
 
@@ -24,7 +29,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key.startsWith("bizora-") && !key.startsWith("bizora-voice-") && !key.endsWith(VERSION)).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith("bizora-") && !key.startsWith("bizora-voice-") && key !== ALERTS_CACHE && !key.endsWith(VERSION)).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
 });
@@ -84,14 +89,23 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("message", (event) => {
   const data = event.data || {};
   if (data.type === "purge-pages") {
-    // Everything but the shop PIN screen shows a signed-in person's details, so it goes.
+    // Everything but the shop PIN screen shows a signed-in person's details, so it goes, and so do their alerts.
     event.waitUntil(
-      caches.open(PAGES_CACHE).then(async (cache) => {
-        for (const request of await cache.keys()) {
-          if (new URL(request.url).pathname !== "/shop") await cache.delete(request);
-        }
-      }),
+      Promise.all([
+        caches.open(PAGES_CACHE).then(async (cache) => {
+          for (const request of await cache.keys()) {
+            if (new URL(request.url).pathname !== "/shop") await cache.delete(request);
+          }
+        }),
+        self.registration.pushManager
+          .getSubscription()
+          .then((subscription) => subscription && subscription.unsubscribe())
+          .catch(() => undefined),
+      ]),
     );
+  }
+  if (data.type === "alert-texts" && data.texts) {
+    event.waitUntil(caches.open(ALERTS_CACHE).then((cache) => cache.put(ALERT_TEXTS, new Response(JSON.stringify(data.texts), { headers: { "content-type": "application/json" } }))));
   }
   if (data.type === "warm") {
     event.waitUntil(
@@ -119,4 +133,61 @@ self.addEventListener("message", (event) => {
       })(),
     );
   }
+});
+
+async function alertTexts() {
+  try {
+    const saved = await (await caches.open(ALERTS_CACHE)).match(ALERT_TEXTS);
+    return saved ? await saved.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A screen of this app; anything else opens the notifications list. */
+function alertPage(url) {
+  return typeof url === "string" && url.startsWith("/app") && !url.startsWith("//") ? url : "/app/notifications";
+}
+
+self.addEventListener("push", (event) => {
+  let alert = {};
+  try {
+    alert = event.data ? event.data.json() : {};
+  } catch {
+    alert = {};
+  }
+  event.waitUntil(
+    (async () => {
+      const texts = (await alertTexts()) || {};
+      const values = Object.assign({}, alert.values || {});
+      if (!values.name) values.name = texts.someone || "";
+      const template = texts.kind && typeof alert.key === "string" ? texts.kind[alert.key] : null;
+      const body = template ? template.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? "")) : texts.fallback || "";
+      // Every push must show something: browsers stop delivering to sites that push silently.
+      await self.registration.showNotification(alert.business || "Bizora", {
+        body,
+        tag: alert.id,
+        icon: "/icon-192.png",
+        badge: "/icon-192.png",
+        data: { url: alertPage(alert.url) },
+      });
+    })(),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = alertPage(event.notification.data && event.notification.data.url);
+  event.waitUntil(
+    (async () => {
+      const open = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const mine = open.find((client) => new URL(client.url).origin === self.location.origin);
+      if (mine) {
+        await mine.focus();
+        if ("navigate" in mine) return mine.navigate(url).catch(() => self.clients.openWindow(url));
+        return undefined;
+      }
+      return self.clients.openWindow(url);
+    })(),
+  );
 });
