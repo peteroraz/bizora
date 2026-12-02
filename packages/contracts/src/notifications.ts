@@ -1,0 +1,83 @@
+import { z } from "zod";
+
+/** Every kind of in-app notification (ADR-016). Phone alerts (ADR-083) use the same kinds and the same wording. */
+export const NOTIFICATION_KINDS = [
+  "sale.paid",
+  "sale.credit",
+  "sale.released",
+  "sale.comment",
+  "sale.voided",
+  "sale.below_price",
+  "sale.credit_offline",
+  "sale.closed_shop",
+  "sale.typed_like_product",
+  "sale.serial_conflict",
+  "transfer.waiting",
+  "transfer.not_received",
+  "stock.request",
+  "stock.request_approved",
+  "stock.request_rejected",
+  "work.locked_offline",
+  "work.after_hours_offline",
+  "business.suspended",
+  "business.reinstated",
+  "online.taken_down",
+  "online.restored",
+  "online.enquiry",
+] as const;
+export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
+
+type NotificationLink = { kind: string; saleId: string | null; data?: { reason?: unknown } | null };
+
+/** Where a notification opens: transfers to check go to the transfers (ADR-031), stock changes to Stock (ADR-034). */
+export function notificationHref(item: NotificationLink) {
+  if (item.kind === "transfer.waiting") return "/app/money/transfers";
+  if (item.kind === "online.enquiry") return "/app/enquiries";
+  if (item.kind.startsWith("online.")) return "/app/online";
+  if (item.kind.startsWith("stock.")) return "/app/stock";
+  return item.saleId ? `/app/sales/${item.saleId}` : "/app";
+}
+
+/** The key of the notification's wording under `notifications.kind` in the web app's messages. */
+export function notificationTextKey(item: NotificationLink) {
+  if (item.kind === "sale.credit_offline") {
+    const reason = item.data?.reason === "over_limit" || item.data?.reason === "both" ? item.data.reason : "not_approved";
+    return `credit_offline_${reason}`;
+  }
+  return item.kind.startsWith("sale.") ? item.kind.slice(5) : item.kind.replace(".", "_");
+}
+
+/**
+ * Push services a phone alert may be sent to (ADR-083). The server posts to the address a phone gives it, so only
+ * the browsers' own push services are accepted; anything else could make the server call an address of someone's
+ * choosing.
+ */
+const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /^android\.googleapis\.com$/, /^updates\.push\.services\.mozilla\.com$/, /^web\.push\.apple\.com$/, /^[a-z0-9-]+\.notify\.windows\.com$/];
+
+export function isPushServiceAddress(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.port === "" && url.username === "" && url.password === "" && PUSH_HOSTS.some((host) => host.test(url.hostname));
+  } catch {
+    return false;
+  }
+}
+
+const base64url = z.string().regex(/^[A-Za-z0-9_-]+={0,2}$/);
+
+export const pushSubscriptionSchema = z.object({
+  endpoint: z.string().max(1000).refine(isPushServiceAddress, "Not a browser push service"),
+  keys: z.object({ p256dh: base64url.min(80).max(100), auth: base64url.min(16).max(32) }),
+});
+export type PushSubscriptionInput = z.infer<typeof pushSubscriptionSchema>;
+
+export const pushUnsubscribeSchema = z.object({ endpoint: z.string().max(1000) });
+
+/** What a phone alert carries. Only what the in-app notification shows; never amounts (ADR-016). */
+export type PushPayload = {
+  id: string;
+  business: string;
+  key: string;
+  values: { number: string; name: string | null; summary: string };
+  url: string;
+};

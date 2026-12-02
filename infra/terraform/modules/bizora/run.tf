@@ -160,6 +160,16 @@ resource "google_cloud_run_v2_service" "api" {
           }
         }
       }
+      # Phone alerts (ADR-083).
+      env {
+        name = "VAPID_PRIVATE_KEY"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.vapid.secret_id
+            version = "latest"
+          }
+        }
+      }
       # ADR-082: marks calls passed on by the web and admin apps, so the API reads the visitor's address.
       env {
         name = "WEB_PROXY_SECRET"
@@ -212,6 +222,8 @@ resource "google_cloud_run_v2_service" "api" {
     google_secret_manager_secret_version.database_url,
     google_secret_manager_secret_iam_member.api_database_url,
     google_secret_manager_secret_iam_member.api_jwt,
+    google_secret_manager_secret_version.vapid,
+    google_secret_manager_secret_iam_member.api_vapid,
     google_secret_manager_secret_version.web_proxy,
     google_secret_manager_secret_iam_member.web_proxy,
     google_secret_manager_secret_iam_member.api_google_oauth,

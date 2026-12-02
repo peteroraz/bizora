@@ -148,7 +148,7 @@ Follow `docs/PILOT_MOBILE_TEST_MATRIX.md` on at least 3 phones that pilot trader
 
 **Worked when:** every row of the matrix passes, or each failure has an issue and a way round it.
 
-**Evidence:** a row per phone in the matrix's Results table, with **Flows passed** written as `11/11` (or how many passed), the problems found, the tester and the date.
+**Evidence:** a row per phone in the matrix's Results table, with **Flows passed** written as `12/12` (or how many passed), the problems found, the tester and the date.
 
 ## 10. Production (only when everything above passes)
 

@@ -35,6 +35,8 @@ export default defineConfig({
         PUBLIC_WEB_ORIGIN: "",
         GOOGLE_OAUTH_CLIENT_ID: "",
         GOOGLE_OAUTH_CLIENT_SECRET: "",
+        // Phone alerts (ADR-083) on, with a key for tests only. No test notifies a phone that turned alerts on.
+        VAPID_PRIVATE_KEY: "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
       },
     },
     {
