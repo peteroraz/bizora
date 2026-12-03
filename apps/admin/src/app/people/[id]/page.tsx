@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { useCan } from "@/components/admin-shell";
 import { ReasonDialog } from "@/components/reason-dialog";
+import { EmailsPanel } from "@/components/emails-panel";
 import { Section } from "@/components/section";
 import { AdminApiError, adminApi } from "@/lib/admin-api";
 import { day, when } from "@/lib/format";
@@ -98,6 +99,8 @@ export default function PersonPage() {
           </div>
         </Section>
       ) : null}
+
+      <EmailsPanel userId={id} />
 
       <Section title={t("businesses")}>
         {person.businesses.length === 0 ? (

@@ -66,6 +66,9 @@ export class AdminDirectoryService {
         ilike(sql`coalesce(${organizations.phoneE164}, '')`, pattern),
       ];
       if (uuidSchema.safeParse(term).success) matches.push(eq(organizations.id, term));
+      // A phone typed the local way ("0803 555 1234") finds the stored "+2348035551234" (ADR-086).
+      const digits = term.replace(/\D/g, "").replace(/^0+/, "");
+      if (digits.length >= 6) matches.push(ilike(sql`coalesce(${organizations.phoneE164}, '')`, `%${digits}%`));
       where.push(or(...matches)!);
     }
     const rows = await this.db

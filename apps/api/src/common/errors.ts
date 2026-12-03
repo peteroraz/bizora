@@ -54,9 +54,26 @@ export function booksCouldNotSave(correlationId: string | null | undefined) {
 
 const BOOKS_ACCOUNT_CODES = new Set(["LEDGER_ACCOUNT_NOT_FOUND", "LEDGER_ACCOUNT_AMBIGUOUS"]);
 
+/** What support can look up later under the code people see (ADR-086). */
+export type ErrorRecord = {
+  correlationId: string;
+  status: number;
+  errorCode: string;
+  message: string;
+  method: string;
+  path: string;
+  tenantId: string | null;
+  userId: string | null;
+  userAgent: string | null;
+};
+
 @Catch()
 export class ErrorEnvelopeFilter implements ExceptionFilter {
-  constructor(private readonly logger?: Pick<Logger, "error">) {}
+  constructor(
+    private readonly logger?: Pick<Logger, "error">,
+    /** Keeps the answer for support; never awaited, never allowed to change the answer. */
+    private readonly keep?: (record: ErrorRecord) => void,
+  ) {}
 
   /** Server faults (5xx) go to Error Reporting with the business affected (ADR-036); mistakes by the caller do not. */
   private report(exception: unknown, request: Request & { correlationId?: string; [TENANT_CONTEXT_KEY]?: TenantContext }, status: number) {
@@ -83,18 +100,34 @@ export class ErrorEnvelopeFilter implements ExceptionFilter {
     const response = ctx.getResponse<Response>();
     const request = ctx.getRequest<Request & { correlationId?: string; [TENANT_CONTEXT_KEY]?: TenantContext }>();
     const correlationId = request.correlationId ?? "unknown";
+    const send = (status: number, error: { code: string; message: string; fieldErrors: { field: string; message: string }[] }) => {
+      try {
+        const tenant = request[TENANT_CONTEXT_KEY];
+        this.keep?.({
+          correlationId,
+          status,
+          errorCode: error.code,
+          message: error.message,
+          method: request.method,
+          path: (request.originalUrl ?? request.url ?? "").split("?")[0] ?? "",
+          tenantId: tenant?.tenantId ?? null,
+          userId: tenant?.userId ?? null,
+          userAgent: typeof request.headers["user-agent"] === "string" ? request.headers["user-agent"] : null,
+        });
+      } catch {
+        // Keeping it is a help, never a reason to fail the answer.
+      }
+      response.status(status).json({ error: { ...error, correlationId } });
+    };
 
     if (exception instanceof ZodError) {
-      response.status(HttpStatus.BAD_REQUEST).json({
-        error: {
-          code: "VALIDATION_ERROR",
-          message: VALIDATION_MESSAGE,
-          fieldErrors: exception.issues.map((issue) => ({
-            field: issue.path.join("."),
-            message: issue.message,
-          })),
-          correlationId,
-        },
+      send(HttpStatus.BAD_REQUEST, {
+        code: "VALIDATION_ERROR",
+        message: VALIDATION_MESSAGE,
+        fieldErrors: exception.issues.map((issue) => ({
+          field: issue.path.join("."),
+          message: issue.message,
+        })),
       });
       return;
     }
@@ -108,14 +141,7 @@ export class ErrorEnvelopeFilter implements ExceptionFilter {
         }
         message = booksCouldNotSave(correlationId);
       }
-      response.status(exception.getStatus()).json({
-        error: {
-          code: exception.code,
-          message,
-          fieldErrors: exception.fieldErrors,
-          correlationId,
-        },
-      });
+      send(exception.getStatus(), { code: exception.code, message, fieldErrors: exception.fieldErrors });
       return;
     }
 
@@ -127,13 +153,10 @@ export class ErrorEnvelopeFilter implements ExceptionFilter {
         typeof payload === "string"
           ? payload
           : ((payload as { message?: string | string[] }).message?.toString() ?? exception.message);
-      response.status(status).json({
-        error: {
-          code: status === 401 ? "UNAUTHENTICATED" : status === 429 ? "RATE_LIMITED" : "HTTP_ERROR",
-          message: status >= 500 ? unexpectedMessage(correlationId) : plainMessage(status, message),
-          fieldErrors: [],
-          correlationId,
-        },
+      send(status, {
+        code: status === 401 ? "UNAUTHENTICATED" : status === 429 ? "RATE_LIMITED" : "HTTP_ERROR",
+        message: status >= 500 ? unexpectedMessage(correlationId) : plainMessage(status, message),
+        fieldErrors: [],
       });
       return;
     }
@@ -147,26 +170,20 @@ export class ErrorEnvelopeFilter implements ExceptionFilter {
       parserError.expose === true
     ) {
       const tooLarge = parserError.type === "entity.too.large";
-      response.status(parserError.status).json({
-        error: {
-          code: tooLarge ? "PAYLOAD_TOO_LARGE" : "INVALID_REQUEST_BODY",
-          message: tooLarge ? STATUS_MESSAGES[413] : "The details could not be read. Try again.",
-          fieldErrors: [],
-          correlationId,
-        },
+      send(parserError.status, {
+        code: tooLarge ? "PAYLOAD_TOO_LARGE" : "INVALID_REQUEST_BODY",
+        message: tooLarge ? (STATUS_MESSAGES[413] ?? "This is too big to send.") : "The details could not be read. Try again.",
+        fieldErrors: [],
       });
       return;
     }
 
     this.report(exception, request, 500);
 
-    response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
-      error: {
-        code: "INTERNAL_ERROR",
-        message: unexpectedMessage(correlationId),
-        fieldErrors: [],
-        correlationId,
-      },
+    send(HttpStatus.INTERNAL_SERVER_ERROR, {
+      code: "INTERNAL_ERROR",
+      message: unexpectedMessage(correlationId),
+      fieldErrors: [],
     });
   }
 }

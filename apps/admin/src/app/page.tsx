@@ -4,6 +4,7 @@ import { Badge, Button, Input, Table, TableBody, TableCell, TableHead, TableHead
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import { LookupResults } from "@/components/lookup-results";
 import { adminApi } from "@/lib/admin-api";
 import { day } from "@/lib/format";
 
@@ -66,6 +67,8 @@ export default function FindPage() {
         />
         <Button type="submit">{t("search")}</Button>
       </form>
+
+      {mode === "businesses" && searched ? <LookupResults q={searched} /> : null}
 
       {mode === "businesses" ? (
         <section className="space-y-3">
