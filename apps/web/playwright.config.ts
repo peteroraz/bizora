@@ -27,6 +27,9 @@ export default defineConfig({
         AI_DAILY_CAPTURE_LIMIT: "50",
         THROTTLE_AUTH_LIMIT: "200",
         API_PORT: "3001",
+        // Most flows need more than the Free plan's 1 staff and 2 shops (desk flow, transfers); the Free plan itself is
+        // checked in apps/api/src/free-plan.test.ts (ADR-084).
+        DEFAULT_PLAN_CODE: "business",
         // CI inherits the runner environment. Pin the Sprint 3C settings so an
         // unset provider stays on the console adapter and OAuth stays hidden.
         EMAIL_PROVIDER: "console",

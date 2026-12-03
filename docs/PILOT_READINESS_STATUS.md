@@ -46,7 +46,7 @@ Every capability, labelled, as of **24 Nov 2026**. "main" means merged and on st
 | Card and online payments | NOT REQUIRED FOR PILOT | | Locked off. Payments are recorded as cash, transfer or POS. |
 | Ask Zora and other AI agents | NOT REQUIRED FOR PILOT | | Nothing acts on anyone's behalf. |
 | Advanced accounting and tax calculations | NOT REQUIRED FOR PILOT | | Locked off. The Terms say Bizora is not accounting or tax advice. |
-| Plans and billing | NOT REQUIRED FOR PILOT | | Limits are off for every business. |
+| Plans and billing | NOT REQUIRED FOR PILOT | | Free plan for every business (ADR-084); support raises numbers per business in the Admin portal. No billing yet. |
 | Languages other than English | NOT REQUIRED FOR PILOT | | |
 
 ## B. Running the pilot (readiness items 1–30)

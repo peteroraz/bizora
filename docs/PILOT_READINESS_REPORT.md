@@ -194,7 +194,7 @@ This is a pilot with a few businesses. It is **not** production general availabi
 - **Payment gateways** (card or online payments). Payments are recorded as cash, transfer or POS. The switch is locked off in the API and the database.
 - **AI agents.** Nothing acts on anyone's behalf. Photo reads and voice only fill drafts that a person checks.
 - **Advanced accounting** (financial statements, tax returns). The switch is locked off. Terms section 13 says Bizora is not accounting or tax advice.
-- **Plans, billing and limits.** Limits are off for every business.
+- **Plans, billing and limits.** Every business is on the Free plan (2 shops, 1 staff besides the owner, 1 shop phone, 5 reads a shop a day; ADR-084). Support raises numbers per business in the Admin portal. No paid plans or billing yet.
 - **Languages other than English**, including voice in Pidgin, Hausa, Yoruba and Igbo.
 - **Tax calculations.** Tax fields are stored only.
 - **Purchase orders and stock reservations.**

@@ -26,6 +26,8 @@ const env: AppEnv = {
   THROTTLE_AUTH_LIMIT: 1000,
   INVITE_TOKEN_EXPOSE: true,
   TRUST_PROXY: false,
+  // These tests set their own limits on the Starter plan; new businesses otherwise start on Free (ADR-084).
+  DEFAULT_PLAN_CODE: "starter",
 };
 
 const password = "LocalOnly!Passw0rd";
@@ -112,7 +114,7 @@ describe("staff PIN on shop devices, roles and plans (Sprint 3C.5a)", () => {
       .send({ name: "Second shop", businessId: owner.businessId })
       .expect(402);
     expect(blocked.body.error.code).toBe("PLAN_LIMIT");
-    expect(blocked.body.error.message).toMatch(/Upgrade/);
+    expect(blocked.body.error.message).toMatch(/raise your plan/);
   });
 
   it("adds the new permissions to the right roles", async () => {

@@ -61,7 +61,7 @@ const envSchema = z
     // read the visitor's address one step further back. Set by Terraform; unset on a developer's machine.
     WEB_PROXY_SECRET: z.string().min(32).optional(),
     // Plan given to new organizations (Addendum v1.2 §12). Must match a row in the plans table.
-    DEFAULT_PLAN_CODE: z.enum(["starter", "business"]).optional(),
+    DEFAULT_PLAN_CODE: z.enum(["free", "starter", "business"]).optional(),
     // Lifetime of a staff PIN session's refresh token on a shop device.
     STAFF_SESSION_TTL: z.string().default("12h"),
     // Phone alerts (ADR-083): the VAPID private key, 32 random bytes in base64, made by Terraform. Unset: no alerts.
@@ -159,7 +159,7 @@ export type AppEnv = Omit<
   GOOGLE_OAUTH_ISSUER?: string;
   ADMIN_WEB_ORIGIN?: string;
   ADMIN_BOOTSTRAP_EMAILS?: string;
-  DEFAULT_PLAN_CODE?: "starter" | "business";
+  DEFAULT_PLAN_CODE?: "free" | "starter" | "business";
   STAFF_SESSION_TTL?: string;
 };
 
