@@ -39,7 +39,7 @@ test("Bizora staff sign in with Google, find a business and help it, and every s
   await expect(page.getByRole("heading", { name: "Find a business or a person" })).toBeVisible();
   await expect(page.getByText("Signed in as lead@bizora.test")).toBeVisible();
 
-  await page.getByRole("searchbox").or(page.getByPlaceholder("Business name, link name, owner email or phone")).fill(`owner-${stamp}@lagoon`);
+  await page.getByRole("searchbox").or(page.getByPlaceholder(/^Business name, link name, owner email/)).fill(`owner-${stamp}@lagoon`);
   await page.getByRole("button", { name: "Search" }).click();
   await page.getByRole("link", { name: shopName }).click();
   await expect(page.getByRole("heading", { name: shopName })).toBeVisible();
@@ -63,6 +63,11 @@ test("Bizora staff sign in with Google, find a business and help it, and every s
   await expect(page.getByRole("cell", { name: "Owner called: tablet stolen" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "Kofi lost the first email" })).toBeVisible();
   await expect(page.getByTestId("business-usage")).toContainText("1 customer");
+
+  // The timeline (ADR-086): the business's own story and Bizora's actions, newest first.
+  const timeline = page.getByTestId("timeline");
+  await expect(timeline).toContainText("Signed up");
+  await expect(timeline).toContainText("Bizora: ");
 
   // Limits for this business only.
   await page.getByRole("button", { name: "Change limits" }).click();
@@ -123,6 +128,10 @@ test("Bizora staff sign in with Google, find a business and help it, and every s
   await page.getByRole("link", { name: "Staff log" }).click();
   await expect(page.getByRole("link", { name: "Stopped a shop phone" }).first()).toBeVisible();
   await expect(page.getByRole("cell", { name: "Owner called: tablet stolen" }).first()).toBeVisible();
+
+  // Needs attention (ADR-086) opens for anyone who can find businesses.
+  await page.getByRole("link", { name: "Needs attention" }).click();
+  await expect(page.getByRole("heading", { name: "Needs attention" })).toBeVisible();
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { name: "Bizora staff only" })).toBeVisible();

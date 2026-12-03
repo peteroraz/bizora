@@ -25,7 +25,7 @@ test("Bizora staff suspend a business with a reason, the business can only read,
   const sale = { lines: [{ description: "Phone case", quantity: "1", unitPriceMinor: "250000", saved: true }], payments: [{ method: "cash", amountMinor: "250000" }] };
 
   await signInWithGoogle(page, "lead@bizora.test");
-  await page.getByPlaceholder("Business name, link name, owner email or phone").fill(`owner-${stamp}@harbour`);
+  await page.getByPlaceholder(/^Business name, link name, owner email/).fill(`owner-${stamp}@harbour`);
   await page.getByRole("button", { name: "Search" }).click();
   await page.getByRole("link", { name: shopName }).click();
   await expect(page.getByRole("heading", { name: shopName })).toBeVisible();
