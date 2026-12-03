@@ -33,6 +33,8 @@ export type OnlineOverview = {
   suspended: boolean;
   currency: string;
   live: boolean;
+  /** False when the plan does not include Bizora Online (ADR-087): the storefront stays offline. */
+  planIncludesOnline?: boolean;
   otherBusinessOnline: boolean;
   settings: {
     published: boolean;

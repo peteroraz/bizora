@@ -91,7 +91,8 @@ export type SaleDetail = Omit<SaleView, "itemCount"> &
   voidReason: string | null;
   receiptPath: string;
   documents: ("invoice" | "receipt")[];
-  whatsApp: { text: string; phone: string | null; hrefPrefix: string };
+  /** `allowed` is false when the plan does not include sending on WhatsApp (ADR-087). */
+  whatsApp: { text: string; phone: string | null; hrefPrefix: string; allowed?: boolean };
   lines: SaleLineView[];
   payments: {
     id: string;

@@ -17,6 +17,7 @@ import { CloseShop } from "../../../components/close-shop";
 import { AddressFields } from "../../../components/address-fields";
 import { SecurityPanel } from "../../../components/security-panel";
 import { SupportActivity } from "../../../components/support-activity";
+import { PlanPanel } from "../../../components/plan-panel";
 import { VoiceSettings } from "../../../components/voice-settings";
 import { ExportRecords } from "../../../components/export-records";
 import { BusinessUnits } from "../../../components/business-units";
@@ -423,6 +424,9 @@ function SettingsScreen() {
             </SafeForm>
           </Card>
           {can(access, Permission.TENANT_MANAGE) ? <ExportRecords /> : null}
+        </TabPanel>
+        <TabPanel value="plan">
+          <PlanPanel />
         </TabPanel>
         <TabPanel value="brand">
           <BrandSettings />

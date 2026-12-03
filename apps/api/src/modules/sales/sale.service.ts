@@ -1,3 +1,4 @@
+import { EntitlementService } from "../entitlements/entitlement.service.js";
 import { z } from "zod";
 import { customerPath, handleOf } from "../../common/handles.js";
 import { randomBytes } from "node:crypto";
@@ -146,6 +147,7 @@ export class SaleService {
     @Inject(SerialService) private readonly serials: SerialService,
     @Inject(EMAIL) private readonly email: EmailPort,
     @Inject(APP_ENV) private readonly env: AppEnv,
+    @Inject(EntitlementService) private readonly entitlements: EntitlementService,
   ) {}
 
   async create(tenant: TenantContext, raw: unknown, options: { source?: SaleSource; soldAt?: Date; allowOlder?: boolean } = {}) {
@@ -952,6 +954,8 @@ export class SaleService {
     );
     const seeCost = tenant.permissions.includes(Permission.PRICES_COST_READ);
     const seeContact = tenant.permissions.includes(Permission.CUSTOMERS_READ);
+    // Sending on WhatsApp is a plan feature (ADR-087); the app shows the link only when it is allowed.
+    const whatsAppAllowed = await this.entitlements.hasFeature(tenant.tenantId, "whatsapp_automation");
     const receiptPath = customerPath(await handleOf(this.db, sale.tenantId), "r", sale.receiptToken);
     const documents = availableDocuments(sale);
     const label = documents.includes("receipt") ? `receipt ${sale.saleNumber}` : sale.balanceMinor > 0n || !sale.collectedAt ? `invoice ${sale.invoiceNumber ?? ""}` : `receipt ${sale.saleNumber ?? ""}`;
@@ -975,6 +979,7 @@ export class SaleService {
       documents,
       // The web app adds its own origin to the link. A customer's number is used only for people who may see it.
       whatsApp: {
+        allowed: whatsAppAllowed,
         text: message,
         phone: seeContact && customer?.phoneE164 ? customer.phoneE164 : null,
         hrefPrefix: seeContact && customer?.phoneE164 ? whatsAppHref(customer.phoneE164, "") : "https://wa.me/",

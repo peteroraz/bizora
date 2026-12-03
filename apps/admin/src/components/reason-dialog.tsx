@@ -5,6 +5,9 @@ import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { AdminApiError } from "@/lib/admin-api";
 
+/** An error whose message is written for staff (e.g. "Type the amount"), shown as is in the dialog. */
+export class ShownError extends Error {}
+
 /**
  * Every support action asks why. The reason goes into the staff log and the business's own log (ADR-037).
  */
@@ -47,7 +50,7 @@ export function ReasonDialog({
         const actionable = error.code === "SIGN_IN_AGAIN" || error.code === "SECOND_PERSON_NEEDED";
         setProblem(error.fields.find((field) => field.field === "reason")?.message ?? (error.status === 403 && !actionable ? errors("notAllowed") : error.message || errors("generic")));
       } else {
-        setProblem(errors("generic"));
+        setProblem(error instanceof ShownError ? error.message : errors("generic"));
       }
     } finally {
       setWorking(false);

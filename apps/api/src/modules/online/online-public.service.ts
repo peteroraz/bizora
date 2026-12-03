@@ -8,6 +8,7 @@ import type { AppDatabase } from "../../db/database.js";
 import { businesses, catalogItems, onlineHomePhotos, onlineListings, onlineSettings, organizations, productPhotos, products, savedItems } from "../../db/schema.js";
 import { DB } from "../../tokens.js";
 import { BrandingService } from "../branding/branding.service.js";
+import { EntitlementService } from "../entitlements/entitlement.service.js";
 import { homePhotoList } from "./online-home-photos.service.js";
 import { availabilityOf, listedItems } from "./online.service.js";
 
@@ -23,6 +24,7 @@ export class OnlinePublicService {
   constructor(
     @Inject(DB) private readonly db: AppDatabase,
     @Inject(BrandingService) private readonly branding: BrandingService,
+    @Inject(EntitlementService) private readonly entitlements: EntitlementService,
   ) {}
 
   async storefront(handle: string): Promise<PublicStorefront> {
@@ -155,6 +157,8 @@ export class OnlinePublicService {
       .where(and(eq(organizations.handle, parsed.data), eq(organizations.bizoraHold, "none"), eq(onlineSettings.published, true), isNull(onlineSettings.takenDownAt)))
       .limit(1);
     if (!row) throw notFound();
+    // A plan without Bizora Online keeps the storefront closed, like an unpublished one (ADR-087).
+    if (!(await this.entitlements.hasFeature(row.tenantId, "online"))) throw notFound();
     return { ...row, businessId: row.settings.businessId };
   }
 

@@ -8,6 +8,7 @@ import type { AppDatabase, DbExecutor } from "../../db/database.js";
 import { businesses, customers, memberships, onlineEnquiries, onlineListings, onlineSettings, organizations, products, savedItems, users } from "../../db/schema.js";
 import { DB } from "../../tokens.js";
 import { AuditService } from "../audit/audit.service.js";
+import { EntitlementService } from "../entitlements/entitlement.service.js";
 import { NotificationService } from "../notifications/notification.service.js";
 import { requireBusiness } from "../inventory/inventory-scope.js";
 
@@ -30,6 +31,7 @@ export class OnlineEnquiryService {
     @Inject(DB) private readonly db: AppDatabase,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(NotificationService) private readonly notifications: NotificationService,
+    @Inject(EntitlementService) private readonly entitlements: EntitlementService,
   ) {}
 
   /** From the public storefront. Answers the same way whether or not a robot's enquiry was kept. */
@@ -207,6 +209,7 @@ export class OnlineEnquiryService {
       .where(and(eq(organizations.handle, parsed.data), eq(organizations.bizoraHold, "none"), eq(onlineSettings.published, true), isNull(onlineSettings.takenDownAt)))
       .limit(1);
     if (!row) throw new ApiError("NOT_FOUND", "This page is not available.", 404);
+    if (!(await this.entitlements.hasFeature(row.tenantId, "online"))) throw new ApiError("NOT_FOUND", "This page is not available.", 404);
     return { ...row, country: row.country.trim() };
   }
 

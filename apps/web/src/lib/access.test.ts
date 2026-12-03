@@ -34,6 +34,7 @@ describe("settings tabs", () => {
   it("gives the owner every tab", () => {
     expect(visibleSettingsTabs(owner, true)).toEqual([
       "organization",
+      "plan",
       "brand",
       "business",
       "shop",

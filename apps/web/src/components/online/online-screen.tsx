@@ -89,13 +89,21 @@ export function OnlineScreen() {
             <p>{t("status.takenDownHelp")}</p>
           </div>
         ) : null}
+        {data.planIncludesOnline === false ? (
+          <div className="rounded-control bg-warning-bg p-3 text-sm text-warning" role="status" data-testid="online-plan-note">
+            <p>{t("status.notOnPlan")}</p>
+            <a href="/app/settings?tab=plan" className="font-medium underline underline-offset-2">
+              {t("status.seePlan")}
+            </a>
+          </div>
+        ) : null}
         {data.suspended ? <p className="text-sm text-danger">{t("status.suspended")}</p> : null}
         {data.otherBusinessOnline && !data.settings.published ? <p className="text-sm text-warning">{t("status.otherBusiness")}</p> : null}
         <div className="space-y-3">
           <Switch
             label={t("status.switch")}
             checked={data.settings.published}
-            disabled={busy || !data.handle || (Boolean(takenDown) && !data.settings.published)}
+            disabled={busy || !data.handle || ((Boolean(takenDown) || data.planIncludesOnline === false) && !data.settings.published)}
             onCheckedChange={(published) => void saveSettings({ published }, published ? t("status.published") : t("status.unpublished"))}
           />
           <div className="space-y-1">

@@ -435,8 +435,27 @@ export const plans = pgTable("plans", {
   code: varchar("code", { length: 32 }).primaryKey(),
   name: varchar("name", { length: 80 }).notNull(),
   limits: jsonb("limits").notNull(),
+  /** Free, paid or internal (ADR-087). */
+  kind: varchar("kind", { length: 10 }).$type<"free" | "paid" | "internal">().notNull().default("paid"),
+  description: varchar("description", { length: 300 }),
+  retired: boolean("retired").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** A plan's price for a length, in kobo (ADR-087). */
+export const planPrices = pgTable(
+  "plan_prices",
+  {
+    planCode: varchar("plan_code", { length: 32 }).notNull(),
+    months: smallint("months").notNull(),
+    currency: char("currency", { length: 3 }).notNull().default("NGN"),
+    priceMinor: bigint("price_minor", { mode: "bigint" }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.planCode, table.months, table.currency] })],
+);
+
 
 export const organizationPlans = pgTable("organization_plans", {
   tenantId: uuid("tenant_id")
@@ -2483,6 +2502,47 @@ export const emailDeliveries = pgTable("email_deliveries", {
   status: varchar("status", { length: 10 }).$type<"sent" | "failed" | "logged">().notNull(),
   providerId: varchar("provider_id", { length: 100 }),
   correlationId: varchar("correlation_id", { length: 80 }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Money a business paid Bizora, recorded by Bizora staff (ADR-087). Never edited; voided with a reason. */
+export const billingPayments = pgTable("billing_payments", {
+  id: uuid("id").primaryKey(),
+  number: bigint("number", { mode: "number" }).notNull().default(sql`nextval('billing_payments_number_seq')`),
+  tenantId: uuid("tenant_id").notNull(),
+  amountMinor: bigint("amount_minor", { mode: "bigint" }).notNull(),
+  currency: char("currency", { length: 3 }).notNull().default("NGN"),
+  method: varchar("method", { length: 10 }).$type<"transfer" | "cash" | "pos" | "other">().notNull(),
+  reference: varchar("reference", { length: 120 }),
+  paidOn: date("paid_on", { mode: "string" }).notNull(),
+  note: varchar("note", { length: 300 }),
+  proof: bytea("proof"),
+  proofType: varchar("proof_type", { length: 30 }),
+  recordedByStaffId: uuid("recorded_by_staff_id").notNull(),
+  voidedAt: timestamp("voided_at", { withTimezone: true }),
+  voidedByStaffId: uuid("voided_by_staff_id"),
+  voidReason: varchar("void_reason", { length: 300 }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A plan in force from one day to another, inclusive (ADR-087). The plan is copied as it was. */
+export const subscriptions = pgTable("subscriptions", {
+  id: uuid("id").primaryKey(),
+  tenantId: uuid("tenant_id").notNull(),
+  planCode: varchar("plan_code", { length: 32 }).notNull(),
+  planName: varchar("plan_name", { length: 80 }).notNull(),
+  limits: jsonb("limits").notNull(),
+  startsOn: date("starts_on", { mode: "string" }).notNull(),
+  endsOn: date("ends_on", { mode: "string" }).notNull(),
+  source: varchar("source", { length: 10 }).$type<"payment" | "free_time">().notNull(),
+  paymentId: uuid("payment_id"),
+  months: smallint("months"),
+  priceMinor: bigint("price_minor", { mode: "bigint" }),
+  reason: varchar("reason", { length: 300 }),
+  createdByStaffId: uuid("created_by_staff_id").notNull(),
+  endedEarlyAt: timestamp("ended_early_at", { withTimezone: true }),
+  endedByStaffId: uuid("ended_by_staff_id"),
+  endReason: varchar("end_reason", { length: 300 }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

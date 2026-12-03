@@ -24,7 +24,8 @@ export function SaleDocuments({
   documents: DocType[];
   credit: boolean;
   receiptPath: string;
-  whatsAppPrefix: string;
+  /** Null when the plan does not include sending on WhatsApp (ADR-087): no WhatsApp link is shown. */
+  whatsAppPrefix: string | null;
   whatsAppText: string;
 }) {
   const t = useTranslations("sales");
@@ -82,7 +83,7 @@ export function SaleDocuments({
       {notice ? (
         <p className="text-sm text-muted" role="status">
           {notice}{" "}
-          {primary ? (
+          {primary && whatsAppPrefix ? (
             <a
               className="text-primary"
               target="_blank"

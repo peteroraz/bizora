@@ -1,3 +1,5 @@
+import { AdminBillingController } from "./admin-billing.controller.js";
+import { AdminBillingService } from "./admin-billing.service.js";
 import { AdminCasesController } from "./admin-cases.controller.js";
 import { AdminCasesService } from "./admin-cases.service.js";
 import { AdminSupportToolsController } from "./admin-support-tools.controller.js";
@@ -34,7 +36,7 @@ import { AdminStaffService } from "./admin-staff.service.js";
 /** The Admin portal's API (ADR-037), under /api/admin/v1, with its own sign-in, guard and audit log. */
 @Module({
   imports: [NotificationsModule, IdentityModule, RbacModule, StaffModule, TenantModule, EntitlementsModule, SalesModule, InventoryModule, CustomersModule, DebtorsModule, MoneyModule],
-  controllers: [AdminCasesController, AdminSupportToolsController, AdminAuthController, AdminController, AdminStaffController, AdminBusinessController, SupportActivityController],
-  providers: [AdminCasesService, AdminSupportToolsService, AdminLifecycleService, AdminStorefrontService, AdminMeasuresService, AdminAuditService, AdminSessionService, AdminDirectoryService, AdminStaffService, AdminRecordsService, AdminLimitsService, AdminGuard, PermissionGuard],
+  controllers: [AdminBillingController, AdminCasesController, AdminSupportToolsController, AdminAuthController, AdminController, AdminStaffController, AdminBusinessController, SupportActivityController],
+  providers: [AdminBillingService, AdminCasesService, AdminSupportToolsService, AdminLifecycleService, AdminStorefrontService, AdminMeasuresService, AdminAuditService, AdminSessionService, AdminDirectoryService, AdminStaffService, AdminRecordsService, AdminLimitsService, AdminGuard, PermissionGuard],
 })
 export class AdminModule {}

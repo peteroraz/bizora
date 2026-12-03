@@ -40,7 +40,7 @@ export const pinLoginSchema = z.object({
 /** Lockout policy (Addendum v1.2 §6). */
 export { PIN_LOCKOUT, PIN_MAX_LENGTH, PIN_MIN_LENGTH } from "./constants.js";
 
-export const planFeatureSchema = z.enum(["multi_currency", "whatsapp_automation", "advanced_reports", "ai", "integrations"]);
+export const planFeatureSchema = z.enum(["multi_currency", "whatsapp_automation", "advanced_reports", "ai", "integrations", "online"]);
 export type PlanFeature = z.infer<typeof planFeatureSchema>;
 
 export const planLimitSchema = z.enum(["max_branches", "max_staff", "max_devices"]);
@@ -58,6 +58,8 @@ export const planLimitsSchema = z.object({
     advanced_reports: z.boolean().default(false),
     ai: z.boolean().default(false),
     integrations: z.boolean().default(false),
+    /** Bizora Online: storefront, enquiries, shop poster (ADR-087). Plans from before it existed had it. */
+    online: z.boolean().default(true),
   }),
 });
 export type PlanLimits = z.infer<typeof planLimitsSchema>;

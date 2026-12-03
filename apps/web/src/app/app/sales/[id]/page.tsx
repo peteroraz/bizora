@@ -244,21 +244,27 @@ function SaleScreen() {
             documents={full.documents}
             credit={full.paymentState === "credit"}
             receiptPath={full.receiptPath}
-            whatsAppPrefix={full.whatsApp.hrefPrefix}
+            whatsAppPrefix={full.whatsApp.allowed === false ? null : full.whatsApp.hrefPrefix}
             whatsAppText={full.whatsApp.text}
           />
           <details className="mt-3 text-sm">
             <summary className="flex min-h-11 cursor-pointer items-center font-medium text-primary">{t("moreWaysToShare")}</summary>
             <div className="flex flex-wrap gap-4 pt-1">
-              <a href={whatsAppLink(full, typeof window === "undefined" ? "" : window.location.origin)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-primary">
-                {full.documents.includes("receipt")
-                  ? full.whatsApp.phone
-                    ? t("sendWhatsAppCustomer")
-                    : t("sendWhatsApp")
-                  : full.whatsApp.phone
-                    ? t("sendInvoiceLinkCustomer")
-                    : t("sendInvoiceLink")}
-              </a>
+              {full.whatsApp.allowed === false ? (
+                <span className="inline-flex min-h-11 items-center text-muted" data-testid="whatsapp-paid">
+                  {t("whatsAppPaid")}
+                </span>
+              ) : (
+                <a href={whatsAppLink(full, typeof window === "undefined" ? "" : window.location.origin)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-primary">
+                  {full.documents.includes("receipt")
+                    ? full.whatsApp.phone
+                      ? t("sendWhatsAppCustomer")
+                      : t("sendWhatsApp")
+                    : full.whatsApp.phone
+                      ? t("sendInvoiceLinkCustomer")
+                      : t("sendInvoiceLink")}
+                </a>
+              )}
               <CopyButton
                 className="inline-flex min-h-11 items-center text-primary"
                 data-testid="copy-receipt-link"

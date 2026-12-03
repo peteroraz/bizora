@@ -30,6 +30,14 @@ export const ADMIN_ABILITIES = {
   "business.reinstate": ["super_admin", "operations"],
   /** Take a Bizora Online storefront offline when it breaks the rules, or put it back. The business keeps selling (ADR-078). */
   "storefront.take_down": ["super_admin", "support", "operations"],
+  /** See the plans Bizora sells (ADR-087). */
+  "plans.read": ["super_admin", "support", "operations", "finance", "viewer"],
+  /** Create and change plans, their numbers, features and prices (ADR-087). */
+  "plans.manage": ["super_admin", "finance"],
+  /** See a business's subscriptions and payments (ADR-087). */
+  "billing.read": ["super_admin", "finance"],
+  /** Record and void payments; switch plans on, give free time, end a plan (ADR-087). */
+  "billing.manage": ["super_admin", "finance"],
   /** Read support cases, reports, notes and tags (ADR-085). */
   "cases.read": ["super_admin", "support", "operations", "viewer"],
   /** Open, assign and close cases, write notes and replies, tag businesses, see report screenshots (ADR-085). */

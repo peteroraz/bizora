@@ -42,6 +42,13 @@ export class StaffController {
     return success(await this.entitlements.summary(tenant.tenantId), tenant.correlationId);
   }
 
+  /** The plan history and payments, for the people who run the business (ADR-087). */
+  @Get("plan/history")
+  @RequirePermissions(Permission.ORG_SETTINGS_MANAGE)
+  async planHistory(@CurrentTenant() tenant: TenantContext) {
+    return success(await this.entitlements.history(tenant.tenantId), tenant.correlationId);
+  }
+
   @Get("staff")
   @RequirePermissions(Permission.STAFF_MANAGE)
   async list(@CurrentTenant() tenant: TenantContext) {

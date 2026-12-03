@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { BrandingModule } from "../branding/branding.module.js";
+import { EntitlementsModule } from "../entitlements/entitlements.module.js";
 import { NotificationsModule } from "../notifications/notifications.module.js";
 import { PermissionGuard } from "../rbac/permission.guard.js";
 import { TenantModule } from "../tenant/tenant.module.js";
@@ -10,7 +11,7 @@ import { OnlinePublicService } from "./online-public.service.js";
 import { OnlineService } from "./online.service.js";
 
 @Module({
-  imports: [TenantModule, BrandingModule, NotificationsModule],
+  imports: [TenantModule, BrandingModule, NotificationsModule, EntitlementsModule],
   controllers: [OnlineController, PublicStorefrontController, EnquiryController],
   providers: [OnlineService, OnlinePublicService, OnlineHomePhotoService, OnlineEnquiryService, PermissionGuard],
   exports: [OnlineService],

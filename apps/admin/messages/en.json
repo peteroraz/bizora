@@ -6,6 +6,7 @@
       "find": "Find",
       "staff": "Staff",
       "audit": "Staff log",
+      "plans": "Plans",
       "measures": "Pilot measures",
       "cases": "Inbox",
       "attention": "Needs attention"
@@ -671,5 +672,151 @@
       "setup_stuck": "Signed up {since}, setup not finished",
       "invite_waiting": "{count, plural, one {An invitation} other {# invitations}} not accepted"
     }
+  },
+  "plans": {
+    "title": "Plans",
+    "lead": "What each plan allows and costs. A change applies to plans switched on from now; businesses keep what they paid for until their period ends. Free is the plan every business returns to.",
+    "columns": {
+      "plan": "Plan",
+      "numbers": "Numbers",
+      "features": "Paid features",
+      "prices": "Prices",
+      "businesses": "On it now"
+    },
+    "kinds": {
+      "free": "Free",
+      "paid": "Paid",
+      "internal": "Internal"
+    },
+    "retired": "No longer sold",
+    "numbers": "{shops} shops · {staff} staff · {phones} shop phones · {reads} reads a day",
+    "features": {
+      "ai": "Photo and voice reads",
+      "online": "Bizora Online",
+      "whatsapp_automation": "Sending on WhatsApp"
+    },
+    "noFeatures": "None",
+    "notSold": "Not sold",
+    "noPrices": "No prices yet",
+    "priceLine": "{count, plural, one {# month} other {# months}}: {price}",
+    "fields": {
+      "code": "Code",
+      "codeHint": "Short and permanent, e.g. growth. Letters, numbers and _ only.",
+      "name": "Name",
+      "description": "What it is for",
+      "maxBranches": "Shops and stores",
+      "maxStaff": "Staff",
+      "maxDevices": "Shop phones",
+      "aiDailyReads": "Photo and voice reads a day",
+      "features": "Paid features",
+      "retired": "Stop selling this plan"
+    },
+    "edit": {
+      "open": "Change",
+      "title": "Change {name}",
+      "description": "Businesses already on this plan keep what they paid for until their period ends.",
+      "freeDescription": "Applies at once to every business on Free. Switch paid features off here when Bizora starts charging.",
+      "done": "Plan saved"
+    },
+    "prices": {
+      "open": "Prices",
+      "title": "Prices for {name}",
+      "description": "In naira. Leave a length empty to stop selling it.",
+      "months": "{count, plural, one {# month} other {# months}}",
+      "hint": "Naira, e.g. 15,000",
+      "done": "Prices saved"
+    },
+    "create": {
+      "open": "New plan",
+      "title": "New paid plan",
+      "description": "Add prices after saving.",
+      "done": "Plan added"
+    }
+  },
+  "billing": {
+    "title": "Plan and payments",
+    "lead": "Record what the business paid, then switch the plan on. Plans end on their date by themselves; the business goes back to Free.",
+    "paidUntil": "paid until {date} ({days, plural, one {# day left} other {# days left}})",
+    "freeUntil": "free time until {date} ({days, plural, one {# day left} other {# days left}})",
+    "noEnd": "no end date",
+    "choose": "Choose",
+    "today": "From today",
+    "afterCurrent": "After the current plan ends",
+    "methods": {
+      "transfer": "Bank transfer",
+      "cash": "Cash",
+      "pos": "POS",
+      "other": "Other"
+    },
+    "record": {
+      "open": "Record a payment",
+      "title": "Record a payment",
+      "description": "What the business paid Bizora. Attach the transfer slip or POS receipt if you have it. The reason is kept as a note.",
+      "amount": "Amount (naira)",
+      "method": "How they paid",
+      "paidOn": "Paid on",
+      "reference": "Bank or POS reference",
+      "proof": "Proof of payment",
+      "proofHint": "A photo or PDF, at most 1 MB.",
+      "badAmount": "Type the amount paid, e.g. 15,000.",
+      "badFile": "That file is too large or not a photo or PDF. Use one under 1 MB.",
+      "done": "Payment recorded"
+    },
+    "start": {
+      "open": "Switch a plan on",
+      "title": "Switch a paid plan on",
+      "description": "Uses one recorded payment. The plan runs for the months chosen and ends on its own.",
+      "plan": "Plan",
+      "length": "Length",
+      "lengthOption": "{count, plural, one {# month} other {# months}} · {price}",
+      "payment": "Payment",
+      "when": "Starts",
+      "mismatch": "The payment ({paid}) is not the price ({price}). Check before you go on.",
+      "done": "Plan switched on"
+    },
+    "free": {
+      "open": "Give free time",
+      "title": "Give free time",
+      "description": "A paid plan for some days at no charge, for a trial or to make up for a problem.",
+      "days": "Days",
+      "done": "Free time given"
+    },
+    "end": {
+      "open": "End now",
+      "title": "End {plan} now",
+      "description": "The business goes back to its base plan at once. The record stays.",
+      "done": "Plan ended"
+    },
+    "void": {
+      "open": "Void",
+      "title": "Void {reference}",
+      "description": "For a payment entered by mistake. It stays in the record, marked void.",
+      "done": "Payment voided"
+    },
+    "periods": "Plan periods",
+    "noPeriods": "No paid plan yet. The business is on {plan}.",
+    "payments": "Payments",
+    "noPayments": "No payments recorded.",
+    "columns": {
+      "plan": "Plan",
+      "dates": "Dates",
+      "how": "How",
+      "payment": "Payment",
+      "amount": "Amount",
+      "recorded": "Recorded by"
+    },
+    "states": {
+      "running": "Running",
+      "waiting": "Starts later",
+      "over": "Over",
+      "ended": "Ended early"
+    },
+    "paidMonths": "Paid, {count, plural, one {# month} other {# months}}",
+    "freeTime": "Free time",
+    "endedBecause": "ended: {reason}",
+    "voided": "Void: {reason}",
+    "used": "Paid for a plan",
+    "notUsed": "Not used yet",
+    "proof": "Proof"
   }
 }
