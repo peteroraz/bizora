@@ -7,7 +7,7 @@ import { adminApi } from "@/lib/admin-api";
 import { when } from "@/lib/format";
 
 type Item = { at: string; kind: string; who: string | null; detail: string | null; count?: number };
-const ATTENTION = new Set(["sync_refused", "server_errors", "email_failed"]);
+const ATTENTION = new Set(["sync_refused", "server_errors", "email_failed", "case_reported"]);
 
 /** A business's story, newest first (ADR-086): its account, staff, phones, Bizora's own actions, what went wrong. */
 export function TimelinePanel({ tenantId }: { tenantId: string }) {

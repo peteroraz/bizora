@@ -126,10 +126,12 @@ describe("ADR-086: tools for Bizora support", () => {
       "INSERT INTO error_events (id, code, correlation_id, status, error_code, message, method, path, tenant_id) VALUES (gen_random_uuid(), 'f00dfeed', 'f00dfeed-x', 500, 'INTERNAL_ERROR', 'Something went wrong', 'POST', '/api/v1/sales', $1)",
       [owner.tenantId],
     );
+    await request(http).post("/api/v1/support/reports").set(auth(cashier)).send({ message: "The printer stopped working" }).expect(201);
     await request(http).put(`/api/admin/v1/businesses/${owner.tenantId}/limits`).set(as(boss)).send({ max_branches: null, max_staff: 5, max_devices: null, ai_daily_reads: null, reason: "Raised for UAT shop" }).expect(200);
     const story = await request(http).get(`/api/admin/v1/businesses/${owner.tenantId}/timeline`).set(as(watcher)).expect(200);
     const kinds = story.body.data.items.map((item: { kind: string }) => item.kind);
-    expect(kinds).toEqual(expect.arrayContaining(["signed_up", "account.onboarding.completed", "first_product", "first_sale", "server_errors", "bizora.business.limits_changed"]));
+    expect(kinds).toEqual(expect.arrayContaining(["signed_up", "account.onboarding.completed", "first_product", "first_sale", "server_errors", "bizora.business.limits_changed", "case_reported"]));
+    expect(story.body.data.items.find((item: { kind: string }) => item.kind === "case_reported").detail).toMatch(/^C-\d+ · The printer stopped working$/);
     expect(story.body.data.items.find((item: { kind: string }) => item.kind === "server_errors")).toMatchObject({ count: 1, detail: "f00dfeed" });
     expect(kinds.some((kind: string) => kind.includes("customer") || kind.includes("sale.created"))).toBe(false);
     expect(JSON.stringify(story.body.data)).not.toContain("7500000");

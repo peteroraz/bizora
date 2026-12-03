@@ -21,7 +21,7 @@ Error answers already carried a request id, and server faults already told trade
 - "Sign in again" (401) and "not found" while reading are not kept: everyday noise nobody reports.
 - Writing is never awaited and never changes the answer; a failure to write is only logged.
 - Kept 30 days, cleared now and then by the writes themselves (no timer: Cloud Run gives no CPU between requests).
-- The app remembers the code of the last error it saw for 30 minutes (`lastErrorCode()`), so a report to support can carry it. Server faults already show the code in their message.
+- The app remembers the code of the last error it saw for 30 minutes (`lastErrorCode()`). A report sent from Help in that time carries it, and the form says so. Server faults already show the code in their message.
 
 ### Find
 - Find accepts a **support code** (what went wrong, for which business and person) and a **sale or invoice number** (which business it belongs to, never the sale itself).
@@ -33,6 +33,7 @@ Newest first, at most 150 items:
 - the account events from the business's own audit log (staff, invitations, shop phones, shops locked or closed, storefront online or offline, imports and downloads, password resets);
 - first product, first and last sale;
 - Bizora's own actions on the business, with who and why;
+- support cases: reported from the app or opened by Bizora, and solved;
 - per day, offline changes refused and errors on our side (with the last code);
 - emails to its people that could not be sent.
 
@@ -71,4 +72,3 @@ Migration 0064: `error_events`, `email_deliveries`.
 
 - A trader's code leads straight to what failed; a business's story and the struggling businesses are one page each.
 - `error_events` holds the words people saw and paths with record ids, for 30 days; `email_deliveries` holds email addresses, for 90 days. Both are covered by the privacy notice's support paragraph.
-- When the support inbox (ADR-085) is on main, reports carry the last code automatically, and cases join the timeline.

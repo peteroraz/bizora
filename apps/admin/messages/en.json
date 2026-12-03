@@ -595,7 +595,10 @@
       "last_sale": "Last sale recorded",
       "sync_refused": "{count, plural, one {An offline change was refused} other {# offline changes refused}}",
       "server_errors": "{count, plural, one {An error on our side} other {# errors on our side}} (last code {detail})",
-      "email_failed": "An email could not be sent ({detail})"
+      "email_failed": "An email could not be sent ({detail})",
+      "case_reported": "Reported a problem to support: {detail}",
+      "case_opened": "Bizora opened a support case: {detail}",
+      "case_solved": "Support case solved: {detail}"
     },
     "account": {
       "identity_register": "Owner created their account",

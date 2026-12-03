@@ -3738,6 +3738,7 @@
       "waiting": "Waiting for you",
       "solved": "Solved"
     },
-    "reply": "Bizora support, {when}"
+    "reply": "Bizora support, {when}",
+    "withCode": "The code of the last error you saw ({code}) goes with your report, so support can see what failed."
   }
 }

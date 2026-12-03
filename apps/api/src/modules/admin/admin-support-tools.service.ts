@@ -107,7 +107,7 @@ export class AdminSupportToolsService {
       TIMELINE_ACTIONS.map((action) => sql`${action}`),
       sql`, `,
     );
-    const [account, staffActions, milestones, refusals, faults, emails] = await Promise.all([
+    const [account, staffActions, milestones, refusals, faults, emails, cases] = await Promise.all([
       this.db.execute(sql`
         SELECT a.action, a.created_at, u.display_name AS actor FROM audit_events a LEFT JOIN users u ON u.id = a.actor_user_id
         WHERE a.tenant_id = ${tenantId} AND a.action IN (${actions}) ORDER BY a.created_at DESC LIMIT 100`),
@@ -128,6 +128,7 @@ export class AdminSupportToolsService {
           SELECT lower(u.email) FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.tenant_id = ${tenantId} AND u.email IS NOT NULL
           UNION SELECT lower(i.email) FROM invitations i WHERE i.tenant_id = ${tenantId} AND i.email IS NOT NULL)
         ORDER BY d.created_at DESC LIMIT 20`),
+      this.db.execute(sql`SELECT number, title, source, created_at, solved_at FROM support_cases WHERE tenant_id = ${tenantId} ORDER BY created_at DESC LIMIT 30`),
     ]);
     type Item = { at: string; kind: string; who: string | null; detail: string | null; count?: number };
     const items: Item[] = [{ at: iso(organization.created_at) ?? "", kind: "signed_up", who: null, detail: null }];
@@ -140,6 +141,11 @@ export class AdminSupportToolsService {
     for (const row of rowsOf(refusals)) items.push({ at: iso(row.last_at) ?? "", kind: "sync_refused", who: null, detail: null, count: num(row.total) });
     for (const row of rowsOf(faults)) items.push({ at: iso(row.last_at) ?? "", kind: "server_errors", who: null, detail: text(row.code), count: num(row.total) });
     for (const row of rowsOf(emails)) items.push({ at: iso(row.created_at) ?? "", kind: "email_failed", who: null, detail: text(row.kind) });
+    for (const row of rowsOf(cases)) {
+      const detail = `C-${num(row.number)} · ${text(row.title) ?? ""}`;
+      items.push({ at: iso(row.created_at) ?? "", kind: row.source === "report" ? "case_reported" : "case_opened", who: null, detail });
+      if (row.solved_at) items.push({ at: iso(row.solved_at) ?? "", kind: "case_solved", who: null, detail });
+    }
     items.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
     return { items: items.slice(0, 150) };
   }
