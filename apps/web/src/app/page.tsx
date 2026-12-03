@@ -16,7 +16,12 @@ const FEATURES = [
   { key: "home", src: "/screens/home.webp" },
 ] as const;
 const STEPS = ["create", "products", "sell"] as const;
-const QUESTIONS = ["internet", "phones", "staff", "currency", "data"] as const;
+/** Smaller things Bizora does, in the words owners use; each one is real and on main. */
+const MORE = ["voice", "snap", "alerts", "hold", "stock", "profit", "staff", "help"] as const;
+/** What the Free plan allows (ADR-084). Keep in step with the Free plan in Admin › Plans. */
+const FREE_PLAN = ["shops", "staff", "phones", "reads"] as const;
+const STOREFRONT_ITEMS = ["one", "two", "three"] as const;
+const QUESTIONS = ["internet", "phones", "staff", "online", "price", "currency", "data"] as const;
 
 /** The public homepage (ADR-025): for any kind of business, anywhere. */
 export default async function HomePage() {
@@ -110,6 +115,33 @@ export default async function HomePage() {
 
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <div className="max-w-md">
+            <h2 className="text-3xl font-semibold leading-tight tracking-[-0.02em] sm:text-4xl">{t("feature.online.title")}</h2>
+            <p className="mt-4 text-lg leading-relaxed text-muted">{t("feature.online.body")}</p>
+            <p className="mt-4 text-lg leading-relaxed text-muted">{t("feature.online.more")}</p>
+          </div>
+          {/* A drawn storefront, not a screenshot: the welcome button, then goods with prices and a WhatsApp order. */}
+          <div className="mx-auto w-full max-w-sm overflow-hidden rounded-card border border-border bg-card shadow-sm" aria-hidden="true">
+            <p className="truncate bg-canvas px-4 py-2 text-sm text-muted">
+              {host}/<span className="font-semibold text-fg">{t("feature.online.sampleName")}</span>
+            </p>
+            <div className="bg-[var(--landing-ink)] px-4 py-6 text-center text-[var(--landing-on-ink)]">
+              <p className="text-lg font-semibold">{t("feature.online.welcome")}</p>
+              <p className="text-sm text-[var(--landing-on-ink-muted)]">{t("feature.online.tap")}</p>
+            </div>
+            <ul className="divide-y divide-border px-4">
+              {STOREFRONT_ITEMS.map((item) => (
+                <li key={item} className="flex items-center justify-between gap-3 py-3 text-sm">
+                  <span className="font-medium">{t(`feature.online.items.${item}.name`)}</span>
+                  <span className="tabular-nums text-muted">{t(`feature.online.items.${item}.price`)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="m-4 rounded-control bg-primary px-4 py-3 text-center text-sm font-semibold text-primary-fg">{t("feature.online.order")}</p>
+          </div>
+        </div>
+
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:[&>div:last-child]:order-first">
+          <div className="max-w-md">
             <h2 className="text-3xl font-semibold leading-tight tracking-[-0.02em] sm:text-4xl">{t("feature.link.title")}</h2>
             <p className="mt-4 text-lg leading-relaxed text-muted">{t("feature.link.body")}</p>
           </div>
@@ -121,6 +153,20 @@ export default async function HomePage() {
             <p className="text-sm text-muted">{t("feature.link.cardBody")}</p>
           </div>
         </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 pb-20 sm:px-8 lg:pb-28" aria-labelledby="more-title">
+        <h2 id="more-title" className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
+          {t("moreTitle")}
+        </h2>
+        <ul className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          {MORE.map((item) => (
+            <li key={item}>
+              <p className="text-lg font-semibold">{t(`more.${item}.title`)}</p>
+              <p className="mt-1 text-muted">{t(`more.${item}.body`)}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="border-y border-border bg-card">
@@ -144,7 +190,36 @@ export default async function HomePage() {
         </ol>
       </section>
 
-      <section className="mx-auto max-w-3xl px-5 pb-20 sm:px-8 lg:pb-24">
+      <section className="border-y border-border bg-card" aria-labelledby="plans-title">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:py-24">
+          <div className="max-w-md">
+            <h2 id="plans-title" className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
+              {t("plans.title")}
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-muted">{t("plans.lead")}</p>
+          </div>
+          <div className="space-y-8">
+            <div>
+              <p className="text-xl font-semibold">{t("plans.free.title")}</p>
+              <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+                {FREE_PLAN.map((row) => (
+                  <div key={row} className="border-t-2 border-primary pt-2">
+                    <dt className="text-sm text-muted">{t(`plans.free.${row}.label`)}</dt>
+                    <dd className="text-2xl font-semibold tabular-nums">{t(`plans.free.${row}.value`)}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-4 text-muted">{t("plans.free.always")}</p>
+            </div>
+            <div>
+              <p className="text-xl font-semibold">{t("plans.paid.title")}</p>
+              <p className="mt-2 text-muted">{t("plans.paid.body")}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-5 py-20 sm:px-8 lg:py-24">
         <h2 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">{t("faqTitle")}</h2>
         <div className="mt-8 divide-y divide-border border-y border-border">
           {QUESTIONS.map((question) => (

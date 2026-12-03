@@ -433,12 +433,22 @@ Apply after the Resend key version and the Google client-secret version exist. C
   - AI capture from photos and voice (ADR-018, switched on per environment and per business, ADR-045);
   - offline voice (ADR-040, ADR-041, ADR-044).
 
+  - Bizora Online: storefront, enquiries and QR poster (ADR-078 to ADR-081);
+  - phone alerts (ADR-083);
+  - Help, the support inbox and support tools (ADR-085, ADR-086);
+  - plans and payments recorded by hand (ADR-084, ADR-087).
+
   Not built: "Ask Zora" (an AI assistant), and payment gateways.
 - Pilot operations (ADR-045):
   - switches per business, records export and pilot measures, all in the Admin portal and Settings;
   - a sample business script (`pnpm --filter @bizora/api sample`);
   - the pilot runbook is `docs/PILOT_DEPLOYMENT_RUNBOOK.md`.
-- There is no billing. Every organization starts on the `starter` plan (1 branch, 2 staff, 2 shop devices). To move one to `business`, run in Cloud SQL Studio: `UPDATE organization_plans SET plan_code = 'business' WHERE tenant_id = '<organization id>';`. `DEFAULT_PLAN_CODE` changes the plan given to new organizations only.
+- Plans (ADR-084, ADR-087):
+  - Every new business starts on `free`: 2 shops, 1 staff, 1 shop phone and 5 photo reads a day. `DEFAULT_PLAN_CODE` changes the plan given to new businesses only.
+  - Support raises numbers for one business in the Admin portal (Limits).
+  - Paid plans are switched on in the Admin portal (business page, Plan and payments) after a payment is recorded. There is no payment gateway.
+  - A plan ends on its date with no job running: the plan in force is worked out from dates on each request.
+  - Reminders before a plan ends need Cloud Scheduler (patch 2c).
 - Plan limits are checked before the insert. Two requests at the same moment could both pass the last free place.
 - Shop staff auto-lock after 5 minutes without input in the browser, with a warning 30 seconds before. It cannot be changed per business yet. The server limit is the 12-hour staff refresh lifetime (`STAFF_SESSION_TTL`), counted from the last use.
 - Sign-in passes are renewed automatically (ADR-026). `POST /auth/refresh` has no address rate limit, because renewals made by the web server share one address. A refresh token swapped less than 30 seconds earlier is accepted once more from the same live sign-in. Old session rows are not cleaned up yet.
@@ -446,11 +456,11 @@ Apply after the Resend key version and the Google client-secret version exist. C
 - A cashier's customer search (counter lookup) needs at least 3 letters or 7 digits and returns at most 10 results, but it has no rate limit of its own yet.
 - Roles are fixed (see `docs/security/roles.md`). There are no per-person permission toggles or custom roles yet.
 - Offline: sales, adding a customer, stock in and stock counts work offline, and products and stock can be looked up from the copy on the phone (ADR-012, ADR-014, ADR-015). Home, the sale screen, Stock, new customer and the shop PIN screen open with no network once they have been opened online on that phone. Other screens show a "no network" page.
-- Desk flow (ADR-016): taking payment and giving out goods need the network; only recording the sale works offline. Notifications are inside the app only (checked every minute); phone notifications and WhatsApp alerts are not built yet. What a customer owes counts credit sales only, until debtor payments arrive in Sprint 6.
+- Desk flow (ADR-016): taking payment and giving out goods need the network; only recording the sale works offline. Notifications are in the app (checked every minute) and, for people who turn them on, sent to their phones as alerts (ADR-083, VAPID key in Secret Manager `bizora-vapid-private-key`, made by Terraform). WhatsApp alerts are not built. What a customer owes counts credit sales only, until debtor payments arrive in Sprint 6.
 - AI capture (ADR-018) reads photos, PDFs and voice notes into rows a person checks. It can misread handwriting, so the review table and the import checks stay in charge. It needs the network. Photos and recordings are not stored, so they cannot be looked at again later. The daily limit is per organization, not per plan yet.
 - Debtors (ADR-019): what a customer owes is the balance of their credit sales; a payment cannot exceed it (no customer credit or advance payments yet). Payments older than 7 days are refused. Reminders are WhatsApp links a person taps, not automatic messages. Money a customer sends above what they owe is kept as their advance only through bank statement matching (ADR-020).
 - Business links (ADR-024): links use Bizora's own domain with the business's name in the path; sub-addresses or custom domains are not set up. Link names are unique worldwide and some are reserved for Bizora. WhatsApp keeps its own copy of a link preview, so a new logo can take time to show on links already shared.
-- Screens (ADR-022): sign-up still needs an email (phone-number sign-up is not built). The homepage "Chat with us on WhatsApp" button shows only when `NEXT_PUBLIC_SUPPORT_WHATSAPP` (international digits) is set at build time; the homepage shows no prices yet. Quick-sale tiles come from what this phone sold recently, then the product list; they are not shop-wide best sellers. Removed customers who have sales are archived (hidden from lists, kept on old sales); customers who owe cannot be removed. Starter organizations get 10 photo/voice reads a day (`ai_daily_reads` on the plan), never more than `AI_DAILY_CAPTURE_LIMIT`.
+- Screens (ADR-022): sign-up still needs an email (phone-number sign-up is not built). The homepage "Chat with us on WhatsApp" button shows only when `NEXT_PUBLIC_SUPPORT_WHATSAPP` (international digits) is set at build time; the homepage shows the Free plan's numbers (from `public.plans.free` in `apps/web/messages/en.json`, not from the database) and no prices. Quick-sale tiles come from what this phone sold recently, then the product list; they are not shop-wide best sellers. Removed customers who have sales are archived (hidden from lists, kept on old sales); customers who owe cannot be removed. Photo and voice reads a day come from the plan (`ai_daily_reads`; 5 on Free), never more than `AI_DAILY_CAPTURE_LIMIT`.
 - Branding (ADR-021): one logo, colour and set of messages per company, used by all its shops. Logos are PNG or JPG, at most 512 KB, kept in the database; the app shrinks them to 600 pixels before upload. The customer's receipt and statement web pages do not show the logo or messages yet, only the PDFs do. Letters outside the DejaVu Sans font (such as emoji) print as empty boxes.
 - Bank statements (ADR-020): only money in is matched; money out lines are skipped until Sprint 7. All bank accounts post to one Bank ledger account (1100); the account name typed on upload is a label only. Cash paid into the bank is taken from the main branch's drawer. Suggestions look for transfers recorded within 3 days of the bank date and the same amount. At most 5,000 lines per upload.
 - Invoices and receipts (ADR-017) are PDFs that staff send through the phone's share menu (WhatsApp); they are not sent automatically yet. That needs the WhatsApp Business Platform: a verified Meta business account, a dedicated number, an approved message template, and a charge per message. Documents show the shop name, address and phone, and the company logo, colour and messages (ADR-021).
