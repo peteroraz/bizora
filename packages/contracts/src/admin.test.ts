@@ -3,12 +3,12 @@ import { ADMIN_ROLES, adminAbilities, adminCan, adminStaffAddSchema } from "./ad
 
 describe("Admin portal roles (ADR-037)", () => {
   it("gives each role only its own abilities", () => {
-    expect(adminAbilities(["viewer"])).toEqual(["businesses.read", "people.read"]);
+    expect(adminAbilities(["viewer"])).toEqual(["businesses.read", "people.read", "cases.read"]);
     expect(adminCan(["support"], "devices.stop")).toBe(true);
     expect(adminCan(["support"], "audit.read")).toBe(false);
     expect(adminCan(["operations"], "audit.read")).toBe(true);
     expect(adminCan(["finance", "viewer"], "support.act")).toBe(false);
-    expect(adminAbilities(["super_admin"])).toHaveLength(11);
+    expect(adminAbilities(["super_admin"])).toHaveLength(13);
     // Suspending a business (ADR-071): operations and super admins only, never support, finance or viewers.
     expect(adminCan(["operations"], "business.suspend")).toBe(true);
     expect(adminCan(["support"], "business.suspend")).toBe(false);
@@ -17,6 +17,10 @@ describe("Admin portal roles (ADR-037)", () => {
     // Taking a storefront down (ADR-078): support may, finance and viewers may not.
     expect(adminCan(["support"], "storefront.take_down")).toBe(true);
     expect(adminCan(["finance", "viewer"], "storefront.take_down")).toBe(false);
+    // The support inbox (ADR-085): viewers read, support and operations act, finance neither.
+    expect(adminCan(["viewer"], "cases.act")).toBe(false);
+    expect(adminCan(["support"], "cases.act")).toBe(true);
+    expect(adminCan(["finance"], "cases.read")).toBe(false);
   });
 
   it("only accepts known roles and real emails when adding staff", () => {

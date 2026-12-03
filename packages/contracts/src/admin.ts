@@ -30,6 +30,10 @@ export const ADMIN_ABILITIES = {
   "business.reinstate": ["super_admin", "operations"],
   /** Take a Bizora Online storefront offline when it breaks the rules, or put it back. The business keeps selling (ADR-078). */
   "storefront.take_down": ["super_admin", "support", "operations"],
+  /** Read support cases, reports, notes and tags (ADR-085). */
+  "cases.read": ["super_admin", "support", "operations", "viewer"],
+  /** Open, assign and close cases, write notes and replies, tag businesses, see report screenshots (ADR-085). */
+  "cases.act": ["super_admin", "support", "operations"],
 } as const satisfies Record<string, readonly AdminRole[]>;
 export type AdminAbility = keyof typeof ADMIN_ABILITIES;
 

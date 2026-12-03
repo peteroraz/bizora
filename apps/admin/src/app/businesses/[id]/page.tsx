@@ -9,6 +9,7 @@ import { useCan } from "@/components/admin-shell";
 import { FeaturesPanel } from "@/components/features-panel";
 import { LifecyclePanel } from "@/components/lifecycle-panel";
 import { StorefrontPanel } from "@/components/storefront-panel";
+import { SupportPanel } from "@/components/support-panel";
 import { HealthPanel } from "@/components/health-panel";
 import { LimitsPanel } from "@/components/limits-panel";
 import { ReasonDialog } from "@/components/reason-dialog";
@@ -119,6 +120,8 @@ export default function BusinessPage() {
           )}
         </Section>
       ) : null}
+
+      <SupportPanel businessId={profile.id} />
 
       <Section title={t("usage")}>
         <p className="text-sm" data-testid="business-usage">

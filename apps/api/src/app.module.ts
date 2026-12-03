@@ -20,6 +20,7 @@ import { IdempotencyModule } from "./modules/idempotency/idempotency.module.js";
 import { InventoryModule } from "./modules/inventory/inventory.module.js";
 import { SalesModule } from "./modules/sales/sales.module.js";
 import { NotificationsModule } from "./modules/notifications/notifications.module.js";
+import { SupportModule } from "./modules/support/support.module.js";
 import { CaptureModule } from "./modules/capture/capture.module.js";
 import { ExportsModule } from "./modules/exports/exports.module.js";
 import { DebtorsModule } from "./modules/debtors/debtors.module.js";
@@ -79,6 +80,7 @@ export class AppModule {
         InventoryModule,
         SalesModule,
         NotificationsModule,
+        SupportModule,
         CaptureModule,
         ExportsModule,
         DebtorsModule,

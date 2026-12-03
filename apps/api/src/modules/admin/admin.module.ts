@@ -1,3 +1,5 @@
+import { AdminCasesController } from "./admin-cases.controller.js";
+import { AdminCasesService } from "./admin-cases.service.js";
 import { Module } from "@nestjs/common";
 import { CustomersModule } from "../customers/customer.module.js";
 import { DebtorsModule } from "../debtors/debtors.module.js";
@@ -30,7 +32,7 @@ import { AdminStaffService } from "./admin-staff.service.js";
 /** The Admin portal's API (ADR-037), under /api/admin/v1, with its own sign-in, guard and audit log. */
 @Module({
   imports: [NotificationsModule, IdentityModule, RbacModule, StaffModule, TenantModule, EntitlementsModule, SalesModule, InventoryModule, CustomersModule, DebtorsModule, MoneyModule],
-  controllers: [AdminAuthController, AdminController, AdminStaffController, AdminBusinessController, SupportActivityController],
-  providers: [AdminLifecycleService, AdminStorefrontService, AdminMeasuresService, AdminAuditService, AdminSessionService, AdminDirectoryService, AdminStaffService, AdminRecordsService, AdminLimitsService, AdminGuard, PermissionGuard],
+  controllers: [AdminCasesController, AdminAuthController, AdminController, AdminStaffController, AdminBusinessController, SupportActivityController],
+  providers: [AdminCasesService, AdminLifecycleService, AdminStorefrontService, AdminMeasuresService, AdminAuditService, AdminSessionService, AdminDirectoryService, AdminStaffService, AdminRecordsService, AdminLimitsService, AdminGuard, PermissionGuard],
 })
 export class AdminModule {}

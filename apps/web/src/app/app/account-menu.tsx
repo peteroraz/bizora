@@ -3,7 +3,8 @@
 import type { AuthWorkspace } from "@bizora/contracts";
 import { DropdownItem, DropdownLabel, DropdownMenu } from "@bizora/ui/dropdown-menu";
 import type { ThemeChoice } from "@bizora/ui";
-import { Building2, Lock, LogOut } from "lucide-react";
+import { Building2, LifeBuoy, Lock, LogOut } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
@@ -25,6 +26,8 @@ export type AccountMenuProps = {
 export default function AccountMenu(props: AccountMenuProps) {
   const t = useTranslations("shell");
   const themeLabels = useTranslations("theme");
+  const router = useRouter();
+  const pathname = usePathname();
   return (
     <DropdownMenu label={t("account")} trigger={props.trigger} defaultOpen>
       <DropdownLabel>
@@ -60,6 +63,11 @@ export default function AccountMenu(props: AccountMenuProps) {
           })}
         </>
       ) : null}
+      <DropdownItem onSelect={() => router.push(`/app/help?from=${encodeURIComponent(pathname ?? "/app")}`)}>
+        <span className="inline-flex items-center gap-2">
+          <LifeBuoy className="h-4 w-4" aria-hidden="true" /> {t("help")}
+        </span>
+      </DropdownItem>
       <DropdownItem onSelect={props.onLogout}>
         <span className="inline-flex items-center gap-2">
           {props.staffMode ? <Lock className="h-4 w-4" aria-hidden="true" /> : <LogOut className="h-4 w-4" aria-hidden="true" />}{" "}
