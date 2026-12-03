@@ -98,7 +98,7 @@
   "public": {
     "navLabel": "Bizora",
     "title": "Every sale, every customer, every shelf. On your phone.",
-    "lead": "Bizora keeps the books while you serve customers: sales, stock, money owed and receipts that go out on WhatsApp. For any kind of business, in your own currency, even when the network drops.",
+    "lead": "Bizora keeps the books while you serve customers: sales, stock, money owed, receipts on WhatsApp and your own shop online. For any kind of business, in your own currency, even when the network drops.",
     "create": "Create your business",
     "signIn": "Sign in",
     "whatsapp": "Chat with us on WhatsApp",
@@ -122,13 +122,36 @@
       },
       "collect": {
         "title": "Know who owes you, and get paid",
-        "body": "Give credit only to customers you trust, with a date to pay. Bizora lists who is late, sends the reminder on WhatsApp, and matches the money when it lands in your bank.",
+        "body": "Give credit only to customers you trust, with a date to pay. Bizora lists who is late, sends the reminder and statement on WhatsApp, and matches the money when it lands in your bank.",
         "alt": "The list of customers who owe, most late first"
       },
       "home": {
         "title": "Your whole day on one screen",
-        "body": "Today's sales, what customers owe, what is running low and what needs your approval. Staff see only what their job needs.",
+        "body": "Revenue today, money collected, what customers owe, what is running low and what needs your approval. Staff see only what their job needs.",
         "alt": "Home with today's sales, top debtors and low stock"
+      },
+      "online": {
+        "title": "Your shop online, from the stock you already have",
+        "body": "Turn on Bizora Online and your goods and services appear at your own link, with your photos, prices and opening hours. Customers order on WhatsApp or send a question, and you get it on your phone.",
+        "more": "Share the link on Instagram and Status, print a poster with a QR code for your wall, and every receipt points customers back to your shop.",
+        "sampleName": "mama-chi-provisions",
+        "welcome": "Welcome to Mama Chi Provisions",
+        "tap": "Tap to see our goods and services",
+        "items": {
+          "one": {
+            "name": "Rice 50kg",
+            "price": "₦78,000"
+          },
+          "two": {
+            "name": "Groundnut oil 5L",
+            "price": "₦14,500"
+          },
+          "three": {
+            "name": "Indomie, carton",
+            "price": "₦11,200"
+          }
+        },
+        "order": "Order on WhatsApp"
       },
       "link": {
         "title": "Your name on every receipt",
@@ -137,6 +160,41 @@
         "cardBody": "Your logo, your message, a button to call or chat with you.",
         "sampleName": "your-business",
         "sampleRest": "/r/…"
+      }
+    },
+    "moreTitle": "And the everyday things that save you time",
+    "more": {
+      "voice": {
+        "title": "Say the sale",
+        "body": "Speak it and Bizora fills the sale, even with no network. You check it before anything is saved."
+      },
+      "snap": {
+        "title": "Snap a price list",
+        "body": "Take a photo of a price list, a delivery note or a sales book, and Bizora reads it into rows for you to check."
+      },
+      "alerts": {
+        "title": "Alerts on your phone",
+        "body": "Know when a sale waits for you, a transfer needs checking, a customer asks a question or support answers you, even with Bizora closed."
+      },
+      "hold": {
+        "title": "Hold a sale",
+        "body": "Put a customer’s cart aside while they decide, and serve the next one."
+      },
+      "stock": {
+        "title": "Stock that adds up",
+        "body": "Packs and cartons, expiry dates, serial numbers and IMEIs, counts, transfers between shops, and scanning with the phone camera."
+      },
+      "profit": {
+        "title": "Profit you can trust",
+        "body": "Revenue, money collected and profit from your real sales and costs. Bizora tells you what is missing before it shows a profit."
+      },
+      "staff": {
+        "title": "Staff in one place",
+        "body": "Invite staff by email or give them a PIN on a shop phone. Each sees only what their job needs, in their own shop."
+      },
+      "help": {
+        "title": "Help when you need it",
+        "body": "Tell us about a problem from inside Bizora. We see what went wrong and answer you there."
       }
     },
     "kindsTitle": "Made for every kind of business",
@@ -171,18 +229,54 @@
         "q": "Can my staff use it without seeing everything?",
         "a": "Yes. Cashiers, sales people and store keepers each get their own role and see only what their job needs. Shop phones can use a staff PIN."
       },
+      "online": {
+        "q": "Can customers see my goods and order online?",
+        "a": "Yes. Bizora Online shows the goods and services you choose at your own link. Customers order on WhatsApp or send you a question; nothing is paid online."
+      },
+      "price": {
+        "q": "How much does it cost?",
+        "a": "You can start free. Paid plans give you more room as you grow; ask us on WhatsApp or from Help inside Bizora for the current prices."
+      },
       "currency": {
         "q": "Does it work in my country and currency?",
         "a": "Yes. You choose your country and currency when you start, and you can also record some sales and purchases in other currencies."
       },
       "data": {
         "q": "Who can see my records?",
-        "a": "Only you and the staff you invite. Bizora shows no ads, does no tracking, and keeps every business's records apart."
+        "a": "Only you and the staff you invite. Bizora support looks only to help you, and every look is listed for you in Settings. No ads, no tracking, and every business’s records are kept apart."
       }
     },
     "closing": "Spend less time on books and more time with customers.",
     "trust": "Your records are yours. No ads, no tracking, and every business's data is kept apart.",
-    "brand": "Bizora"
+    "brand": "Bizora",
+    "plans": {
+      "title": "Start free. Grow when you are ready.",
+      "lead": "No card and no contract. When you need more, ask us for the plans and prices, pay by bank transfer, and we switch your plan on.",
+      "free": {
+        "title": "Free plan",
+        "shops": {
+          "label": "Shops",
+          "value": "2"
+        },
+        "staff": {
+          "label": "Staff, besides you",
+          "value": "1"
+        },
+        "phones": {
+          "label": "Shop phone",
+          "value": "1"
+        },
+        "reads": {
+          "label": "Photo reads a day",
+          "value": "5"
+        },
+        "always": "Selling, stock, credit, receipts, offline sales, saying a sale and phone alerts are on every plan."
+      },
+      "paid": {
+        "title": "Paid plans",
+        "body": "More shops, staff and shop phones, and more photo and voice-note reads a day. Tell us what your business needs and we send you the plans that fit."
+      }
+    }
   },
   "legal": {
     "draft": "Draft — to be reviewed by counsel",
