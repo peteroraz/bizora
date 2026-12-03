@@ -1,10 +1,10 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { AppEnv } from "@bizora/config/env";
 import { planLimitsSchema, type PlanFeature, type PlanLimit, type PlanLimits } from "@bizora/contracts";
-import { and, eq, gt, isNull, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gt, gte, isNull, lte, ne, sql } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
 import type { AppDatabase } from "../../db/database.js";
-import { branches, invitations, memberships, organizationPlans, plans, shopDevices } from "../../db/schema.js";
+import { billingPayments, branches, invitations, memberships, organizationPlans, plans, shopDevices, subscriptions } from "../../db/schema.js";
 import { APP_ENV, DB } from "../../tokens.js";
 
 /** New businesses start on the Free plan (ADR-084). */
@@ -44,22 +44,51 @@ export class EntitlementService {
       .onConflictDoNothing();
   }
 
-  async plan(tenantId: string): Promise<{ code: string; name: string; limits: PlanLimits }> {
+  /** Today in the business's own time zone, as YYYY-MM-DD: plans start and end on its calendar (ADR-087). */
+  async today(tenantId: string): Promise<string> {
+    const result = await this.db.execute(sql`
+      SELECT to_char((now() AT TIME ZONE coalesce((SELECT timezone FROM businesses WHERE tenant_id = ${tenantId} ORDER BY created_at LIMIT 1), 'UTC'))::date, 'YYYY-MM-DD') AS today`);
+    const rows = (Array.isArray(result) ? result : ((result as { rows?: { today: string }[] }).rows ?? [])) as { today: string }[];
+    return rows[0]?.today ?? new Date().toISOString().slice(0, 10);
+  }
+
+  /** The subscription in force today, if any: the latest to start among those covering today and not ended early. */
+  async current(tenantId: string, today?: string) {
+    const day = today ?? (await this.today(tenantId));
     const [row] = await this.db
+      .select()
+      .from(subscriptions)
+      .where(and(eq(subscriptions.tenantId, tenantId), isNull(subscriptions.endedEarlyAt), lte(subscriptions.startsOn, day), gte(subscriptions.endsOn, day)))
+      .orderBy(desc(subscriptions.startsOn), desc(subscriptions.createdAt))
+      .limit(1);
+    return row ?? null;
+  }
+
+  /**
+   * The plan in force (ADR-087): a subscription covering today, with its numbers as they were when it was switched on;
+   * otherwise the business's base plan (Free for nearly everyone). Numbers set for this business in the Admin portal
+   * win over both (ADR-039).
+   */
+  async plan(tenantId: string): Promise<{ code: string; name: string; limits: PlanLimits; endsOn: string | null; source: "payment" | "free_time" | null }> {
+    const [base] = await this.db
       .select({ code: plans.code, name: plans.name, limits: plans.limits, overrides: organizationPlans.limitOverrides })
       .from(organizationPlans)
       .innerJoin(plans, eq(organizationPlans.planCode, plans.code))
       .where(eq(organizationPlans.tenantId, tenantId))
       .limit(1);
-    if (row) {
-      // Limits set for this business in the Admin portal win over the plan (ADR-039).
-      return { code: row.code, name: row.name, limits: planLimitsSchema.parse({ ...(row.limits as object), ...(row.overrides ?? {}) }) };
+    const overrides = base?.overrides ?? {};
+    const running = await this.current(tenantId);
+    if (running) {
+      return { code: running.planCode, name: running.planName, limits: planLimitsSchema.parse({ ...(running.limits as object), ...overrides }), endsOn: running.endsOn, source: running.source };
+    }
+    if (base) {
+      return { code: base.code, name: base.name, limits: planLimitsSchema.parse({ ...(base.limits as object), ...overrides }), endsOn: null, source: null };
     }
     const [fallback] = await this.db.select().from(plans).where(eq(plans.code, DEFAULT_PLAN_CODE)).limit(1);
     if (!fallback) {
       throw new ApiError("PLAN_MISSING", "No plan is configured for this workspace.", 500);
     }
-    return { code: fallback.code, name: fallback.name, limits: planLimitsSchema.parse(fallback.limits) };
+    return { code: fallback.code, name: fallback.name, limits: planLimitsSchema.parse(fallback.limits), endsOn: null, source: null };
   }
 
   async usage(tenantId: string): Promise<PlanUsage> {
@@ -90,8 +119,33 @@ export class EntitlementService {
   }
 
   async summary(tenantId: string) {
-    const [plan, usage] = await Promise.all([this.plan(tenantId), this.usage(tenantId)]);
-    return { plan: { code: plan.code, name: plan.name }, limits: plan.limits, usage };
+    const [plan, usage, today] = await Promise.all([this.plan(tenantId), this.usage(tenantId), this.today(tenantId)]);
+    const daysLeft = plan.endsOn ? Math.round((Date.parse(plan.endsOn) - Date.parse(today)) / 86_400_000) + 1 : null;
+    return { plan: { code: plan.code, name: plan.name, endsOn: plan.endsOn, daysLeft, source: plan.source }, limits: plan.limits, usage };
+  }
+
+  /** The business's own plan history (ADR-087): each period and each payment Bizora recorded, newest first. */
+  async history(tenantId: string) {
+    const [subs, pays] = await Promise.all([
+      this.db.select().from(subscriptions).where(eq(subscriptions.tenantId, tenantId)).orderBy(desc(subscriptions.startsOn)),
+      this.db.select().from(billingPayments).where(and(eq(billingPayments.tenantId, tenantId), isNull(billingPayments.voidedAt))).orderBy(desc(billingPayments.paidOn)),
+    ]);
+    return {
+      periods: subs.map((row) => ({
+        id: row.id,
+        plan: row.planName,
+        startsOn: row.startsOn,
+        endsOn: row.endsOn,
+        source: row.source,
+        endedEarly: row.endedEarlyAt !== null,
+      })),
+      payments: pays.map((row) => ({ id: row.id, reference: `P-${row.number}`, amountMinor: row.amountMinor.toString(), currency: row.currency, method: row.method, paidOn: row.paidOn })),
+    };
+  }
+
+  /** Throws PLAN_FEATURE (402) when the plan in force does not include a paid feature (ADR-087). */
+  async assertFeature(tenantId: string, feature: PlanFeature, message: string) {
+    if (!(await this.hasFeature(tenantId, feature))) throw new ApiError("PLAN_FEATURE", message, 402, [{ field: "feature", message: feature }]);
   }
 
   /** Throws PLAN_LIMIT (HTTP 402) when adding `adding` more would go over the plan limit. */

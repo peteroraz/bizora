@@ -73,7 +73,7 @@ export class CaptureService {
     const business = await requireBusiness(this.db, tenant);
     const used = await this.used(tenant.tenantId, await this.shopFor(tenant, business.id), localDate(new Date(), business.timezone));
     const limit = await this.limitFor(tenant.tenantId);
-    const switchedOn = await this.features.isOn(tenant.tenantId, "photo_reads");
+    const switchedOn = (await this.features.isOn(tenant.tenantId, "photo_reads")) && (await this.entitlements.hasFeature(tenant.tenantId, "ai"));
     return {
       enabled: this.model !== null && limit > 0 && switchedOn,
       limit,
@@ -90,6 +90,7 @@ export class CaptureService {
     }
     if (!this.model || limit === 0) throw new ApiError("AI_OFF", "Reading photos and voice notes is not switched on for this organization.", 503);
     await this.features.assertOn(tenant.tenantId, "photo_reads");
+    await this.entitlements.assertFeature(tenant.tenantId, "ai", "Reading photos and voice notes is part of paid plans. Ask Bizora to upgrade your plan, or type the rows instead.");
     const business = await requireBusiness(this.db, tenant);
     const today = localDate(new Date(), business.timezone);
     const shopId = await this.shopFor(tenant, business.id);

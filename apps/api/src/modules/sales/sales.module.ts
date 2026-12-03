@@ -1,3 +1,4 @@
+import { EntitlementsModule } from "../entitlements/entitlements.module.js";
 import { BrandingModule } from "../branding/branding.module.js";
 import { Module } from "@nestjs/common";
 import { DocumentsModule } from "../documents/documents.module.js";
@@ -20,7 +21,7 @@ import { SavedItemsController } from "./saved-items.controller.js";
 import { UnitsController } from "./units.controller.js";
 
 @Module({
-  imports: [TenantModule, IdempotencyModule, SyncModule, DocumentsModule, LedgerModule, InventoryModule, NotificationsModule, BrandingModule],
+  imports: [TenantModule, IdempotencyModule, SyncModule, DocumentsModule, LedgerModule, InventoryModule, NotificationsModule, BrandingModule, EntitlementsModule],
   controllers: [SaleController, PublicReceiptController, ImportController, SavedItemsController, UnitsController],
   providers: [SaleService, ReturnService, SaleSyncHandler, ImportService, QuickCatalogService, SalesReportService, PermissionGuard],
   exports: [SaleService],

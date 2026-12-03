@@ -20,6 +20,9 @@ export const CAPTURE_BODY_LIMIT = "24mb";
 // A logo is at most 512 KB, sent as base64 (ADR-021).
 export const LOGO_PATH = "/api/v1/organizations/current/logo";
 export const LOGO_BODY_LIMIT = "800kb";
+/** Admin › record a payment with its proof (ADR-087): up to 1 MB of file, sent as base64. */
+export const BILLING_PAYMENT_PATH = /^\/api\/admin\/v1\/businesses\/[^/]+\/payments$/;
+export const BILLING_PAYMENT_BODY_LIMIT = "1.5mb";
 export const PRODUCT_PHOTO_PATH = /^\/api\/v1\/products\/[^/]+\/photos$/;
 export const CSP_REPORT_PATH = "/api/v1/telemetry/csp";
 
@@ -41,6 +44,7 @@ export async function createApp(env: AppEnv, db: AppDatabase, logger: Logger) {
   app.use(LOGO_PATH, json({ limit: LOGO_BODY_LIMIT }));
   // Product photos (ADR-033) are shrunk on the phone; at most 600 KB each.
   app.use(PRODUCT_PHOTO_PATH, json({ limit: LOGO_BODY_LIMIT }));
+  app.use(BILLING_PAYMENT_PATH, json({ limit: BILLING_PAYMENT_BODY_LIMIT }));
   // Browsers send content security policy reports with their own content types (ADR-036).
   app.use(CSP_REPORT_PATH, json({ limit: "16kb", type: ["application/csp-report", "application/reports+json", "application/json"] }));
   app.use(json({ limit: DEFAULT_BODY_LIMIT }));

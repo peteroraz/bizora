@@ -1,3 +1,4 @@
+import { EntitlementService } from "../entitlements/entitlement.service.js";
 import { customerPath, handleOf } from "../../common/handles.js";
 import { randomBytes } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
@@ -44,6 +45,7 @@ export class PaymentService {
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(BrandingService) private readonly branding: BrandingService,
     @Inject(NotificationService) private readonly notifications: NotificationService,
+    @Inject(EntitlementService) private readonly entitlements: EntitlementService,
   ) {}
 
   async record(tenant: TenantContext, customerId: string, raw: unknown, options: { source?: "online" | "offline" } = {}) {
@@ -410,6 +412,8 @@ export class PaymentService {
     const currency = business.baseCurrencyCode.trim();
     const money = (minor: bigint) => formatMoney(minor, currency, "en-NG");
     const seeContact = tenant.permissions.includes(Permission.CUSTOMERS_READ);
+    // Reminders on WhatsApp are a plan feature (ADR-087).
+    const whatsAppAllowed = await this.entitlements.hasFeature(tenant.tenantId, "whatsapp_automation");
     const text =
       owing > 0n
         ? `Hello ${customer.name}, this is ${business.name}. You owe ${money(owing)}${overdue > 0n ? `, of which ${money(overdue)} is overdue` : ""}. See your statement here: `
@@ -441,6 +445,7 @@ export class PaymentService {
       payments: payments.map(({ payment, byName }) => ({ ...this.summary(payment), byName })),
       statementPath: customerPath(await handleOf(this.db, customer.tenantId), "s", token),
       reminder: {
+        allowed: whatsAppAllowed,
         text,
         phone: seeContact && customer.phoneE164 ? customer.phoneE164 : null,
         hrefPrefix: seeContact && customer.phoneE164 ? whatsAppHref(customer.phoneE164, "") : "https://wa.me/",

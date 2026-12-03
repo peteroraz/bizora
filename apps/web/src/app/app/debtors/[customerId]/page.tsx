@@ -26,7 +26,7 @@ type Account = {
   sales: { id: string; number: string | null; invoiceNumber: string | null; soldAt: string; dueDate: string | null; overdue: boolean; totalMinor: string; paidMinor: string; balanceMinor: string }[];
   payments: { id: string; number: string; method: "cash" | "transfer" | "pos"; amountMinor: string; reference: string | null; receivedAt: string; status: "recorded" | "voided"; voidReason: string | null; byName: string | null }[];
   statementPath: string;
-  reminder: { text: string; phone: string | null; hrefPrefix: string };
+  reminder: { text: string; phone: string | null; hrefPrefix: string; allowed?: boolean };
 };
 
 function AccountScreen() {
@@ -68,6 +68,7 @@ function AccountScreen() {
   const canPay = can(access, Permission.PAYMENTS_RECORD);
   const canManage = can(access, Permission.DEBTORS_MANAGE);
   const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const whatsAppAllowed = account.reminder.allowed !== false;
   const reminderHref = `${account.reminder.hrefPrefix}?text=${encodeURIComponent(`${account.reminder.text}${origin}${account.statementPath}`)}`;
   const token = account.statementPath.split("/").pop() ?? "";
 
@@ -163,11 +164,19 @@ function AccountScreen() {
       <Card>
         <p className="text-sm font-medium">{t("remindTitle")}</p>
         <p className="mb-3 text-sm text-muted">{t("remindLead")}</p>
+        {whatsAppAllowed ? null : (
+          <p className="mb-3 text-sm text-muted" data-testid="whatsapp-paid">
+            {t("whatsAppPaid")}
+          </p>
+        )}
         <div className="flex flex-wrap items-start gap-3">
-          <a href={reminderHref} target="_blank" rel="noreferrer" className="inline-flex items-center rounded-control bg-primary px-4 py-2 text-sm font-medium text-primary-fg">
-            {account.reminder.phone ? t("remindCustomer") : t("remindShare")}
-          </a>
-          <SendPdf url={`/api/v1/public/statements/${token}/pdf`} label={t("sendStatement")} whatsAppHref={reminderHref} />
+          {/* Sending reminders on WhatsApp is a plan feature (ADR-087); the statement PDF and link stay free. */}
+          {whatsAppAllowed ? (
+            <a href={reminderHref} target="_blank" rel="noreferrer" className="inline-flex items-center rounded-control bg-primary px-4 py-2 text-sm font-medium text-primary-fg">
+              {account.reminder.phone ? t("remindCustomer") : t("remindShare")}
+            </a>
+          ) : null}
+          <SendPdf url={`/api/v1/public/statements/${token}/pdf`} label={t("sendStatement")} whatsAppHref={whatsAppAllowed ? reminderHref : undefined} />
           <Link href={account.statementPath} target="_blank" className="self-center text-sm text-primary">
             {t("viewStatement")}
           </Link>

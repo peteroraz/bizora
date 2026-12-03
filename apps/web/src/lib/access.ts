@@ -119,6 +119,7 @@ export function homeCards(access: Access): HomeCard[] {
 
 export const settingsTabs = [
   "organization",
+  "plan",
   "brand",
   "business",
   "shop",
@@ -138,6 +139,8 @@ export function visibleSettingsTabs(
   return settingsTabs.filter((tab) => {
     switch (tab) {
       case "organization":
+      case "plan":
+        // The plan, its end date and what Bizora recorded as paid (ADR-087).
         return can(access, Permission.ORG_SETTINGS_MANAGE);
       case "brand":
         return can(access, Permission.BRANDING_MANAGE);

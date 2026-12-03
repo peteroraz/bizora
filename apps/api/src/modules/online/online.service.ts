@@ -19,6 +19,7 @@ import type { AppDatabase, DbExecutor } from "../../db/database.js";
 import { branches, catalogItems, onlineListings, onlineSettings, organizations, productPhotos, products, savedItems, stockBalances } from "../../db/schema.js";
 import { DB } from "../../tokens.js";
 import { AuditService } from "../audit/audit.service.js";
+import { EntitlementService } from "../entitlements/entitlement.service.js";
 import { requireBusiness, type BusinessRow } from "../inventory/inventory-scope.js";
 import { homePhotoList } from "./online-home-photos.service.js";
 
@@ -155,10 +156,12 @@ export class OnlineService {
   constructor(
     @Inject(DB) private readonly db: AppDatabase,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(EntitlementService) private readonly entitlements: EntitlementService,
   ) {}
 
   async overview(tenant: TenantContext) {
     const business = await requireBusiness(this.db, tenant);
+    const planIncludesOnline = await this.entitlements.hasFeature(tenant.tenantId, "online");
     const [org] = await this.db.select({ name: organizations.name, handle: organizations.handle, hold: organizations.bizoraHold }).from(organizations).where(eq(organizations.id, tenant.tenantId)).limit(1);
     const settings = await this.settingsFor(this.db, tenant.tenantId, business.id);
     const [otherOnline] = await this.db
@@ -176,7 +179,9 @@ export class OnlineService {
       currency: business.baseCurrencyCode,
       settings: this.presentSettings(settings),
       homePhotos: await homePhotoList(this.db, tenant.tenantId, business.id),
-      live: Boolean(settings?.published && !settings.takenDownAt && org?.hold !== "suspended"),
+      live: Boolean(settings?.published && !settings.takenDownAt && org?.hold !== "suspended" && planIncludesOnline),
+      // Whether the plan in force includes Bizora Online (ADR-087); without it the storefront stays closed.
+      planIncludesOnline,
       otherBusinessOnline: Boolean(otherOnline),
       listings: items.map((item) => ({
         ...this.presentListing(item.listing),
@@ -201,6 +206,8 @@ export class OnlineService {
 
   async saveSettings(tenant: TenantContext, raw: unknown) {
     const payload = onlineSettingsSchema.parse(raw);
+    // Putting the storefront online needs a plan with Bizora Online (ADR-087). Checked before the transaction.
+    if (payload.published === true) await this.entitlements.assertFeature(tenant.tenantId, "online", "Bizora Online is part of paid plans. Ask Bizora to upgrade your plan to put your shop online.");
     return this.db.transaction(async (tx) => {
       const business = await requireBusiness(tx, tenant);
       const current = await this.settingsFor(tx, tenant.tenantId, business.id);

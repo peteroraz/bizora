@@ -1,3 +1,4 @@
+import { EntitlementsModule } from "../entitlements/entitlements.module.js";
 import { BrandingModule } from "../branding/branding.module.js";
 import { Module } from "@nestjs/common";
 import { DocumentsModule } from "../documents/documents.module.js";
@@ -14,7 +15,7 @@ import { TransferController } from "./transfer.controller.js";
 import { TransferService } from "./transfer.service.js";
 
 @Module({
-  imports: [TenantModule, IdempotencyModule, SyncModule, DocumentsModule, LedgerModule, BrandingModule, NotificationsModule],
+  imports: [TenantModule, IdempotencyModule, SyncModule, DocumentsModule, LedgerModule, BrandingModule, NotificationsModule, EntitlementsModule],
   controllers: [PaymentController, PublicStatementController, TransferController],
   providers: [PaymentService, TransferService, PaymentSyncHandler, PermissionGuard],
   exports: [PaymentService, TransferService],

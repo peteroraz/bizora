@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { useCan } from "@/components/admin-shell";
+import { BillingPanel } from "@/components/billing-panel";
 import { FeaturesPanel } from "@/components/features-panel";
 import { LifecyclePanel } from "@/components/lifecycle-panel";
 import { StorefrontPanel } from "@/components/storefront-panel";
@@ -130,6 +131,7 @@ export default function BusinessPage() {
         </p>
       </Section>
 
+      <BillingPanel tenantId={profile.id} />
       <LimitsPanel tenantId={profile.id} />
 
       <FeaturesPanel tenantId={profile.id} />

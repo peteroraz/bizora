@@ -3,12 +3,12 @@ import { ADMIN_ROLES, adminAbilities, adminCan, adminStaffAddSchema } from "./ad
 
 describe("Admin portal roles (ADR-037)", () => {
   it("gives each role only its own abilities", () => {
-    expect(adminAbilities(["viewer"])).toEqual(["businesses.read", "people.read", "cases.read"]);
+    expect(adminAbilities(["viewer"])).toEqual(["businesses.read", "people.read", "plans.read", "cases.read"]);
     expect(adminCan(["support"], "devices.stop")).toBe(true);
     expect(adminCan(["support"], "audit.read")).toBe(false);
     expect(adminCan(["operations"], "audit.read")).toBe(true);
     expect(adminCan(["finance", "viewer"], "support.act")).toBe(false);
-    expect(adminAbilities(["super_admin"])).toHaveLength(13);
+    expect(adminAbilities(["super_admin"])).toHaveLength(17);
     // Suspending a business (ADR-071): operations and super admins only, never support, finance or viewers.
     expect(adminCan(["operations"], "business.suspend")).toBe(true);
     expect(adminCan(["support"], "business.suspend")).toBe(false);
@@ -21,6 +21,11 @@ describe("Admin portal roles (ADR-037)", () => {
     expect(adminCan(["viewer"], "cases.act")).toBe(false);
     expect(adminCan(["support"], "cases.act")).toBe(true);
     expect(adminCan(["finance"], "cases.read")).toBe(false);
+    // Plans and payments (ADR-087): everyone reads plans; Finance and super admins change plans and record payments.
+    expect(adminCan(["finance"], "billing.manage")).toBe(true);
+    expect(adminCan(["finance"], "plans.manage")).toBe(true);
+    expect(adminCan(["support", "operations", "viewer"], "billing.read")).toBe(false);
+    expect(adminCan(["support"], "plans.manage")).toBe(false);
   });
 
   it("only accepts known roles and real emails when adding staff", () => {

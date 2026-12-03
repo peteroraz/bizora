@@ -651,6 +651,7 @@
     "tabsLabel": "Settings",
     "tabs": {
       "organization": "Business",
+      "plan": "Plan",
       "brand": "Your brand",
       "business": "Shop details",
       "shop": "Setup",
@@ -1858,7 +1859,8 @@
       "full": "20 sales are already held on this phone. Resume or delete one first.",
       "failed": "This phone could not hold the sale. Finish it or try again."
     },
-    "loadingOffline": "No network yet: this part of the screen finishes loading when it is back. The items you tapped are kept."
+    "loadingOffline": "No network yet: this part of the screen finishes loading when it is back. The items you tapped are kept.",
+    "whatsAppPaid": "Sending on WhatsApp is part of paid plans. See Settings › Plan."
   },
   "held": {
     "holdTitle": "Hold this sale",
@@ -2180,7 +2182,8 @@
     "cancelReason": "Why?",
     "cancelConfirm": "Cancel payment",
     "daysLate": "{count, plural, one {# day late} other {# days late}}",
-    "call": "Call"
+    "call": "Call",
+    "whatsAppPaid": "Sending reminders on WhatsApp is part of paid plans. You can still send the statement PDF or copy its link."
   },
   "statement": {
     "title": "Statement for {name}, {date}",
@@ -3438,7 +3441,9 @@
       "pricesOn": "Prices show on your storefront.",
       "pricesOff": "Customers now see Ask for price.",
       "poster": "Print my shop poster",
-      "posterHint": "A page with a big QR code to your storefront, for your wall or counter. Receipts and invoices also carry your link and QR code while you are online."
+      "posterHint": "A page with a big QR code to your storefront, for your wall or counter. Receipts and invoices also carry your link and QR code while you are online.",
+      "notOnPlan": "Bizora Online is part of paid plans. Your shop stays offline until Bizora switches a paid plan on for you.",
+      "seePlan": "See your plan"
     },
     "details": {
       "title": "Storefront details",
@@ -3740,5 +3745,40 @@
     },
     "reply": "Bizora support, {when}",
     "withCode": "The code of the last error you saw ({code}) goes with your report, so support can see what failed."
+  },
+  "planPanel": {
+    "current": "Your plan",
+    "ends": "Ends on {date}. {days, plural, one {# day left} other {# days left}}.",
+    "freeTimeEnds": "Free time from Bizora ends on {date}. {days, plural, one {# day left} other {# days left}}.",
+    "noEnd": "No end date.",
+    "upgrade": "To change or renew your plan, message Bizora from Help. When your payment is confirmed, Bizora switches the plan on for you.",
+    "allows": "What your plan allows",
+    "used": "{used} of {limit}",
+    "perDay": "{count} a day",
+    "included": "Included",
+    "notIncluded": "Not on this plan",
+    "alwaysFree": "Selling, stock, debtors, offline sales, voice sales and phone alerts work on every plan.",
+    "limits": {
+      "max_branches": "Shops and stores",
+      "max_staff": "Staff",
+      "max_devices": "Shop phones",
+      "ai_daily_reads": "Photo and voice reads"
+    },
+    "features": {
+      "ai": "Read photos and voice notes",
+      "online": "Bizora Online shop",
+      "whatsapp_automation": "Send receipts, invoices and reminders on WhatsApp"
+    },
+    "history": "Plan history",
+    "freeTime": "free time",
+    "period": "{from} to {to}",
+    "endedEarly": "ended early",
+    "payments": "Payments Bizora recorded",
+    "methods": {
+      "transfer": "Bank transfer",
+      "cash": "Cash",
+      "pos": "POS",
+      "other": "Other"
+    }
   }
 }
