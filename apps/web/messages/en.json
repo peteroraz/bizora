@@ -496,7 +496,8 @@
     "opensHere": "Bizora opens in this shop when you sign in.",
     "openHere": "Always open Bizora in this shop",
     "syncRetrying": "{count, plural, one {# change not synced yet. Last try failed: tap to try again} other {# changes not synced yet. Last try failed: tap to try again}}",
-    "sampleBusiness": "Sample business: made for demonstrations and training. Its sales, customers and money are not real."
+    "sampleBusiness": "Sample business: made for demonstrations and training. Its sales, customers and money are not real.",
+    "help": "Help and report a problem"
   },
   "nav": {
     "home": "Home",
@@ -2056,7 +2057,8 @@
       "business_reinstated": "Bizora has lifted the suspension. The business can record sales again.",
       "online_taken_down": "Bizora support took your storefront offline: {summary} Fix this, then contact Bizora support.",
       "online_restored": "Bizora support put your storefront back. You can go online again.",
-      "online_enquiry": "New enquiry from your storefront: {summary}."
+      "online_enquiry": "New enquiry from your storefront: {summary}.",
+      "support_reply": "Bizora support replied about {number}: {summary}"
     },
     "alertFallback": "Something needs you. Open Bizora to see it.",
     "alerts": {
@@ -3703,5 +3705,40 @@
     "replyTextPlain": "Hello {name}, thank you for your message.",
     "failed": "That did not work. Check your connection and try again.",
     "noAccess": "Only the owner, managers and people the owner chose can see enquiries."
+  },
+  "help": {
+    "title": "Help",
+    "lead": "Tell Bizora support what went wrong, or what would make Bizora better for you. We read every report and reply here.",
+    "kindLabel": "What is it about?",
+    "kind": {
+      "problem": "Something is wrong",
+      "idea": "An idea"
+    },
+    "messageLabel": {
+      "problem": "What happened?",
+      "idea": "What would help you?"
+    },
+    "messageHint": {
+      "problem": "What you were doing, what you expected, and what happened instead. Up to 1,000 characters.",
+      "idea": "What you would like Bizora to do, and how it would help your business. Up to 1,000 characters."
+    },
+    "addPicture": "Add a screenshot",
+    "pictureAdded": "Screenshot added",
+    "removePicture": "Remove the screenshot",
+    "pictureFailed": "That picture could not be read. Try another one.",
+    "whatWeSee": "With your report, Bizora support sees your name, your business and shop, the screen you came from, and whether this phone was online with sales waiting to send. A screenshot can show your records: only add one if you are happy for support to see it.",
+    "send": "Send to Bizora support",
+    "sent": "Sent. Bizora support will reply here.",
+    "failed": "It was not sent. Try again.",
+    "offline": "It was not sent: you seem to be offline. Try again when you are connected.",
+    "mine": "Your reports",
+    "noneTitle": "No reports yet",
+    "noneLead": "Anything you send appears here, with Bizora's replies.",
+    "status": {
+      "open": "Received",
+      "waiting": "Waiting for you",
+      "solved": "Solved"
+    },
+    "reply": "Bizora support, {when}"
   }
 }

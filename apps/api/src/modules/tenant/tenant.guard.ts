@@ -94,7 +94,9 @@ export class TenantGuard implements CanActivate {
   }
 }
 
-const SUSPENDED_READS_FOR_ANYONE = new Set(["/api/v1/auth/me"]);
+const SUSPENDED_READS_FOR_ANYONE = new Set(["/api/v1/auth/me", "/api/v1/support/reports"]);
+/** Anyone may still tell Bizora support about a problem (ADR-085); it records nothing in the business. */
+const SUSPENDED_WRITES_FOR_ANYONE = new Set(["/api/v1/support/reports"]);
 
 /**
  * What a suspended business may still do (ADR-071): an allow-list, so a new route is closed until someone opens it.
@@ -104,6 +106,7 @@ export function assertAllowedWhileSuspended(request: { method: string; originalU
   const path = (request.originalUrl ?? request.url ?? "").split("?")[0] ?? "";
   const reading = request.method === "GET" || request.method === "HEAD";
   if (reading && SUSPENDED_READS_FOR_ANYONE.has(path)) return;
+  if (request.method === "POST" && SUSPENDED_WRITES_FOR_ANYONE.has(path)) return;
   if (reading && role === "OWNER") return;
   throw new ApiError(
     "BUSINESS_SUSPENDED",

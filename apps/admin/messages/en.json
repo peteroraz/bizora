@@ -6,7 +6,8 @@
       "find": "Find",
       "staff": "Staff",
       "audit": "Staff log",
-      "measures": "Pilot measures"
+      "measures": "Pilot measures",
+      "cases": "Inbox"
     },
     "signOut": "Sign out",
     "signedInAs": "Signed in as {email}",
@@ -307,7 +308,15 @@
       "support_view_closed": "Closed a support view",
       "support_viewed": "Looked at records",
       "business_limits_changed": "Changed limits",
-      "business_feature_changed": "Changed a switch"
+      "business_feature_changed": "Changed a switch",
+      "case_opened": "Opened a support case",
+      "case_updated": "Changed a case's status or owner",
+      "case_noted": "Added a note to a case",
+      "case_replied": "Replied to a trader",
+      "case_screenshot_viewed": "Looked at a report's screenshot",
+      "business_noted": "Added a note to a business",
+      "business_tagged": "Tagged a business",
+      "business_untagged": "Removed a tag from a business"
     }
   },
   "errors": {
@@ -491,5 +500,82 @@
     "restoreTitle": "Put this storefront back?",
     "restoreDescription": "The owner can go online again. Say what changed.",
     "restoreDone": "Storefront can go online again."
+  },
+  "cases": {
+    "title": "Inbox",
+    "lead": "Problems and ideas traders sent from the app, and cases you opened yourselves. Newest activity first.",
+    "counts": "{open} open · {waiting} waiting for the trader · {unassigned} with nobody on them",
+    "filters": {
+      "open": "Open",
+      "waiting": "Waiting",
+      "solved": "Solved",
+      "all": "All"
+    },
+    "mine": "Only mine",
+    "empty": "Nothing here.",
+    "columns": {
+      "case": "Case",
+      "business": "Business",
+      "status": "Status",
+      "owner": "Who has it",
+      "updated": "Last activity"
+    },
+    "status": {
+      "open": "Open",
+      "waiting": "Waiting for the trader",
+      "solved": "Solved"
+    },
+    "setStatus": {
+      "open": "Open",
+      "waiting": "Waiting for the trader",
+      "solved": "Solved"
+    },
+    "fromReport": "{count, plural, one {Reported from the app} other {# reports from the app}}",
+    "fromStaff": "Opened by Bizora",
+    "hasScreenshot": "Has a screenshot",
+    "nobody": "Nobody yet",
+    "back": "Back to the inbox",
+    "opened": "Opened {when}",
+    "reports": "What the trader sent",
+    "reportBy": "{name} ({role}), {when}",
+    "kinds": {
+      "problem": "A problem",
+      "idea": "An idea"
+    },
+    "facts": {
+      "email": "Email",
+      "shop": "Shop",
+      "page": "Screen",
+      "online": "Online",
+      "waiting": "Waiting to send",
+      "code": "Support code",
+      "app": "App version",
+      "device": "Phone and browser"
+    },
+    "yes": "Yes",
+    "no": "No",
+    "screenshot": "Open the screenshot (noted in the Staff log)",
+    "notes": "Notes and replies",
+    "noNotes": "No notes yet.",
+    "notedBy": "Note by {name}, {when}",
+    "repliedBy": "Reply to the trader by {name}, {when}",
+    "noteLabel": "Note for Bizora staff",
+    "replyLabel": "Reply to the trader",
+    "toTrader": "Send this to the trader as a reply (they see it in the app)",
+    "toTraderNone": "Replies need a report from the app; contact this business directly",
+    "addNote": "Add note",
+    "sendReply": "Send reply",
+    "support": "Support",
+    "openCase": "Open a case",
+    "caseTitle": "What is it about?",
+    "cancel": "Cancel",
+    "tags": "Tags",
+    "noTags": "No tags.",
+    "addTag": "New tag",
+    "add": "Add",
+    "removeTag": "Remove the tag {tag}",
+    "cases": "Cases",
+    "noCases": "No cases.",
+    "businessNotes": "Notes on this business"
   }
 }

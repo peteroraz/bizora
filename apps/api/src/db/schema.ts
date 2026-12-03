@@ -2402,6 +2402,62 @@ export const adminAudit = pgTable("admin_audit", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** A support case (ADR-085): opened by a trader's report or by Bizora staff. */
+export const supportCases = pgTable("support_cases", {
+  id: uuid("id").primaryKey(),
+  // A short number for people (C-1042); the database gives it.
+  number: bigint("number", { mode: "number" }).notNull().default(sql`nextval('support_cases_number_seq')`),
+  tenantId: uuid("tenant_id").notNull(),
+  title: varchar("title", { length: 160 }).notNull(),
+  status: varchar("status", { length: 10 }).$type<"open" | "waiting" | "solved">().notNull().default("open"),
+  source: varchar("source", { length: 10 }).$type<"report" | "staff">().notNull(),
+  ownerStaffId: uuid("owner_staff_id"),
+  openedByStaffId: uuid("opened_by_staff_id"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  solvedAt: timestamp("solved_at", { withTimezone: true }),
+});
+
+/** What a trader reported, with what the app knew (ADR-085). */
+export const supportReports = pgTable("support_reports", {
+  id: uuid("id").primaryKey(),
+  tenantId: uuid("tenant_id").notNull(),
+  caseId: uuid("case_id").notNull(),
+  membershipId: uuid("membership_id").notNull(),
+  userId: uuid("user_id").notNull(),
+  branchId: uuid("branch_id"),
+  kind: varchar("kind", { length: 10 }).$type<"problem" | "idea">().notNull(),
+  message: text("message").notNull(),
+  page: varchar("page", { length: 200 }),
+  appVersion: varchar("app_version", { length: 40 }),
+  userAgent: varchar("user_agent", { length: 300 }),
+  online: boolean("online"),
+  waitingOffline: integer("waiting_offline"),
+  supportCode: varchar("support_code", { length: 60 }),
+  screenshot: bytea("screenshot"),
+  screenshotType: varchar("screenshot_type", { length: 20 }),
+  screenshotBytes: integer("screenshot_bytes"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Notes by Bizora staff on a case or a business; a reply also reaches the trader (ADR-085). */
+export const supportNotes = pgTable("support_notes", {
+  id: uuid("id").primaryKey(),
+  tenantId: uuid("tenant_id").notNull(),
+  caseId: uuid("case_id"),
+  authorStaffId: uuid("author_staff_id").notNull(),
+  body: text("body").notNull(),
+  toTrader: boolean("to_trader").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const businessTags = pgTable("business_tags", {
+  tenantId: uuid("tenant_id").notNull(),
+  tag: varchar("tag", { length: 40 }).notNull(),
+  addedBy: uuid("added_by"),
+  addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [primaryKey({ columns: [table.tenantId, table.tag] })]);
+
 /** Each time an owner accepts a version of the Terms of use (ADR-039). */
 export const termsAcceptances = pgTable("terms_acceptances", {
   id: uuid("id").primaryKey(),

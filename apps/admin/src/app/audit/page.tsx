@@ -35,6 +35,7 @@ export default function AuditPage() {
   };
   const target = (entry: Entry) => {
     if (entry.targetType === "person" && entry.targetId) return `/people/${entry.targetId}`;
+    if (entry.targetType === "support_case" && entry.targetId) return `/cases/${entry.targetId}`;
     if (entry.tenantId) return `/businesses/${entry.tenantId}`;
     return null;
   };
