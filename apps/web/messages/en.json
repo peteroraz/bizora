@@ -985,7 +985,6 @@
     "description": "Add shop staff who sign in with a PIN on your shop phone or tablet. They do not need an email.",
     "planTitle": "Your plan",
     "planUsage": "{plan} plan: {staff} of {maxStaff} staff · {branches} of {maxBranches} shops · {devices} of {maxDevices} shop devices",
-    "upgradeHint": "To add more, ask us to upgrade your plan.",
     "listTitle": "Your staff",
     "listEmpty": "No shop staff yet. Add the people who sell or keep stock in your shop.",
     "addTitle": "Add staff",

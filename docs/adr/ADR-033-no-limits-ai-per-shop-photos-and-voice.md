@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted on 19 Nov 2026 (Sprint 7g). From the owner's requests of 19 Nov.
+Accepted on 19 Nov 2026 (Sprint 7g). From the owner's requests of 19 Nov. The "no plan limits" part is replaced by ADR-084 (the Free plan, 3 Dec 2026).
 
 ## Context
 

@@ -105,7 +105,7 @@ function StaffPageScreen() {
         const message = payload?.error?.fieldErrors?.[0]?.message && payload?.error?.code === "VALIDATION_ERROR"
           ? payload.error.fieldErrors[0].message
           : (payload?.error?.message ?? t("actionFailed"));
-        setError(payload?.error?.code === "PLAN_LIMIT" ? `${message} ${t("upgradeHint")}` : message);
+        setError(message);
         return false;
       }
       setNotice(success);

@@ -7,12 +7,13 @@ import type { AppDatabase } from "../../db/database.js";
 import { branches, invitations, memberships, organizationPlans, plans, shopDevices } from "../../db/schema.js";
 import { APP_ENV, DB } from "../../tokens.js";
 
-export const DEFAULT_PLAN_CODE = "starter";
+/** New businesses start on the Free plan (ADR-084). */
+export const DEFAULT_PLAN_CODE = "free";
 
 const LIMIT_MESSAGES: Record<PlanLimit, string> = {
-  max_branches: "Your plan allows {limit} shop(s). Upgrade your plan to add another shop.",
-  max_staff: "Your plan allows {limit} staff. Upgrade your plan to add more staff.",
-  max_devices: "Your plan allows {limit} shop device(s). Upgrade your plan or turn off Shop mode on another device.",
+  max_branches: "Your plan allows {limit} shop(s). To add another, ask Bizora support to raise your plan.",
+  max_staff: "Your plan allows {limit} staff besides the owner. To add more, ask Bizora support to raise your plan.",
+  max_devices: "Your plan allows {limit} shop phone(s). Turn off Shop mode on another phone, or ask Bizora support to raise your plan.",
 };
 
 export type PlanUsage = Record<PlanLimit, number>;
