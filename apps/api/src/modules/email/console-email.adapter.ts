@@ -1,5 +1,5 @@
 import type { Logger } from "pino";
-import { hideTokens, maskEmail, type EmailPort, type OutboundEmail } from "./email.port.js";
+import { hideTokens, maskEmail, type EmailPort, type EmailSent, type OutboundEmail } from "./email.port.js";
 
 /**
  * Keeps messages in memory (tests read them) and logs them. Links are shown only in local development, where this is
@@ -13,12 +13,13 @@ export class ConsoleEmailAdapter implements EmailPort {
     private readonly showLinks = false,
   ) {}
 
-  async send(message: OutboundEmail): Promise<void> {
+  async send(message: OutboundEmail): Promise<EmailSent> {
     this.delivered.push(message);
     if (this.delivered.length > 50) this.delivered.shift();
     this.logger.info(
       { to: this.showLinks ? message.to : maskEmail(message.to), kind: message.kind ?? "other", subject: message.subject, text: this.showLinks ? message.text : hideTokens(message.text) },
       "email logged by the console provider",
     );
+    return { logged: true };
   }
 }

@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { formatWhen } from "../../../i18n/format";
 import { usePlace } from "../../../lib/access-context";
-import { api } from "../../../lib/api";
+import { api, lastErrorCode } from "../../../lib/api";
 import { photoToUpload } from "../../../lib/capture-client";
 
 type Report = {
@@ -45,6 +45,8 @@ function HelpScreen() {
   const [reports, setReports] = useState<Report[] | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const from = pageFrom(search.get("from"));
+  // The code of an error in the last half hour goes with the report, so support sees what failed (ADR-086).
+  const [code] = useState(() => lastErrorCode());
 
   const load = useCallback(async () => {
     const response = await api("/api/v1/support/reports").catch(() => null);
@@ -79,6 +81,7 @@ function HelpScreen() {
           page: from,
           online: navigator.onLine,
           waitingOffline: waiting?.devicePending,
+          supportCode: code ?? undefined,
           screenshot: picture ? { contentType: picture.contentType, dataBase64: picture.dataBase64 } : undefined,
         }),
       });
@@ -128,6 +131,7 @@ function HelpScreen() {
           )}
         </div>
         <p className="text-sm text-muted">{t("whatWeSee")}</p>
+        {code ? <p className="text-sm text-muted">{t("withCode", { code })}</p> : null}
         {problem ? (
           <p role="alert" className="text-sm text-danger">
             {problem}

@@ -10,8 +10,11 @@ export type OutboundEmail = {
   correlationId?: string;
 };
 
+/** What the provider said: its id for the message, when it gives one (ADR-086). */
+export type EmailSent = { providerId?: string; logged?: boolean } | void;
+
 export interface EmailPort {
-  send(message: OutboundEmail): Promise<void>;
+  send(message: OutboundEmail): Promise<EmailSent>;
 }
 
 /** "ngozi@shop.ng" → "n***@shop.ng": enough to tell messages apart in logs, not enough to harvest addresses. */

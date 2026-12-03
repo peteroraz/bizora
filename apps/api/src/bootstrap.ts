@@ -6,6 +6,7 @@ import type { Logger } from "pino";
 import { AppModule } from "./app.module.js";
 import { clientAddressMiddleware } from "./common/client-address.js";
 import { correlationMiddleware } from "./common/correlation.js";
+import { errorKeeper } from "./common/error-log.js";
 import { ErrorEnvelopeFilter } from "./common/errors.js";
 import type { AppDatabase } from "./db/database.js";
 
@@ -55,7 +56,8 @@ export async function createApp(env: AppEnv, db: AppDatabase, logger: Logger) {
     next();
   });
   app.use(correlationMiddleware);
-  app.useGlobalFilters(new ErrorEnvelopeFilter(logger));
+  // Error answers are kept under their support code (ADR-086).
+  app.useGlobalFilters(new ErrorEnvelopeFilter(logger, errorKeeper(db, logger)));
   // Admin routes are never shared with other sites (ADR-037); everything else is shared with the business app only.
   app.enableCors((request: { url?: string }, callback: (error: Error | null, options: { origin: string | false; credentials: boolean }) => void) => {
     const admin = (request.url ?? "").startsWith("/api/admin/");

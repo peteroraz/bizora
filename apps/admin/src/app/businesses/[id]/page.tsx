@@ -12,6 +12,7 @@ import { StorefrontPanel } from "@/components/storefront-panel";
 import { SupportPanel } from "@/components/support-panel";
 import { HealthPanel } from "@/components/health-panel";
 import { LimitsPanel } from "@/components/limits-panel";
+import { TimelinePanel } from "@/components/timeline-panel";
 import { ReasonDialog } from "@/components/reason-dialog";
 import { Section } from "@/components/section";
 import { AdminApiError, adminApi } from "@/lib/admin-api";
@@ -136,6 +137,7 @@ export default function BusinessPage() {
       <StorefrontPanel tenantId={profile.id} />
 
       <HealthPanel tenantId={profile.id} />
+      <TimelinePanel tenantId={profile.id} />
 
       <Section title={t("businesses")}>
         <Table>

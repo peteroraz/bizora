@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Logger } from "pino";
-import { maskEmail, type EmailPort, type OutboundEmail } from "./email.port.js";
+import { maskEmail, type EmailPort, type EmailSent, type OutboundEmail } from "./email.port.js";
 
 /** Tries a message up to three times when the provider is busy or the network drops (ADR-042). */
 const ATTEMPTS = 3;
@@ -15,7 +15,7 @@ export class ResendEmailAdapter implements EmailPort {
     private readonly post: typeof fetch = (input, init) => globalThis.fetch(input, init),
   ) {}
 
-  async send(message: OutboundEmail): Promise<void> {
+  async send(message: OutboundEmail): Promise<EmailSent> {
     // One key for every try, so the provider sends the message once even if a reply was lost.
     const idempotencyKey = randomUUID();
     const context = { to: maskEmail(message.to), kind: message.kind ?? "other", correlationId: message.correlationId };
@@ -30,7 +30,8 @@ export class ResendEmailAdapter implements EmailPort {
         status = response.status;
         if (response.ok) {
           this.logger.info({ ...context, attempt }, "email sent");
-          return;
+          const sent = (await response.json().catch(() => null)) as { id?: unknown } | null;
+          return { providerId: typeof sent?.id === "string" ? sent.id : undefined };
         }
         if (!retryable(status)) break;
       } catch (error) {

@@ -7,7 +7,8 @@
       "staff": "Staff",
       "audit": "Staff log",
       "measures": "Pilot measures",
-      "cases": "Inbox"
+      "cases": "Inbox",
+      "attention": "Needs attention"
     },
     "signOut": "Sign out",
     "signedInAs": "Signed in as {email}",
@@ -32,7 +33,7 @@
     "title": "Find a business or a person",
     "businesses": "Businesses",
     "people": "People",
-    "searchBusinesses": "Business name, link name, owner email or phone",
+    "searchBusinesses": "Business name, link name, owner email, phone, support code or sale number",
     "searchPeople": "Name or email",
     "search": "Search",
     "recent": "Newest businesses",
@@ -577,5 +578,98 @@
     "cases": "Cases",
     "noCases": "No cases.",
     "businessNotes": "Notes on this business"
+  },
+  "lookup": {
+    "code": "Support code {code}",
+    "errorLine": "{status} {code} · {action} · {when}",
+    "sale": "Sale or invoice {number}"
+  },
+  "timeline": {
+    "title": "Timeline",
+    "more": "Show {count} older",
+    "bizora": "Bizora: {what}",
+    "kinds": {
+      "signed_up": "Signed up",
+      "first_product": "First product added",
+      "first_sale": "First sale recorded",
+      "last_sale": "Last sale recorded",
+      "sync_refused": "{count, plural, one {An offline change was refused} other {# offline changes refused}}",
+      "server_errors": "{count, plural, one {An error on our side} other {# errors on our side}} (last code {detail})",
+      "email_failed": "An email could not be sent ({detail})",
+      "case_reported": "Reported a problem to support: {detail}",
+      "case_opened": "Bizora opened a support case: {detail}",
+      "case_solved": "Support case solved: {detail}"
+    },
+    "account": {
+      "identity_register": "Owner created their account",
+      "identity_workspace_created": "Business created",
+      "onboarding_completed": "Finished setup",
+      "terms_accepted": "Accepted the Terms of use",
+      "organization_updated": "Changed business details",
+      "branding_updated": "Changed branding",
+      "business_hours_set": "Set opening hours",
+      "branch_closed": "Closed a shop",
+      "branch_locked": "Locked a shop",
+      "branch_unlocked": "Unlocked a shop",
+      "users_invited": "Invited staff",
+      "invitation_accepted": "Staff accepted an invitation",
+      "invitation_revoked": "Cancelled an invitation",
+      "staff_created": "Added staff with a PIN",
+      "staff_deactivated": "Turned off a staff member",
+      "staff_reactivated": "Turned a staff member back on",
+      "staff_roles_changed": "Changed a staff role",
+      "membership_changed": "Changed a staff member's shop or role",
+      "shop_device_enrolled": "Set up a shop phone",
+      "shop_device_revoked": "Removed a shop phone",
+      "shop_device_suspended": "A shop phone was stopped after wrong PINs",
+      "online_published": "Put the storefront online",
+      "online_unpublished": "Took the storefront offline",
+      "import_saved": "Imported a file",
+      "business_exported": "Downloaded all records",
+      "products_exported": "Downloaded products",
+      "identity_password_reset": "Reset a password",
+      "identity_email_verified": "Confirmed an email",
+      "user_signed_out_everywhere": "Signed out everywhere"
+    }
+  },
+  "emails": {
+    "title": "Emails sent",
+    "none": "No emails in the last 90 days.",
+    "status": {
+      "sent": "Sent",
+      "failed": "Not sent",
+      "logged": "Test only"
+    },
+    "check": "Did it arrive?",
+    "events": {
+      "delivered": "Delivered",
+      "bounced": "Bounced: the address does not take mail",
+      "complained": "Marked as spam",
+      "opened": "Opened",
+      "clicked": "Opened, link used",
+      "delivery_delayed": "Delayed",
+      "sent": "Sent, not yet delivered",
+      "queued": "Waiting to send",
+      "unknown": "The provider did not say"
+    }
+  },
+  "attention": {
+    "title": "Needs attention",
+    "lead": "Businesses where something went wrong or progress stopped, worst first. Sample businesses are left out.",
+    "empty": "Nothing needs attention.",
+    "whatsApp": "Message the owner",
+    "noPhone": "No business phone",
+    "owner": "Owner: {name}.",
+    "lastActive": "Last active {when}.",
+    "neverActive": "Not active yet.",
+    "message": "Hello {owner}, this is Bizora support. We noticed {business} may need a hand. How is it going?",
+    "reasons": {
+      "errors": "{count} errors on our side this week",
+      "sync_refused": "{count} offline changes refused this week",
+      "email_failed": "{count, plural, one {An email} other {# emails}} could not be sent",
+      "gone_quiet": "No sales since {since}",
+      "setup_stuck": "Signed up {since}, setup not finished",
+      "invite_waiting": "{count, plural, one {An invitation} other {# invitations}} not accepted"
+    }
   }
 }

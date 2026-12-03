@@ -83,6 +83,7 @@ export async function api(path: string, init: RequestInit = {}, options: { backg
   // A plain GET the page's HTML already started (ADR-072). If it failed, ask as usual.
   const early = !init.method && !init.body && !init.headers ? takeEarly(path) : null;
   const response = (early ? await early.catch(() => null) : null) ?? (await send(path, init));
+  if (!response.ok && !options.background) rememberError(response);
   if (typeof window === "undefined" || path.startsWith(REFRESH_PATH) || !(await signedOut(response))) return response;
   const outcome = await renewSession();
   if (outcome === "renewed") {
@@ -91,4 +92,32 @@ export async function api(path: string, init: RequestInit = {}, options: { backg
   }
   if (outcome !== "offline" && !options.background) goToSignIn();
   return response;
+}
+
+const LAST_ERROR = "bizora.last-error";
+/** A report sent this soon after an error carries its support code (ADR-086). */
+const LAST_ERROR_MINUTES = 30;
+
+/** Keeps the support code of the last error this person saw: the first 8 characters of the request id. */
+export function rememberError(response: Pick<Response, "status" | "headers">) {
+  if (typeof window === "undefined" || response.status === 401) return;
+  const id = response.headers.get("x-correlation-id");
+  if (!id || id.length < 8) return;
+  try {
+    sessionStorage.setItem(LAST_ERROR, JSON.stringify({ code: id.slice(0, 8).toLowerCase(), at: Date.now() }));
+  } catch {
+    // Private browsing or storage full: nothing to remember.
+  }
+}
+
+/** The support code of an error in the last half hour, for a report to Bizora support. */
+export function lastErrorCode(now = Date.now()): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(LAST_ERROR) ?? "null") as { code?: unknown; at?: unknown } | null;
+    if (!saved || typeof saved.code !== "string" || typeof saved.at !== "number") return null;
+    return now - saved.at <= LAST_ERROR_MINUTES * 60_000 && /^[0-9a-f-]{8}$/.test(saved.code) ? saved.code : null;
+  } catch {
+    return null;
+  }
 }

@@ -2458,6 +2458,34 @@ export const businessTags = pgTable("business_tags", {
   addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [primaryKey({ columns: [table.tenantId, table.tag] })]);
 
+/** An error answer, under the support code people see (ADR-086). Kept 30 days. */
+export const errorEvents = pgTable("error_events", {
+  id: uuid("id").primaryKey(),
+  code: char("code", { length: 8 }).notNull(),
+  correlationId: varchar("correlation_id", { length: 80 }).notNull(),
+  status: smallint("status").notNull(),
+  errorCode: varchar("error_code", { length: 60 }).notNull(),
+  message: varchar("message", { length: 500 }).notNull(),
+  method: varchar("method", { length: 8 }).notNull(),
+  path: varchar("path", { length: 200 }).notNull(),
+  tenantId: uuid("tenant_id"),
+  userId: uuid("user_id"),
+  userAgent: varchar("user_agent", { length: 300 }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Each email sent or tried (ADR-086), never its content. Kept 90 days. */
+export const emailDeliveries = pgTable("email_deliveries", {
+  id: uuid("id").primaryKey(),
+  toAddress: varchar("to_address", { length: 320 }).notNull(),
+  kind: varchar("kind", { length: 30 }).notNull(),
+  subject: varchar("subject", { length: 200 }).notNull(),
+  status: varchar("status", { length: 10 }).$type<"sent" | "failed" | "logged">().notNull(),
+  providerId: varchar("provider_id", { length: 100 }),
+  correlationId: varchar("correlation_id", { length: 80 }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 /** Each time an owner accepts a version of the Terms of use (ADR-039). */
 export const termsAcceptances = pgTable("terms_acceptances", {
   id: uuid("id").primaryKey(),

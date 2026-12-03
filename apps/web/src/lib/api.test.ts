@@ -40,3 +40,36 @@ describe("a request that comes back signed out", () => {
     expect(location.href).toBe("/login?reason=session&returnTo=%2Fapp%2Fstock");
   });
 });
+
+describe("the support code of the last error (ADR-086)", () => {
+  beforeEach(() => {
+    vi.resetModules();
+    const store = new Map<string, string>();
+    vi.stubGlobal("window", { location: { href: "", pathname: "/app", search: "" } });
+    vi.stubGlobal("sessionStorage", { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, value: string) => store.set(key, value) });
+    vi.stubGlobal("navigator", {});
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("keeps the first 8 characters of the request id for half an hour", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 409, headers: { "x-correlation-id": "AB12CD34-0000-4000-8000-000000000000" } })));
+    const { api, lastErrorCode } = await import("./api");
+    await api("/api/v1/sales", { method: "POST", body: "{}" });
+    expect(lastErrorCode()).toBe("ab12cd34");
+    expect(lastErrorCode(Date.now() + 31 * 60_000)).toBeNull();
+  });
+
+  it("ignores answers that worked, background calls and signed-out answers", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 200, headers: { "x-correlation-id": "11111111-0000" } })));
+    const { api, lastErrorCode, rememberError } = await import("./api");
+    await api("/api/v1/sales");
+    expect(lastErrorCode()).toBeNull();
+    rememberError({ status: 401, headers: new Headers({ "x-correlation-id": "22222222-0000" }) });
+    expect(lastErrorCode()).toBeNull();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 500, headers: { "x-correlation-id": "33333333-0000" } })));
+    await api("/api/v1/sync/push", { method: "POST" }, { background: true });
+    expect(lastErrorCode()).toBeNull();
+  });
+});
