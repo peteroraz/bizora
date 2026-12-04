@@ -2596,6 +2596,17 @@ export const billingSettings = pgTable("billing_settings", {
   updatedByStaffId: uuid("updated_by_staff_id"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+/** A reminder sent about a plan ending (ADR-089): 7, 3, 1, 0 days before, or -1 once it has ended. */
+export const planReminders = pgTable(
+  "plan_reminders",
+  {
+    subscriptionId: uuid("subscription_id").notNull(),
+    daysBefore: smallint("days_before").notNull(),
+    tenantId: uuid("tenant_id").notNull(),
+    sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.subscriptionId, table.daysBefore] })],
+);
 
 /** Each time an owner accepts a version of the Terms of use (ADR-039). */
 export const termsAcceptances = pgTable("terms_acceptances", {

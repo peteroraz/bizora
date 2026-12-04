@@ -1,11 +1,13 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { AppEnv } from "@bizora/config/env";
 import { planLimitsSchema, type PlanFeature, type PlanLimit, type PlanLimits } from "@bizora/contracts";
-import { and, desc, eq, gt, gte, isNull, lte, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, isNull, lte, ne, sql } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
 import type { AppDatabase } from "../../db/database.js";
 import { billingPayments, branches, invitations, memberships, organizationPlans, plans, shopDevices, subscriptions } from "../../db/schema.js";
 import { APP_ENV, DB } from "../../tokens.js";
+
+const rowsOf = <T>(result: unknown) => (Array.isArray(result) ? result : ((result as { rows?: unknown[] }).rows ?? [])) as T[];
 
 /** New businesses start on the Free plan (ADR-084). */
 export const DEFAULT_PLAN_CODE = "free";
@@ -121,7 +123,35 @@ export class EntitlementService {
   async summary(tenantId: string) {
     const [plan, usage, today] = await Promise.all([this.plan(tenantId), this.usage(tenantId), this.today(tenantId)]);
     const daysLeft = plan.endsOn ? Math.round((Date.parse(plan.endsOn) - Date.parse(today)) / 86_400_000) + 1 : null;
-    return { plan: { code: plan.code, name: plan.name, endsOn: plan.endsOn, daysLeft, source: plan.source }, limits: plan.limits, usage };
+    // ADR-089: a plan that starts after this one (renewed), so no "ending" banner; and a plan that ended in the last
+    // 14 days while nothing else is in force, for the "plan ended" banner.
+    const [next] = await this.db
+      .select({ startsOn: subscriptions.startsOn, planName: subscriptions.planName })
+      .from(subscriptions)
+      .where(and(eq(subscriptions.tenantId, tenantId), isNull(subscriptions.endedEarlyAt), gt(subscriptions.startsOn, today)))
+      .orderBy(asc(subscriptions.startsOn))
+      .limit(1);
+    let ended: { plan: string; endedOn: string } | null = null;
+    if (!plan.source) {
+      const rows = rowsOf<{ plan: string; ended_on: string }>(
+        await this.db.execute(sql`
+          SELECT plan_name AS plan, to_char(coalesce(least(ends_on, (ended_early_at AT TIME ZONE 'UTC')::date), ends_on), 'YYYY-MM-DD') AS ended_on
+          FROM subscriptions
+          WHERE tenant_id = ${tenantId}
+            AND coalesce(least(ends_on, (ended_early_at AT TIME ZONE 'UTC')::date), ends_on) BETWEEN ${today}::date - 14 AND ${today}::date
+            AND starts_on <= ${today}::date
+          ORDER BY 2 DESC
+          LIMIT 1`),
+      );
+      ended = rows[0] ? { plan: rows[0].plan, endedOn: rows[0].ended_on } : null;
+    }
+    return {
+      plan: { code: plan.code, name: plan.name, endsOn: plan.endsOn, daysLeft, source: plan.source },
+      next: next ? { plan: next.planName, startsOn: next.startsOn } : null,
+      ended,
+      limits: plan.limits,
+      usage,
+    };
   }
 
   /** The business's own plan history (ADR-087): each period and each payment Bizora recorded, newest first. */

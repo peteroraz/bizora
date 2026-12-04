@@ -12,6 +12,7 @@ locals {
     "monitoring.googleapis.com",
     "logging.googleapis.com",
     "clouderrorreporting.googleapis.com",
+    "cloudscheduler.googleapis.com",
   ])
 }
 

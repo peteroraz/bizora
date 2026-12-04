@@ -8,6 +8,8 @@ import { api } from "../lib/api";
 import { PlanRequest } from "./plan-request";
 
 type Summary = {
+  next?: { plan: string; startsOn: string } | null;
+  ended?: { plan: string; endedOn: string } | null;
   plan: { code: string; name: string; endsOn: string | null; daysLeft: number | null; source: "payment" | "free_time" | null };
   limits: { max_branches: number; max_staff: number; max_devices: number; ai_daily_reads: number; features?: Record<string, boolean> };
   usage: { max_branches: number; max_staff: number; max_devices: number; ai_daily_reads?: number };
@@ -55,6 +57,16 @@ export function PlanPanel() {
         ) : (
           <p className="text-sm text-muted">{t("noEnd")}</p>
         )}
+        {summary.next ? (
+          <p className="text-sm" data-testid="plan-next">
+            {t("next", { plan: summary.next.plan, date: formatDay(summary.next.startsOn, locale) })}
+          </p>
+        ) : null}
+        {summary.ended ? (
+          <p className="text-sm font-medium text-warning" data-testid="plan-ended">
+            {t("ended", { plan: summary.ended.plan, date: formatDay(summary.ended.endedOn, locale) })}
+          </p>
+        ) : null}
       </Card>
 
       <PlanRequest />

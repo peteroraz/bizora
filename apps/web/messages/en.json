@@ -2155,7 +2155,9 @@
       "online_enquiry": "New enquiry from your storefront: {summary}.",
       "support_reply": "Bizora support replied about {number}: {summary}",
       "plan_offer": "Bizora answered your plan request {reference}: {plan}. See the price and how to pay.",
-      "plan_started": "Your {plan} plan is on until {endsOn}."
+      "plan_started": "Your {plan} plan is on until {endsOn}.",
+      "plan_ending": "Your {plan} plan ends {when}, on {endsOn}. Ask Bizora to renew it in Settings › Plan.",
+      "plan_ended": "Your {plan} plan has ended. Your business is on Free until it is renewed."
     },
     "alertFallback": "Something needs you. Open Bizora to see it.",
     "alerts": {
@@ -3875,7 +3877,9 @@
       "pos": "POS",
       "other": "Other"
     },
-    "receipt": "Receipt"
+    "receipt": "Receipt",
+    "next": "Next: {plan} from {date}.",
+    "ended": "Your {plan} plan ended on {date}. Ask Bizora to renew it to switch its features back on."
   },
   "planRequest": {
     "askTitle": "Need more?",
@@ -3916,5 +3920,10 @@
     "cancelled": "Request cancelled.",
     "failed": "That did not go through. Try again.",
     "offline": "No network. Try again when you are online."
+  },
+  "planBanner": {
+    "ending": "Your {plan} plan ends {days, plural, =0 {today} one {tomorrow} other {in # days}} ({date}).",
+    "ended": "Your {plan} plan ended on {date}. Your business is on Free until it is renewed.",
+    "renew": "Renew in Settings › Plan"
   }
 }

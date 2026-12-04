@@ -60,6 +60,9 @@ const envSchema = z
     // ADR-082: shared with the web and admin apps, which add it to the requests they pass on, so the API knows to
     // read the visitor's address one step further back. Set by Terraform; unset on a developer's machine.
     WEB_PROXY_SECRET: z.string().min(32).optional(),
+    // ADR-089: sent by Cloud Scheduler in x-bizora-cron to run the daily plan reminders. Set by Terraform; when unset
+    // the job route answers "not found".
+    CRON_SECRET: z.string().min(32).optional(),
     // Plan given to new organizations (Addendum v1.2 §12). Must match a row in the plans table.
     DEFAULT_PLAN_CODE: z.enum(["free", "starter", "business"]).optional(),
     // Lifetime of a staff PIN session's refresh token on a shop device.
@@ -119,6 +122,7 @@ export type AppEnv = Omit<
   | "TRUST_PROXY"
   | "TRUST_PROXY_HOPS"
   | "WEB_PROXY_SECRET"
+  | "CRON_SECRET"
   | "DATABASE_SOCKET_DIR"
   | "EMAIL_PROVIDER"
   | "VAPID_PRIVATE_KEY"
@@ -148,6 +152,7 @@ export type AppEnv = Omit<
   TRUST_PROXY: boolean;
   TRUST_PROXY_HOPS?: number;
   WEB_PROXY_SECRET?: string;
+  CRON_SECRET?: string;
   DATABASE_SOCKET_DIR?: string;
   EMAIL_PROVIDER?: "console" | "resend";
   VAPID_PRIVATE_KEY?: string;

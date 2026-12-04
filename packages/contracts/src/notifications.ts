@@ -27,6 +27,8 @@ export const NOTIFICATION_KINDS = [
   "support.reply",
   "plan.offer",
   "plan.started",
+  "plan.ending",
+  "plan.ended",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

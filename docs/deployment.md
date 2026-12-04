@@ -448,7 +448,7 @@ Apply after the Resend key version and the Google client-secret version exist. C
   - Support raises numbers for one business in the Admin portal (Limits).
   - Paid plans are switched on in the Admin portal (business page, Plan and payments) after a payment is recorded. There is no payment gateway.
   - A plan ends on its date with no job running: the plan in force is worked out from dates on each request.
-  - Reminders before a plan ends need Cloud Scheduler (patch 2c).
+  - Reminders before a plan ends (ADR-089): Cloud Scheduler job `bizora-plan-reminders` calls the API at 08:00 Africa/Lagos every day with the `bizora-cron-secret`. To run it now: Cloud Scheduler › bizora-plan-reminders › Force run. Running it twice is safe.
 - Plan limits are checked before the insert. Two requests at the same moment could both pass the last free place.
 - Shop staff auto-lock after 5 minutes without input in the browser, with a warning 30 seconds before. It cannot be changed per business yet. The server limit is the 12-hour staff refresh lifetime (`STAFF_SESSION_TTL`), counted from the last use.
 - Sign-in passes are renewed automatically (ADR-026). `POST /auth/refresh` has no address rate limit, because renewals made by the web server share one address. A refresh token swapped less than 30 seconds earlier is accepted once more from the same live sign-in. Old session rows are not cleaned up yet.
