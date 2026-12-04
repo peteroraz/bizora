@@ -30,7 +30,7 @@ describe("ADR-089: reminders before a plan ends, Ending soon and the payments re
   let cashier = "";
   const as = (cookie: string) => ({ cookie, "x-bizora-admin": "1" });
   const run = async () => (await request(http).post("/api/internal/v1/plan-reminders/run").set("x-bizora-cron", CRON).expect(200)).body.data as { due: number; sent: number };
-  const notes = async (token: string) => ((await request(http).get("/api/v1/notifications").set(auth(token)).expect(200)).body.data.items as { kind: string; data: Record<string, string> }[]).filter((item) => item.kind.startsWith("plan."));
+  const notes = async (token: string) => ((await request(http).get("/api/v1/notifications").set(auth(token)).expect(200)).body.data.items as { kind: string; data: Record<string, string> }[]).filter((item) => item.kind === "plan.ending" || item.kind === "plan.ended"); // plan.started (ADR-088) is not a reminder.
   /** Moves a plan so that its last day is `days` days from the business's today. */
   const lastDayIn = async (subscriptionId: string, days: number) =>
     client.query("UPDATE subscriptions SET starts_on = (now() AT TIME ZONE 'Africa/Lagos')::date - 20, ends_on = (now() AT TIME ZONE 'Africa/Lagos')::date + $2::int WHERE id = $1", [subscriptionId, days]);
