@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planNoticeValues } from "./notifications";
+import { planNoticeValues } from "./notifications.js";
 
 describe("plan notice words (ADR-088, ADR-089)", () => {
   it("passes the plan, request number, end date and 'when' as text, and nothing else", () => {
