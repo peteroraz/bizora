@@ -2546,6 +2546,57 @@ export const subscriptions = pgTable("subscriptions", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** An owner's request to upgrade or renew (ADR-088). One open request per business. */
+export const planRequests = pgTable("plan_requests", {
+  id: uuid("id").primaryKey(),
+  number: bigint("number", { mode: "number" }).notNull().default(sql`nextval('plan_requests_number_seq')`),
+  tenantId: uuid("tenant_id").notNull(),
+  requestedByMembershipId: uuid("requested_by_membership_id"),
+  requestedByName: varchar("requested_by_name", { length: 160 }).notNull(),
+  planCode: varchar("plan_code", { length: 32 }),
+  months: smallint("months"),
+  note: varchar("note", { length: 500 }),
+  status: varchar("status", { length: 20 }).$type<"open" | "offered" | "paid_claimed" | "done" | "closed" | "cancelled">().notNull().default("open"),
+  paidNote: varchar("paid_note", { length: 300 }),
+  paidClaimedAt: timestamp("paid_claimed_at", { withTimezone: true }),
+  closedReason: varchar("closed_reason", { length: 500 }),
+  closedByStaffId: uuid("closed_by_staff_id"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Bizora's answer to a request: plan, length, price, valid until (ADR-088). The newest offer counts. */
+export const planOffers = pgTable("plan_offers", {
+  id: uuid("id").primaryKey(),
+  requestId: uuid("request_id").notNull(),
+  tenantId: uuid("tenant_id").notNull(),
+  planCode: varchar("plan_code", { length: 32 }).notNull(),
+  planName: varchar("plan_name", { length: 80 }).notNull(),
+  months: smallint("months").notNull(),
+  currency: char("currency", { length: 3 }).notNull().default("NGN"),
+  priceMinor: bigint("price_minor", { mode: "bigint" }).notNull(),
+  listPriceMinor: bigint("list_price_minor", { mode: "bigint" }),
+  validUntil: date("valid_until", { mode: "string" }).notNull(),
+  message: varchar("message", { length: 500 }),
+  createdByStaffId: uuid("created_by_staff_id").notNull(),
+  withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Bizora's own details for receipts and for owners to pay into (ADR-088). One row, id 1. */
+export const billingSettings = pgTable("billing_settings", {
+  id: smallint("id").primaryKey().default(1),
+  companyName: varchar("company_name", { length: 160 }).notNull().default("Bizora"),
+  companyAddress: varchar("company_address", { length: 300 }),
+  companyContact: varchar("company_contact", { length: 200 }),
+  bankName: varchar("bank_name", { length: 120 }),
+  accountName: varchar("account_name", { length: 160 }),
+  accountNumber: varchar("account_number", { length: 20 }),
+  paymentNote: varchar("payment_note", { length: 300 }),
+  updatedByStaffId: uuid("updated_by_staff_id"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 /** Each time an owner accepts a version of the Terms of use (ADR-039). */
 export const termsAcceptances = pgTable("terms_acceptances", {
   id: uuid("id").primaryKey(),

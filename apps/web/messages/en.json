@@ -2153,7 +2153,9 @@
       "online_taken_down": "Bizora support took your storefront offline: {summary} Fix this, then contact Bizora support.",
       "online_restored": "Bizora support put your storefront back. You can go online again.",
       "online_enquiry": "New enquiry from your storefront: {summary}.",
-      "support_reply": "Bizora support replied about {number}: {summary}"
+      "support_reply": "Bizora support replied about {number}: {summary}",
+      "plan_offer": "Bizora answered your plan request {reference}: {plan}. See the price and how to pay.",
+      "plan_started": "Your {plan} plan is on until {endsOn}."
     },
     "alertFallback": "Something needs you. Open Bizora to see it.",
     "alerts": {
@@ -3845,7 +3847,6 @@
     "ends": "Ends on {date}. {days, plural, one {# day left} other {# days left}}.",
     "freeTimeEnds": "Free time from Bizora ends on {date}. {days, plural, one {# day left} other {# days left}}.",
     "noEnd": "No end date.",
-    "upgrade": "To change or renew your plan, message Bizora from Help. When your payment is confirmed, Bizora switches the plan on for you.",
     "allows": "What your plan allows",
     "used": "{used} of {limit}",
     "perDay": "{count} a day",
@@ -3873,6 +3874,47 @@
       "cash": "Cash",
       "pos": "POS",
       "other": "Other"
-    }
+    },
+    "receipt": "Receipt"
+  },
+  "planRequest": {
+    "askTitle": "Need more?",
+    "askLead": "Ask Bizora for a bigger plan or to renew yours. Bizora answers here with the plan, the price and how to pay.",
+    "ask": "Ask Bizora to upgrade",
+    "whichPlan": "Which plan do you have in mind?",
+    "allows": "{shops} shops · {staff} staff · {phones} shop phones · {reads} photo reads a day",
+    "notSure": "Not sure: Bizora will suggest one",
+    "howLong": "For how long?",
+    "months": "{count, plural, one {# month} other {# months}}",
+    "note": "What do you need?",
+    "noteHint": "For example: a second shop in January, or 3 more staff.",
+    "send": "Send to Bizora",
+    "cancel": "Not now",
+    "asked": "Sent. Bizora will answer here.",
+    "yourRequest": "Your request {reference}",
+    "status": {
+      "open": "Waiting for Bizora",
+      "offered": "Bizora answered",
+      "paid_claimed": "Bizora is checking your payment"
+    },
+    "waiting": "Bizora will answer here, and on your phone if alerts are on.",
+    "offerLine": "{plan} plan, {count, plural, one {# month} other {# months}}",
+    "offerValid": "This price holds until {date}.",
+    "offerEnded": "This offer ended on {date}.",
+    "howToPay": "How to pay",
+    "bank": "Bank",
+    "accountName": "Account name",
+    "accountNumber": "Account number",
+    "description": "Transfer description",
+    "noBank": "Bizora will send you the account to pay into.",
+    "paidNote": "Bank or POS reference (optional)",
+    "paid": "I've paid",
+    "paidSent": "Thank you. Bizora will switch your plan on once the money arrives.",
+    "checking": "Bizora is checking your payment. Your plan is switched on once the money arrives.",
+    "askAgain": "Ask Bizora for a new offer before you pay.",
+    "cancelRequest": "Cancel this request",
+    "cancelled": "Request cancelled.",
+    "failed": "That did not go through. Try again.",
+    "offline": "No network. Try again when you are online."
   }
 }

@@ -71,6 +71,7 @@ export function AdminShell({ environment, children }: { environment: string; chi
     { href: "/", label: t("nav.find"), show: true, active: pathname === "/" || pathname.startsWith("/businesses") || pathname.startsWith("/people") },
     { href: "/cases", label: t("nav.cases"), show: adminCan(me.roles, "cases.read"), active: pathname.startsWith("/cases") },
     { href: "/attention", label: t("nav.attention"), show: adminCan(me.roles, "businesses.read"), active: pathname.startsWith("/attention") },
+    { href: "/upgrades", label: t("nav.upgrades"), show: adminCan(me.roles, "billing.read"), active: pathname.startsWith("/upgrades") },
     { href: "/plans", label: t("nav.plans"), show: adminCan(me.roles, "plans.read"), active: pathname.startsWith("/plans") },
     { href: "/measures", label: t("nav.measures"), show: adminCan(me.roles, "businesses.read"), active: pathname.startsWith("/measures") },
     { href: "/staff", label: t("nav.staff"), show: adminCan(me.roles, "staff.manage"), active: pathname.startsWith("/staff") },

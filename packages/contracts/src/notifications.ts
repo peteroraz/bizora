@@ -25,6 +25,8 @@ export const NOTIFICATION_KINDS = [
   "online.restored",
   "online.enquiry",
   "support.reply",
+  "plan.offer",
+  "plan.started",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -35,6 +37,7 @@ export function notificationHref(item: NotificationLink) {
   if (item.kind === "transfer.waiting") return "/app/money/transfers";
   if (item.kind === "online.enquiry") return "/app/enquiries";
   if (item.kind === "support.reply") return "/app/help";
+  if (item.kind.startsWith("plan.")) return "/app/settings?tab=plan";
   if (item.kind.startsWith("online.")) return "/app/online";
   if (item.kind.startsWith("stock.")) return "/app/stock";
   return item.saleId ? `/app/sales/${item.saleId}` : "/app";

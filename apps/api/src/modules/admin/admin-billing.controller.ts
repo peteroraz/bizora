@@ -1,6 +1,7 @@
-import { Body, Controller, Get, Header, HttpCode, Inject, Param, ParseUUIDPipe, Patch, Post, Put, Req, StreamableFile, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Header, HttpCode, Inject, Param, ParseUUIDPipe, Patch, Post, Put, Query, Req, StreamableFile, UseGuards } from "@nestjs/common";
 import { success } from "@bizora/contracts";
 import { AdminBillingService } from "./admin-billing.service.js";
+import { AdminPlanRequestsService } from "./admin-plan-requests.service.js";
 import { AdminCan, AdminGuard, CurrentAdmin, requestMeta, type AdminRequest } from "./admin.guard.js";
 import type { AdminStaffMember } from "./admin-session.service.js";
 
@@ -75,5 +76,50 @@ export class AdminBillingController {
   @AdminCan("billing.manage")
   async end(@Param("id", ParseUUIDPipe) id: string, @Param("subscriptionId", ParseUUIDPipe) subscriptionId: string, @Body() body: unknown, @CurrentAdmin() admin: AdminStaffMember, @Req() req: AdminRequest) {
     return success(await this.billing.endSubscription(id, subscriptionId, body, actor(admin, req)), ok(req));
+  }
+}
+
+/** Upgrade requests, offers, receipts and Bizora's own details (ADR-088). Finance and super admins only. */
+@Controller("api/admin/v1")
+@UseGuards(AdminGuard)
+export class AdminPlanRequestsController {
+  constructor(@Inject(AdminPlanRequestsService) private readonly requests: AdminPlanRequestsService) {}
+
+  @Get("plan-requests")
+  @AdminCan("billing.read")
+  async list(@Query("show") show: string | undefined, @Req() req: AdminRequest) {
+    return success(await this.requests.list(show === "all" ? "all" : "open"), ok(req));
+  }
+
+  @Post("plan-requests/:id/offers")
+  @AdminCan("billing.manage")
+  async offer(@Param("id") id: string, @Body() body: unknown, @CurrentAdmin() admin: AdminStaffMember, @Req() req: AdminRequest) {
+    return success(await this.requests.offer(id, body, actor(admin, req)), ok(req));
+  }
+
+  @Post("plan-requests/:id/close")
+  @HttpCode(200)
+  @AdminCan("billing.manage")
+  async close(@Param("id") id: string, @Body() body: unknown, @CurrentAdmin() admin: AdminStaffMember, @Req() req: AdminRequest) {
+    return success(await this.requests.close(id, body, actor(admin, req)), ok(req));
+  }
+
+  @Get("billing-settings")
+  @AdminCan("billing.read")
+  async settings(@Req() req: AdminRequest) {
+    return success(await this.requests.settings(), ok(req));
+  }
+
+  @Put("billing-settings")
+  @AdminCan("billing.manage")
+  async saveSettings(@Body() body: unknown, @CurrentAdmin() admin: AdminStaffMember, @Req() req: AdminRequest) {
+    return success(await this.requests.saveSettings(body, actor(admin, req)), ok(req));
+  }
+
+  @Get("businesses/:id/payments/:paymentId/receipt")
+  @AdminCan("billing.read")
+  async receipt(@Param("id", ParseUUIDPipe) id: string, @Param("paymentId") paymentId: string, @CurrentAdmin() admin: AdminStaffMember, @Req() req: AdminRequest) {
+    const { pdf, fileName } = await this.requests.receipt(id, paymentId, actor(admin, req));
+    return new StreamableFile(pdf, { type: "application/pdf", disposition: `inline; filename="${fileName}"`, length: pdf.length });
   }
 }

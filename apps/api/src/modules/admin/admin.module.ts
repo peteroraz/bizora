@@ -1,4 +1,5 @@
-import { AdminBillingController } from "./admin-billing.controller.js";
+import { AdminBillingController, AdminPlanRequestsController } from "./admin-billing.controller.js";
+import { AdminPlanRequestsService } from "./admin-plan-requests.service.js";
 import { AdminBillingService } from "./admin-billing.service.js";
 import { AdminCasesController } from "./admin-cases.controller.js";
 import { AdminCasesService } from "./admin-cases.service.js";
@@ -23,6 +24,7 @@ import { TenantModule } from "../tenant/tenant.module.js";
 import { AdminMeasuresService } from "./admin-measures.service.js";
 import { AdminLifecycleService } from "./admin-lifecycle.service.js";
 import { AdminStorefrontService } from "./admin-storefront.service.js";
+import { BillingModule } from "../billing/billing.module.js";
 import { NotificationsModule } from "../notifications/notifications.module.js";
 import { AdminAuditService } from "./admin-audit.service.js";
 import { AdminAuthController } from "./admin-auth.controller.js";
@@ -35,8 +37,8 @@ import { AdminStaffService } from "./admin-staff.service.js";
 
 /** The Admin portal's API (ADR-037), under /api/admin/v1, with its own sign-in, guard and audit log. */
 @Module({
-  imports: [NotificationsModule, IdentityModule, RbacModule, StaffModule, TenantModule, EntitlementsModule, SalesModule, InventoryModule, CustomersModule, DebtorsModule, MoneyModule],
-  controllers: [AdminBillingController, AdminCasesController, AdminSupportToolsController, AdminAuthController, AdminController, AdminStaffController, AdminBusinessController, SupportActivityController],
-  providers: [AdminBillingService, AdminCasesService, AdminSupportToolsService, AdminLifecycleService, AdminStorefrontService, AdminMeasuresService, AdminAuditService, AdminSessionService, AdminDirectoryService, AdminStaffService, AdminRecordsService, AdminLimitsService, AdminGuard, PermissionGuard],
+  imports: [BillingModule, NotificationsModule, IdentityModule, RbacModule, StaffModule, TenantModule, EntitlementsModule, SalesModule, InventoryModule, CustomersModule, DebtorsModule, MoneyModule],
+  controllers: [AdminBillingController, AdminPlanRequestsController, AdminCasesController, AdminSupportToolsController, AdminAuthController, AdminController, AdminStaffController, AdminBusinessController, SupportActivityController],
+  providers: [AdminBillingService, AdminPlanRequestsService, AdminCasesService, AdminSupportToolsService, AdminLifecycleService, AdminStorefrontService, AdminMeasuresService, AdminAuditService, AdminSessionService, AdminDirectoryService, AdminStaffService, AdminRecordsService, AdminLimitsService, AdminGuard, PermissionGuard],
 })
 export class AdminModule {}

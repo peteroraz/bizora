@@ -1,5 +1,5 @@
 /** What an email is for, so logs and audit can say so without the content (ADR-042). */
-export type EmailKind = "verify_email" | "password_reset" | "password_changed" | "invitation" | "receipt" | "support_access";
+export type EmailKind = "verify_email" | "password_reset" | "password_changed" | "invitation" | "receipt" | "support_access" | "plan_offer";
 
 export type OutboundEmail = {
   to: string;

@@ -20,6 +20,7 @@ import { DB } from "../../tokens.js";
 import { imageSize } from "../branding/logo-image.js";
 import { EntitlementService } from "../entitlements/entitlement.service.js";
 import { AdminAuditService } from "./admin-audit.service.js";
+import { AdminPlanRequestsService } from "./admin-plan-requests.service.js";
 
 type Actor = { staffId: string; staffEmail: string; ip: string | null };
 type Row = Record<string, unknown>;
@@ -53,6 +54,7 @@ export class AdminBillingService {
     @Inject(DB) private readonly db: AppDatabase,
     @Inject(AdminAuditService) private readonly audit: AdminAuditService,
     @Inject(EntitlementService) private readonly entitlements: EntitlementService,
+    @Inject(AdminPlanRequestsService) private readonly planRequests: AdminPlanRequestsService,
   ) {}
 
   async plans() {
@@ -272,6 +274,8 @@ export class AdminBillingService {
         reason: input.reason ?? null,
         createdByStaffId: actor.staffId,
       });
+      // The business's open upgrade request is answered, and the owner is told (ADR-088).
+      await this.planRequests.planStarted(tx, tenantId, { name: plan.name, endsOn: String(dates?.ends_on) });
       return { subscriptionId: id, startsOn: dates?.starts_on, endsOn: dates?.ends_on };
     });
     // Logged after the commit: the Staff log uses its own connection.
@@ -310,7 +314,7 @@ export class AdminBillingService {
   }
 
   private async log(actor: Actor, action: string, tenantId: string | null, reason: string | null, metadata: Record<string, unknown>) {
-    await this.audit.record({ staffId: actor.staffId, staffEmail: actor.staffEmail, action, // A plan has a text code, not an id: it lives in metadata.code.
-      targetType: tenantId ? "organization" : "plan", targetId: tenantId, tenantId, reason, metadata, ip: actor.ip });
+    // A plan has a text code, not an id: it lives in metadata.code.
+    await this.audit.record({ staffId: actor.staffId, staffEmail: actor.staffEmail, action, targetType: tenantId ? "organization" : "plan", targetId: tenantId, tenantId, reason, metadata, ip: actor.ip });
   }
 }

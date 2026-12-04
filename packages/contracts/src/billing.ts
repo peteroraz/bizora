@@ -76,3 +76,62 @@ export const subscriptionStartSchema = z.discriminatedUnion("source", [
 export type SubscriptionStart = z.infer<typeof subscriptionStartSchema>;
 
 export const subscriptionEndSchema = z.object({ reason }).strict();
+
+/** ADR-088: asking Bizora to upgrade or renew, Bizora's offer, and what Bizora prints and shows owners. */
+const months = z.union([z.literal(1), z.literal(3), z.literal(6), z.literal(12)]);
+export const PLAN_REQUEST_OPEN = ["open", "offered", "paid_claimed"] as const;
+
+/** The owner's request: a plan and length they have in mind (both optional) and what they need, in their words. */
+export const planRequestSchema = z
+  .object({
+    planCode: z.string().trim().max(32).optional(),
+    months: months.optional(),
+    note: z.string().trim().max(500).optional(),
+  })
+  .strict();
+
+/** "I've paid": the owner tells Bizora to look for the money, with an optional bank reference. */
+export const planPaidSchema = z.object({ note: z.string().trim().max(300).optional() }).strict();
+
+/** Bizora's offer. The price is the list price unless staff type another one (logged). Valid for 1–30 days. */
+export const planOfferSchema = z
+  .object({
+    planCode: z.string().trim().max(32),
+    months,
+    priceMinor: minor.optional(),
+    validDays: z.number().int().min(1).max(30).default(7),
+    message: z.string().trim().max(500).optional(),
+  })
+  .strict();
+
+export const planRequestCloseSchema = z.object({ reason }).strict();
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional();
+
+/** Bizora's own details: printed on payment receipts, and the account owners pay into. */
+export const billingSettingsSchema = z
+  .object({
+    companyName: z.string().trim().min(2).max(160),
+    companyAddress: optionalText(300),
+    companyContact: optionalText(200),
+    bankName: optionalText(120),
+    accountName: optionalText(160),
+    accountNumber: z
+      .string()
+      .trim()
+      .regex(/^\d{6,20}$/, "Type the account number, digits only.")
+      .or(z.literal(""))
+      .transform((value) => (value === "" ? null : value))
+      .nullable()
+      .optional(),
+    paymentNote: optionalText(300),
+    reason,
+  })
+  .strict();

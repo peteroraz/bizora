@@ -6,6 +6,7 @@
       "find": "Find",
       "staff": "Staff",
       "audit": "Staff log",
+      "upgrades": "Upgrades",
       "plans": "Plans",
       "measures": "Pilot measures",
       "cases": "Inbox",
@@ -817,6 +818,71 @@
     "voided": "Void: {reason}",
     "used": "Paid for a plan",
     "notUsed": "Not used yet",
-    "proof": "Proof"
+    "proof": "Proof",
+    "receipt": "Receipt"
+  },
+  "upgrades": {
+    "title": "Upgrades",
+    "lead": "Businesses asking for a bigger plan or to renew. Send an offer; the owner sees it with Bizora’s bank details and the request number to put in the transfer. When the money arrives, record it on the business page and switch the plan on: that answers the request.",
+    "show": "Show",
+    "showOpen": "Waiting",
+    "showAll": "All requests",
+    "empty": "No requests waiting.",
+    "choose": "Choose",
+    "months": "{count, plural, one {# month} other {# months}}",
+    "status": {
+      "open": "New",
+      "offered": "Offer sent",
+      "paid_claimed": "Says they paid",
+      "done": "Plan switched on",
+      "closed": "Closed",
+      "cancelled": "Cancelled by owner"
+    },
+    "wants": "Wants {plan}",
+    "wantsAny": "Not sure which plan",
+    "offered": "Offered {plan}, {count, plural, one {# month} other {# months}}, {price}, until {date} ({by}).",
+    "notList": "List price {price}.",
+    "saysPaid": "The owner says they paid {when}.",
+    "closedBecause": "Closed: {reason}",
+    "recordPayment": "Record the payment",
+    "offer": {
+      "open": "Send an offer",
+      "again": "Send a new offer",
+      "title": "Offer for {business}",
+      "description": "The owner is told in the app, on their phone and by email. A new offer replaces the last one.",
+      "plan": "Plan",
+      "length": "Length",
+      "price": "Price (naira)",
+      "listPrice": "Empty for the list price, {price}.",
+      "noListPrice": "No list price for this length: type one.",
+      "validDays": "Valid for (days)",
+      "message": "Message to the owner",
+      "messageHint": "Optional. The owner sees it with the offer.",
+      "badPrice": "Type the price, e.g. 40,000.",
+      "done": "Offer sent"
+    },
+    "close": {
+      "open": "Close",
+      "title": "Close {reference}",
+      "description": "For a request answered another way, or not going ahead. The owner can ask again.",
+      "done": "Request closed"
+    },
+    "details": {
+      "title": "Bizora’s details",
+      "lead": "Printed on payment receipts, and shown to owners with an offer so they know where to pay.",
+      "summary": "Owners pay into {name}, {bank}, {account}.",
+      "missing": "No bank account yet: owners will be told Bizora will send it.",
+      "edit": "Change Bizora’s details",
+      "done": "Details saved",
+      "fields": {
+        "companyName": "Company name",
+        "companyAddress": "Address",
+        "companyContact": "Phone or email for billing",
+        "bankName": "Bank",
+        "accountName": "Account name",
+        "accountNumber": "Account number",
+        "paymentNote": "Note for payers"
+      }
+    }
   }
 }
