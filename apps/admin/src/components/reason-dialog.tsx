@@ -19,6 +19,9 @@ export function ReasonDialog({
   onConfirm,
   danger = false,
   children,
+  textLabel,
+  textHint,
+  textOptional = false,
 }: {
   title: string;
   description: string;
@@ -27,6 +30,10 @@ export function ReasonDialog({
   onConfirm: (reason: string) => Promise<void>;
   danger?: boolean;
   children?: ReactNode;
+  /** For a text that is not a reason (a message to the owner), and that may be left empty. */
+  textLabel?: string;
+  textHint?: string;
+  textOptional?: boolean;
 }) {
   const t = useTranslations("reason");
   const errors = useTranslations("errors");
@@ -76,23 +83,23 @@ export function ReasonDialog({
         }}
       >
         {children}
-        <FormField id="admin-reason" label={t("label")} hint={t("hint")} {...(problem ? { error: problem } : {})}>
+        <FormField id="admin-reason" label={textLabel ?? t("label")} hint={textHint ?? t("hint")} {...(problem ? { error: problem } : {})}>
           <Textarea
             id="admin-reason"
             value={reason}
             onChange={(event) => setReason(event.target.value)}
-            placeholder={t("placeholder")}
+            placeholder={textOptional ? undefined : t("placeholder")}
             maxLength={500}
             aria-invalid={problem ? true : undefined}
-            required
-            minLength={5}
+            required={!textOptional}
+            minLength={textOptional ? undefined : 5}
           />
         </FormField>
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
             {t("cancel")}
           </Button>
-          <Button type="submit" variant={danger ? "danger" : "primary"} disabled={working || reason.trim().length < 5}>
+          <Button type="submit" variant={danger ? "danger" : "primary"} disabled={working || (!textOptional && reason.trim().length < 5)}>
             {working ? t("working") : t("confirm")}
           </Button>
         </div>

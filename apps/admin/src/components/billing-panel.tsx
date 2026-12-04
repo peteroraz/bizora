@@ -351,6 +351,9 @@ export function BillingPanel({ tenantId }: { tenantId: string }) {
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex flex-wrap justify-end gap-2">
+                    <a className="text-sm text-primary underline underline-offset-2" href={`/api/admin/v1/businesses/${tenantId}/payments/${row.id}/receipt`} target="_blank" rel="noreferrer">
+                      {t("receipt")}
+                    </a>
                     {row.hasProof ? (
                       <a className="text-sm text-primary underline underline-offset-2" href={`/api/admin/v1/businesses/${tenantId}/payments/${row.id}/proof`} target="_blank" rel="noreferrer">
                         {t("proof")}

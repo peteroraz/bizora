@@ -52,6 +52,7 @@ function idFor(path: string, param: string): string {
     ["online/listings", ids.listing!],
     ["online/home-photos", ids.homePhoto!],
     ["enquiries", ids.enquiry!],
+    ["plan/payments", ids.planPayment!],
     ["payments", ids.payment!],
     ["products", ids.product!],
     ["reconciliation", randomUUID()],
@@ -229,6 +230,12 @@ describe("tenant isolation matrix (ADR-043)", () => {
     await request(h.http).put("/api/v1/online/settings").set(auth(bt)).send({ published: true }).expect(200);
     await request(h.http).post("/api/v1/public/storefronts/bravotenant/enquiries").send({ name: "Bravotenant Buyer", phone: "08035550999", comment: "Bravotenant enquiry", consent: true, openedMs: 9000 }).expect(201);
     ids.enquiry = (await request(h.http).get("/api/v1/enquiries").set(auth(bt)).expect(200)).body.data.items[0].id;
+    // A plan payment Bizora recorded for B (ADR-087), whose receipt A must not get (ADR-088).
+    const recorder = randomUUID();
+    await h.client.query("INSERT INTO admin_staff (id, email, name, roles) VALUES ($1, 'finance@bizora.test', 'Finance', '{finance}')", [recorder]);
+    ids.planPayment = (
+      await h.client.query<{ id: string }>("INSERT INTO billing_payments (id, tenant_id, amount_minor, method, paid_on, reference, recorded_by_staff_id) VALUES ($1, $2, 1500000, 'transfer', CURRENT_DATE, 'Bravotenant transfer', $3) RETURNING id", [randomUUID(), b.tenantId, recorder])
+    ).rows[0]!.id;
     // A has its own records too, so lists are not empty for the wrong reason.
     await product(h.http, a.token, "Alpha beans", "4000000");
     before = await fingerprint(b.tenantId);

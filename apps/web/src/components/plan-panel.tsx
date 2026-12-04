@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { formatCount, formatCurrency, formatDay } from "../i18n/format";
 import { api } from "../lib/api";
+import { PlanRequest } from "./plan-request";
 
 type Summary = {
   plan: { code: string; name: string; endsOn: string | null; daysLeft: number | null; source: "payment" | "free_time" | null };
@@ -54,8 +55,9 @@ export function PlanPanel() {
         ) : (
           <p className="text-sm text-muted">{t("noEnd")}</p>
         )}
-        <p className="text-sm">{t("upgrade")}</p>
       </Card>
+
+      <PlanRequest />
 
       <Card className="space-y-3">
         <h2 className="text-base font-semibold">{t("allows")}</h2>
@@ -113,7 +115,10 @@ export function PlanPanel() {
                       {payment.reference} · {t(`methods.${payment.method}`)}
                     </span>
                     <span className="tabular-nums">
-                      {formatCurrency(BigInt(payment.amountMinor), payment.currency, locale)} · {formatDay(payment.paidOn, locale)}
+                      {formatCurrency(BigInt(payment.amountMinor), payment.currency, locale)} · {formatDay(payment.paidOn, locale)} ·{" "}
+                      <a className="text-primary underline underline-offset-2" href={`/api/v1/plan/payments/${payment.id}/receipt`} target="_blank" rel="noreferrer">
+                        {t("receipt")}
+                      </a>
                     </span>
                   </li>
                 ))}

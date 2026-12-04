@@ -25,6 +25,8 @@ export const NOTIFICATION_KINDS = [
   "online.restored",
   "online.enquiry",
   "support.reply",
+  "plan.offer",
+  "plan.started",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -35,6 +37,7 @@ export function notificationHref(item: NotificationLink) {
   if (item.kind === "transfer.waiting") return "/app/money/transfers";
   if (item.kind === "online.enquiry") return "/app/enquiries";
   if (item.kind === "support.reply") return "/app/help";
+  if (item.kind.startsWith("plan.")) return "/app/settings?tab=plan";
   if (item.kind.startsWith("online.")) return "/app/online";
   if (item.kind.startsWith("stock.")) return "/app/stock";
   return item.saleId ? `/app/sales/${item.saleId}` : "/app";
@@ -76,10 +79,21 @@ export type PushSubscriptionInput = z.infer<typeof pushSubscriptionSchema>;
 export const pushUnsubscribeSchema = z.object({ endpoint: z.string().max(1000) });
 
 /** What a phone alert carries. Only what the in-app notification shows; never amounts (ADR-016). */
+/** Words a plan notice carries in its data, filled into its text in the app and in phone alerts. */
+export const PLAN_NOTICE_VALUES = ["plan", "reference", "endsOn", "when"] as const;
+
+/** The plan notice words in a notification's data, as text. */
+export function planNoticeValues(data: Record<string, unknown> | null | undefined) {
+  const values: Partial<Record<(typeof PLAN_NOTICE_VALUES)[number], string>> = {};
+  for (const key of PLAN_NOTICE_VALUES) if (typeof data?.[key] === "string") values[key] = (data[key] as string).slice(0, 120);
+  return values;
+}
+
 export type PushPayload = {
   id: string;
   business: string;
   key: string;
-  values: { number: string; name: string | null; summary: string };
+  /** plan, reference, endsOn and when: for plan notices (ADR-088, ADR-089). */
+  values: { number: string; name: string | null; summary: string } & Partial<Record<(typeof PLAN_NOTICE_VALUES)[number], string>>;
   url: string;
 };
