@@ -1,6 +1,6 @@
 "use client";
 
-import { NOTIFICATION_KINDS, notificationHref, notificationTextKey } from "@bizora/contracts";
+import { NOTIFICATION_KINDS, notificationHref, notificationTextKey, planNoticeValues } from "@bizora/contracts";
 import { EmptyState, PageHeader } from "@bizora/ui";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -10,7 +10,7 @@ import { formatWhen } from "../../../i18n/format";
 import { api } from "../../../lib/api";
 import { usePlace } from "../../../lib/access-context";
 
-type Notification = { id: string; kind: string; saleId: string | null; saleNumber: string | null; actorName: string | null; data?: { number?: string; summary?: string; reason?: string }; read: boolean; createdAt: string };
+type Notification = { id: string; kind: string; saleId: string | null; saleNumber: string | null; actorName: string | null; data?: { number?: string; summary?: string; reason?: string } & Record<string, unknown>; read: boolean; createdAt: string };
 
 export default function NotificationsPage() {
   const t = useTranslations("notifications");
@@ -43,7 +43,7 @@ export default function NotificationsPage() {
         <ul className="divide-y divide-border rounded-card border border-border bg-card">
           {items.map((item) => {
             const text = (NOTIFICATION_KINDS as readonly string[]).includes(item.kind)
-              ? t(`kind.${notificationTextKey(item)}`, { number: item.saleNumber ?? item.data?.number ?? "", name: item.actorName ?? t("someone"), summary: item.data?.summary ?? "" })
+              ? t(`kind.${notificationTextKey(item)}`, { ...planNoticeValues(item.data), number: item.saleNumber ?? item.data?.number ?? "", name: item.actorName ?? t("someone"), summary: item.data?.summary ?? "" })
               : item.kind;
             return (
               <li key={item.id}>

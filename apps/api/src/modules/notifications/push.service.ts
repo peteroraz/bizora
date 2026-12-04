@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { type PushPayload, notificationHref, notificationTextKey, pushSubscriptionSchema, pushUnsubscribeSchema } from "@bizora/contracts";
+import { type PushPayload, notificationHref, notificationTextKey, planNoticeValues, pushSubscriptionSchema, pushUnsubscribeSchema } from "@bizora/contracts";
 import { and, asc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import type { Logger } from "pino";
 import { newId } from "../../common/ids.js";
@@ -120,6 +120,7 @@ export class PushService {
         business: business.get(row.tenant_id) ?? "",
         key: notificationTextKey(item),
         values: {
+          ...planNoticeValues(data),
           number: (row.sale_id ? saleNumber.get(`${row.tenant_id}:${row.sale_id}`) : null) ?? (typeof data.number === "string" ? data.number : ""),
           name: row.actor_name,
           summary: typeof data.summary === "string" ? data.summary.slice(0, 300) : "",
