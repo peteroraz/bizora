@@ -1,6 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { earlyRequestScript } from "../../lib/early-requests";
 import { redirect } from "next/navigation";
+import { PlanBanner, type PlanState } from "../../components/plan-banner";
 import { WorkBanner, type WorkStatus } from "../../components/work-banner";
 import { VERIFY_BANNER_COOKIE } from "../../lib/verify-banner";
 import { AppShell, type ShellProfile } from "./shell";
@@ -21,17 +22,21 @@ export default async function AppShellLayout({ children }: { children: React.Rea
   const me = (await meResponse.json()) as { data: Omit<ShellProfile, "businesses" | "branches"> & { termsRequired?: boolean } };
   // Owners accept the Terms of use before anything else (ADR-039).
   if (me.data.termsRequired) redirect("/accept-terms");
-  const [businessResponse, branchResponse, brandResponse, workResponse] = await Promise.all([
+  const [businessResponse, branchResponse, brandResponse, workResponse, planResponse] = await Promise.all([
     load("/api/v1/businesses", cookie),
     load("/api/v1/branches", cookie),
     load("/api/v1/organizations/current/branding", cookie),
     // Shop lock and opening hours (ADR-034), for the banner staff see.
     load("/api/v1/work-rules/status", cookie).catch(() => null),
+    // A plan ending within 7 days or just ended (ADR-089), for the banner owners see.
+    load("/api/v1/plan", cookie).catch(() => null),
   ]);
   const businesses = businessResponse.ok ? ((await businessResponse.json()).data?.items ?? []) : [];
   const branches = branchResponse.ok ? ((await branchResponse.json()).data?.items ?? []) : [];
   const logoVersion: string | null = brandResponse.ok ? ((await brandResponse.json()).data?.branding?.logo?.version ?? null) : null;
   const work: WorkStatus | null = workResponse?.ok ? ((await workResponse.json()).data ?? null) : null;
+  const planState: PlanState | null = planResponse?.ok ? ((await planResponse.json()).data ?? null) : null;
+  const runsBusiness = (me.data as { tenant?: { permissions?: string[] } }).tenant?.permissions?.includes("org.settings.manage") ?? false;
   const businessId = (me.data as { tenant?: { businessId?: string | null } }).tenant?.businessId;
   const timeZone = (businesses as { id: string; timezone?: string }[]).find((business) => business.id === businessId)?.timezone ?? "UTC";
   // The content security policy allows only scripts carrying this page's nonce (ADR-036).
@@ -42,7 +47,12 @@ export default async function AppShellLayout({ children }: { children: React.Rea
     <>
       {/* Starts this screen's first requests while its scripts download (ADR-072). */}
       <script nonce={nonce} dangerouslySetInnerHTML={{ __html: earlyRequestScript() }} />
-      <AppShell profile={{ ...me.data, businesses, branches, logoVersion, verifyBannerHidden }} banner={<WorkBanner status={work} timeZone={timeZone} />}>
+      <AppShell profile={{ ...me.data, businesses, branches, logoVersion, verifyBannerHidden }} banner={
+          <>
+            <PlanBanner state={planState} show={runsBusiness} />
+            <WorkBanner status={work} timeZone={timeZone} />
+          </>
+        }>
         {children}
       </AppShell>
     </>

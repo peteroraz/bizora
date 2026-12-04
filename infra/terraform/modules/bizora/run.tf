@@ -180,6 +180,16 @@ resource "google_cloud_run_v2_service" "api" {
           }
         }
       }
+      # ADR-089: Cloud Scheduler shows this to run the daily plan reminders.
+      env {
+        name = "CRON_SECRET"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.cron.secret_id
+            version = "latest"
+          }
+        }
+      }
 
       volume_mounts {
         name       = "cloudsql"
@@ -226,6 +236,8 @@ resource "google_cloud_run_v2_service" "api" {
     google_secret_manager_secret_iam_member.api_vapid,
     google_secret_manager_secret_version.web_proxy,
     google_secret_manager_secret_iam_member.web_proxy,
+    google_secret_manager_secret_version.cron,
+    google_secret_manager_secret_iam_member.api_cron,
     google_secret_manager_secret_iam_member.api_google_oauth,
     google_secret_manager_secret_iam_member.api_email,
     google_project_iam_member.api_cloudsql,

@@ -10,7 +10,8 @@
       "plans": "Plans",
       "measures": "Pilot measures",
       "cases": "Inbox",
-      "attention": "Needs attention"
+      "attention": "Needs attention",
+      "payments": "Payments"
     },
     "signOut": "Sign out",
     "signedInAs": "Signed in as {email}",
@@ -884,5 +885,44 @@
         "paymentNote": "Note for payers"
       }
     }
+  },
+  "payments": {
+    "title": "Payments",
+    "lead": "Plans ending soon, plans that just ended, and the money Bizora received. Owners get reminders 7, 3 and 1 days before their plan ends, on the last day, and the day after.",
+    "endingTitle": "Ending in the next 14 days",
+    "endingLead": "Not renewed yet. A call or a WhatsApp message now keeps them.",
+    "endingEmpty": "No plans ending in the next 14 days.",
+    "endedTitle": "Ended in the last 14 days",
+    "endedLead": "Back on Free. Worth asking why, and whether they want to renew.",
+    "endedEmpty": "No plans ended in the last 14 days.",
+    "daysLeft": "{count, plural, =0 {last day} one {# day left} other {# days left}}",
+    "endedAgo": "{count, plural, one {ended yesterday} other {ended # days ago}}",
+    "endedEarly": "ended early",
+    "freeTime": "free time",
+    "receivedTitle": "Money received",
+    "receivedTotal": "{total} from {from} to {to}. Void payments are not counted.",
+    "from": "From",
+    "to": "To",
+    "download": "Download CSV",
+    "none": "No payments in these months.",
+    "columns": {
+      "month": "Month",
+      "payments": "Payments",
+      "received": "Received",
+      "voided": "Void",
+      "payment": "Payment",
+      "business": "Business",
+      "plan": "Paid for",
+      "amount": "Amount"
+    },
+    "methods": {
+      "transfer": "Bank transfer",
+      "cash": "Cash",
+      "pos": "POS",
+      "other": "Other"
+    },
+    "voided": "Void: {reason}",
+    "notUsed": "Not used yet",
+    "failed": "Could not load the payments."
   }
 }
