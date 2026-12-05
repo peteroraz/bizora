@@ -8,7 +8,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { formatWhen } from "../../../i18n/format";
 import { usePlace } from "../../../lib/access-context";
 import { api, lastErrorCode } from "../../../lib/api";
-import { photoToUpload } from "../../../lib/capture-client";
+import { screenshotToUpload } from "../../../lib/capture-client";
 
 type Report = {
   id: string;
@@ -59,7 +59,7 @@ function HelpScreen() {
 
   async function choose(chosen: File | undefined) {
     if (!chosen) return;
-    const upload = await photoToUpload(chosen).catch(() => null);
+    const upload = await screenshotToUpload(chosen).catch(() => null);
     if (!upload) {
       setProblem(t("pictureFailed"));
       return;

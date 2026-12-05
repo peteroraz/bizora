@@ -1,30 +1,18 @@
 /**
- * Prepares photos, scans and voice notes for AI capture (ADR-018). Photos are shrunk on the phone so they upload
- * quickly on slow networks; the text stays readable at 2000 pixels.
+ * Prepares photos, scans and voice notes for AI capture (ADR-018). Photos of any size are shrunk on the phone so they
+ * upload quickly on slow networks and fit the server's limit; the text stays readable at 2000 pixels (ADR-091).
  */
-const MAX_SIDE = 2000;
+import { fitPicture, PICTURE_FITS, toBase64 } from "@bizora/ui/picture";
 
 function base64(buffer: ArrayBuffer) {
-  const bytes = new Uint8Array(buffer);
-  let binary = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(binary);
+  return toBase64(new Uint8Array(buffer));
 }
 
 export async function fileToCapture(file: File): Promise<{ mimeType: string; data: string }> {
-  if (file.type.startsWith("image/") && typeof createImageBitmap === "function") {
-    try {
-      const bitmap = await createImageBitmap(file);
-      const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(bitmap.width * scale);
-      canvas.height = Math.round(bitmap.height * scale);
-      canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
-      if (blob) return { mimeType: "image/jpeg", data: base64(await blob.arrayBuffer()) };
-    } catch {
-      // Not a picture the browser can draw; send it as it is.
-    }
+  if (file.type.startsWith("image/") || /\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(file.name)) {
+    const fitted = await fitPicture(file, PICTURE_FITS.capture).catch(() => null);
+    if (fitted && "dataBase64" in fitted) return { mimeType: fitted.contentType, data: fitted.dataBase64 };
+    // Not a picture this phone can draw; send it as it is and let the server say what it can read.
   }
   return { mimeType: audioType(file) ?? (file.type || "application/octet-stream"), data: base64(await file.arrayBuffer()) };
 }
@@ -39,23 +27,22 @@ function audioType(file: File) {
 }
 
 /**
- * A product photo (ADR-033): shrunk to at most 1280 pixels a side as a JPEG, usually 100–250 KB, so it uploads
- * quickly and fits the server's limit. Null when the browser cannot read the picture.
+ * A product or online welcome photo (ADR-033, ADR-091): any size the phone can read, shrunk to at most 1280 pixels a
+ * side and under 560 KB as a JPEG, so it uploads quickly and always fits the server's limit. Null when the phone
+ * cannot read the picture.
  */
 export async function photoToUpload(file: File): Promise<{ contentType: "image/jpeg"; dataBase64: string } | null> {
-  if (typeof createImageBitmap !== "function") return null;
-  try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.8));
-    return blob ? { contentType: "image/jpeg", dataBase64: base64(await blob.arrayBuffer()) } : null;
-  } catch {
-    return null;
-  }
+  return pictureUpload(file, PICTURE_FITS.photo);
+}
+
+/** A screenshot for Bizora support: tall phone screens stay readable at 1600 pixels, under 560 KB. */
+export async function screenshotToUpload(file: File): Promise<{ contentType: "image/jpeg"; dataBase64: string } | null> {
+  return pictureUpload(file, PICTURE_FITS.screenshot);
+}
+
+async function pictureUpload(file: File, fit: (typeof PICTURE_FITS)[keyof typeof PICTURE_FITS]) {
+  const fitted = await fitPicture(file, fit).catch(() => null);
+  return fitted && "dataBase64" in fitted ? { contentType: fitted.contentType, dataBase64: fitted.dataBase64 } : null;
 }
 
 export async function blobToCapture(blob: Blob): Promise<{ mimeType: string; data: string }> {

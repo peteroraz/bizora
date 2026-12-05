@@ -759,9 +759,9 @@
       "paidOn": "Paid on",
       "reference": "Bank or POS reference",
       "proof": "Proof of payment",
-      "proofHint": "A photo or PDF, at most 1 MB.",
+      "proofHint": "A photo of any size, or a PDF of at most 1 MB.",
       "badAmount": "Type the amount paid, e.g. 15,000.",
-      "badFile": "That file is too large or not a photo or PDF. Use one under 1 MB.",
+      "badFile": "That file could not be used. Use a photo, or a PDF under 1 MB.",
       "done": "Payment recorded"
     },
     "start": {
