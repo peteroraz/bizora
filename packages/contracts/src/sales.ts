@@ -179,6 +179,44 @@ export type ImportNewItem = {
   similar: string | null;
 };
 
+/**
+ * A name in a delivery or a stock list that is not in your products (ADR-090): add it as a new product (deliveries
+ * and counts only), take it as the existing product with a similar name, or leave it for the person to fix the name.
+ */
+export const STOCK_NEW_ITEM_CHOICES = ["product", "similar", "fix"] as const;
+export type StockNewItemChoice = (typeof STOCK_NEW_ITEM_CHOICES)[number];
+
+/** One unknown name found by a delivery or stock list check, and what will happen to it. */
+export type StockNewItem = {
+  name: string;
+  as: StockNewItemChoice;
+  suggested: StockNewItemChoice;
+  /** The unit it was written in; a new product is counted in this unit. */
+  unit: string;
+  /** How many were received or counted, in that unit, over all its rows. */
+  quantity: string;
+  /** Deliveries: what one unit cost, when the rows give a cost. */
+  unitCostMinor: string | null;
+  rows: number[];
+  /** An existing product with a similar name, in case this is the same thing spelled differently. */
+  similar: string | null;
+};
+
+const stockNewItems = z
+  .array(
+    z.object({
+      name: z.string().trim().min(1).max(200),
+      as: z.enum(STOCK_NEW_ITEM_CHOICES),
+      /** The selling price for a new product, in minor units. Optional: it can be set later. */
+      priceMinor: z
+        .string()
+        .regex(/^\d{1,15}$/)
+        .optional(),
+    }),
+  )
+  .max(500)
+  .default([]);
+
 /** How imported sales are treated: counted fully (stock and accounts) or kept as history only. */
 export const SALE_IMPORT_MODES = ["mixed", "full", "history"] as const;
 export type SaleImportMode = (typeof SALE_IMPORT_MODES)[number];
@@ -285,6 +323,8 @@ export function paidFromText(text: string): "cash" | "bank" | "credit" | null {
 export const stockInImportSchema = z.object({
   dryRun: z.boolean().default(true),
   source: z.enum(IMPORT_SOURCES).default("file"),
+  /** What to do with each name that is not in your products (ADR-090). A save adds only products listed here. */
+  newItems: stockNewItems,
   rows: z
     .array(
       z.object({
@@ -305,6 +345,7 @@ const stockRows = <F extends string>(fields: readonly F[]) =>
   z.object({
     dryRun: z.boolean().default(true),
     source: z.enum(IMPORT_SOURCES).default("file"),
+    newItems: stockNewItems,
     rows: z
       .array(z.object(Object.fromEntries(fields.map((field) => [field, importCell])) as Record<F, typeof importCell>))
       .min(1)

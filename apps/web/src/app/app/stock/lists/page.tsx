@@ -9,14 +9,16 @@ import {
   type StockCountImportField,
   type StockMoveImportField,
 } from "@bizora/contracts";
-import { PageHeader } from "@bizora/ui";
+import { Card, PageHeader } from "@bizora/ui";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BackLink } from "../../../../components/action-link";
 import { type ImportColumn, ImportReview } from "../../../../components/import-review";
 import { RequireAccess } from "../../../../components/require-access";
 import { can } from "../../../../lib/access";
 import { useAccess } from "../../../../lib/access-context";
+import { api } from "../../../../lib/api";
 
 type Kind = "count" | "change" | "move";
 
@@ -35,10 +37,28 @@ function ListsScreen() {
     kind === "count" ? can(access, Permission.STOCK_COUNT) : kind === "change" ? can(access, Permission.STOCK_ADJUST, Permission.STOCK_COUNT) : can(access, Permission.STOCK_TRANSFER),
   );
   const [kind, setKind] = useState<Kind>(kinds[0] ?? "count");
+  // A new business has no products yet: point to where products are added first (ADR-090).
+  const [noProducts, setNoProducts] = useState(false);
+  useEffect(() => {
+    void api("/api/v1/products?page=1")
+      .then(async (response) => (response.ok ? setNoProducts(((await response.json()).data?.total ?? 1) === 0) : undefined))
+      .catch(() => undefined);
+  }, []);
   const label = (field: string) => t(`columns.${field}`);
   return (
     <div className="space-y-6">
       <PageHeader title={t("title")} description={t("lead")} actions={<BackLink href="/app/stock">{t("back")}</BackLink>} />
+      {noProducts ? (
+        <Card data-testid="stock-lists-empty">
+          <p className="font-medium">{t("emptyTitle")}</p>
+          <p className="mt-1 text-sm text-muted">{t("emptyBody")}</p>
+          {can(access, Permission.PRODUCTS_MANAGE) ? (
+            <Link href="/app/stock/import" className="mt-3 inline-flex min-h-11 items-center rounded-control bg-primary px-4 text-sm font-medium text-primary-fg">
+              {t("emptyAction")}
+            </Link>
+          ) : null}
+        </Card>
+      ) : null}
       <div className="flex flex-wrap gap-2" role="tablist" aria-label={t("which")}>
         {kinds.map((option) => (
           <button
@@ -63,6 +83,7 @@ function ListsScreen() {
           templateName="bizora-count.csv"
           templateExample={{ product: t("exampleProduct"), counted: "12", unit: "carton", note: "" }}
           capture="stock_count"
+          stockNames
         />
       ) : kind === "change" ? (
         <ImportReview
@@ -73,6 +94,7 @@ function ListsScreen() {
           templateName="bizora-stock-changes.csv"
           templateExample={{ product: t("exampleProduct"), change: "remove", reason: "damaged", quantity: "2", unit: "carton", note: t("exampleNote") }}
           capture="stock_change"
+          stockNames
         />
       ) : (
         <ImportReview
@@ -83,6 +105,7 @@ function ListsScreen() {
           templateName="bizora-stock-moves.csv"
           templateExample={{ product: t("exampleProduct"), quantity: "5", unit: "carton", toShop: t("exampleShop"), note: "" }}
           capture="stock_move"
+          stockNames
         />
       )}
     </div>

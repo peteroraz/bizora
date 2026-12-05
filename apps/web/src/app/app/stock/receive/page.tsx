@@ -45,6 +45,7 @@ function DeliveryScreen() {
         templateName="bizora-delivery.csv"
         templateExample={{ ...EXAMPLE, product: t("exampleProduct"), supplier: t("exampleSupplier") }}
         capture="stock_in"
+        stockNames
       />
     </div>
   );
