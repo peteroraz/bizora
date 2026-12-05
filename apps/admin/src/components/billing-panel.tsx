@@ -1,6 +1,7 @@
 "use client";
 
 import { BILLING_PAYMENT_METHODS, PAYMENT_PROOF_MAX_BYTES, parseAmount } from "@bizora/contracts";
+import { fitPicture, PICTURE_FITS, toBase64 } from "@bizora/ui/picture";
 import { Badge, Button, FormField, Input, Select, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@bizora/ui";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
@@ -49,12 +50,15 @@ type Plan = { code: string; name: string; kind: "free" | "paid" | "internal"; re
 const CURRENCY = "NGN";
 const STATE_TONE: Record<State, "success" | "info" | "neutral" | "warning"> = { running: "success", waiting: "info", over: "neutral", ended: "warning" };
 
-async function readProof(file: File) {
-  if (file.size > PAYMENT_PROOF_MAX_BYTES) throw new Error("too-large");
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  let binary = "";
-  for (let index = 0; index < bytes.length; index += 0x8000) binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
-  return { contentType: file.type as "image/jpeg" | "image/png" | "application/pdf", dataBase64: btoa(binary) };
+/** A photo of any size is shrunk to fit (ADR-091); a PDF is sent as it is, so it must be under 1 MB already. */
+async function readProof(file: File): Promise<{ contentType: "image/jpeg" | "image/png" | "application/pdf"; dataBase64: string }> {
+  if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+    if (file.size > PAYMENT_PROOF_MAX_BYTES) throw new Error("too-large");
+    return { contentType: "application/pdf", dataBase64: toBase64(new Uint8Array(await file.arrayBuffer())) };
+  }
+  const fitted = await fitPicture(file, PICTURE_FITS.proof);
+  if (!("dataBase64" in fitted)) throw new Error(fitted.problem);
+  return { contentType: fitted.contentType, dataBase64: fitted.dataBase64 };
 }
 
 /** Plan and payments for one business (ADR-087): record a payment, switch a plan on, give free time, end or void with a reason. */
@@ -152,7 +156,7 @@ export function BillingPanel({ tenantId }: { tenantId: string }) {
               </FormField>
             </div>
             <FormField id="pay-proof" label={t("record.proof")} hint={t("record.proofHint")}>
-              <Input id="pay-proof" type="file" accept="image/jpeg,image/png,application/pdf" onChange={(event) => setPayment({ ...payment, file: event.target.files?.[0] ?? null })} />
+              <Input id="pay-proof" type="file" accept="image/*,application/pdf" onChange={(event) => setPayment({ ...payment, file: event.target.files?.[0] ?? null })} />
             </FormField>
           </ReasonDialog>
 

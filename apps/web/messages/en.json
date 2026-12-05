@@ -1468,7 +1468,7 @@
       "remove": "Remove photo",
       "close": "Close",
       "full": "This product has {max} photos. Remove one to add another.",
-      "unreadable": "That picture could not be read. Try a JPEG or PNG photo.",
+      "unreadable": "This phone could not open that picture. Take the photo with the camera, or save it as a JPEG first.",
       "failed": "That did not work. Try again.",
       "needsNetwork": "Adding photos needs the internet. Connect and try again."
     },
@@ -3659,7 +3659,7 @@
       "remove": "Remove",
       "photo": "Welcome photo {n}",
       "full": "You have {max} photos. Remove one to add another.",
-      "unreadable": "That photo could not be read. Try a JPEG or PNG photo.",
+      "unreadable": "This phone could not open that picture. Take the photo with the camera, or save it as a JPEG first.",
       "removed": "Photo removed."
     }
   },

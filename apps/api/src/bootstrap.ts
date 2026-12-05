@@ -24,6 +24,10 @@ export const LOGO_BODY_LIMIT = "800kb";
 export const BILLING_PAYMENT_PATH = /^\/api\/admin\/v1\/businesses\/[^/]+\/payments$/;
 export const BILLING_PAYMENT_BODY_LIMIT = "1.5mb";
 export const PRODUCT_PHOTO_PATH = /^\/api\/v1\/products\/[^/]+\/photos$/;
+/** Online welcome photos and support screenshots: up to 600 KB each, shrunk on the phone (ADR-091). */
+export const PICTURE_PATHS = ["/api/v1/online/home-photos", "/api/v1/support/reports"];
+/** Room for a 600 KB picture in base64 (about 800 KB) and the rest of the request. */
+export const PICTURE_BODY_LIMIT = "1mb";
 export const CSP_REPORT_PATH = "/api/v1/telemetry/csp";
 
 export async function createApp(env: AppEnv, db: AppDatabase, logger: Logger) {
@@ -42,8 +46,10 @@ export async function createApp(env: AppEnv, db: AppDatabase, logger: Logger) {
   app.use(IMPORTS_PATH, json({ limit: CUSTOMER_IMPORT_BODY_LIMIT }));
   app.use(CAPTURES_PATH, json({ limit: CAPTURE_BODY_LIMIT }));
   app.use(LOGO_PATH, json({ limit: LOGO_BODY_LIMIT }));
-  // Product photos (ADR-033) are shrunk on the phone; at most 600 KB each.
-  app.use(PRODUCT_PHOTO_PATH, json({ limit: LOGO_BODY_LIMIT }));
+  // Product photos (ADR-033), online welcome photos and support screenshots are shrunk on the phone to under 600 KB
+  // each (ADR-091). The services refuse anything larger in plain words; this only has to let such a picture through.
+  app.use(PRODUCT_PHOTO_PATH, json({ limit: PICTURE_BODY_LIMIT }));
+  for (const path of PICTURE_PATHS) app.use(path, json({ limit: PICTURE_BODY_LIMIT }));
   app.use(BILLING_PAYMENT_PATH, json({ limit: BILLING_PAYMENT_BODY_LIMIT }));
   // Browsers send content security policy reports with their own content types (ADR-036).
   app.use(CSP_REPORT_PATH, json({ limit: "16kb", type: ["application/csp-report", "application/reports+json", "application/json"] }));
