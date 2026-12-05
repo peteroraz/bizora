@@ -2072,7 +2072,7 @@
     "capturedCheck": "The AI can make mistakes. Check every row against your record before you save.",
     "heard": "Heard:",
     "stockInTitle": "Record a delivery",
-    "stockInLead": "Snap the supplier's invoice or delivery note, say what arrived, or upload a file. Check the rows, then save them together.",
+    "stockInLead": "Snap the supplier's invoice or delivery note, say what arrived, or upload a file. Goods that are not in your products yet can be added as new products. Check the rows, then save them together.",
     "stockInColumns": {
       "product": "Product",
       "quantity": "Quantity",
@@ -2090,7 +2090,20 @@
     "downloadLead": "Download your products as a spreadsheet, change it, and bring it back in here. Category can be a path, like Drinks > Soft drinks. Rows with an item group and a variant become variants of one item.",
     "downloadProducts": "Download products (CSV)",
     "downloading": "Preparing the file…",
-    "downloadFailed": "Could not download the file. Check your connection and try again."
+    "downloadFailed": "Could not download the file. Check your connection and try again.",
+    "stockNewHint": "Add each one as a new product, or take it as a product you already have. New products are counted in the unit shown. Add a selling price now or later.",
+    "stockNewCannotAdd": "Take each one as a product you already have, or fix the name in its rows. Only a manager or owner can add new products, and only from a delivery or a count.",
+    "stockNewRows": "{quantity} {unit} · {count, plural, one {row} other {rows}} {rows}",
+    "stockNewCost": "cost {cost} per {unit}",
+    "stockNewSimilar": "Looks like {name}, already in your products.",
+    "stockChoice": {
+      "product": "Add as a new product",
+      "similar": "Same as {name}",
+      "fix": "Fix the name in the rows"
+    },
+    "stockNewPrice": "Selling price per {unit} (optional)",
+    "stockNewPriceLabel": "Selling price for {name}",
+    "stockNewRowsOnly": "{count, plural, one {row} other {rows}} {rows}"
   },
   "receipt": {
     "number": "Receipt {number}",
@@ -2196,7 +2209,7 @@
   },
   "capture": {
     "title": {
-      "products": "Snap your price list or stock book",
+      "products": "Say your products, or snap your price list or stock book",
       "sales": "Snap your sales book or say your sales",
       "stock_in": "Snap the invoice or say what arrived",
       "cart": "Say the sale, or snap a written order",
@@ -2217,7 +2230,8 @@
     "offline": "Reading photos and voice notes needs the network.",
     "tooManyFiles": "Choose at most {max} photos at a time.",
     "noRecording": "This browser cannot record voice notes. Use a photo instead.",
-    "micDenied": "Allow the microphone to record a voice note."
+    "micDenied": "Allow the microphone to record a voice note.",
+    "noneLeft": "No reads left today. Type the rows, or try again tomorrow."
   },
   "debtors": {
     "title": "Debtors",
@@ -2722,7 +2736,7 @@
   },
   "stockLists": {
     "title": "Say or snap stock",
-    "lead": "Count, take off, add or move many goods at once. Say it, forward a voice note, snap a sheet or upload a file, then check the rows before saving.",
+    "lead": "Count, take off, add or move many goods at once. Say it, forward a voice note, snap a sheet or upload a file, then check the rows before saving. A count can add goods that are not in your products yet.",
     "back": "Back to stock",
     "which": "What are you recording?",
     "kinds": {
@@ -2731,7 +2745,7 @@
       "move": "Move to another shop"
     },
     "explain": {
-      "count": "Say what is on the shelf, for example “Indomie twelve cartons, rice four bags”. Differences are sent for approval if you cannot approve them yourself.",
+      "count": "Say what is on the shelf, for example “Indomie twelve cartons, rice four bags”. Differences are sent for approval if you cannot approve them yourself. Goods not in your products yet can be added as new products, with what you counted as their stock.",
       "change": "Say what happened, for example “two cartons of Indomie got wet”. Every row needs a short note, and nothing can take a shelf below zero.",
       "move": "Say what you moved and to which shop, for example “five bags of rice to the market shop”. Goods leave this shop now and arrive in the other."
     },
@@ -2747,7 +2761,10 @@
     },
     "exampleProduct": "Indomie Chicken 70g",
     "exampleNote": "Got wet in the store",
-    "exampleShop": "Market shop"
+    "exampleShop": "Market shop",
+    "emptyTitle": "You have no products yet",
+    "emptyBody": "Start with Import or snap products: say your goods with their prices and how many you have, snap your price list, or upload a file. You can also count them here and add each one as a new product.",
+    "emptyAction": "Import or snap products"
   },
   "workRules": {
     "failed": "That did not work. Try again.",

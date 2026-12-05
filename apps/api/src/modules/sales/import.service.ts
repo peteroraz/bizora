@@ -34,12 +34,14 @@ import {
   type ImportNewItem,
   type ImportRowResult,
   type NewItemChoice,
+  type StockNewItem,
+  type StockNewItemChoice,
 } from "@bizora/contracts";
 import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
 import type { TenantContext } from "../../common/tenant-context.js";
 import { localDate, zonedDateTime } from "../../common/zoned-day.js";
-import type { AppDatabase } from "../../db/database.js";
+import type { AppDatabase, DbExecutor } from "../../db/database.js";
 import { branches, customers, itemAliases, products, stockBalances } from "../../db/schema.js";
 import { DB } from "../../tokens.js";
 import { productUnitsFor, requireBusiness, resolveBranch, type ProductRow, type ProductUnitRow } from "../inventory/inventory-scope.js";
@@ -53,6 +55,21 @@ import { SaleService } from "./sale.service.js";
 
 /** A product import this big refreshes the planner's statistics on products when it is saved (ADR-067). */
 const ANALYZE_AFTER_ROWS = 200;
+
+/** An unknown name in a delivery or stock list, and what the person chose for it (ADR-090). */
+type NameChoice = {
+  key: string;
+  name: string;
+  as: StockNewItemChoice;
+  suggested: StockNewItemChoice;
+  unit: string;
+  quantity: bigint;
+  cost: bigint;
+  costed: boolean;
+  rows: number[];
+  similar: ProductRow | null;
+  priceMinor: string | null;
+};
 
 const round = (numerator: bigint, denominator: bigint) => (numerator * 2n + denominator) / (denominator * 2n);
 const decimal = (thousandths: bigint) => {
@@ -486,8 +503,9 @@ export class ImportService {
   }
 
   /**
-   * A supplier delivery (stock in), from a CSV file or a captured invoice or delivery note. Every product must
-   * already exist. All rows save together or not at all.
+   * A supplier delivery (stock in), from a CSV file or a captured invoice or delivery note. A name that is not in
+   * your products can be added as a new product, or taken as an existing product with a similar name (ADR-090).
+   * All rows save together or not at all.
    */
   async stockIn(tenant: TenantContext, raw: unknown) {
     const payload = stockInImportSchema.parse(raw);
@@ -497,29 +515,31 @@ export class ImportService {
       .select()
       .from(products)
       .where(and(eq(products.tenantId, tenant.tenantId), eq(products.businessId, business.id), isNull(products.archivedAt)));
-    const byName = new Map(productRows.map((product) => [product.name.trim().toLowerCase(), product]));
     const units = await productUnitsFor(this.db, tenant.tenantId, productRows.map((product) => product.id));
     const canPay = tenant.permissions.includes(Permission.PURCHASES_MANAGE);
+    const canAdd = tenant.permissions.includes(Permission.PRODUCTS_MANAGE);
+    const names = this.names(productRows, payload, canAdd, (name) =>
+      canAdd ? `"${name}" is not in your products. Add it as a new product, or fix the name.` : `"${name}" is not in your products. Ask a manager to add it, or fix the name.`,
+    );
 
-    const plans: { productId: string; quantity: string; unit: string; totalCostMinor?: string; paidFrom: "cash" | "bank" | "credit"; supplier?: string; note?: string }[] = [];
+    type Plan = { productId: string | null; newKey: string | null; quantity: string; unit: string; totalCostMinor?: string; paidFrom: "cash" | "bank" | "credit"; supplier?: string; note?: string };
+    const plans: Plan[] = [];
     const results: ImportRowResult[] = payload.rows.map((row, index) => {
       const errors: { field: string; message: string }[] = [];
-      const product = byName.get(row.product.trim().toLowerCase()) ?? null;
-      if (!row.product.trim()) errors.push({ field: "product", message: "Enter the product received." });
-      else if (!product) errors.push({ field: "product", message: `"${row.product}" is not in your products. Add it first, or fix the name.` });
-      else if (!product.trackStock) errors.push({ field: "product", message: `${product.name} does not keep stock.` });
-      const unit = row.unit.trim() ? unitFromText(row.unit) : (product?.baseUnit ?? null);
-      if (row.unit.trim() && !unit) errors.push({ field: "unit", message: `Unknown unit "${row.unit}".` });
-      if (product && unit && this.factor(product, units.get(product.id) ?? [], unit) === null) errors.push({ field: "unit", message: `${product.name} does not come in ${unit}.` });
+      const { product, fresh, entry } = names.resolve(row.product, errors, index + 1);
+      if (product && !product.trackStock) errors.push({ field: "product", message: `${product.name} does not keep stock.` });
+      const unit = this.rowUnit(row.unit, product, fresh, units, errors);
       const quantity = row.quantity.trim() ? parseQuantity(row.quantity) : null;
       if (quantity === null || quantity <= 0n) errors.push({ field: "quantity", message: row.quantity.trim() ? `Can't read the quantity "${row.quantity}".` : "Enter how many were received." });
       const cost = this.money(row.cost, "cost", errors, business.baseCurrencyCode);
+      if (entry && quantity !== null && quantity > 0n) names.add(entry, unit, quantity, cost);
       const paidFrom = paidFromText(row.paid);
       if (!paidFrom) errors.push({ field: "paid", message: `Can't read "${row.paid}". Use owed, cash or bank.` });
       else if (paidFrom !== "credit" && !canPay) errors.push({ field: "paid", message: "Only a manager can record paying the supplier. Leave it as owed." });
-      if (errors.length > 0 || !product || !unit || quantity === null || !paidFrom) return { row: index + 1, status: "error", errors };
+      if (errors.length > 0 || (!product && !fresh) || !unit || quantity === null || !paidFrom) return { row: index + 1, status: "error", errors };
       plans.push({
-        productId: product.id,
+        productId: product?.id ?? null,
+        newKey: fresh?.key ?? null,
         quantity: decimal(quantity),
         unit,
         paidFrom,
@@ -527,57 +547,89 @@ export class ImportService {
         ...(row.supplier.trim() ? { supplier: row.supplier.trim().slice(0, 160) } : {}),
         ...(row.ref.trim() ? { note: `Delivery ${row.ref.trim()}`.slice(0, 280) } : {}),
       });
-      return { row: index + 1, status: "create", message: `${decimal(quantity)} ${unit} of ${product.name} received${paidFrom === "credit" ? ", owed to the supplier" : ""}.` };
+      const owed = paidFrom === "credit" ? ", owed to the supplier" : "";
+      return {
+        row: index + 1,
+        status: "create",
+        message: product ? `${decimal(quantity)} ${unit} of ${product.name} received${owed}.` : `New product ${(fresh as NameChoice).name}: ${decimal(quantity)} ${unit} received${owed}.`,
+      };
     });
 
-    if (payload.dryRun || results.some((result) => result.status === "error")) return this.outcome(results, false, this.stock.needsApproval(tenant));
+    const waiting = this.stock.needsApproval(tenant);
+    const answer = (committed: boolean) => ({ ...this.outcome(results, committed, waiting), canAddItems: canAdd, newItems: names.list() });
+    if (payload.dryRun || results.some((result) => result.status === "error")) return answer(false);
     await this.db.transaction(async (tx) => {
-      for (const plan of plans) {
-        const delivery = stockReceiveSchema.parse(plan);
-        if (this.stock.needsApproval(tenant)) await this.stock.ask(tx, tenant, "receive", delivery);
+      // New products first, so the delivery brings their stock in at its cost like any other product.
+      const made = await this.addProducts(tx, tenant, business.id, names.adding());
+      for (const { newKey, productId, ...plan } of plans) {
+        const delivery = stockReceiveSchema.parse({ ...plan, productId: productId ?? made.get(newKey as string) });
+        if (waiting) await this.stock.ask(tx, tenant, "receive", delivery);
         else await this.stock.receiveIn(tx, tenant, delivery);
       }
     });
     await this.recordImport(tenant, business.id, "stock_in", payload.source, results.length);
-    return this.outcome(results, true, this.stock.needsApproval(tenant));
+    return answer(true);
   }
 
   // Spoken, photographed or file lists of stock counts, changes and moves (ADR-033) ---------------------------------
 
-  /** A count list: each row becomes a count (approved at once for those who may adjust stock, else waiting). */
+  /**
+   * A count list: each row becomes a count (approved at once for those who may adjust stock, else waiting). A name
+   * that is not in your products can be added as a new product with what was counted as its opening stock (ADR-090).
+   */
   async stockCount(tenant: TenantContext, raw: unknown) {
     const payload = stockCountImportSchema.parse(raw);
     this.assertSize(payload.rows.length);
-    const { business, branch, match, units } = await this.stockScope(tenant);
+    const { business, branch, productRows, units } = await this.stockScope(tenant);
+    const canAdd = tenant.permissions.includes(Permission.PRODUCTS_MANAGE);
+    const names = this.names(productRows, payload, canAdd, (name) =>
+      canAdd ? `"${name}" is not in your products. Add it as a new product, or fix the name.` : `"${name}" is not in your products. Fix the name to match one, or ask a manager to add it.`,
+    );
     const plans: ReturnType<typeof stockCountSchema.parse>[] = [];
+    const opening = new Map<string, bigint>();
     const results: ImportRowResult[] = payload.rows.map((row, index) => {
       const errors: { field: string; message: string }[] = [];
-      const product = this.stockProduct(row.product, match, errors);
-      const unit = this.stockUnit(row.unit, product, units, errors);
+      const { product, fresh, entry } = names.resolve(row.product, errors, index + 1);
+      if (product && !product.trackStock) errors.push({ field: "product", message: `${product.name} does not keep stock.` });
+      if (fresh && fresh.rows.length > 1) errors.push({ field: "product", message: `${fresh.name} is already in this list. Count it in one row.` });
+      const unit = this.rowUnit(row.unit, product, fresh, units, errors);
       const counted = row.counted.trim() ? parseCountQuantity(row.counted) : null;
       if (counted === null) errors.push({ field: "counted", message: row.counted.trim() ? `Can't read the number "${row.counted}".` : "Enter how many were counted." });
-      if (errors.length > 0 || !product || !unit || counted === null) return { row: index + 1, status: "error", errors };
-      plans.push(stockCountSchema.parse({ productId: product.id, branchId: branch.id, countedQuantity: decimal(counted), unit, ...(row.note.trim() ? { note: row.note.trim().slice(0, 240) } : {}) }));
-      return { row: index + 1, status: "create", message: `${decimal(counted)} ${unit} of ${product.name} counted in ${branch.name}.` };
+      if (entry && counted !== null) names.add(entry, unit, counted, null);
+      if (errors.length > 0 || (!product && !fresh) || !unit || counted === null) return { row: index + 1, status: "error", errors };
+      if (fresh) {
+        opening.set(fresh.key, counted);
+        return { row: index + 1, status: "create", message: `New product ${fresh.name}: ${decimal(counted)} ${unit} on the shelf in ${branch.name}.` };
+      }
+      const known = product as ProductRow;
+      plans.push(stockCountSchema.parse({ productId: known.id, branchId: branch.id, countedQuantity: decimal(counted), unit, ...(row.note.trim() ? { note: row.note.trim().slice(0, 240) } : {}) }));
+      return { row: index + 1, status: "create", message: `${decimal(counted)} ${unit} of ${known.name} counted in ${branch.name}.` };
     });
-    if (payload.dryRun || results.some((result) => result.status === "error")) return this.outcome(results, false, this.stock.needsApproval(tenant));
+    // New products start with their stock at once; only counts of products already there wait for approval.
+    const waiting = this.stock.needsApproval(tenant);
+    const now = new Set(names.adding().flatMap((item) => item.rows));
+    const answer = (committed: boolean) => ({ ...this.outcome(results, committed, waiting, now), canAddItems: canAdd, newItems: names.list() });
+    if (payload.dryRun || results.some((result) => result.status === "error")) return answer(false);
     await this.db.transaction(async (tx) => {
+      await this.addProducts(tx, tenant, business.id, names.adding(), opening);
       for (const plan of plans) await this.stock.countIn(tx, tenant, plan);
     });
     await this.recordImport(tenant, business.id, "stock_count", payload.source, results.length);
-    return this.outcome(results, true, this.stock.needsApproval(tenant));
+    return answer(true);
   }
 
   /** Goods taken off or added by hand. Every row says what happened; nothing may take a shelf below zero. */
   async stockChange(tenant: TenantContext, raw: unknown) {
     const payload = stockChangeImportSchema.parse(raw);
     this.assertSize(payload.rows.length);
-    const { business, branch, match, units, onHand } = await this.stockScope(tenant);
+    const { business, branch, productRows, units, onHand } = await this.stockScope(tenant);
+    // Goods that were never in your products cannot be damaged or found here: only a similar name is offered.
+    const names = this.names(productRows, payload, false, (name) => `"${name}" is not in your products. Fix the name to match one.`);
     const left = new Map(onHand);
     const plans: ReturnType<typeof stockAdjustSchema.parse>[] = [];
     const results: ImportRowResult[] = payload.rows.map((row, index) => {
       const errors: { field: string; message: string }[] = [];
-      const product = this.stockProduct(row.product, match, errors);
+      const product = this.stockProduct(names.resolve(row.product, errors, index + 1).product, errors);
       const unit = this.stockUnit(row.unit, product, units, errors);
       const quantity = row.quantity.trim() ? parseQuantity(row.quantity) : null;
       if (quantity === null || quantity <= 0n) errors.push({ field: "quantity", message: row.quantity.trim() ? `Can't read the quantity "${row.quantity}".` : "Enter how many." });
@@ -601,22 +653,25 @@ export class ImportService {
       plans.push(stockAdjustSchema.parse({ productId: product.id, branchId: branch.id, direction, reason: chosen, quantity: decimal(quantity), unit, note: note.slice(0, 240) }));
       return { row: index + 1, status: "create", message: `${direction === "remove" ? "Take off" : "Add"} ${decimal(quantity)} ${unit} of ${product.name} (${chosen.replace("_", " ")}).` };
     });
-    if (payload.dryRun || results.some((result) => result.status === "error")) return this.outcome(results, false, this.stock.needsApproval(tenant));
+    const waiting = this.stock.needsApproval(tenant);
+    const answer = (committed: boolean) => ({ ...this.outcome(results, committed, waiting), canAddItems: false, newItems: names.list() });
+    if (payload.dryRun || results.some((result) => result.status === "error")) return answer(false);
     await this.db.transaction(async (tx) => {
       for (const plan of plans) {
-        if (this.stock.needsApproval(tenant)) await this.stock.ask(tx, tenant, "adjust", plan);
+        if (waiting) await this.stock.ask(tx, tenant, "adjust", plan);
         else await this.stock.adjustIn(tx, tenant, plan);
       }
     });
     await this.recordImport(tenant, business.id, "stock_change", payload.source, results.length);
-    return this.outcome(results, true, this.stock.needsApproval(tenant));
+    return answer(true);
   }
 
   /** Goods moved from the shop being worked in to another open shop, by its name. */
   async stockMove(tenant: TenantContext, raw: unknown) {
     const payload = stockMoveImportSchema.parse(raw);
     this.assertSize(payload.rows.length);
-    const { business, branch, match, units, onHand } = await this.stockScope(tenant);
+    const { business, branch, productRows, units, onHand } = await this.stockScope(tenant);
+    const names = this.names(productRows, payload, false, (name) => `"${name}" is not in your products. Fix the name to match one.`);
     const shops = await this.db
       .select({ id: branches.id, name: branches.name })
       .from(branches)
@@ -626,7 +681,7 @@ export class ImportService {
     const plans: ReturnType<typeof stockTransferSchema.parse>[] = [];
     const results: ImportRowResult[] = payload.rows.map((row, index) => {
       const errors: { field: string; message: string }[] = [];
-      const product = this.stockProduct(row.product, match, errors);
+      const product = this.stockProduct(names.resolve(row.product, errors, index + 1).product, errors);
       const unit = this.stockUnit(row.unit, product, units, errors);
       const quantity = row.quantity.trim() ? parseQuantity(row.quantity) : null;
       if (quantity === null || quantity <= 0n) errors.push({ field: "quantity", message: row.quantity.trim() ? `Can't read the quantity "${row.quantity}".` : "Enter how many." });
@@ -643,15 +698,113 @@ export class ImportService {
       plans.push(stockTransferSchema.parse({ productId: product.id, fromBranchId: branch.id, toBranchId: to.id, quantity: decimal(quantity), unit, ...(row.note.trim() ? { note: row.note.trim().slice(0, 240) } : {}) }));
       return { row: index + 1, status: "create", message: `Move ${decimal(quantity)} ${unit} of ${product.name} to ${to.name}.` };
     });
-    if (payload.dryRun || results.some((result) => result.status === "error")) return this.outcome(results, false, this.stock.needsApproval(tenant));
+    const waiting = this.stock.needsApproval(tenant);
+    const answer = (committed: boolean) => ({ ...this.outcome(results, committed, waiting), canAddItems: false, newItems: names.list() });
+    if (payload.dryRun || results.some((result) => result.status === "error")) return answer(false);
     await this.db.transaction(async (tx) => {
       for (const plan of plans) {
-        if (this.stock.needsApproval(tenant)) await this.stock.ask(tx, tenant, "transfer", plan);
+        if (waiting) await this.stock.ask(tx, tenant, "transfer", plan);
         else await this.stock.transferIn(tx, tenant, plan);
       }
     });
     await this.recordImport(tenant, business.id, "stock_move", payload.source, results.length);
-    return this.outcome(results, true, this.stock.needsApproval(tenant));
+    return answer(true);
+  }
+
+  /**
+   * Names in a delivery or stock list that are not in your products (ADR-090). Names match with other spacing or a
+   * full stop at the end. The check suggests a choice for each unknown name: the existing product with a similar
+   * name, else a new product where this list may add one, else fixing the name. A save adds only the products the
+   * person chose, so they have seen every product that is added.
+   */
+  private names(productRows: ProductRow[], payload: { dryRun: boolean; newItems: { name: string; as: StockNewItemChoice; priceMinor?: string }[] }, canAddHere: boolean, fixMessage: (name: string) => string) {
+    const byKey = new Map<string, ProductRow>();
+    for (const product of productRows) if (!byKey.has(savedItemKey(product.name))) byKey.set(savedItemKey(product.name), product);
+    const choices = new Map(payload.newItems.map((item) => [savedItemKey(item.name), item]));
+    const unknown = new Map<string, NameChoice>();
+    return {
+      resolve: (text: string, errors: { field: string; message: string }[], row: number): { product: ProductRow | null; fresh: NameChoice | null; entry: NameChoice | null } => {
+        const name = text.trim().replace(/\s+/g, " ").replace(/[.,;:!?]+$/g, "");
+        if (!name) {
+          errors.push({ field: "product", message: "Enter the product." });
+          return { product: null, fresh: null, entry: null };
+        }
+        const key = savedItemKey(name);
+        const known = byKey.get(key);
+        if (known) return { product: known, fresh: null, entry: null };
+        let entry = unknown.get(key);
+        if (!entry) {
+          const like = similarProduct(name, productRows);
+          const similar = like ? (byKey.get(savedItemKey(like)) ?? null) : null;
+          const suggested: StockNewItemChoice = similar ? "similar" : canAddHere ? "product" : "fix";
+          const chosen = choices.get(key);
+          let as: StockNewItemChoice = chosen?.as ?? (payload.dryRun ? suggested : "fix");
+          if ((as === "product" && !canAddHere) || (as === "similar" && !similar)) as = "fix";
+          entry = { key, name, as, suggested, unit: "", quantity: 0n, cost: 0n, costed: true, rows: [], similar, priceMinor: chosen?.priceMinor ?? null };
+          unknown.set(key, entry);
+        }
+        entry.rows.push(row);
+        if (entry.as === "similar") return { product: entry.similar, fresh: null, entry };
+        if (entry.as === "fix") {
+          errors.push({ field: "product", message: fixMessage(name) });
+          return { product: null, fresh: null, entry };
+        }
+        if (name.length > 160) errors.push({ field: "product", message: "A new product name can be up to 160 characters." });
+        return { product: null, fresh: entry, entry };
+      },
+      /** Adds a row's quantity (and cost, when every row gives one) to an unknown name, shown whatever is chosen for it. */
+      add: (entry: NameChoice, unit: string | null, quantity: bigint, cost: bigint | null) => {
+        if (!entry.unit && unit) entry.unit = unit;
+        entry.quantity += quantity;
+        if (cost === null) entry.costed = false;
+        else entry.cost += cost;
+      },
+      adding: () => [...unknown.values()].filter((entry) => entry.as === "product"),
+      list: (): StockNewItem[] =>
+        [...unknown.values()].map((entry) => ({
+          name: entry.name,
+          as: entry.as,
+          suggested: entry.suggested,
+          unit: entry.unit || "piece",
+          quantity: decimal(entry.quantity),
+          unitCostMinor: entry.costed && entry.quantity > 0n && entry.cost > 0n ? round(entry.cost * 1000n, entry.quantity).toString() : null,
+          rows: entry.rows,
+          similar: entry.similar?.name ?? null,
+        })),
+    };
+  }
+
+  /** The unit of a row: as written, else the product's own unit. A new product keeps the unit of its first row. */
+  private rowUnit(text: string, product: ProductRow | null, fresh: NameChoice | null, units: Map<string, ProductUnitRow[]>, errors: { field: string; message: string }[]) {
+    if (!fresh) return this.stockUnit(text, product, units, errors);
+    const unit = text.trim() ? unitFromText(text) : fresh.unit || "piece";
+    if (text.trim() && !unit) errors.push({ field: "unit", message: `Unknown unit "${text}". Use piece, carton, bag, kg, litre…` });
+    if (unit && fresh.unit && unit !== fresh.unit) errors.push({ field: "unit", message: `${fresh.name} is in ${fresh.unit} in an earlier row. Use ${fresh.unit} here too.` });
+    if (unit && !fresh.unit) fresh.unit = unit;
+    return unit;
+  }
+
+  /** Makes the new products the person chose, in the caller's transaction, each counted in its own unit. */
+  private async addProducts(tx: DbExecutor, tenant: TenantContext, businessId: string, entries: NameChoice[], opening = new Map<string, bigint>()) {
+    const made = new Map<string, string>();
+    for (const entry of entries) {
+      const counted = opening.get(entry.key) ?? 0n;
+      const id = await this.productService.createIn(
+        tx,
+        tenant,
+        productCreateSchema.parse({
+          name: entry.name,
+          baseUnit: entry.unit || "piece",
+          itemType: "physical",
+          trackStock: true,
+          ...(entry.priceMinor ? { priceMinor: entry.priceMinor } : {}),
+          ...(counted > 0n ? { openingQuantity: decimal(counted) } : {}),
+        }),
+      );
+      await this.quickCatalog.linkByName(tx, tenant, businessId, entry.name, id);
+      made.set(entry.key, id);
+    }
+    return made;
   }
 
   /** The shop being worked in, its products by name, their packs and what is on hand. */
@@ -662,7 +815,6 @@ export class ImportService {
       .select()
       .from(products)
       .where(and(eq(products.tenantId, tenant.tenantId), eq(products.businessId, business.id), isNull(products.archivedAt)));
-    const match = new Map(productRows.map((product) => [product.name.trim().toLowerCase(), product]));
     const units = await productUnitsFor(this.db, tenant.tenantId, productRows.map((product) => product.id));
     const balances = productRows.length
       ? await this.db
@@ -670,17 +822,12 @@ export class ImportService {
           .from(stockBalances)
           .where(and(eq(stockBalances.tenantId, tenant.tenantId), eq(stockBalances.branchId, branch.id), inArray(stockBalances.productId, productRows.map((product) => product.id))))
       : [];
-    return { business, branch, match, units, onHand: new Map(balances.map((row) => [row.productId, row.quantity])) };
+    return { business, branch, productRows, units, onHand: new Map(balances.map((row) => [row.productId, row.quantity])) };
   }
 
-  private stockProduct(text: string, match: Map<string, ProductRow>, errors: { field: string; message: string }[]) {
-    if (!text.trim()) {
-      errors.push({ field: "product", message: "Enter the product." });
-      return null;
-    }
-    const product = match.get(text.trim().toLowerCase()) ?? null;
-    if (!product) errors.push({ field: "product", message: `"${text}" is not in your products. Fix the name to match one.` });
-    else if (!product.trackStock) errors.push({ field: "product", message: `${product.name} does not keep stock.` });
+  /** A product found for a stock list row, if it keeps stock. */
+  private stockProduct(product: ProductRow | null, errors: { field: string; message: string }[]) {
+    if (product && !product.trackStock) errors.push({ field: "product", message: `${product.name} does not keep stock.` });
     return product && product.trackStock ? product : null;
   }
 
@@ -768,9 +915,9 @@ export class ImportService {
   }
 
   /** `waiting`: the rows go to a manager or owner to approve instead of changing stock at once (ADR-034). */
-  private outcome(results: ImportRowResult[], committed: boolean, waiting = false) {
+  private outcome(results: ImportRowResult[], committed: boolean, waiting = false, now: Set<number> = new Set()) {
     const count = (status: ImportRowResult["status"]) => results.filter((result) => result.status === status).length;
-    const shown = waiting ? results.map((result) => (result.status === "error" || !result.message ? result : { ...result, message: `Waits for a manager or owner: ${result.message}` })) : results;
+    const shown = waiting ? results.map((result) => (result.status === "error" || !result.message || now.has(result.row) ? result : { ...result, message: `Waits for a manager or owner: ${result.message}` })) : results;
     return { committed, waiting, results: shown, totals: { create: count("create"), update: count("update"), error: count("error") } };
   }
 }

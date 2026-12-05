@@ -26,10 +26,15 @@ export function CaptureBar({ target, onRows, compact = false }: { target: Captur
   const recorder = useRef<MediaRecorder | null>(null);
   const timer = useRef<number | null>(null);
 
-  useEffect(() => {
+  /** Reads left are counted on the server; a failed read can still have used one, so ask again after a failure. */
+  function refresh() {
     void api("/api/v1/captures/status")
       .then(async (response) => (response.ok ? setStatus((await response.json()).data) : undefined))
       .catch(() => undefined);
+  }
+
+  useEffect(() => {
+    refresh();
     return () => {
       if (timer.current) window.clearInterval(timer.current);
       recorder.current?.stream.getTracks().forEach((track) => track.stop());
@@ -37,6 +42,8 @@ export function CaptureBar({ target, onRows, compact = false }: { target: Captur
   }, []);
 
   if (!status?.enabled || !status.targets.includes(target)) return null;
+  // No reads left today: photos and voice notes cannot be read until tomorrow, so the buttons stop (ADR-090).
+  const used = status.remainingToday <= 0;
 
   async function send(files: { mimeType: string; data: string }[]) {
     setError(null);
@@ -46,6 +53,8 @@ export function CaptureBar({ target, onRows, compact = false }: { target: Captur
       const payload = await response.json().catch(() => null);
       if (!response.ok) {
         setError(payload?.error?.message ?? t("failed"));
+        if (payload?.error?.code === "AI_LIMIT") setStatus((current) => (current ? { ...current, remainingToday: 0 } : current));
+        else refresh();
         return;
       }
       const result = payload.data as CaptureResult;
@@ -111,7 +120,7 @@ export function CaptureBar({ target, onRows, compact = false }: { target: Captur
       <p className="text-sm font-medium">{t(`title.${target}`)}</p>
       {compact ? null : <p className="text-sm text-muted">{t("lead")}</p>}
       <div className="flex flex-wrap items-center gap-3">
-        <label className={`inline-flex cursor-pointer items-center gap-2 rounded-control bg-primary px-4 py-2 text-sm font-medium text-primary-fg ${busy || recording ? "pointer-events-none opacity-60" : ""}`}>
+        <label className={`inline-flex cursor-pointer items-center gap-2 rounded-control bg-primary px-4 py-2 text-sm font-medium text-primary-fg ${busy || recording || used ? "pointer-events-none opacity-60" : ""}`} aria-disabled={busy || recording || used}>
           <Camera className="h-4 w-4" aria-hidden="true" />
           {t("photo")}
           <input
@@ -120,7 +129,7 @@ export function CaptureBar({ target, onRows, compact = false }: { target: Captur
             multiple
             className="sr-only"
             aria-label={t("photo")}
-            disabled={busy || recording}
+            disabled={busy || recording || used}
             onChange={(event) => {
               void pickFiles(event.target.files);
               event.target.value = "";
@@ -133,12 +142,14 @@ export function CaptureBar({ target, onRows, compact = false }: { target: Captur
             {t("stop", { seconds })}
           </Button>
         ) : (
-          <Button type="button" variant="secondary" disabled={busy} onClick={() => void startRecording()}>
+          <Button type="button" variant="secondary" disabled={busy || used} onClick={() => void startRecording()} data-testid="capture-voice">
             <Mic className="mr-2 h-4 w-4" aria-hidden="true" />
             {t("voice")}
           </Button>
         )}
-        <span className="text-xs text-muted">{t("remaining", { count: status.remainingToday })}</span>
+        <span className={`text-xs ${used ? "text-warning" : "text-muted"}`} data-testid="capture-remaining">
+          {used ? t("noneLeft") : t("remaining", { count: status.remainingToday })}
+        </span>
       </div>
       {compact ? null : (
         <label className="block text-sm">

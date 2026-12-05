@@ -8,7 +8,10 @@ import {
   type ImportNewItem,
   type ImportRowResult,
   NEW_ITEM_CHOICES,
+  STOCK_NEW_ITEM_CHOICES,
   type NewItemChoice,
+  type StockNewItem,
+  type StockNewItemChoice,
   capitaliseFirst,
   capitaliseWords,
   parseAmount,
@@ -61,6 +64,8 @@ type Props<F extends string> = {
   onSaved?: (totals: { create: number; update: number }) => void;
   /** Lets people fill the table from photos, scans and voice notes (ADR-018). */
   capture?: CaptureTarget;
+  /** Deliveries and stock lists: names not in your products are added, matched to a similar product or fixed (ADR-090). */
+  stockNames?: boolean;
 };
 
 type Result = {
@@ -70,10 +75,14 @@ type Result = {
   totals: { create: number; update: number; error: number };
   /** Sales import: items not in your products, and whether this person may add them (ADR-074). */
   canAddItems?: boolean;
-  newItems?: ImportNewItem[];
+  /** Sales: ImportNewItem. Deliveries and stock lists: StockNewItem (ADR-090). */
+  newItems?: (ImportNewItem | StockNewItem)[];
 };
 
-export function ImportReview<F extends string>({ columns, synonyms, endpoint, extra = {}, templateName, templateExample, onSaved, capture }: Props<F>) {
+/** What the person chose for a name that is not in their products, and the selling price for a new product. */
+type StockChoice = { as: StockNewItemChoice; price: string };
+
+export function ImportReview<F extends string>({ columns, synonyms, endpoint, extra = {}, templateName, templateExample, onSaved, capture, stockNames = false }: Props<F>) {
   const t = useTranslations("imports");
   const locale = useLocale();
   const { currency } = usePlace();
@@ -90,6 +99,7 @@ export function ImportReview<F extends string>({ columns, synonyms, endpoint, ex
   const [captured, setCaptured] = useState<{ rows: number; warnings: string[]; transcript: string | null } | null>(null);
   /** How to add each new item, by name. Starts at the check's suggestion; sent with every check and save. */
   const [choices, setChoices] = useState<Record<string, NewItemChoice>>({});
+  const [stockChoices, setStockChoices] = useState<Record<string, StockChoice>>({});
 
   const blank = () => Object.fromEntries(columns.map((column) => [column.field, ""])) as Record<F, string>;
   const filled = rows.filter((row) => columns.some((column) => row[column.field].trim()));
@@ -97,7 +107,14 @@ export function ImportReview<F extends string>({ columns, synonyms, endpoint, ex
   const sent = { ...extra, source: captured ? "capture" : "file" };
   const key = JSON.stringify([filled, sent]);
   // The new items the last check found, with the person's choice for each. Only these are added on save.
-  const newItems = (checked?.newItems ?? []).map((item) => ({ ...item, as: choices[item.name] ?? item.as }));
+  const newItems = stockNames ? [] : ((checked?.newItems ?? []) as ImportNewItem[]).map((item) => ({ ...item, as: choices[item.name] ?? item.as }));
+  const stockItems = stockNames ? ((checked?.newItems ?? []) as StockNewItem[]).map((item) => ({ ...item, choice: stockChoices[item.name] ?? { as: item.as, price: "" } })) : [];
+  const sentItems = stockNames
+    ? Object.entries(stockChoices).map(([name, choice]) => {
+        const price = choice.as === "product" && choice.price.trim() ? parseAmount(choice.price, currency) : null;
+        return { name, as: choice.as, ...(price !== null && price >= 0n ? { priceMinor: price.toString() } : {}) };
+      })
+    : Object.entries(choices).map(([name, as]) => ({ name, as }));
   const upToDate = checked !== null && checkedKey === key;
   const canSave = upToDate && checked.totals.error === 0 && filled.length > 0;
 
@@ -124,7 +141,7 @@ export function ImportReview<F extends string>({ columns, synonyms, endpoint, ex
       const response = await api(endpoint, {
         method: "POST",
         headers: { [IDEMPOTENCY_HEADER]: uuidv7() },
-        body: JSON.stringify({ ...sent, dryRun, rows: filled, newItems: Object.entries(choices).map(([name, as]) => ({ name, as })) }),
+        body: JSON.stringify({ ...sent, dryRun, rows: filled, newItems: sentItems }),
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok) {
@@ -136,7 +153,12 @@ export function ImportReview<F extends string>({ columns, synonyms, endpoint, ex
         setChecked(result);
         setCheckedKey(key);
         // Keep choices for items still found; new ones start at the suggestion.
-        setChoices((current) => Object.fromEntries((result.canAddItems ? (result.newItems ?? []) : []).map((item) => [item.name, current[item.name] ?? item.as])));
+        if (stockNames) {
+          // Every unknown name is listed, even where only a similar product can be offered.
+          setStockChoices((current) => Object.fromEntries(((result.newItems ?? []) as StockNewItem[]).map((item) => [item.name, current[item.name] ?? { as: item.as, price: "" }])));
+        } else {
+          setChoices((current) => Object.fromEntries((result.canAddItems ? ((result.newItems ?? []) as ImportNewItem[]) : []).map((item) => [item.name, current[item.name] ?? item.as])));
+        }
       }
       if (!dryRun && result.committed) {
         setSaved(result);
@@ -144,6 +166,7 @@ export function ImportReview<F extends string>({ columns, synonyms, endpoint, ex
         setChecked(null);
         setCaptured(null);
         setChoices({});
+        setStockChoices({});
         onSaved?.(result.totals);
       }
     } catch {
@@ -333,6 +356,56 @@ export function ImportReview<F extends string>({ columns, synonyms, endpoint, ex
                 ) : null}
               </li>
             ))}
+          </ul>
+        </Card>
+      ) : null}
+      {upToDate && stockItems.length > 0 ? (
+        <Card data-testid="import-new-items">
+          <p className="font-medium">{t("newItemsTitle", { count: stockItems.length })}</p>
+          <p className="mt-1 text-sm text-muted">{checked.canAddItems ? t("stockNewHint") : t("stockNewCannotAdd")}</p>
+          <ul className="mt-3 divide-y divide-border">
+            {stockItems.map((item) => {
+              const options = STOCK_NEW_ITEM_CHOICES.filter((choice) => (choice === "product" ? checked.canAddItems : choice === "similar" ? item.similar !== null : true));
+              const choose = (next: Partial<StockChoice>) => setStockChoices((current) => ({ ...current, [item.name]: { ...item.choice, ...next } }));
+              return (
+                <li key={item.name} className="flex flex-wrap items-start justify-between gap-3 py-3" data-testid="import-new-item">
+                  <div className="min-w-0">
+                    <p className="font-medium">{item.name}</p>
+                    <p className="text-sm text-muted">
+                      {item.quantity === "0"
+                        ? t("stockNewRowsOnly", { rows: item.rows.join(", "), count: item.rows.length })
+                        : t("stockNewRows", { quantity: item.quantity, unit: item.unit, rows: item.rows.join(", "), count: item.rows.length })}
+                      {item.unitCostMinor ? ` · ${t("stockNewCost", { cost: formatCurrency(BigInt(item.unitCostMinor), currency, locale), unit: item.unit })}` : ""}
+                    </p>
+                    {item.similar ? <p className="text-sm text-warning">{t("stockNewSimilar", { name: item.similar })}</p> : null}
+                  </div>
+                  <div className="flex flex-wrap items-end gap-2">
+                    <label className="text-sm">
+                      <span className="sr-only">{t("newItemChoiceLabel", { name: item.name })}</span>
+                      <select className="min-h-11 rounded-control border border-border bg-background px-3" value={item.choice.as} onChange={(event) => choose({ as: event.target.value as StockNewItemChoice })}>
+                        {options.map((choice) => (
+                          <option key={choice} value={choice}>
+                            {choice === "similar" ? t("stockChoice.similar", { name: item.similar ?? "" }) : t(`stockChoice.${choice}`)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {item.choice.as === "product" ? (
+                      <label className="text-sm">
+                        <span className="block text-muted">{t("stockNewPrice", { unit: item.unit })}</span>
+                        <input
+                          className="mt-1 min-h-11 w-36 rounded-control border border-border bg-background px-3"
+                          inputMode="decimal"
+                          value={item.choice.price}
+                          aria-label={t("stockNewPriceLabel", { name: item.name })}
+                          onChange={(event) => choose({ price: typeAmount(event.target.value, currency) })}
+                        />
+                      </label>
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </Card>
       ) : null}
