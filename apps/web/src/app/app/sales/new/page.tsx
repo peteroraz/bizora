@@ -125,6 +125,8 @@ function QuickSaleScreen() {
   // The held sale now back in the cart: it leaves the phone's list once recorded (or is held again under its id).
   const [resumedId, setResumedId] = useState<string | null>(null);
   const [resumedName, setResumedName] = useState("");
+  // ADR-092: the online order this sale is made from.
+  const [orderId, setOrderId] = useState<string | undefined>();
   // Price lists (ADR-048): the one chosen here, and the prices the sale will use.
   const [chosenList, setChosenList] = useState("");
   const [fromList, setFromList] = useState<ListPrices | null>(null);
@@ -182,7 +184,15 @@ function QuickSaleScreen() {
     warmOfflineCopy();
     // The panel is fetched too, so Hold works with no network.
     const loadHeld = () => {
-      void heldModule().then((store) => store.readHeld(owner, branchId)).then(setHeld).catch(() => undefined);
+      void heldModule()
+        .then((store) => store.readHeld(owner, branchId))
+        .then((list) => {
+          setHeld(list);
+          // An online order opened from Orders and enquiries arrives as a held sale (ADR-092).
+          const wanted = list.find((sale) => sale.id === new URLSearchParams(window.location.search).get("held"));
+          if (wanted) resume(wanted);
+        })
+        .catch(() => undefined);
       void heldPanelModule().catch(() => undefined);
     };
     if (document.readyState === "complete") window.setTimeout(loadHeld, 0);
@@ -315,6 +325,7 @@ function QuickSaleScreen() {
     spoken.current = false;
     setResumedId(null);
     setResumedName("");
+    setOrderId(undefined);
     setLines([]);
     setDiscount("");
     setSplit({ cash: "", transfer: "", pos: "" });
@@ -354,6 +365,7 @@ function QuickSaleScreen() {
       chosenList,
       totalMinor: total.toString(),
       currency,
+      onlineOrderId: orderId,
     };
     try {
       setHeld(await store.putHeld(owner, branchId, sale));
@@ -382,6 +394,7 @@ function QuickSaleScreen() {
     if (sale.note || sale.discount) setExtras(true);
     setResumedId(sale.id);
     setResumedName(sale.name);
+    setOrderId(sale.onlineOrderId);
     setHeldPanel(null);
     setHeldNote(null);
   }
@@ -438,6 +451,7 @@ function QuickSaleScreen() {
       ...(comment.trim() ? { comment: comment.trim() } : {}),
       ...(approving ? { approveCredit: true } : {}),
       ...(spoken.current ? { itemSource: "voice" as const } : {}),
+      onlineOrderId: orderId,
     };
     setPending(true);
     try {

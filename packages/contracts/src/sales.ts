@@ -139,6 +139,8 @@ export const saleCreateSchema = z.object({
   approveCredit: z.boolean().optional(),
   /** typed: typed at the counter. voice: read from speech and confirmed. Left out on a retry is still typed. */
   itemSource: z.enum(ITEM_SOURCES).optional(),
+  /** ADR-092: the online order this sale was made from. The sale is kept even if the order was already sold. */
+  onlineOrderId: z.string().uuid().optional(),
 });
 export type SaleCreateInput = z.infer<typeof saleCreateSchema>;
 

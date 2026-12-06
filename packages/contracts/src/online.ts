@@ -155,3 +155,52 @@ export const enquiryUpdateSchema = z
 
 /** How long enquiries are kept (ADR-080). */
 export const ENQUIRY_KEEP_MONTHS = 12;
+
+/**
+ * ADR-092: an order from a storefront's order list, saved before it is sent on WhatsApp. Name and phone are needed so
+ * the business knows who ordered even if the chat is lost. Items are named by their link; the server prices them
+ * from the storefront, never from what the phone sends.
+ */
+export const ONLINE_ORDER_MAX_LINES = 50;
+export const ONLINE_ORDER_MAX_QUANTITY = 9999;
+export const onlineOrderCreateSchema = z.object({
+  name: z.string().trim().min(1, "Enter your name.").max(120),
+  phone: z.string().trim().min(5, "Enter your phone number.").max(30),
+  lines: z
+    .array(z.object({ item: z.string().trim().min(1).max(80), quantity: z.number().int().min(1).max(ONLINE_ORDER_MAX_QUANTITY) }))
+    .min(1, "Add something to your list.")
+    .max(ONLINE_ORDER_MAX_LINES),
+  consent: z.literal(true, { errorMap: () => ({ message: "Tick the box to agree to be contacted." }) }),
+  website: z.string().max(200).optional(),
+  openedMs: z.number().int().min(0).max(86_400_000).optional(),
+  via: z.enum(SHARE_NETWORKS).optional(),
+});
+export type OnlineOrderCreateInput = z.infer<typeof onlineOrderCreateSchema>;
+
+/** Open until a sale is made from it, or someone closes it. An open order older than a week shows as old. */
+export const ONLINE_ORDER_STATUSES = ["open", "sold", "closed"] as const;
+export type OnlineOrderStatus = (typeof ONLINE_ORDER_STATUSES)[number];
+export const ONLINE_ORDER_OLD_DAYS = 7;
+export const onlineOrderUpdateSchema = z.object({ status: z.enum(["open", "closed"]) });
+
+/** The order's number as people say it: W-1001. */
+export const onlineOrderCode = (number: number) => `W-${number}`;
+
+export type OnlineOrderLine = { listingId: string; productId: string | null; savedItemId: string | null; name: string; unit: string; quantity: number; priceMinor: string | null };
+export type OnlineOrder = {
+  id: string;
+  code: string;
+  name: string;
+  phoneE164: string;
+  lines: OnlineOrderLine[];
+  totalMinor: string | null;
+  currency: string;
+  via: string | null;
+  status: OnlineOrderStatus;
+  old: boolean;
+  saleId: string | null;
+  saleNumber: string | null;
+  handledAt: string | null;
+  handledByName: string | null;
+  createdAt: string;
+};

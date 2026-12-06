@@ -1219,6 +1219,8 @@ export const sales = pgTable(
     externalRef: varchar("external_ref", { length: 64 }),
     status: varchar("status", { length: 20 }).notNull().default("completed"),
     historyOnly: boolean("history_only").notNull().default(false),
+    /** ADR-092: the online order this sale was made from (Bizora Online). */
+    onlineOrderId: uuid("online_order_id"),
     source: varchar("source", { length: 10 }).notNull().default("pos"),
     currencyCode: char("currency_code", { length: 3 }).notNull(),
     subtotalMinor: bigint("subtotal_minor", { mode: "bigint" }).notNull(),
@@ -1706,6 +1708,45 @@ export const onlineEnquiries = pgTable(
     index("online_enquiries_phone_idx").on(table.tenantId, table.businessId, table.phoneE164, table.createdAt),
   ],
 );
+
+/** ADR-092: orders from a storefront, sent on WhatsApp and saved with a number, then made into sales. */
+export const onlineOrders = pgTable(
+  "online_orders",
+  {
+    id: uuid("id").primaryKey(),
+    tenantId: uuid("tenant_id").notNull(),
+    businessId: uuid("business_id").notNull(),
+    number: integer("number").notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
+    phoneE164: varchar("phone_e164", { length: 20 }).notNull(),
+    lines: jsonb("lines").$type<OnlineOrderLineRecord[]>().notNull(),
+    totalMinor: bigint("total_minor", { mode: "bigint" }),
+    currency: char("currency", { length: 3 }).notNull(),
+    via: varchar("via", { length: 16 }),
+    status: varchar("status", { length: 16 }).notNull().default("open"),
+    saleId: uuid("sale_id"),
+    handledBy: uuid("handled_by"),
+    handledAt: timestamp("handled_at", { withTimezone: true }),
+    consentedAt: timestamp("consented_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("online_orders_list_idx").on(table.tenantId, table.businessId, table.status, table.createdAt),
+    index("online_orders_phone_idx").on(table.tenantId, table.businessId, table.phoneE164, table.createdAt),
+    uniqueIndex("online_orders_number_uq").on(table.tenantId, table.businessId, table.number),
+  ],
+);
+
+/** One item of an online order, as the customer chose it. Quantities are whole numbers; prices are minor units. */
+export type OnlineOrderLineRecord = {
+  listingId: string;
+  productId: string | null;
+  savedItemId: string | null;
+  name: string;
+  unit: string;
+  quantity: number;
+  priceMinor: string | null;
+};
 
 export const onlineListings = pgTable(
   "online_listings",

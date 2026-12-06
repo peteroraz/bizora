@@ -75,6 +75,30 @@ export class OnlinePublicService {
     };
   }
 
+  /**
+   * ADR-092: what a customer may order from a live storefront, by link, with the price the storefront shows (or none).
+   * Orders are priced from here, never from what the customer's phone sends.
+   */
+  async orderable(handle: string) {
+    const live = await this.live(handle);
+    const items = (await listedItems(this.db, live.tenantId, live.businessId)).filter((item) => !item.archived);
+    return {
+      tenantId: live.tenantId,
+      businessId: live.businessId,
+      country: live.country.trim(),
+      currency: live.currency.trim(),
+      items: new Map(
+        items.map((item) => {
+          const priced = live.settings.showPrices && item.listing.priceMode === "price" && item.priceMinor !== null;
+          return [
+            item.listing.slug,
+            { listingId: item.listing.id, productId: item.listing.productId, savedItemId: item.listing.savedItemId, name: item.name, unit: item.unit ?? "piece", priceMinor: priced ? (item.priceMinor as bigint) : null },
+          ] as const;
+        }),
+      ),
+    };
+  }
+
   async item(handle: string, slug: string) {
     const storefront = await this.storefront(handle);
     const item = storefront.items.find((entry) => entry.slug === slug);
@@ -150,7 +174,7 @@ export class OnlinePublicService {
     const parsed = handleSchema.safeParse(handle);
     if (!parsed.success) throw notFound();
     const [row] = await this.db
-      .select({ tenantId: organizations.id, handle: organizations.handle, settings: onlineSettings, timezone: businesses.timezone, currency: businesses.baseCurrencyCode, businessPhone: businesses.phoneE164 })
+      .select({ tenantId: organizations.id, handle: organizations.handle, settings: onlineSettings, timezone: businesses.timezone, currency: businesses.baseCurrencyCode, businessPhone: businesses.phoneE164, country: businesses.countryCode })
       .from(organizations)
       .innerJoin(onlineSettings, eq(onlineSettings.tenantId, organizations.id))
       .innerJoin(businesses, and(eq(businesses.tenantId, onlineSettings.tenantId), eq(businesses.id, onlineSettings.businessId)))

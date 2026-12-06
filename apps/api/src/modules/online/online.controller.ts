@@ -6,6 +6,7 @@ import { RequirePermissions } from "../rbac/permissions.js";
 import { TenantGuard } from "../tenant/tenant.guard.js";
 import { OnlineHomePhotoService } from "./online-home-photos.service.js";
 import { OnlineEnquiryService } from "./online-enquiry.service.js";
+import { OnlineOrderService } from "./online-order.service.js";
 import { OnlinePublicService } from "./online-public.service.js";
 import { OnlineService } from "./online.service.js";
 
@@ -104,6 +105,7 @@ export class PublicStorefrontController {
   constructor(
     @Inject(OnlinePublicService) private readonly storefronts: OnlinePublicService,
     @Inject(OnlineEnquiryService) private readonly enquiries: OnlineEnquiryService,
+    @Inject(OnlineOrderService) private readonly orders: OnlineOrderService,
   ) {}
 
   /** Listed here, before ":handle", so a business called "sitemap" cannot shadow it — handles cannot start with "_". */
@@ -138,6 +140,16 @@ export class PublicStorefrontController {
   @HttpCode(201)
   async enquire(@Param("handle") handle: string, @Body() body: unknown) {
     return success(await this.enquiries.create(handle, body), "public");
+  }
+
+  /**
+   * ADR-092: an order from the storefront's order list, saved before it is sent on WhatsApp. Guarded in the service
+   * as enquiries are: a field people never see, a minimum time, and limits per phone number and per business.
+   */
+  @Post(":handle/orders")
+  @HttpCode(201)
+  async order(@Param("handle") handle: string, @Body() body: unknown) {
+    return success(await this.orders.create(handle, body), "public");
   }
 
   @Get(":handle/items/:slug")
@@ -175,5 +187,23 @@ export class EnquiryController {
   @Patch(":id")
   async update(@CurrentTenant() tenant: TenantContext, @Param("id") id: string, @Body() body: unknown) {
     return success({ enquiry: await this.enquiries.update(tenant, id, body) }, tenant.correlationId);
+  }
+}
+
+/** ADR-092: online orders, for the owner, managers and the people the owner chose (checked in the service). */
+@Controller("api/v1/online-orders")
+@UseGuards(TenantGuard)
+export class OnlineOrderController {
+  constructor(@Inject(OnlineOrderService) private readonly orders: OnlineOrderService) {}
+
+  @Get()
+  async list(@CurrentTenant() tenant: TenantContext, @Query("status") status?: string) {
+    const which = status === "sold" || status === "closed" || status === "all" ? status : "open";
+    return success(await this.orders.list(tenant, which), tenant.correlationId);
+  }
+
+  @Patch(":id")
+  async update(@CurrentTenant() tenant: TenantContext, @Param("id") id: string, @Body() body: unknown) {
+    return success({ order: await this.orders.update(tenant, id, body) }, tenant.correlationId);
   }
 }

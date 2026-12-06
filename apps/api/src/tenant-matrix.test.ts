@@ -52,6 +52,7 @@ function idFor(path: string, param: string): string {
     ["online/listings", ids.listing!],
     ["online/home-photos", ids.homePhoto!],
     ["enquiries", ids.enquiry!],
+    ["online-orders", ids.onlineOrder!],
     ["plan/payments", ids.planPayment!],
     ["payments", ids.payment!],
     ["products", ids.product!],
@@ -111,6 +112,7 @@ const BODY = {
 // Routes whose own fields differ from BODY: given here so the request reaches the "is it yours?" check.
 const BODIES: Record<string, object> = {
   "PATCH /api/v1/followups/:id": { status: "done", title: "Probe" },
+  "PATCH /api/v1/online-orders/:id": { status: "closed" },
   "PATCH /api/v1/products/:id": { name: "Hijack", priceMinor: "100", reason: "Probe price change", changeReason: "Probe" },
   "PATCH /api/v1/units/:id": { displayName: "Hijack" },
   "POST /api/v1/products/:id/archive": { reason: "Probe" },
@@ -230,6 +232,10 @@ describe("tenant isolation matrix (ADR-043)", () => {
     await request(h.http).put("/api/v1/online/settings").set(auth(bt)).send({ published: true }).expect(200);
     await request(h.http).post("/api/v1/public/storefronts/bravotenant/enquiries").send({ name: "Bravotenant Buyer", phone: "08035550999", comment: "Bravotenant enquiry", consent: true, openedMs: 9000 }).expect(201);
     ids.enquiry = (await request(h.http).get("/api/v1/enquiries").set(auth(bt)).expect(200)).body.data.items[0].id;
+    // ADR-092: an order from B's storefront.
+    const bListing = (await request(h.http).get("/api/v1/public/storefronts/bravotenant").expect(200)).body.data.storefront.items[0].slug as string;
+    await request(h.http).post("/api/v1/public/storefronts/bravotenant/orders").send({ name: "Bravotenant Buyer", phone: "08035550998", lines: [{ item: bListing, quantity: 2 }], consent: true, openedMs: 9000 }).expect(201);
+    ids.onlineOrder = (await request(h.http).get("/api/v1/online-orders").set(auth(bt)).expect(200)).body.data.items[0].id;
     // A plan payment Bizora recorded for B (ADR-087), whose receipt A must not get (ADR-088).
     const recorder = randomUUID();
     await h.client.query("INSERT INTO admin_staff (id, email, name, roles) VALUES ($1, 'finance@bizora.test', 'Finance', '{finance}')", [recorder]);
