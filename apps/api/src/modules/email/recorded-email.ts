@@ -1,4 +1,5 @@
 import { lt, sql } from "drizzle-orm";
+import { meter } from "../../common/meter.js";
 import type { Logger } from "pino";
 import { newId } from "../../common/ids.js";
 import type { AppDatabase } from "../../db/database.js";
@@ -29,6 +30,7 @@ export class RecordedEmail implements EmailPort {
   async send(message: OutboundEmail): Promise<EmailSent> {
     try {
       const sent = await this.inner.send(message);
+      meter({ activity: "email", detail: message.kind ?? "other" });
       this.note(message, sent && sent.logged ? "logged" : "sent", sent ? (sent.providerId ?? null) : null);
       return sent;
     } catch (error) {

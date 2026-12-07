@@ -1,4 +1,5 @@
 import { createRequire } from "node:module";
+import { meter } from "../../common/meter.js";
 import { formatMoney } from "@bizora/money/format";
 import PDFDocument from "pdfkit";
 
@@ -66,6 +67,7 @@ const FONT = require.resolve("dejavu-fonts-ttf/ttf/DejaVuSans.ttf");
 const BOLD = require.resolve("dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf");
 
 export function renderReceipt(model: ReceiptModel): Promise<Buffer> {
+  meter({ activity: "pdf", detail: "plan_receipt" });
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ size: "A5", margins: { top: 36, left: 36, right: 36, bottom: 56 }, info: { Title: `Receipt ${model.number}`, Creator: "Bizora" } });
     const chunks: Buffer[] = [];

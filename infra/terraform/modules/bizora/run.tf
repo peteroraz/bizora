@@ -138,6 +138,22 @@ resource "google_cloud_run_v2_service" "api" {
         name  = "AI_DAILY_CAPTURE_LIMIT"
         value = tostring(var.ai_daily_capture_limit)
       }
+      # ADR-093: Google's bill, read from its billing export once it is turned on. This project's costs only.
+      env {
+        name  = "COST_PROJECT_ID"
+        value = var.project_id
+      }
+      env {
+        name  = "BILLING_EXPORT_LOCATION"
+        value = var.billing_export_location
+      }
+      dynamic "env" {
+        for_each = var.billing_export_table == "" ? [] : [var.billing_export_table]
+        content {
+          name  = "BILLING_EXPORT_TABLE"
+          value = env.value
+        }
+      }
       env {
         name = "DATABASE_URL"
         value_source {

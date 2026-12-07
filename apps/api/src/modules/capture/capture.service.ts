@@ -12,7 +12,8 @@ import { EntitlementService } from "../entitlements/entitlement.service.js";
 import { FeatureService } from "../entitlements/feature.service.js";
 import { AuditService } from "../audit/audit.service.js";
 import { requireBusiness } from "../inventory/inventory-scope.js";
-import { CAPTURE_MODEL, type CaptureModel } from "./capture-model.js";
+import { CAPTURE_MODEL, type CaptureModel, type CaptureUsage } from "./capture-model.js";
+import { meter } from "../../common/meter.js";
 
 /** Who may capture what: the same people who may import it. */
 const TARGET_PERMISSION: Record<CaptureTarget, string> = {
@@ -121,12 +122,19 @@ export class CaptureService {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
     let answer: unknown;
+    // ADR-093: every read is counted for the business, with the tokens Google bills for it, also when it fails.
+    let used: CaptureUsage = { tokensIn: 0, tokensOut: 0 };
     try {
       answer = await this.model.extract(
         { target: payload.target, fields, files: payload.files, note: payload.note, today, productNames, currency: business.baseCurrencyCode.trim() },
         controller.signal,
+        (usage) => {
+          used = usage;
+        },
       );
+      meter({ activity: "ai_read", detail: payload.target, tokensIn: used.tokensIn, tokensOut: used.tokensOut, tenantId: tenant.tenantId });
     } catch (error) {
+      meter({ activity: "ai_read", detail: `${payload.target}_failed`.slice(0, 40), tokensIn: used.tokensIn, tokensOut: used.tokensOut, tenantId: tenant.tenantId });
       // Content is never logged, only that the call failed.
       this.logger.warn(`Capture failed for tenant ${tenant.tenantId}: ${error instanceof Error ? error.name : "error"}`);
       throw new ApiError("AI_FAILED", "The photo or voice note could not be read just now. Try again, or type the rows.", 502);

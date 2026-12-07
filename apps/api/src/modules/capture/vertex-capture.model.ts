@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { captureInstructions, captureResponseSchema } from "./capture-prompt.js";
-import type { CaptureModel, CaptureModelRequest } from "./capture-model.js";
+import type { CaptureModel, CaptureModelRequest, CaptureUsage } from "./capture-model.js";
 
 /**
  * Gemini on Vertex AI, in the organization's own Google Cloud project. On Cloud Run it signs in as the API's
@@ -15,7 +15,7 @@ export class VertexCaptureModel implements CaptureModel {
     this.client = new GoogleGenAI({ vertexai: true, project: options.project, location: options.location });
   }
 
-  async extract(request: CaptureModelRequest, signal: AbortSignal) {
+  async extract(request: CaptureModelRequest, signal: AbortSignal, onUsage?: (usage: CaptureUsage) => void) {
     const { system, user } = captureInstructions(request);
     const response = await this.client.models.generateContent({
       model: this.name,
@@ -34,6 +34,9 @@ export class VertexCaptureModel implements CaptureModel {
         abortSignal: signal,
       },
     });
+    // What Google bills: tokens sent, and tokens back including the model's thinking (ADR-093).
+    const usage = response.usageMetadata;
+    if (usage) onUsage?.({ tokensIn: usage.promptTokenCount ?? 0, tokensOut: (usage.candidatesTokenCount ?? 0) + (usage.thoughtsTokenCount ?? 0) });
     const text = response.text ?? "";
     try {
       return JSON.parse(text) as unknown;

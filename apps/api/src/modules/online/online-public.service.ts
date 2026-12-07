@@ -1,4 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { meterTenant } from "../../common/meter.js";
 import type { PublicOnlineItem, PublicStorefront } from "@bizora/contracts";
 import { handleSchema } from "@bizora/contracts";
 import { and, asc, eq, inArray, isNull, ne, or } from "drizzle-orm";
@@ -159,6 +160,8 @@ export class OnlinePublicService {
     if (!row) throw notFound();
     // A plan without Bizora Online keeps the storefront closed, like an unpublished one (ADR-087).
     if (!(await this.entitlements.hasFeature(row.tenantId, "online"))) throw notFound();
+    // ADR-093: storefront visits are counted for the business whose page it is.
+    meterTenant(row.tenantId);
     return { ...row, businessId: row.settings.businessId };
   }
 

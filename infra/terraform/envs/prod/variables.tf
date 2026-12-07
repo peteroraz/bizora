@@ -61,3 +61,9 @@ variable "admin_bootstrap_emails" {
   description = "Google accounts that become super admins the first time they sign in to the Admin portal (ADR-037)."
   default     = []
 }
+
+variable "billing_export_table" {
+  type        = string
+  description = "Google's billing export table (ADR-093), once billing export is turned on: see docs/runbooks/costs.md."
+  default     = ""
+}

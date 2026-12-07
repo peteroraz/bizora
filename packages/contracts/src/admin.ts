@@ -42,6 +42,10 @@ export const ADMIN_ABILITIES = {
   "cases.read": ["super_admin", "support", "operations", "viewer"],
   /** Open, assign and close cases, write notes and replies, tag businesses, see report screenshots (ADR-085). */
   "cases.act": ["super_admin", "support", "operations"],
+  /** See what running Bizora costs: Google's bill, other services, and each business's activity (ADR-093). */
+  "costs.read": ["super_admin", "finance", "operations"],
+  /** Change the prices that activity is costed at, and the fixed monthly costs (ADR-093). */
+  "costs.manage": ["super_admin", "finance"],
 } as const satisfies Record<string, readonly AdminRole[]>;
 export type AdminAbility = keyof typeof ADMIN_ABILITIES;
 

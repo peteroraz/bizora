@@ -8,6 +8,7 @@ module "bizora" {
   api_min_instances         = var.api_min_instances
   api_max_instances         = var.api_max_instances
   alert_emails              = var.alert_emails
+  billing_export_table      = var.billing_export_table
   environment               = "production"
   admin_custom_domain       = var.admin_custom_domain
   admin_bootstrap_emails    = var.admin_bootstrap_emails

@@ -83,6 +83,11 @@ const envSchema = z
     VERTEX_PROJECT: optionalText,
     VERTEX_LOCATION: z.string().min(1).default("global"),
     VERTEX_MODEL: z.string().min(1).default("gemini-3.8-flash"),
+    // ADR-093: Google's billing export table in BigQuery ("project.dataset.gcp_billing_export_v1_…"), its location,
+    // and the project whose costs are counted. Set by Terraform once billing export is on; unset: no Google bill.
+    BILLING_EXPORT_TABLE: optionalText.refine((value) => value === undefined || /^[a-z][a-z0-9-]{4,62}\.[A-Za-z0-9_]{1,1024}\.[A-Za-z0-9_]{1,1024}$/.test(value), "must be project.dataset.table"),
+    BILLING_EXPORT_LOCATION: z.string().min(2).default("EU"),
+    COST_PROJECT_ID: optionalText,
     // Captures each organization may run per day, to keep AI costs predictable.
     AI_DAILY_CAPTURE_LIMIT: z.coerce.number().int().min(0).default(100),
   })
