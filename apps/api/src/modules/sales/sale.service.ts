@@ -31,6 +31,7 @@ import {
 } from "@bizora/contracts";
 import { aliasedTable, and, asc, desc, eq, gte, inArray, isNotNull, isNull, like, lt, or, sql, type SQL } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
+import { linkOnlineOrder, unlinkOnlineOrder } from "../online/online-order-link.js";
 import { newId } from "../../common/ids.js";
 import type { TenantContext } from "../../common/tenant-context.js";
 import { localDate, zonedDateTime } from "../../common/zoned-day.js";
@@ -281,6 +282,10 @@ export class SaleService {
         actorType: tenant.actorType ?? "HUMAN",
       });
       await this.insertLines(tx, tenant, business.id, id, lines, []);
+      // Made from an online order (ADR-092): the order is marked sold and the sale counts as Bizora Online.
+      if (payload.onlineOrderId && (await linkOnlineOrder(tx, tenant, business.id, payload.onlineOrderId, id))) {
+        await tx.update(sales).set({ onlineOrderId: payload.onlineOrderId }).where(and(eq(sales.tenantId, tenant.tenantId), eq(sales.id, id)));
+      }
       // Serial numbers or IMEIs of the units sold (ADR-062).
       const serialsByLine = new Map(
         payload.lines.flatMap((line, index) => ("serials" in line && line.serials?.length ? [[index + 1, line.serials] as [number, string[]]] : [])),
@@ -679,6 +684,7 @@ export class SaleService {
       }
       await this.serials.releaseSale(tx, tenant, sale.id);
       await tx.update(sales).set({ status: "voided", voidedAt: new Date(), voidedBy: tenant.userId, voidReason: reason }).where(and(eq(sales.tenantId, tenant.tenantId), eq(sales.id, sale.id)));
+      await unlinkOnlineOrder(tx, tenant.tenantId, sale.id);
       await this.notifications.notify(tx, tenant.tenantId, [sale.membershipId, sale.collectedMembershipId], {
         kind: "sale.voided",
         saleId: sale.id,

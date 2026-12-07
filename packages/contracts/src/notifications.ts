@@ -24,6 +24,7 @@ export const NOTIFICATION_KINDS = [
   "online.taken_down",
   "online.restored",
   "online.enquiry",
+  "online.order",
   "support.reply",
   "plan.offer",
   "plan.started",
@@ -38,6 +39,7 @@ type NotificationLink = { kind: string; saleId: string | null; data?: { reason?:
 export function notificationHref(item: NotificationLink) {
   if (item.kind === "transfer.waiting") return "/app/money/transfers";
   if (item.kind === "online.enquiry") return "/app/enquiries";
+  if (item.kind === "online.order") return "/app/enquiries?tab=orders";
   if (item.kind === "support.reply") return "/app/help";
   if (item.kind.startsWith("plan.")) return "/app/settings?tab=plan";
   if (item.kind.startsWith("online.")) return "/app/online";

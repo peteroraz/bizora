@@ -137,13 +137,21 @@ test("ADR-078: the owner puts items online, and a customer sees prices and stock
   await visitor.getByRole("button", { name: "One more Rice 50kg" }).first().click();
   await expect(visitor.getByTestId("order-list-bar")).toContainText("2 items on my list");
   await visitor.getByRole("button", { name: "Send my list" }).click();
-  const send = visitor.getByTestId("order-list-send");
-  const message = decodeURIComponent(((await send.getAttribute("href")) ?? "").split("?text=")[1] ?? "");
+  // The customer gives a name and phone; the order is saved with a number before WhatsApp opens (ADR-092).
+  await visitor.route("https://wa.me/**", (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<p>WhatsApp</p>" }));
+  await visitor.getByLabel("Your name").fill("Bola Ade");
+  await visitor.getByLabel("Your phone number").fill("08035550101");
+  await visitor.getByLabel(/I agree that Ada Provisions may contact me/).check();
+  await visitor.waitForTimeout(2600);
+  const sent = visitor.waitForRequest((request) => request.url().startsWith("https://wa.me/2348031234567?text="));
+  await visitor.getByTestId("order-list-send").click();
+  const message = decodeURIComponent((await sent).url().split("?text=")[1] ?? "");
   expect(message).toContain("Hello Ada Provisions, I would like to order:");
+  expect(message).toContain("Order W-1001");
   expect(message).toContain("2 × Rice 50kg (₦75,000 each)");
   expect(message).toContain("Total: ₦150,000");
-  await expect(send).toHaveAttribute("href", /^https:\/\/wa\.me\/2348031234567\?text=/);
-  await visitor.getByRole("button", { name: "Keep looking" }).click();
+  await visitor.goto(`/${handle}/shop`);
+  await expect(visitor.getByTestId("order-list-bar")).toHaveCount(0);
 
   await card.getByRole("link", { name: "Rice 50kg" }).click();
   await expect(visitor.getByTestId("storefront-item-page")).toBeVisible();

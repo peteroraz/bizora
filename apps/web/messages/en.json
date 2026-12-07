@@ -606,7 +606,7 @@
     "reports": "Reports",
     "settings": "Settings",
     "online": "Bizora Online",
-    "enquiries": "Enquiries"
+    "enquiries": "Orders and enquiries"
   },
   "comingSoon": {
     "badge": "Soon",
@@ -2170,7 +2170,8 @@
       "plan_offer": "Bizora answered your plan request {reference}: {plan}. See the price and how to pay.",
       "plan_started": "Your {plan} plan is on until {endsOn}.",
       "plan_ending": "Your {plan} plan ends {when}, on {endsOn}. Ask Bizora to renew it in Settings › Plan.",
-      "plan_ended": "Your {plan} plan has ended. Your business is on Free until it is renewed."
+      "plan_ended": "Your {plan} plan has ended. Your business is on Free until it is renewed.",
+      "online_order": "New order from your Bizora Online page: {summary}."
     },
     "alertFallback": "Something needs you. Open Bizora to see it.",
     "alerts": {
@@ -3310,7 +3311,8 @@
     "byStaff": "By person",
     "byStaffHint": "What each person sold, before any returns.",
     "person": "{name} ({count, plural, one {# sale} other {# sales}})",
-    "download": "Download as a spreadsheet (CSV)"
+    "download": "Download as a spreadsheet (CSV)",
+    "online": "From Bizora Online orders: {count, plural, one {# sale} other {# sales}}, {amount}."
   },
   "attributes": {
     "title": "Attributes",
@@ -3748,7 +3750,19 @@
       "messageLine": "{quantity} × {item}",
       "messageLinePriced": "{quantity} × {item} ({price} each)",
       "messageTotal": "Total: {total}",
-      "messageLink": "From your Bizora page: {link}"
+      "messageLink": "From your Bizora page: {link}",
+      "whoLead": "So {business} knows who is ordering, even if the chat is lost.",
+      "name": "Your name",
+      "phone": "Your phone number",
+      "phoneHint": "From another country? Start with + and its country code.",
+      "consent": "I agree that {business} may contact me about this order. Bizora keeps it for 12 months.",
+      "robot": "Leave this empty",
+      "sending": "Saving your order…",
+      "saveFailed": "Your order could not be saved just now.",
+      "sendUnsaved": "Send on WhatsApp without saving",
+      "messageCode": "Order {code}",
+      "sentCode": "Your order is {code}. Finish sending it in WhatsApp, and say {code} if you call {business}.",
+      "sentPlain": "Finish sending your order in WhatsApp."
     },
     "enquiry": {
       "open": "Ask us a question",
@@ -3799,7 +3813,7 @@
   },
   "enquiries": {
     "title": "Enquiries",
-    "lead": "Messages customers sent from your storefront. Reply on WhatsApp or call, then mark them handled. Kept 12 months.",
+    "lead": "Messages customers sent from your storefront. Reply on WhatsApp or call, then mark them handled.",
     "tabs": {
       "new": "New",
       "handled": "Handled"
@@ -3823,7 +3837,13 @@
     "replyText": "Hello {name}, thank you for asking about {item}.",
     "replyTextPlain": "Hello {name}, thank you for your message.",
     "failed": "That did not work. Check your connection and try again.",
-    "noAccess": "Only the owner, managers and people the owner chose can see enquiries."
+    "noAccess": "Only the owner, managers and people the owner chose can see orders and enquiries.",
+    "pageTitle": "Orders and enquiries",
+    "pageLead": "Orders and messages customers sent from your Bizora Online page. Kept 12 months.",
+    "kinds": {
+      "orders": "Orders",
+      "enquiries": "Enquiries"
+    }
   },
   "help": {
     "title": "Help",
@@ -3942,5 +3962,36 @@
     "ending": "Your {plan} plan ends {days, plural, =0 {today} one {tomorrow} other {in # days}} ({date}).",
     "ended": "Your {plan} plan ended on {date}. Your business is on Free until it is renewed.",
     "renew": "Renew in Settings › Plan"
+  },
+  "onlineOrders": {
+    "title": "Orders",
+    "tabs": {
+      "open": "Open",
+      "sold": "Sold",
+      "closed": "Closed"
+    },
+    "empty": {
+      "open": "No open orders. When customers send their list from your Bizora Online page, it shows here with its number.",
+      "sold": "No sales made from orders yet.",
+      "closed": "No closed orders."
+    },
+    "received": "Received {when}",
+    "old": "Over a week old",
+    "noPrice": "Ask for price",
+    "total": "Total shown to the customer: {total}",
+    "noTotal": "Some items had no price shown. Agree the total with the customer.",
+    "cameFrom": "Came from {network}",
+    "soldAs": "Sold as {number} by {name}",
+    "closedBy": "Closed by {name}, {when}",
+    "makeSale": "Make the sale",
+    "openSale": "Open the sale",
+    "reply": "Reply on WhatsApp",
+    "replyText": "Hello {name}, thank you for your order {code}.",
+    "call": "Call",
+    "close": "Close, no sale",
+    "reopen": "Open again",
+    "saleNote": "Bizora Online order {code}",
+    "pickShop": "Choose the shop you are selling from first.",
+    "failed": "That did not work. Check your connection and try again."
   }
 }

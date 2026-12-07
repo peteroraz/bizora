@@ -58,7 +58,7 @@ export class SalesReportService {
     const seesSplits = !tenant.membershipBranchId && !ownOnly;
     const scope = { tenantId: tenant.tenantId, businessId: business.id, timezone: business.timezone, shop, membershipId: ownOnly ? tenant.membershipId : null };
 
-    const [now, before, series, counts, payments, owed, top, byShop, byStaff] = await Promise.all([
+    const [now, before, series, counts, payments, owed, top, byShop, byStaff, online] = await Promise.all([
       ownOnly ? this.salesMoney(scope, range.from, range.to) : this.booksMoney(scope, range.from, range.to),
       ownOnly ? this.salesMoney(scope, range.previous.from, range.previous.to) : this.booksMoney(scope, range.previous.from, range.previous.to),
       this.series(scope, range.from, range.to, period === "year" ? "month" : "day", ownOnly),
@@ -68,6 +68,7 @@ export class SalesReportService {
       this.topItems(scope, range.from, range.to),
       seesSplits ? this.byShop(scope, range.from, range.to) : Promise.resolve(null),
       seesSplits ? this.byStaff(scope, range.from, range.to) : Promise.resolve(null),
+      this.online(scope, range.from, range.to),
     ]);
     const net = (money: Money) => money.sales - money.discounts - money.returns;
     const netNow = net(now);
@@ -95,6 +96,8 @@ export class SalesReportService {
       topItems: top,
       byShop,
       byStaff,
+      /** ADR-092: sales made from orders on the business's Bizora Online page. */
+      online,
     };
   }
 
@@ -114,6 +117,7 @@ export class SalesReportService {
     rows.push(["Number of sales", String(report.salesCount)]);
     rows.push(["Average sale", money(report.averageSaleMinor)]);
     rows.push(["Still owed from these sales", money(report.stillOwedMinor)]);
+    rows.push(["From Bizora Online orders", money(report.online.totalMinor), `${report.online.count} sales`]);
     for (const payment of report.payments) rows.push([`Paid by ${payment.method}`, money(payment.amountMinor)]);
     rows.push([]);
     rows.push(["Top items", "Unit", "Sold in", `Total (${report.currency})`]);
@@ -213,6 +217,14 @@ export class SalesReportService {
       AND (s.sold_at AT TIME ZONE ${scope.timezone})::date <= ${to}::date
       ${scope.shop ? sql`AND s.branch_id = ${scope.shop}` : sql``}
       ${scope.membershipId ? sql`AND s.membership_id = ${scope.membershipId}` : sql``}`;
+  }
+
+  /** Sales made from online orders (ADR-092): how many, and what they came to. */
+  private async online(scope: Scope, from: string, to: string) {
+    const [row] = rowsOf<{ count: number; total: string }>(
+      await this.db.execute(sql`SELECT count(*)::int AS count, coalesce(sum(s.total_minor), 0)::text AS total FROM sales s WHERE ${this.salesWhere(scope, from, to)} AND s.online_order_id IS NOT NULL`),
+    );
+    return { count: Number(row?.count ?? 0), totalMinor: BigInt(row?.total ?? "0").toString() };
   }
 
   private async counts(scope: Scope, from: string, to: string) {

@@ -34,6 +34,7 @@ type Report = {
   byShop: { id: string; name: string; netSalesMinor: string }[] | null;
   byStaff: { id: string | null; name: string; salesCount: number; totalMinor: string }[] | null;
   ownSalesOnly: boolean;
+  online: { count: number; totalMinor: string };
 };
 
 const PERIODS: Period[] = ["week", "month", "year"];
@@ -203,6 +204,11 @@ function SalesReport() {
               {report.returnsMinor !== "0" ? <Row label={t("returns")} value={`− ${money(report.returnsMinor)}`} /> : null}
               <Row label={t("netSales")} value={money(report.netSalesMinor)} strong />
             </dl>
+            {report.online.count > 0 ? (
+              <p className="mt-3 border-t border-border pt-3 text-sm" data-testid="report-online">
+                {t("online", { count: report.online.count, amount: money(report.online.totalMinor) })}
+              </p>
+            ) : null}
           </Card>
           <Card>
             <div className="flex items-center justify-between gap-3">

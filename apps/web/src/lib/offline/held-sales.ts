@@ -21,6 +21,8 @@ export type HeldSale = {
   chosenList: string;
   totalMinor: string;
   currency: string;
+  /** ADR-092: made from an online order; the sale names the order so it is marked sold. */
+  onlineOrderId?: string;
 };
 
 type Stored = { key: string; items: HeldSale[] };

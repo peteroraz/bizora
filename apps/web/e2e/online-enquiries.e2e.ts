@@ -45,8 +45,10 @@ test("ADR-080: a customer asks about an item; the owner gets it, replies on What
   await page.goto("/app/notifications");
   await expect(page.getByText("New enquiry from your storefront: Bola Ade: Rice 50kg.")).toBeVisible();
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.getByRole("link", { name: "Enquiries" }).click();
+  await page.getByRole("link", { name: "Orders and enquiries" }).click();
   await expect(page).toHaveURL(/\/app\/enquiries$/);
+  // Orders open first (ADR-092); enquiries are the second tab.
+  await page.getByRole("tab", { name: "Enquiries" }).click();
   const enquiry = page.getByTestId("enquiry");
   await expect(enquiry).toHaveCount(1);
   await expect(enquiry).toContainText("Bola Ade");
