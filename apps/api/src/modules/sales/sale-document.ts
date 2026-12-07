@@ -1,4 +1,5 @@
 import { createRequire } from "node:module";
+import { meter } from "../../common/meter.js";
 import { BRAND_MIN_CONTRAST, contrastWithWhite, quantityToString } from "@bizora/contracts";
 import { formatMoney } from "@bizora/money/format";
 import PDFDocument from "pdfkit";
@@ -170,6 +171,7 @@ const FONT = require.resolve("dejavu-fonts-ttf/ttf/DejaVuSans.ttf");
 const BOLD = require.resolve("dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf");
 
 export function renderPdf(model: DocumentModel, brand: DocumentBrand = { color: null, logo: null, message: null, terms: null }): Promise<Buffer> {
+  meter({ activity: "pdf", detail: model.type });
   return new Promise((resolve, reject) => {
     // The bottom margin leaves room for the Bizora line printed on every page.
     const doc = new PDFDocument({ size: "A5", margins: { top: 36, left: 36, right: 36, bottom: 56 }, bufferPages: true, info: { Title: `${model.title} ${model.number}`, Creator: "Bizora" } });

@@ -73,3 +73,8 @@ output "admin_custom_domain_dns_records" {
     ]
   ])
 }
+
+output "billing_export_dataset" {
+  description = "Choose this project and dataset when turning on billing export to BigQuery (ADR-093)."
+  value       = "${var.project_id}.${google_bigquery_dataset.billing.dataset_id}"
+}

@@ -1,4 +1,5 @@
 import { CanActivate, ExecutionContext, Inject, Injectable } from "@nestjs/common";
+import { meterTenant } from "../../common/meter.js";
 import type { Request } from "express";
 import { ApiError } from "../../common/errors.js";
 import { TENANT_CONTEXT_KEY, type TenantContext } from "../../common/tenant-context.js";
@@ -76,6 +77,7 @@ export class TenantGuard implements CanActivate {
 
     const permissions = await this.tenants.permissionsForRole(membership.role);
 
+    meterTenant(membership.tenantId);
     request[TENANT_CONTEXT_KEY] = {
       userId: membership.userId,
       tenantId: membership.tenantId,

@@ -10,6 +10,7 @@ import { AddressModule } from "./modules/addresses/address.module.js";
 import { AdminModule } from "./modules/admin/admin.module.js";
 import { BillingModule } from "./modules/billing/billing.module.js";
 import { PlanRemindersModule } from "./modules/plan-reminders/plan-reminders.module.js";
+import { CostsModule } from "./modules/costs/costs.module.js";
 import { CustomersModule } from "./modules/customers/customer.module.js";
 import { AuditModule } from "./modules/audit/audit.module.js";
 import { EmailModule } from "./modules/email/email.module.js";
@@ -70,6 +71,7 @@ export class AppModule {
         AdminModule,
         BillingModule,
         PlanRemindersModule,
+        CostsModule,
         TenantModule,
         IdentityModule,
         RbacModule,

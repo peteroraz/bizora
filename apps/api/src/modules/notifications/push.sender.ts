@@ -1,4 +1,5 @@
 import { createECDH } from "node:crypto";
+import { meter } from "../../common/meter.js";
 import type { Logger } from "pino";
 import { sendNotification } from "web-push";
 
@@ -51,6 +52,7 @@ export class WebPushSender implements PushSender {
         urgency: "high",
         timeout: 4000,
       });
+      meter({ activity: "push", detail: "alert" });
       return "sent";
     } catch (error) {
       const status = (error as { statusCode?: number }).statusCode;

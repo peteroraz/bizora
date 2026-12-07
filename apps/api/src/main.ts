@@ -15,6 +15,8 @@ async function main() {
   });
   const { db } = createPostgresDatabase(env.DATABASE_URL, env.DATABASE_SOCKET_DIR);
   const app = await createApp(env, db, logger);
+  // Cloud Run stops an instance with SIGTERM: measured usage still waiting is written first (ADR-093).
+  app.enableShutdownHooks();
   await app.listen(env.API_PORT, "0.0.0.0");
   logger.info({ port: env.API_PORT }, "Bizora API listening");
 }

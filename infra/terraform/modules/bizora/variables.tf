@@ -166,3 +166,15 @@ variable "admin_bootstrap_emails" {
   description = "Google accounts that become super admins the first time they sign in to the Admin portal (ADR-037)."
   default     = []
 }
+
+variable "billing_export_table" {
+  type        = string
+  description = "Google's standard billing export table, as project.dataset.gcp_billing_export_v1_XXXXXX (ADR-093). Empty until billing export is turned on in the console."
+  default     = ""
+}
+
+variable "billing_export_location" {
+  type        = string
+  description = "Where the billing export dataset lives (ADR-093). Billing export needs a multi-region or a supported region; EU by default."
+  default     = "EU"
+}

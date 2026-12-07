@@ -1,4 +1,4 @@
-import type { CaptureModel, CaptureModelRequest } from "./capture-model.js";
+import type { CaptureModel, CaptureModelRequest, CaptureUsage } from "./capture-model.js";
 
 /**
  * Canned answers for tests and local development (AI_PROVIDER=fake). It echoes the shop's note into a row, the way a
@@ -7,7 +7,9 @@ import type { CaptureModel, CaptureModelRequest } from "./capture-model.js";
 export class FakeCaptureModel implements CaptureModel {
   readonly name = "fake";
 
-  async extract(request: CaptureModelRequest): Promise<unknown> {
+  async extract(request: CaptureModelRequest, _signal?: AbortSignal, onUsage?: (usage: CaptureUsage) => void): Promise<unknown> {
+    // Fixed token counts, so tests can check what a read costs (ADR-093).
+    onUsage?.({ tokensIn: 6000, tokensOut: 3000 });
     const voice = request.files.some((file) => file.mimeType.startsWith("audio/"));
     const first = request.productNames[0] ?? "Peak Milk";
     const [day, month, year] = request.today.split("-").reverse();

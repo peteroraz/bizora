@@ -1,4 +1,5 @@
 import { NestFactory } from "@nestjs/core";
+import { meter, requestArea, runInMeterScope } from "./common/meter.js";
 import cookieParser from "cookie-parser";
 import { json, urlencoded } from "express";
 import type { AppEnv } from "@bizora/config/env";
@@ -65,6 +66,19 @@ export async function createApp(env: AppEnv, db: AppDatabase, logger: Logger) {
     response.setHeader("Content-Security-Policy", "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
     next();
   });
+  // ADR-093: each request runs in a meter scope, after the body is read, so whatever it does is counted for its
+  // business; the request itself is counted when its answer has gone.
+  app.use((request: { path?: string; url?: string }, response: { statusCode: number; getHeader(name: string): unknown; on(event: "finish", listener: () => void): void }, next: () => void) =>
+    runInMeterScope((scope) => {
+      const started = process.hrtime.bigint();
+      response.on("finish", () => {
+        const serverMs = Number(process.hrtime.bigint() - started) / 1_000_000;
+        const bytes = Number(response.getHeader("content-length") ?? 0) || 0;
+        meter({ activity: "request", detail: requestArea(request.path ?? request.url ?? "", response.statusCode), serverMs, bytes, tenantId: scope.tenantId });
+      });
+      next();
+    }),
+  );
   app.use(correlationMiddleware);
   // Error answers are kept under their support code (ADR-086).
   app.useGlobalFilters(new ErrorEnvelopeFilter(logger, errorKeeper(db, logger)));

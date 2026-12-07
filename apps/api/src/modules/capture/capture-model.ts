@@ -13,10 +13,13 @@ export type CaptureModelRequest = {
   currency: string;
 };
 
+/** Tokens a read used, as the model reports them: what was sent, and what came back including its thinking (ADR-093). */
+export type CaptureUsage = { tokensIn: number; tokensOut: number };
+
 /** The model's raw answer. It is untrusted and is checked by CaptureService before anyone sees it. */
 export type CaptureModel = {
   readonly name: string;
-  extract(request: CaptureModelRequest, signal: AbortSignal): Promise<unknown>;
+  extract(request: CaptureModelRequest, signal: AbortSignal, onUsage?: (usage: CaptureUsage) => void): Promise<unknown>;
 };
 
 export const CAPTURE_MODEL = Symbol("CAPTURE_MODEL");

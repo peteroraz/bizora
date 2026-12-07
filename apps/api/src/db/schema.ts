@@ -2671,3 +2671,60 @@ export const adminSupportViews = pgTable("admin_support_views", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   closedAt: timestamp("closed_at", { withTimezone: true }),
 });
+
+// ADR-093: what running Bizora costs. Bizora staff only.
+export const costUsageDaily = pgTable(
+  "cost_usage_daily",
+  {
+    day: date("day").notNull(),
+    tenantId: uuid("tenant_id").notNull(),
+    activity: varchar("activity", { length: 20 }).notNull(),
+    detail: varchar("detail", { length: 40 }).notNull().default(""),
+    count: bigint("count", { mode: "bigint" }).notNull().default(0n),
+    tokensIn: bigint("tokens_in", { mode: "bigint" }).notNull().default(0n),
+    tokensOut: bigint("tokens_out", { mode: "bigint" }).notNull().default(0n),
+    serverMs: bigint("server_ms", { mode: "bigint" }).notNull().default(0n),
+    bytes: bigint("bytes", { mode: "bigint" }).notNull().default(0n),
+    costNanos: bigint("cost_nanos", { mode: "bigint" }).notNull().default(0n),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ name: "cost_usage_daily_pk", columns: [table.day, table.tenantId, table.activity, table.detail] }), index("cost_usage_daily_tenant_idx").on(table.tenantId, table.day)],
+);
+
+export const costRates = pgTable(
+  "cost_rates",
+  {
+    key: varchar("key", { length: 30 }).notNull(),
+    effectiveFrom: date("effective_from").notNull(),
+    usd: numeric("usd", { precision: 20, scale: 9 }).notNull(),
+    setBy: uuid("set_by"),
+    reason: varchar("reason", { length: 300 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ name: "cost_rates_pk", columns: [table.key, table.effectiveFrom] })],
+);
+
+export const costFixed = pgTable("cost_fixed", {
+  id: uuid("id").primaryKey(),
+  name: varchar("name", { length: 120 }).notNull(),
+  provider: varchar("provider", { length: 10 }).notNull(),
+  monthlyMicros: bigint("monthly_micros", { mode: "bigint" }).notNull(),
+  startsOn: date("starts_on").notNull(),
+  endsOn: date("ends_on"),
+  note: varchar("note", { length: 300 }),
+  createdBy: uuid("created_by"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const costGoogleDaily = pgTable(
+  "cost_google_daily",
+  {
+    day: date("day").notNull(),
+    service: varchar("service", { length: 120 }).notNull(),
+    costMicros: bigint("cost_micros", { mode: "bigint" }).notNull(),
+    creditsMicros: bigint("credits_micros", { mode: "bigint" }).notNull().default(0n),
+    currency: char("currency", { length: 3 }).notNull(),
+    importedAt: timestamp("imported_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ name: "cost_google_daily_pk", columns: [table.day, table.service] })],
+);

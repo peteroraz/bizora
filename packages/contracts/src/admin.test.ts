@@ -8,7 +8,12 @@ describe("Admin portal roles (ADR-037)", () => {
     expect(adminCan(["support"], "audit.read")).toBe(false);
     expect(adminCan(["operations"], "audit.read")).toBe(true);
     expect(adminCan(["finance", "viewer"], "support.act")).toBe(false);
-    expect(adminAbilities(["super_admin"])).toHaveLength(17);
+    expect(adminAbilities(["super_admin"])).toHaveLength(19);
+    // What Bizora costs (ADR-093): super admins, finance and operations read; super admins and finance change prices.
+    expect(adminCan(["operations"], "costs.read")).toBe(true);
+    expect(adminCan(["operations"], "costs.manage")).toBe(false);
+    expect(adminCan(["finance"], "costs.manage")).toBe(true);
+    expect(adminCan(["support", "viewer"], "costs.read")).toBe(false);
     // Suspending a business (ADR-071): operations and super admins only, never support, finance or viewers.
     expect(adminCan(["operations"], "business.suspend")).toBe(true);
     expect(adminCan(["support"], "business.suspend")).toBe(false);
