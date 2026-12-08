@@ -18,6 +18,8 @@ describe("ui copy", () => {
   it("keeps component copy in the message catalog", () => {
     const offenders = files(src)
       .filter((file) => !file.includes(`${path.sep}design-preview${path.sep}`))
+      // Tests are not screens: their sample text is never shown to anyone.
+      .filter((file) => !file.endsWith(".test.tsx"))
       .flatMap((file) => hardcodedUiStrings(readFileSync(file, "utf8"), file).map((hit) => `${path.relative(src, file)}:${hit.line} ${hit.text}`));
     expect(offenders).toEqual([]);
   });

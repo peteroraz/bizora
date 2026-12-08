@@ -1,6 +1,6 @@
 ---
 id: sales-return-goods
-title: Take goods back or swap them
+title: Returns: take goods back or swap them
 module: sales
 roles: [OWNER, ADMINISTRATOR, MANAGER]
 screens: [/app/sales/[id]]

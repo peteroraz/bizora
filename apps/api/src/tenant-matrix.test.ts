@@ -53,6 +53,7 @@ function idFor(path: string, param: string): string {
     ["online/home-photos", ids.homePhoto!],
     ["enquiries", ids.enquiry!],
     ["online-orders", ids.onlineOrder!],
+    ["zora/questions", ids.zoraQuestion!],
     ["plan/payments", ids.planPayment!],
     ["payments", ids.payment!],
     ["products", ids.product!],
@@ -113,6 +114,7 @@ const BODY = {
 const BODIES: Record<string, object> = {
   "PATCH /api/v1/followups/:id": { status: "done", title: "Probe" },
   "PATCH /api/v1/online-orders/:id": { status: "closed" },
+  "POST /api/v1/zora/questions/:id/feedback": { helpful: false },
   "PATCH /api/v1/products/:id": { name: "Hijack", priceMinor: "100", reason: "Probe price change", changeReason: "Probe" },
   "PATCH /api/v1/units/:id": { displayName: "Hijack" },
   "POST /api/v1/products/:id/archive": { reason: "Probe" },
@@ -236,6 +238,8 @@ describe("tenant isolation matrix (ADR-043)", () => {
     const bListing = (await request(h.http).get("/api/v1/public/storefronts/bravotenant").expect(200)).body.data.storefront.items[0].slug as string;
     await request(h.http).post("/api/v1/public/storefronts/bravotenant/orders").send({ name: "Bravotenant Buyer", phone: "08035550998", lines: [{ item: bListing, quantity: 2 }], consent: true, openedMs: 9000 }).expect(201);
     ids.onlineOrder = (await request(h.http).get("/api/v1/online-orders").set(auth(bt)).expect(200)).body.data.items[0].id;
+    // ADR-096: a question B asked Zora, which A must not mark.
+    ids.zoraQuestion = (await request(h.http).post("/api/v1/zora/questions").set(auth(bt)).send({ question: "Bravotenant question", articleId: null, confidence: "none" }).expect(201)).body.data.id;
     // A plan payment Bizora recorded for B (ADR-087), whose receipt A must not get (ADR-088).
     const recorder = randomUUID();
     await h.client.query("INSERT INTO admin_staff (id, email, name, roles) VALUES ($1, 'finance@bizora.test', 'Finance', '{finance}')", [recorder]);

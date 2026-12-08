@@ -9,6 +9,7 @@ import { formatWhen } from "../../../i18n/format";
 import { usePlace } from "../../../lib/access-context";
 import { api, lastErrorCode } from "../../../lib/api";
 import { screenshotToUpload } from "../../../lib/capture-client";
+import { Zora } from "../../../components/zora";
 
 type Report = {
   id: string;
@@ -44,6 +45,7 @@ function HelpScreen() {
   const [problem, setProblem] = useState<string | null>(null);
   const [reports, setReports] = useState<Report[] | null>(null);
   const file = useRef<HTMLInputElement>(null);
+  const reportCard = useRef<HTMLDivElement>(null);
   const from = pageFrom(search.get("from"));
   // The code of an error in the last half hour goes with the report, so support sees what failed (ADR-086).
   const [code] = useState(() => lastErrorCode());
@@ -104,7 +106,19 @@ function HelpScreen() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <PageHeader title={t("title")} description={t("lead")} />
+      <Zora
+        from={from}
+        onAskSupport={(question) => {
+          // Zora had no answer: carry the question into a report, for the person to finish and send.
+          setKind("problem");
+          setMessage(t("fromZora", { question }));
+          reportCard.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+          window.setTimeout(() => document.getElementById("help-message")?.focus(), 300);
+        }}
+      />
+      <div ref={reportCard} className="scroll-mt-4">
       <Card className="space-y-4">
+        <h2 className="font-semibold">{t("reportTitle")}</h2>
         <div role="radiogroup" aria-label={t("kindLabel")} className="flex gap-2">
           {(["problem", "idea"] as const).map((choice) => (
             <Button key={choice} type="button" size="sm" role="radio" aria-checked={kind === choice} variant={kind === choice ? "primary" : "outline"} onClick={() => setKind(choice)}>
@@ -141,6 +155,7 @@ function HelpScreen() {
           {t("send")}
         </Button>
       </Card>
+      </div>
 
       <section className="space-y-3" aria-labelledby="help-mine">
         <h2 id="help-mine" className="text-lg font-semibold">

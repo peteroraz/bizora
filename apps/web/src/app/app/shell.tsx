@@ -76,6 +76,7 @@ export type ShellBusiness = {
   countryCode?: string;
   baseCurrencyCode?: string;
   timezone?: string;
+  businessType?: string | null;
 };
 export type ShellBranch = { id: string; name: string; businessId: string };
 
@@ -152,6 +153,11 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
       ...(currentBusiness?.baseCurrencyCode ? { currency: currentBusiness.baseCurrencyCode.trim() } : {}),
       ...(currentBusiness?.timezone ? { timezone: currentBusiness.timezone } : {}),
       offlineVoice: profile.features?.offline_voice !== false,
+      // So Zora answers for this person and business (ADR-096).
+      ...(profile.user?.displayName ? { personName: profile.user.displayName } : {}),
+      ...(currentBusiness?.name ? { businessName: currentBusiness.name } : {}),
+      ...(currentBusiness?.businessType ? { businessType: currentBusiness.businessType } : {}),
+      modules: [...allowed],
     }),
     [
       profile.tenant?.permissions,
@@ -168,6 +174,11 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
       currentBusiness?.baseCurrencyCode,
       currentBusiness?.timezone,
       profile.features?.offline_voice,
+      profile.user?.displayName,
+      currentBusiness?.name,
+      currentBusiness?.businessType,
+      currentBusiness?.visibleModules,
+      currentBusiness?.staffFeaturesEnabled,
     ],
   );
   // Waiting sales load after the screen has opened, so they are not part of the first script (quick sale budget).

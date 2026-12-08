@@ -12,7 +12,8 @@
       "cases": "Inbox",
       "attention": "Needs attention",
       "payments": "Payments",
-      "costs": "Costs"
+      "costs": "Costs",
+      "zora": "Zora questions"
     },
     "signOut": "Sign out",
     "signedInAs": "Signed in as {email}",
@@ -1039,5 +1040,31 @@
     "removeTitle": "Remove {name}?",
     "removeDescription": "It is left out of every period, past ones too. To stop it from a day instead, change it and set Until.",
     "removed": "Removed."
+  },
+  "zora": {
+    "title": "What people ask Zora",
+    "lead": "Questions traders asked Zora, Bizora's assistant, and how sure its answers were. Write or improve help in docs/help for the questions it could not answer or that did not help. Questions are kept 180 days.",
+    "period": "Show",
+    "lastDays": "Last {days} days",
+    "failed": "The questions could not be loaded. Try again.",
+    "totals": {
+      "asked": "Questions asked",
+      "sure": "Answered surely",
+      "unsure": "Not sure or no answer",
+      "didNotHelp": "Said it did not help"
+    },
+    "askedNote": "From {businesses, plural, one {# business} other {# businesses}}.",
+    "helpedNote": "{helped} said it helped.",
+    "missedTitle": "Questions Zora could not answer",
+    "missedLead": "Newest first. Each is a question Zora was not sure about, or an answer the person said did not help.",
+    "missedNone": "Nothing missed in this period.",
+    "notSure": "Not sure",
+    "didNotHelp": "Did not help",
+    "answeredWith": "Answered with {article}",
+    "articlesTitle": "Articles that answered",
+    "articlesNone": "No answers in this period.",
+    "article": "Article",
+    "asked": "Asked",
+    "missedNoneLead": "Every question in this period got an answer Zora was sure of, and nobody said it did not help."
   }
 }

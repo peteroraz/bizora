@@ -591,7 +591,7 @@
     "openHere": "Always open Bizora in this shop",
     "syncRetrying": "{count, plural, one {# change not synced yet. Last try failed: tap to try again} other {# changes not synced yet. Last try failed: tap to try again}}",
     "sampleBusiness": "Sample business: made for demonstrations and training. Its sales, customers and money are not real.",
-    "help": "Help and report a problem"
+    "help": "Help: ask Zora or report a problem"
   },
   "nav": {
     "home": "Home",
@@ -3847,7 +3847,7 @@
   },
   "help": {
     "title": "Help",
-    "lead": "Tell Bizora support what went wrong, or what would make Bizora better for you. We read every report and reply here.",
+    "lead": "Ask Zora how to do anything in Bizora. If Zora can't help, tell Bizora support what went wrong, or what would make Bizora better for you.",
     "kindLabel": "What is it about?",
     "kind": {
       "problem": "Something is wrong",
@@ -3879,7 +3879,9 @@
       "solved": "Solved"
     },
     "reply": "Bizora support, {when}",
-    "withCode": "The code of the last error you saw ({code}) goes with your report, so support can see what failed."
+    "withCode": "The code of the last error you saw ({code}) goes with your report, so support can see what failed.",
+    "reportTitle": "Tell Bizora support",
+    "fromZora": "I asked Zora: \"{question}\". It didn't have the answer. "
   },
   "planPanel": {
     "current": "Your plan",
@@ -3993,5 +3995,86 @@
     "saleNote": "Bizora Online order {code}",
     "pickShop": "Choose the shop you are selling from first.",
     "failed": "That did not work. Check your connection and try again."
+  },
+  "zora": {
+    "title": "Ask Zora",
+    "hello": "Hi {name}. I'm Zora. Ask me how to do anything in Bizora, and I'll show you the steps for {business}.",
+    "helloNoName": "I'm Zora. Ask me how to do anything in Bizora, and I'll show you the steps.",
+    "yourBusiness": "your business",
+    "label": "Your question for Zora",
+    "placeholder": "For example: how do I record a sale on credit?",
+    "ask": "Ask",
+    "tryAsking": "Try asking",
+    "suggestions": {
+      "OWNER": [
+        "How do I add my staff?",
+        "How do I see my profit?",
+        "Customer wants to pay later",
+        "How do I put my shop online?"
+      ],
+      "ADMINISTRATOR": [
+        "How do I add my staff?",
+        "How do I see my profit?",
+        "How do I set opening hours?",
+        "How do I put my shop online?"
+      ],
+      "MANAGER": [
+        "How do I count the cash?",
+        "Approve a stock count",
+        "Customer brought goods back",
+        "Who is owing us?"
+      ],
+      "SALES": [
+        "How do I record a sale?",
+        "How do I add a customer?",
+        "Customer went to bring money",
+        "Record a sale by voice"
+      ],
+      "CASHIER": [
+        "How do I take payment?",
+        "How do I count the cash?",
+        "Customer wants to pay later",
+        "Customer paid part of their debt"
+      ],
+      "INVENTORY": [
+        "Goods arrived from the supplier",
+        "How do I count stock?",
+        "Some goods got damaged",
+        "Move goods to another shop"
+      ],
+      "ACCOUNTANT": [
+        "Where do I record rent?",
+        "Match my bank statement",
+        "Check transfers staff recorded",
+        "See this month's profit"
+      ],
+      "AUDITOR": [
+        "See this month's profit",
+        "Who gave discounts?",
+        "See the sales report",
+        "What can an auditor see?"
+      ],
+      "EMPLOYEE": [
+        "What can my role do?",
+        "How do I sign in?",
+        "Working with no network",
+        "Report a problem"
+      ]
+    },
+    "open": "Open this screen",
+    "readAll": "Read all of it",
+    "showLess": "Show less",
+    "others": "Other answers that may help:",
+    "helped": "Did this help?",
+    "yes": "Yes",
+    "no": "No",
+    "thanks": "Thank you.",
+    "sorry": "Sorry that didn't help. Try asking in other words, or tell Bizora support.",
+    "notSure": "I'm not sure I understood. Did you mean one of these?",
+    "noAnswer": "I couldn't find an answer to that in Bizora's help. Try other words, or tell Bizora support.",
+    "askSupport": "Tell Bizora support",
+    "notYourRole": "Your role can't do this. Ask someone who can: {roles}.",
+    "loadFailed": "Zora could not load. Check your network and open Help again.",
+    "privacy": "Zora answers from Bizora's help, on your phone. Your questions go to Bizora, without your records, so help can be improved; they are deleted after 180 days."
   }
 }
