@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted on 4 Dec 2026 (patch 2b). Builds on ADR-087 (plans, payments and subscriptions sold by hand).
+Accepted on 4 Dec 2026 (patch 2b). Builds on ADR-087 (plans, payments and subscriptions sold by hand). The offer and "I've paid" steps are replaced by ADR-097 (8 Dec 2026); receipts stay as here.
 
 ## Context
 

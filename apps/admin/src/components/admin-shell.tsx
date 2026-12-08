@@ -11,6 +11,7 @@ import { AdminContext } from "@/lib/admin-context";
 import { SignIn } from "./sign-in";
 
 export { useAdmin, useCan } from "@/lib/admin-context";
+import { AdminInbox } from "@/components/admin-inbox";
 
 type State = { kind: "loading" } | { kind: "signedOut" } | { kind: "unreachable" } | { kind: "signedIn"; me: AdminMe };
 
@@ -104,6 +105,7 @@ export function AdminShell({ environment, children }: { environment: string; chi
                 ))}
             </nav>
             <div className="ml-auto flex items-center gap-3 text-sm">
+              <AdminInbox />
               <span className="text-[var(--admin-bar-muted)]">{t("signedInAs", { email: me.email })}</span>
               <button type="button" onClick={() => void signOut()} className="rounded-control px-3 py-1.5 hover:bg-white/10">
                 {t("signOut")}

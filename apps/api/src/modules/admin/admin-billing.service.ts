@@ -1,6 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
 import {
-  PAYMENT_PROOF_MAX_BYTES,
   billingPaymentSchema,
   billingPaymentVoidSchema,
   planCreateSchema,
@@ -17,7 +16,7 @@ import { newId } from "../../common/ids.js";
 import type { AppDatabase } from "../../db/database.js";
 import { adminStaff, billingPayments, organizationPlans, organizations, planPrices, plans, subscriptions } from "../../db/schema.js";
 import { DB } from "../../tokens.js";
-import { imageSize } from "../branding/logo-image.js";
+import { readPaymentProof } from "../billing/payment-proof.js";
 import { EntitlementService } from "../entitlements/entitlement.service.js";
 import { AdminAuditService } from "./admin-audit.service.js";
 import { AdminPlanRequestsService } from "./admin-plan-requests.service.js";
@@ -35,12 +34,7 @@ function limitsFrom(input: PlanEdit, current: Record<string, unknown> = {}) {
 /** A proof of payment: a photo or a PDF of the transfer, checked to be what it says. */
 function proofFrom(input: { contentType: string; dataBase64: string } | undefined) {
   if (!input) return null;
-  const data = Buffer.from(input.dataBase64, "base64");
-  const ok =
-    data.length <= PAYMENT_PROOF_MAX_BYTES &&
-    (input.contentType === "application/pdf" ? data.subarray(0, 5).toString("latin1") === "%PDF-" : imageSize(data)?.type === input.contentType);
-  if (!ok) throw new ApiError("VALIDATION_FAILED", "That file could not be read. Use a photo or a PDF of the payment, at most 1 MB.", 400, [{ field: "proof", message: "Not a photo or PDF." }]);
-  return { data, type: input.contentType };
+  return readPaymentProof(input);
 }
 
 /**
