@@ -27,6 +27,11 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      # Help articles (ADR-095): every app screen has one, and a screen changed in a pull request has its help changed.
+      - name: Help articles
+        run: pnpm help:check
+        env:
+          HELP_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
       - run: pnpm audit --prod
         continue-on-error: false
 

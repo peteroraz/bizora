@@ -1,0 +1,51 @@
+---
+id: online-storefront
+title: Your shop online (Bizora Online)
+module: online
+roles: [OWNER, ADMINISTRATOR]
+screens: [/app/online, /[handle], /[handle]/shop, /[handle]/p/[slug], /[handle]/poster]
+asks:
+  - how do I put my shop online
+  - create my online store
+  - show my products and prices to customers
+  - share my shop link on whatsapp and instagram
+  - print a QR code poster for my shop
+  - hide prices on my storefront
+  - show my shop on google
+related: [online-orders-and-enquiries, settings-your-brand, settings-plan-and-upgrades]
+---
+Bizora Online gives your business its own page. Customers see your items, prices and what is in stock, then message you on WhatsApp or send an order. Costs and stock numbers are never shown.
+
+## Set it up
+
+1. In **Settings › Your brand**, choose your **Link name**, for example bizora.app/ada-stores.
+2. Open **Bizora Online**. Under **Storefront details**, add:
+   - **One line for customers**;
+   - **WhatsApp number for orders**;
+   - **Opening hours**.
+   Tap **Save details**.
+3. Under **Items on your storefront**, tap **Add items** and pick products and services. Or tap **Add all**.
+4. Add **Welcome page photos** of your shop, your goods or your team.
+5. Switch on **Show my storefront online**.
+
+## For each item
+
+Tap an item to change:
+- **What customers should know**, and its **Group**;
+- the **Price**: **Show my price**, **Ask for price** or **Do not show a price**;
+- **Stock**: show In stock, Few left or Out of stock, or ask customers to check with you;
+- **Feature this item at the top**, **Show New until**, or a **Promotion** with dates.
+
+## Share it
+
+- **Open my storefront**, then share the link on WhatsApp, Facebook, Instagram or TikTok.
+  - For Instagram and TikTok, download the picture and add your link.
+- **Print my shop poster** makes a page with a big QR code for your wall or counter.
+- While you are online, receipts and invoices carry your link and QR code.
+
+## Good to know
+
+- **Show prices** off shows **Ask for price** on every item.
+- **Show my storefront on Google** lets Google list it, usually within a few days. Off, only people with your link find it.
+- **Bizora Online is part of paid plans.** See **Settings › Plan**.
+- **"Taken down":** Bizora support took it offline and says why. Fix it, then contact support.
