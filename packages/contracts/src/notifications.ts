@@ -27,6 +27,8 @@ export const NOTIFICATION_KINDS = [
   "online.order",
   "support.reply",
   "plan.offer",
+  "plan.sent_back",
+  "plan.payment_recorded",
   "plan.started",
   "plan.ending",
   "plan.ended",

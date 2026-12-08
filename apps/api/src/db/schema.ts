@@ -2597,7 +2597,22 @@ export const planRequests = pgTable("plan_requests", {
   planCode: varchar("plan_code", { length: 32 }),
   months: smallint("months"),
   note: varchar("note", { length: 500 }),
-  status: varchar("status", { length: 20 }).$type<"open" | "offered" | "paid_claimed" | "done" | "closed" | "cancelled">().notNull().default("open"),
+  status: varchar("status", { length: 20 }).$type<"open" | "offered" | "paid_claimed" | "payment_recorded" | "done" | "closed" | "cancelled">().notNull().default("open"),
+  // ADR-097: the plan's name and price when asked; what the owner accepted; who recorded and who confirmed.
+  planName: varchar("plan_name", { length: 80 }),
+  priceMinor: bigint("price_minor", { mode: "bigint" }),
+  currency: char("currency", { length: 3 }).notNull().default("NGN"),
+  termsVersion: integer("terms_version"),
+  termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
+  termsAcceptedByMembershipId: uuid("terms_accepted_by_membership_id"),
+  termsAcceptedByName: varchar("terms_accepted_by_name", { length: 160 }),
+  sentBackReason: varchar("sent_back_reason", { length: 300 }),
+  paymentId: uuid("payment_id"),
+  recordedByStaffId: uuid("recorded_by_staff_id"),
+  recordedAt: timestamp("recorded_at", { withTimezone: true }),
+  confirmedByStaffId: uuid("confirmed_by_staff_id"),
+  confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+  subscriptionId: uuid("subscription_id"),
   paidNote: varchar("paid_note", { length: 300 }),
   paidClaimedAt: timestamp("paid_claimed_at", { withTimezone: true }),
   closedReason: varchar("closed_reason", { length: 500 }),
@@ -2621,6 +2636,7 @@ export const planOffers = pgTable("plan_offers", {
   message: varchar("message", { length: 500 }),
   createdByStaffId: uuid("created_by_staff_id").notNull(),
   withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
+  termsVersion: integer("terms_version"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -2740,5 +2756,62 @@ export const zoraQuestions = pgTable("zora_questions", {
   confidence: varchar("confidence", { length: 8 }).notNull(),
   page: varchar("page", { length: 200 }),
   helpful: boolean("helpful"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** ADR-097: Bizora's payment conditions and refund policy for plans; each change a new version. */
+export const billingTerms = pgTable("billing_terms", {
+  version: integer("version").primaryKey(),
+  paymentConditions: text("payment_conditions").notNull(),
+  refundPolicy: text("refund_policy").notNull(),
+  reason: varchar("reason", { length: 300 }).notNull(),
+  createdByStaffId: uuid("created_by_staff_id"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** ADR-097: what the owner said they paid, with the file, each time they sent it. */
+export const planRequestEvidence = pgTable("plan_request_evidence", {
+  id: uuid("id").primaryKey(),
+  requestId: uuid("request_id").notNull(),
+  tenantId: uuid("tenant_id").notNull(),
+  amountMinor: bigint("amount_minor", { mode: "bigint" }).notNull(),
+  currency: char("currency", { length: 3 }).notNull().default("NGN"),
+  method: varchar("method", { length: 10 }).$type<"transfer" | "cash" | "pos" | "other">().notNull(),
+  paidOn: date("paid_on", { mode: "string" }).notNull(),
+  reference: varchar("reference", { length: 120 }),
+  note: varchar("note", { length: 300 }),
+  file: bytea("file").notNull(),
+  fileType: varchar("file_type", { length: 30 }).notNull(),
+  submittedByMembershipId: uuid("submitted_by_membership_id"),
+  submittedByName: varchar("submitted_by_name", { length: 160 }).notNull(),
+  submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
+  status: varchar("status", { length: 12 }).$type<"waiting" | "sent_back" | "recorded" | "rejected">().notNull().default("waiting"),
+  paymentId: uuid("payment_id"),
+});
+
+/** ADR-097: an upgrade request's timeline: every step, by the owner or a named staff member. */
+export const planRequestEvents = pgTable("plan_request_events", {
+  id: uuid("id").primaryKey(),
+  requestId: uuid("request_id").notNull(),
+  tenantId: uuid("tenant_id").notNull(),
+  action: varchar("action", { length: 40 }).notNull(),
+  actorKind: varchar("actor_kind", { length: 8 }).$type<"owner" | "staff">().notNull(),
+  actorStaffId: uuid("actor_staff_id"),
+  actorMembershipId: uuid("actor_membership_id"),
+  actorName: varchar("actor_name", { length: 160 }).notNull(),
+  reason: varchar("reason", { length: 500 }),
+  data: jsonb("data"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** ADR-097: what Bizora staff are told in the Admin portal. */
+export const adminNotifications = pgTable("admin_notifications", {
+  id: uuid("id").primaryKey(),
+  staffId: uuid("staff_id").notNull(),
+  kind: varchar("kind", { length: 40 }).notNull(),
+  title: varchar("title", { length: 200 }).notNull(),
+  body: varchar("body", { length: 1000 }).notNull(),
+  link: varchar("link", { length: 300 }).notNull(),
+  readAt: timestamp("read_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

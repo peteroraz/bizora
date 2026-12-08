@@ -281,14 +281,16 @@
       "support": "Support",
       "operations": "Operations",
       "finance": "Finance",
-      "viewer": "Viewer"
+      "viewer": "Viewer",
+      "auditor": "Auditor"
     },
     "roleHints": {
       "super_admin": "Everything, including this staff list",
       "support": "Look up businesses and people, resend links, sign people out, stop phones",
       "operations": "Support, plus the staff log",
       "finance": "Look up businesses and their plans",
-      "viewer": "Look only"
+      "viewer": "Look only",
+      "auditor": "Look only, plus the staff log and every upgrade's timeline"
     }
   },
   "audit": {
@@ -826,48 +828,26 @@
   },
   "upgrades": {
     "title": "Upgrades",
-    "lead": "Businesses asking for a bigger plan or to renew. Send an offer; the owner sees it with Bizora’s bank details and the request number to put in the transfer. When the money arrives, record it on the business page and switch the plan on: that answers the request.",
+    "lead": "Businesses asking for a bigger plan or to renew, with the price they saw. Open one to make the offer, check what the owner paid, and review the upgrade. Nothing the business asked for or sent can be changed here.",
     "show": "Show",
     "showOpen": "Waiting",
     "showAll": "All requests",
     "empty": "No requests waiting.",
-    "choose": "Choose",
     "months": "{count, plural, one {# month} other {# months}}",
     "status": {
-      "open": "New",
+      "open": "New: make the offer",
       "offered": "Offer sent",
-      "paid_claimed": "Says they paid",
+      "paid_claimed": "Payment to check",
+      "payment_recorded": "Upgrade to review",
       "done": "Plan switched on",
       "closed": "Closed",
       "cancelled": "Cancelled by owner"
     },
-    "wants": "Wants {plan}",
-    "wantsAny": "Not sure which plan",
-    "offered": "Offered {plan}, {count, plural, one {# month} other {# months}}, {price}, until {date} ({by}).",
-    "notList": "List price {price}.",
-    "saysPaid": "The owner says they paid {when}.",
     "closedBecause": "Closed: {reason}",
-    "recordPayment": "Record the payment",
-    "offer": {
-      "open": "Send an offer",
-      "again": "Send a new offer",
-      "title": "Offer for {business}",
-      "description": "The owner is told in the app, on their phone and by email. A new offer replaces the last one.",
-      "plan": "Plan",
-      "length": "Length",
-      "price": "Price (naira)",
-      "listPrice": "Empty for the list price, {price}.",
-      "noListPrice": "No list price for this length: type one.",
-      "validDays": "Valid for (days)",
-      "message": "Message to the owner",
-      "messageHint": "Optional. The owner sees it with the offer.",
-      "badPrice": "Type the price, e.g. 40,000.",
-      "done": "Offer sent"
-    },
     "close": {
       "open": "Close",
       "title": "Close {reference}",
-      "description": "For a request answered another way, or not going ahead. The owner can ask again.",
+      "description": "For a request answered another way, or not going ahead. The owner is not charged and can ask again.",
       "done": "Request closed"
     },
     "details": {
@@ -885,6 +865,182 @@
         "accountName": "Account name",
         "accountNumber": "Account number",
         "paymentNote": "Note for payers"
+      }
+    },
+    "asks": "{plan}, {count, plural, one {# month} other {# months}}, at {price}",
+    "asksOld": "Asked before prices were shown: close it, and the owner can ask again.",
+    "termsCard": {
+      "title": "Payment conditions and refund policy",
+      "lead": "What owners accept before paying. Each change is a new version.",
+      "open": "See or change them"
+    },
+    "termsPage": {
+      "back": "Back to upgrades",
+      "title": "Payment conditions and refund policy",
+      "lead": "Shown with every offer. Owners must accept them before they see where to pay. A change makes a new version: offers already sent keep theirs, and each owner's acceptance records the version. Have changes reviewed by a lawyer before taking real payments.",
+      "current": "Version {version}, in use",
+      "by": "By {name}, {when}: {reason}",
+      "bizora": "Bizora",
+      "conditions": "Payment conditions",
+      "refund": "Refund policy",
+      "change": "Write a new version",
+      "changeLead": "New offers use the new version. Say why it changed.",
+      "saved": "New version saved",
+      "older": "Earlier versions",
+      "version": "Version {version}, {when}, by {name}"
+    },
+    "detail": {
+      "back": "Back to upgrades",
+      "title": "{reference}: {business}",
+      "lead": "Everything the business asked for and sent, read-only. Each step is done with a button; each is on the request's timeline.",
+      "failed": "This request could not be loaded. Try again.",
+      "cancel": "Cancel",
+      "working": "Working…",
+      "plan": "Plan",
+      "length": "Length",
+      "price": "Amount",
+      "note": "They wrote",
+      "askedBy": "Asked by",
+      "noPrice": "No price (asked before prices were shown)",
+      "validFor": "Valid for",
+      "sevenDays": "7 days",
+      "methods": {
+        "transfer": "Bank transfer",
+        "cash": "Cash",
+        "pos": "POS",
+        "other": "Other"
+      },
+      "exact": "Exactly the offer.",
+      "short": "{amount} short of the offer.",
+      "more": "{amount} more than the offer.",
+      "cannotRecordShort": "This is less than the offer, so it cannot be recorded. Send it back, saying what is missing.",
+      "next": {
+        "title": "What happens next",
+        "open": "Check the request and the business, then make the offer. The owner gets it with Bizora's bank details, payment conditions and refund policy.",
+        "offered": "Waiting for the owner to accept the terms, pay, and send what they paid.",
+        "paid_claimed": "Check the evidence against Bizora's bank account. If the money is there, record the payment. If not, send it back with the reason.",
+        "payment_recorded": "Review the whole request, then switch the plan on or reject it.",
+        "done": "The plan is switched on. Nothing more to do.",
+        "closed": "Closed. Nothing more to do.",
+        "cancelled": "The owner cancelled. Nothing more to do."
+      },
+      "twoPeople": {
+        "someoneElse": "{name} recorded this payment, so someone else must review it and switch the plan on.",
+        "superAdmin": "You recorded this payment. As a super admin you may switch the plan on too; the timeline will show one person did both."
+      },
+      "offer": {
+        "open": "Make offer",
+        "title": "Make the offer",
+        "description": "Exactly what the business asked for, at the price it saw. The owner is told in the app, on their phone and by email.",
+        "send": "Send offer",
+        "done": "Offer sent"
+      },
+      "record": {
+        "open": "Record payment",
+        "title": "Record this payment",
+        "description": "Recorded exactly as the owner sent it. Check the evidence and Bizora's bank account first.",
+        "amount": "Amount paid",
+        "offer": "Offer",
+        "method": "How they paid",
+        "paidOn": "Day paid",
+        "reference": "Reference",
+        "seen": "I have seen this money in Bizora's account.",
+        "confirm": "Record payment",
+        "done": "Payment recorded"
+      },
+      "sendBack": {
+        "open": "Send back",
+        "title": "Send the payment back to the owner",
+        "description": "The owner sees your reason and sends it again. Say exactly what is wrong or missing.",
+        "label": "What is wrong or missing",
+        "done": "Sent back to the owner"
+      },
+      "review": {
+        "open": "Upgrade plan",
+        "title": "Review {reference} before switching the plan on",
+        "description": "Read it all. Nothing here can be changed: confirm, or reject with a reason.",
+        "newPlan": "New plan",
+        "terms": "Terms",
+        "termsLine": "Version {version}, accepted by {name}",
+        "paid": "Paid",
+        "sentBy": "Sent by",
+        "starts": "The plan starts today, or the day after the business's current plan ends.",
+        "confirm": "Confirm and switch the plan on",
+        "reject": "Reject",
+        "why": "Why reject it?",
+        "whyHint": "The payment is voided and the request goes back to payment review.",
+        "rejectConfirm": "Reject the upgrade",
+        "confirmed": "Plan switched on",
+        "rejected": "Rejected: back to payment review"
+      },
+      "asked": {
+        "title": "What the business asked for",
+        "lead": "As the owner sent it, with the price they saw then."
+      },
+      "business": {
+        "title": "The business",
+        "name": "Business",
+        "owner": "Owner",
+        "planNow": "Plan now",
+        "planUntil": "{plan} until {date}",
+        "size": "Using",
+        "usage": "{shops} shops · {staff} staff · {devices} shop phones",
+        "since": "On Bizora since",
+        "everything": "See everything on this business"
+      },
+      "offerCard": {
+        "title": "The offer",
+        "validUntil": "Valid until",
+        "ended": "ended",
+        "sentBy": "Sent by",
+        "terms": "Terms",
+        "accepted": "Version {version} accepted by {name}, {when}",
+        "notAccepted": "Version {version}, not accepted yet",
+        "sentBack": "Sent back: {reason}"
+      },
+      "evidence": {
+        "title": "What the owner paid",
+        "status": {
+          "waiting": "To check",
+          "sent_back": "Sent back",
+          "recorded": "Recorded",
+          "rejected": "Rejected"
+        },
+        "line": "{method}, paid on {date}",
+        "reference": "Reference: {reference}",
+        "sentBy": "Sent by {name}, {when}",
+        "viewPhoto": "View the photo",
+        "viewPdf": "View the PDF"
+      },
+      "payment": {
+        "title": "The payment recorded",
+        "number": "Payment",
+        "voided": "voided",
+        "how": "How",
+        "recordedBy": "Recorded by",
+        "confirmedBy": "Plan switched on by",
+        "numbered": "P-{number}"
+      },
+      "timeline": {
+        "title": "Timeline",
+        "lead": "Every step and who did it. Seen by super admins and auditors.",
+        "byOwner": "by {name} (the business)",
+        "byStaff": "by {name}",
+        "actions": {
+          "requested": "Asked for the upgrade",
+          "opened": "Opened the request",
+          "offer_sent": "Sent the offer",
+          "terms_accepted": "Accepted the terms",
+          "payment_sent": "Sent what they paid",
+          "new_offer_asked": "Asked for a new offer",
+          "sent_back": "Sent the payment back",
+          "evidence_viewed": "Viewed the evidence",
+          "payment_recorded": "Recorded the payment",
+          "upgrade_confirmed": "Switched the plan on",
+          "upgrade_rejected": "Rejected the upgrade",
+          "cancelled": "Cancelled the request",
+          "closed": "Closed the request"
+        }
       }
     }
   },
@@ -1066,5 +1222,13 @@
     "article": "Article",
     "asked": "Asked",
     "missedNoneLead": "Every question in this period got an answer Zora was sure of, and nobody said it did not help."
+  },
+  "inbox": {
+    "label": "Notifications",
+    "labelUnread": "Notifications, {count} new",
+    "title": "Notifications",
+    "allRead": "Mark all read",
+    "empty": "Nothing new.",
+    "unread": "New"
   }
 }

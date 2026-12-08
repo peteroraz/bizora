@@ -4,14 +4,14 @@ import { z } from "zod";
  * The Admin portal (ADR-037): Bizora's own staff, never business users. Each role grants a set of abilities;
  * a person may hold several roles. Super admins manage staff; nobody can remove the last super admin.
  */
-export const ADMIN_ROLES = ["super_admin", "support", "operations", "finance", "viewer"] as const;
+export const ADMIN_ROLES = ["super_admin", "support", "operations", "finance", "viewer", "auditor"] as const;
 export type AdminRole = (typeof ADMIN_ROLES)[number];
 
 export const ADMIN_ABILITIES = {
   /** Find businesses and see their account details (never their sales or money). */
-  "businesses.read": ["super_admin", "support", "operations", "finance", "viewer"],
+  "businesses.read": ["super_admin", "support", "operations", "finance", "viewer", "auditor"],
   /** Find people and see their sign-in details. */
-  "people.read": ["super_admin", "support", "operations", "finance", "viewer"],
+  "people.read": ["super_admin", "support", "operations", "finance", "viewer", "auditor"],
   /** Resend invitations and verification emails, sign someone out everywhere. */
   "support.act": ["super_admin", "support", "operations"],
   /** Open the read-only support view of a business's records (ADR-039): sales, stock, customers, money. */
@@ -21,7 +21,7 @@ export const ADMIN_ABILITIES = {
   /** Stop a lost or stolen shop phone. */
   "devices.stop": ["super_admin", "support", "operations"],
   /** Read what Bizora staff did. */
-  "audit.read": ["super_admin", "operations"],
+  "audit.read": ["super_admin", "operations", "auditor"],
   /** Add, change and remove Bizora staff. */
   "staff.manage": ["super_admin"],
   /** Suspend a business: it can no longer record anything; the owner can only read and download (ADR-071). */
@@ -31,13 +31,19 @@ export const ADMIN_ABILITIES = {
   /** Take a Bizora Online storefront offline when it breaks the rules, or put it back. The business keeps selling (ADR-078). */
   "storefront.take_down": ["super_admin", "support", "operations"],
   /** See the plans Bizora sells (ADR-087). */
-  "plans.read": ["super_admin", "support", "operations", "finance", "viewer"],
+  "plans.read": ["super_admin", "support", "operations", "finance", "viewer", "auditor"],
   /** Create and change plans, their numbers, features and prices (ADR-087). */
   "plans.manage": ["super_admin", "finance"],
   /** See a business's subscriptions and payments (ADR-087). */
-  "billing.read": ["super_admin", "finance"],
+  "billing.read": ["super_admin", "finance", "auditor"],
   /** Record and void payments; switch plans on, give free time, end a plan (ADR-087). */
   "billing.manage": ["super_admin", "finance"],
+  /** ADR-097: see the timeline of an upgrade request: who opened it, sent the offer, recorded the payment and switched the plan on. */
+  "upgrades.audit": ["super_admin", "auditor"],
+  /** ADR-097: read one's own notifications in the Admin portal. Every staff member. */
+  "inbox.read": ["super_admin", "support", "operations", "finance", "viewer", "auditor"],
+  /** ADR-097: change Bizora's payment conditions and refund policy for plans (each change a new version). */
+  "terms.manage": ["super_admin"],
   /** Read support cases, reports, notes and tags (ADR-085). */
   "cases.read": ["super_admin", "support", "operations", "viewer"],
   /** Open, assign and close cases, write notes and replies, tag businesses, see report screenshots (ADR-085). */

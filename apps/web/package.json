@@ -39,6 +39,7 @@
     "@types/react-dom": "^19.1.5",
     "eslint": "^9.28.0",
     "fake-indexeddb": "^6.2.8",
+    "postgres": "^3.4.7",
     "tailwindcss": "^4.1.7",
     "typescript": "^5.8.3",
     "vitest": "^4.1.12"

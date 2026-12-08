@@ -18,7 +18,8 @@ export type PaidFeature = (typeof PAID_FEATURES)[number];
 export const BILLING_PAYMENT_METHODS = ["transfer", "cash", "pos", "other"] as const;
 export type BillingPaymentMethod = (typeof BILLING_PAYMENT_METHODS)[number];
 
-export const PAYMENT_PROOF_MAX_BYTES = 1024 * 1024;
+/** A photo or PDF of a payment: big enough for a bank PDF, small once a photo is shrunk on the phone (ADR-097). */
+export const PAYMENT_PROOF_MAX_BYTES = 2 * 1024 * 1024;
 
 const minor = z.string().regex(/^[1-9]\d{0,14}$/, "Enter the amount in kobo, more than 0.");
 const reason = z.string().trim().min(3, "Say why, in a few words.").max(300);
@@ -77,30 +78,58 @@ export type SubscriptionStart = z.infer<typeof subscriptionStartSchema>;
 
 export const subscriptionEndSchema = z.object({ reason }).strict();
 
-/** ADR-088: asking Bizora to upgrade or renew, Bizora's offer, and what Bizora prints and shows owners. */
+/**
+ * ADR-088 and ADR-097: asking Bizora to upgrade or renew. The owner picks a plan and a length, and sees its price,
+ * which is kept with the request. Bizora answers with an offer of exactly that, which the owner accepts with
+ * Bizora's payment conditions and refund policy before seeing where to pay. The owner then sends what they paid,
+ * with evidence. One staff member records the payment and another switches the plan on. Nothing the owner asked
+ * for or sent is changed by staff: they can only send it back, or reject it, with a reason.
+ */
 const months = z.union([z.literal(1), z.literal(3), z.literal(6), z.literal(12)]);
-export const PLAN_REQUEST_OPEN = ["open", "offered", "paid_claimed"] as const;
+export const PLAN_REQUEST_STATUSES = ["open", "offered", "paid_claimed", "payment_recorded", "done", "closed", "cancelled"] as const;
+export type PlanRequestStatus = (typeof PLAN_REQUEST_STATUSES)[number];
+export const PLAN_REQUEST_OPEN = ["open", "offered", "paid_claimed", "payment_recorded"] as const;
+/** Days an offer can be paid against. Fixed, so nothing about an offer is typed by staff. */
+export const PLAN_OFFER_DAYS = 7;
 
-/** The owner's request: a plan and length they have in mind (both optional) and what they need, in their words. */
+/** The owner's request: a plan and length that have a price, and anything Bizora should know. */
 export const planRequestSchema = z
   .object({
-    planCode: z.string().trim().max(32).optional(),
-    months: months.optional(),
+    planCode: z.string().trim().min(1).max(32),
+    months,
     note: z.string().trim().max(500).optional(),
   })
   .strict();
 
-/** "I've paid": the owner tells Bizora to look for the money, with an optional bank reference. */
-export const planPaidSchema = z.object({ note: z.string().trim().max(300).optional() }).strict();
+/** The owner accepts the payment conditions and refund policy shown with the offer, by their version. */
+export const planTermsAcceptSchema = z.object({ version: z.number().int().min(1), accept: z.literal(true) }).strict();
 
-/** Bizora's offer. The price is the list price unless staff type another one (logged). Valid for 1–30 days. */
-export const planOfferSchema = z
+/** What the owner paid, and a photo or PDF of it. */
+export const planEvidenceSchema = z
   .object({
-    planCode: z.string().trim().max(32),
-    months,
-    priceMinor: minor.optional(),
-    validDays: z.number().int().min(1).max(30).default(7),
-    message: z.string().trim().max(500).optional(),
+    amountMinor: minor,
+    method: z.enum(BILLING_PAYMENT_METHODS),
+    paidOn: day,
+    reference: z.string().trim().max(120).optional(),
+    note: z.string().trim().max(300).optional(),
+    evidence: z
+      .object({ contentType: z.enum(["image/jpeg", "image/png", "application/pdf"]), dataBase64: z.string().min(16).max(Math.ceil(PAYMENT_PROOF_MAX_BYTES / 3) * 4 + 4, "That file is too large.") })
+      .strict(),
+  })
+  .strict();
+
+/** Staff confirm they have seen the money in Bizora's account; nothing else is typed. */
+export const planRecordSchema = z.object({ seenInAccount: z.literal(true) }).strict();
+
+/** Sending the owner's payment back, or rejecting an upgrade: always with a reason the owner or the log will see. */
+export const planReasonSchema = z.object({ reason }).strict();
+
+/** Bizora's payment conditions and refund policy for plans. Every change is a new version; owners accept a version. */
+export const billingTermsSchema = z
+  .object({
+    paymentConditions: z.string().trim().min(20).max(3000),
+    refundPolicy: z.string().trim().min(50).max(8000),
+    reason,
   })
   .strict();
 

@@ -1,17 +1,16 @@
 "use client";
 
-import { PLAN_MONTHS, parseAmount } from "@bizora/contracts";
 import { Badge, Button, Card, FormField, Input, Select, Skeleton } from "@bizora/ui";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { useCan } from "@/components/admin-shell";
-import { ReasonDialog, ShownError } from "@/components/reason-dialog";
+import { ReasonDialog } from "@/components/reason-dialog";
 import { adminApi } from "@/lib/admin-api";
-import { day, when } from "@/lib/format";
+import { when } from "@/lib/format";
 import { amount } from "@/lib/money";
 
-type Status = "open" | "offered" | "paid_claimed" | "done" | "closed" | "cancelled";
+type Status = "open" | "offered" | "paid_claimed" | "payment_recorded" | "done" | "closed" | "cancelled";
 type Request = {
   id: string;
   reference: string;
@@ -20,89 +19,25 @@ type Request = {
   status: Status;
   wantedPlan: string | null;
   months: number | null;
+  priceMinor: string | null;
+  currency: string;
   note: string | null;
   requestedBy: string;
-  paidNote: string | null;
-  paidClaimedAt: string | null;
   closedReason: string | null;
   createdAt: string;
-  offer: { planName: string; months: number; currency: string; priceMinor: string; listPriceMinor: string | null; validUntil: string; message: string | null; by: string | null } | null;
+  updatedAt: string;
 };
-type Plan = { code: string; name: string; kind: string; retired: boolean; prices: { months: number; priceMinor: string; currency: string }[] };
 type Settings = { companyName: string; companyAddress: string | null; companyContact: string | null; bankName: string | null; accountName: string | null; accountNumber: string | null; paymentNote: string | null };
 
-const TONE: Record<Status, "warning" | "info" | "success" | "neutral"> = { paid_claimed: "warning", open: "info", offered: "success", done: "neutral", closed: "neutral", cancelled: "neutral" };
-const CURRENCY = "NGN";
-
-function OfferDialog({ request, plans, onSent }: { request: Request; plans: Plan[]; onSent: () => Promise<void> }) {
-  const t = useTranslations("upgrades");
-  const wanted = plans.find((plan) => plan.name === request.wantedPlan);
-  const [planCode, setPlanCode] = useState(wanted?.code ?? "");
-  const [months, setMonths] = useState(String(request.months ?? ""));
-  const [price, setPrice] = useState("");
-  const [validDays, setValidDays] = useState("7");
-  const plan = plans.find((row) => row.code === planCode);
-  const list = plan?.prices.find((row) => String(row.months) === months);
-  return (
-    <ReasonDialog
-      title={t("offer.title", { business: request.business })}
-      description={t("offer.description")}
-      done={t("offer.done")}
-      textLabel={t("offer.message")}
-      textHint={t("offer.messageHint")}
-      textOptional
-      trigger={
-        <Button size="sm" data-testid={`offer-${request.reference}`}>
-          {request.offer ? t("offer.again") : t("offer.open")}
-        </Button>
-      }
-      onConfirm={async (message) => {
-        const typed = price.trim() ? parseAmount(price, CURRENCY) : null;
-        if (price.trim() && (typed === null || typed <= 0n)) throw new ShownError(t("offer.badPrice"));
-        await adminApi(`/plan-requests/${request.id}/offers`, {
-          method: "POST",
-          body: {
-            planCode,
-            months: Number(months),
-            validDays: Number(validDays) || 7,
-            ...(typed ? { priceMinor: typed.toString() } : {}),
-            ...(message ? { message } : {}),
-          },
-        });
-        await onSent();
-      }}
-    >
-      <div className="grid gap-3 sm:grid-cols-2">
-        <FormField id={`offer-plan-${request.id}`} label={t("offer.plan")}>
-          <Select id={`offer-plan-${request.id}`} value={planCode} onChange={(event) => setPlanCode(event.target.value)} required>
-            <option value="">{t("choose")}</option>
-            {plans.map((row) => (
-              <option key={row.code} value={row.code}>
-                {row.name}
-              </option>
-            ))}
-          </Select>
-        </FormField>
-        <FormField id={`offer-months-${request.id}`} label={t("offer.length")}>
-          <Select id={`offer-months-${request.id}`} value={months} onChange={(event) => setMonths(event.target.value)} required>
-            <option value="">{t("choose")}</option>
-            {PLAN_MONTHS.map((length) => (
-              <option key={length} value={length}>
-                {t("months", { count: length })}
-              </option>
-            ))}
-          </Select>
-        </FormField>
-        <FormField id={`offer-price-${request.id}`} label={t("offer.price")} hint={list ? t("offer.listPrice", { price: amount(list.priceMinor, list.currency) }) : t("offer.noListPrice")}>
-          <Input id={`offer-price-${request.id}`} inputMode="decimal" value={price} onChange={(event) => setPrice(event.target.value)} />
-        </FormField>
-        <FormField id={`offer-days-${request.id}`} label={t("offer.validDays")}>
-          <Input id={`offer-days-${request.id}`} inputMode="numeric" pattern="[0-9]*" value={validDays} onChange={(event) => setValidDays(event.target.value.replace(/\D/g, "").slice(0, 2))} required />
-        </FormField>
-      </div>
-    </ReasonDialog>
-  );
-}
+const STATUS_TONE: Record<Status, "warning" | "info" | "success" | "neutral" | "danger"> = {
+  paid_claimed: "warning",
+  payment_recorded: "warning",
+  open: "info",
+  offered: "success",
+  done: "neutral",
+  closed: "neutral",
+  cancelled: "neutral",
+};
 
 function BizoraDetails() {
   const t = useTranslations("upgrades.details");
@@ -165,18 +100,17 @@ function BizoraDetails() {
   );
 }
 
-/** Upgrade requests from businesses (ADR-088): answer with an offer, then record the payment on the business page. */
+/**
+ * Upgrade requests from businesses (ADR-088, ADR-097): what waits on Bizora first. Each opens its own page, where
+ * staff make the offer, check the payment, and review the upgrade; nothing the business asked for is changed here.
+ */
 export default function UpgradesPage() {
   const t = useTranslations("upgrades");
-  const canManage = useCan("billing.manage");
   const [show, setShow] = useState<"open" | "all">("open");
   const [items, setItems] = useState<Request[] | null>(null);
-  const [plans, setPlans] = useState<Plan[]>([]);
 
   const load = useCallback(async () => {
-    const [requests, list] = await Promise.all([adminApi<{ items: Request[] }>(`/plan-requests?show=${show}`), adminApi<{ items: Plan[] }>("/plans")]);
-    setItems(requests.items);
-    setPlans(list.items.filter((plan) => plan.kind === "paid" && !plan.retired));
+    setItems((await adminApi<{ items: Request[] }>(`/plan-requests?show=${show}`)).items);
   }, [show]);
 
   useEffect(() => {
@@ -206,74 +140,39 @@ export default function UpgradesPage() {
         <ul className="space-y-3">
           {items.map((request) => (
             <li key={request.id}>
-              <Card className="space-y-2" data-testid={`request-${request.reference}`}>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <Link href={`/businesses/${request.tenantId}`} className="font-semibold text-primary underline-offset-2 hover:underline">
-                      {request.business}
-                    </Link>
-                    <p className="text-xs text-muted">
-                      {request.reference} · {request.requestedBy} · {when(request.createdAt)}
-                    </p>
+              <Link href={`/upgrades/${request.id}`} className="block rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                <Card className="space-y-1 hover:border-primary" data-testid={`request-${request.reference}`}>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <p className="font-semibold">{request.business}</p>
+                      <p className="text-xs text-muted">
+                        {request.reference} · {request.requestedBy} · {when(request.createdAt)}
+                      </p>
+                    </div>
+                    <Badge tone={STATUS_TONE[request.status]}>{t(`status.${request.status}`)}</Badge>
                   </div>
-                  <Badge tone={TONE[request.status]}>{t(`status.${request.status}`)}</Badge>
-                </div>
-                <p className="text-sm">
-                  {request.wantedPlan ? t("wants", { plan: request.wantedPlan }) : t("wantsAny")}
-                  {request.months ? ` · ${t("months", { count: request.months })}` : ""}
-                </p>
-                {request.note ? <p className="text-sm text-muted">“{request.note}”</p> : null}
-                {request.offer ? (
                   <p className="text-sm">
-                    {t("offered", {
-                      plan: request.offer.planName,
-                      count: request.offer.months,
-                      price: amount(request.offer.priceMinor, request.offer.currency),
-                      date: day(request.offer.validUntil),
-                      by: request.offer.by ?? "",
-                    })}
-                    {request.offer.listPriceMinor && request.offer.listPriceMinor !== request.offer.priceMinor ? ` ${t("notList", { price: amount(request.offer.listPriceMinor, request.offer.currency) })}` : ""}
+                    {request.wantedPlan && request.months && request.priceMinor
+                      ? t("asks", { plan: request.wantedPlan, count: request.months, price: amount(request.priceMinor, request.currency) })
+                      : t("asksOld")}
                   </p>
-                ) : null}
-                {request.status === "paid_claimed" ? (
-                  <p className="text-sm font-medium text-warning">
-                    {t("saysPaid", { when: request.paidClaimedAt ? when(request.paidClaimedAt) : "" })}
-                    {request.paidNote ? ` “${request.paidNote}”` : ""}
-                  </p>
-                ) : null}
-                {request.closedReason ? <p className="text-sm text-muted">{t("closedBecause", { reason: request.closedReason })}</p> : null}
-                {canManage && ["open", "offered", "paid_claimed"].includes(request.status) ? (
-                  <div className="flex flex-wrap gap-2">
-                    <OfferDialog request={request} plans={plans} onSent={load} />
-                    {request.status === "paid_claimed" ? (
-                      <Link href={`/businesses/${request.tenantId}`} className="inline-flex items-center rounded-control px-3 text-sm font-medium text-primary underline underline-offset-2">
-                        {t("recordPayment")}
-                      </Link>
-                    ) : null}
-                    <ReasonDialog
-                      danger
-                      title={t("close.title", { reference: request.reference })}
-                      description={t("close.description")}
-                      done={t("close.done")}
-                      trigger={
-                        <Button size="sm" variant="ghost">
-                          {t("close.open")}
-                        </Button>
-                      }
-                      onConfirm={async (reason) => {
-                        await adminApi(`/plan-requests/${request.id}/close`, { method: "POST", body: { reason } });
-                        await load();
-                      }}
-                    />
-                  </div>
-                ) : null}
-              </Card>
+                  {request.note ? <p className="text-sm text-muted">“{request.note}”</p> : null}
+                  {request.closedReason ? <p className="text-sm text-muted">{t("closedBecause", { reason: request.closedReason })}</p> : null}
+                </Card>
+              </Link>
             </li>
           ))}
         </ul>
       )}
 
       <BizoraDetails />
+      <Card className="space-y-2">
+        <h2 className="text-lg font-semibold">{t("termsCard.title")}</h2>
+        <p className="text-sm text-muted">{t("termsCard.lead")}</p>
+        <Link href="/upgrades/terms" className="text-sm font-medium text-primary underline underline-offset-2">
+          {t("termsCard.open")}
+        </Link>
+      </Card>
     </div>
   );
 }
