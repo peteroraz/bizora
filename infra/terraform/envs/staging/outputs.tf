@@ -57,3 +57,8 @@ output "admin_custom_domain_dns_records" {
   description = "DNS records for the Admin portal's hostname."
   value       = module.bizora.admin_custom_domain_dns_records
 }
+
+output "billing_export_dataset" {
+  description = "Choose this project and dataset when turning on billing export to BigQuery (ADR-093, docs/runbooks/costs.md)."
+  value       = module.bizora.billing_export_dataset
+}
