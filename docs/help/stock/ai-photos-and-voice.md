@@ -1,0 +1,43 @@
+---
+id: stock-ai-photos-and-voice
+title: Bizora AI: snap or say instead of typing
+module: stock
+roles: [OWNER, ADMINISTRATOR, MANAGER, SALES, CASHIER, INVENTORY]
+screens: [/app/stock/import]
+asks:
+  - how does the photo reading work
+  - bizora AI did not read my photo well
+  - no reads left today
+  - how many AI reads do I have
+  - can I send a whatsapp voice note
+  - does AI work in pidgin or yoruba
+related: [stock-import-products, stock-record-a-delivery, sales-import-past-sales, stock-say-or-snap-stock, sales-say-a-sale]
+---
+Bizora AI reads photos, scans and voice notes into rows for you to check. You can use it for:
+- price lists;
+- delivery notes and invoices;
+- sales books and count sheets;
+- spoken sales, stock and jobs.
+
+Nothing is saved until you check the rows and save them.
+
+## How to use it
+
+1. On a screen with **Photo, scan or voice note**, either:
+   - take a clear photo;
+   - choose a scan, a PDF, or a voice note forwarded from WhatsApp; or
+   - tap **Record voice note**.
+2. Optionally add a note, such as "this was yesterday".
+3. Wait while it reads. This can take up to a minute.
+4. Check every row and fix anything wrong before saving.
+
+## Good to know
+
+- **Each photo or voice note is one read.** Each shop has a number of reads a day, shown as **reads left today**. When they run out, type the rows or try again tomorrow.
+- **For better reading:**
+  - photograph in good light, straight on and close up;
+  - speak clearly, away from noise;
+  - up to 6 photos can be read together.
+- **Language:** you can speak English or your own language. Always check what was read.
+- **It needs the network.** Offline voice for sales works without it.
+- **Your pictures and recordings are not kept.** They are read and then thrown away.
