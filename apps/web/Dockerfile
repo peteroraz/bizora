@@ -2,6 +2,8 @@ FROM node:22-alpine AS deps
 WORKDIR /repo
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml turbo.json tsconfig.base.json ./
 COPY packages ./packages
+# Zora answers from the help articles, bundled when @bizora/help builds (ADR-096).
+COPY docs/help ./docs/help
 COPY apps/web ./apps/web
 RUN corepack enable && corepack prepare pnpm@10.12.1 --activate
 RUN pnpm install --frozen-lockfile

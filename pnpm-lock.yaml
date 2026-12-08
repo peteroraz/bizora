@@ -210,6 +210,9 @@ importers:
       '@bizora/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@bizora/help':
+        specifier: workspace:*
+        version: link:../../packages/help
       '@bizora/money':
         specifier: workspace:*
         version: link:../../packages/money

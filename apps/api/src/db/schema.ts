@@ -2728,3 +2728,17 @@ export const costGoogleDaily = pgTable(
   },
   (table) => [primaryKey({ name: "cost_google_daily_pk", columns: [table.day, table.service] })],
 );
+
+/** ADR-096: questions asked of Zora and how sure the answer was, kept 180 days to improve help. */
+export const zoraQuestions = pgTable("zora_questions", {
+  id: uuid("id").primaryKey(),
+  tenantId: uuid("tenant_id").notNull(),
+  userId: uuid("user_id").notNull(),
+  role: varchar("role", { length: 32 }),
+  question: varchar("question", { length: 300 }).notNull(),
+  articleId: varchar("article_id", { length: 80 }),
+  confidence: varchar("confidence", { length: 8 }).notNull(),
+  page: varchar("page", { length: 200 }),
+  helpful: boolean("helpful"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

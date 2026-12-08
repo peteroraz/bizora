@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@bizora/contracts": "workspace:*",
+    "@bizora/help": "workspace:*",
     "@bizora/money": "workspace:*",
     "@bizora/ui": "workspace:*",
     "@huggingface/transformers": "4.3.2",

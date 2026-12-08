@@ -28,6 +28,11 @@ export type Access = {
   timezone?: string;
   /** Saying a sale on the phone (ADR-040); Bizora operations can switch it off for a business (ADR-045). */
   offlineVoice?: boolean;
+  /** For Zora (ADR-096): the person's name, the business's name and kind, and the parts of the menu it uses. */
+  personName?: string;
+  businessName?: string;
+  businessType?: string;
+  modules?: readonly string[];
 };
 
 export const noAccess: Access = { permissions: [], staffSession: false };

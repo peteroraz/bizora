@@ -1,6 +1,6 @@
 # Bizora help articles
 
-These articles are what Zora, Bizora's assistant, knows about using Bizora (ADR-095). They can also be shown as help pages. Write them for traders: plain words, the exact names of buttons and screens, and short steps.
+These articles are what Zora, Bizora's assistant, knows about using Bizora (ADR-095, ADR-096). Zora finds the answer by matching the question's words against each article's title, `asks` lines and text, so good `asks` lines, in the words traders really use, matter as much as the steps. They can also be shown as help pages. Write them for traders: plain words, the exact names of buttons and screens, and short steps.
 
 ## When to change them
 

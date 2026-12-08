@@ -24,6 +24,7 @@ import { InventoryModule } from "./modules/inventory/inventory.module.js";
 import { SalesModule } from "./modules/sales/sales.module.js";
 import { NotificationsModule } from "./modules/notifications/notifications.module.js";
 import { SupportModule } from "./modules/support/support.module.js";
+import { ZoraModule } from "./modules/zora/zora.module.js";
 import { CaptureModule } from "./modules/capture/capture.module.js";
 import { ExportsModule } from "./modules/exports/exports.module.js";
 import { DebtorsModule } from "./modules/debtors/debtors.module.js";
@@ -87,6 +88,7 @@ export class AppModule {
         SalesModule,
         NotificationsModule,
         SupportModule,
+        ZoraModule,
         CaptureModule,
         ExportsModule,
         DebtorsModule,
