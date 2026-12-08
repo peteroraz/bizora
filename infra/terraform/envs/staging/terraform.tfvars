@@ -22,3 +22,5 @@ alert_emails = []
 # becomes the first super admin on its first sign-in and adds everyone else from the portal.
 admin_custom_domain    = "admin-staging.baseportals.app"
 admin_bootstrap_emails = []
+# ADR-093: Google's daily bill, exported to BigQuery (turned on 8 Dec 2026). See docs/runbooks/costs.md.
+billing_export_table = "bizora-staging.bizora_billing.gcp_billing_export_v1_01B228_9237E3_2797C7"
