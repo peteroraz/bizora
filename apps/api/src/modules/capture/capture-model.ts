@@ -14,7 +14,7 @@ export type CaptureModelRequest = {
 };
 
 /** Tokens a read used, as the model reports them: what was sent, and what came back including its thinking (ADR-093). */
-export type CaptureUsage = { tokensIn: number; tokensOut: number };
+export type CaptureUsage = { tokensIn: number; tokensOut: number; /** Of tokensIn, those from sound, which some models price higher (ADR-094). */ audioIn?: number };
 
 /** The model's raw answer. It is untrusted and is checked by CaptureService before anyone sees it. */
 export type CaptureModel = {

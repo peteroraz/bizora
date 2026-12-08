@@ -129,8 +129,19 @@ variable "vertex_location" {
 
 variable "vertex_model" {
   type        = string
-  description = "Gemini model ID. Check the Vertex AI model lifecycle page before its retirement date."
-  default     = "gemini-3.8-flash"
+  description = "Gemini model ID for every AI need (ADR-094). Check the Vertex AI model lifecycle page before its retirement date."
+  default     = "gemini-3.1-flash-lite"
+}
+
+variable "vertex_thinking" {
+  type        = string
+  description = "How much the model thinks before answering (ADR-094): minimal, low, medium or high. Empty leaves the model's default."
+  default     = ""
+
+  validation {
+    condition     = contains(["", "minimal", "low", "medium", "high"], var.vertex_thinking)
+    error_message = "vertex_thinking must be empty, minimal, low, medium or high."
+  }
 }
 
 variable "ai_daily_capture_limit" {

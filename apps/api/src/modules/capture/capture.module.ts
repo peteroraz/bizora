@@ -22,7 +22,7 @@ import { VertexCaptureModel } from "./vertex-capture.model.js";
       useFactory: (env: AppEnv) => {
         if (env.AI_PROVIDER === "fake") return new FakeCaptureModel();
         if (env.AI_PROVIDER === "vertex" && env.VERTEX_PROJECT) {
-          return new VertexCaptureModel({ project: env.VERTEX_PROJECT, location: env.VERTEX_LOCATION ?? "global", model: env.VERTEX_MODEL ?? "gemini-3.8-flash" });
+          return new VertexCaptureModel({ project: env.VERTEX_PROJECT, location: env.VERTEX_LOCATION ?? "global", model: env.VERTEX_MODEL ?? "gemini-3.1-flash-lite", thinking: env.VERTEX_THINKING });
         }
         return null;
       },

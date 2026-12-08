@@ -50,7 +50,7 @@ Many traders keep records in exercise books, on supplier invoices and delivery n
 | --- | --- |
 | Model | Gemini on Vertex AI, in the organization's own Google Cloud project, through `@google/genai` |
 | Auth | Application Default Credentials: the Cloud Run service account with Vertex AI User. No API keys. |
-| Default model | `gemini-3.8-flash` (generally available; retirement September 2027 or later) |
+| Default model | `gemini-3.1-flash-lite` since ADR-094 (was `gemini-3.8-flash`) |
 | Default location | `global`, for the widest model availability |
 | Output | Structured JSON (`responseMimeType` with a response schema), temperature 0 |
 

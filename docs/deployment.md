@@ -88,7 +88,7 @@ Applying does three things:
 
 1. Enables the Vertex AI API (`aiplatform.googleapis.com`).
 2. Gives the API's service account (`bizora-api-run`) the **Vertex AI User** role.
-3. Sets `AI_PROVIDER`, `VERTEX_PROJECT`, `VERTEX_LOCATION` (`global`), `VERTEX_MODEL` (`gemini-3.8-flash`) and `AI_DAILY_CAPTURE_LIMIT` (50) on the API.
+3. Sets `AI_PROVIDER`, `VERTEX_PROJECT`, `VERTEX_LOCATION` (`global`), `VERTEX_MODEL` (`gemini-3.1-flash-lite`, ADR-094) and `AI_DAILY_CAPTURE_LIMIT` (50) on the API.
 
 ```bash
 cd infra/terraform/envs/staging

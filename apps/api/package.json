@@ -14,7 +14,8 @@
     "db:generate": "echo \"Write SQL migrations in drizzle/; schema lives in src/db/schema.ts\"",
     "db:migrate": "tsx src/db/migrate.ts",
     "db:seed": "tsx src/db/seed.ts",
-    "sample": "tsx src/db/sample-business.ts"
+    "sample": "tsx src/db/sample-business.ts",
+    "ai:compare": "tsx src/tools/ai-compare.ts"
   },
   "dependencies": {
     "@bizora/auth": "workspace:*",

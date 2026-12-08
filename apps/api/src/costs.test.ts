@@ -118,9 +118,18 @@ describe("ADR-093: what each business uses, Google's bill, and the costs pages",
     app = await createApp(env, drizzle(client, { schema }), createLogger("error"));
     await app.init();
     http = app.getHttpServer();
+    // ADR-094: AI is priced at Gemini 3.1 Flash-Lite from the day the move is deployed; Flash's 2027 rise is gone.
+    const ai = await client.query<{ key: string; day: string; usd: string }>(`SELECT key, effective_from::text AS day, usd::text AS usd FROM cost_rates WHERE key LIKE 'ai.%' ORDER BY effective_from, key`);
+    expect(ai.rows.map((row) => [row.key, row.day, Number(row.usd)])).toEqual([
+      ["ai.input", "2026-01-01", 0.75],
+      ["ai.output", "2026-01-01", 3.75],
+      ["ai.input", today, 0.25],
+      ["ai.output", today, 1.5],
+    ]);
     // Prices from today that make the sums easy to check.
     await client.query(
-      `INSERT INTO cost_rates (key, effective_from, usd) VALUES ('ai.input', $1, 1), ('ai.output', $1, 2), ('server.cpu', $1, 0), ('server.memory', $1, 0), ('request', $1, 1000), ('egress', $1, 0), ('email', $1, 0.01), ('storage', $1, 30)`,
+      `INSERT INTO cost_rates (key, effective_from, usd) VALUES ('ai.input', $1, 1), ('ai.output', $1, 2), ('server.cpu', $1, 0), ('server.memory', $1, 0), ('request', $1, 1000), ('egress', $1, 0), ('email', $1, 0.01), ('storage', $1, 30)
+       ON CONFLICT (key, effective_from) DO UPDATE SET usd = EXCLUDED.usd`,
       [today],
     );
     ada = await shop(http, "owner@ada.test", "Ada Fabrics");

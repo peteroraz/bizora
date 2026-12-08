@@ -82,7 +82,10 @@ const envSchema = z
     AI_PROVIDER: z.enum(["off", "vertex", "fake"]).default("off"),
     VERTEX_PROJECT: optionalText,
     VERTEX_LOCATION: z.string().min(1).default("global"),
-    VERTEX_MODEL: z.string().min(1).default("gemini-3.8-flash"),
+    // ADR-094: Flash-Lite for every AI need, about a sixth of Flash's price. VERTEX_THINKING sets how much the model
+    // thinks before answering (more costs more); unset leaves the model's own default.
+    VERTEX_MODEL: z.string().min(1).default("gemini-3.1-flash-lite"),
+    VERTEX_THINKING: z.enum(["minimal", "low", "medium", "high"]).optional(),
     // ADR-093: Google's billing export table in BigQuery ("project.dataset.gcp_billing_export_v1_…"), its location,
     // and the project whose costs are counted. Set by Terraform once billing export is on; unset: no Google bill.
     BILLING_EXPORT_TABLE: optionalText.refine((value) => value === undefined || /^[a-z][a-z0-9-]{4,62}\.[A-Za-z0-9_]{1,1024}\.[A-Za-z0-9_]{1,1024}$/.test(value), "must be project.dataset.table"),
@@ -145,12 +148,14 @@ export type AppEnv = Omit<
   | "VERTEX_PROJECT"
   | "VERTEX_LOCATION"
   | "VERTEX_MODEL"
+  | "VERTEX_THINKING"
   | "AI_DAILY_CAPTURE_LIMIT"
 > & {
   AI_PROVIDER?: "off" | "vertex" | "fake";
   VERTEX_PROJECT?: string;
   VERTEX_LOCATION?: string;
   VERTEX_MODEL?: string;
+  VERTEX_THINKING?: "minimal" | "low" | "medium" | "high";
   AI_DAILY_CAPTURE_LIMIT?: number;
   COOKIE_SECURE: boolean;
   INVITE_TOKEN_EXPOSE: boolean;

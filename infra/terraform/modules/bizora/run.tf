@@ -134,6 +134,13 @@ resource "google_cloud_run_v2_service" "api" {
         name  = "VERTEX_MODEL"
         value = var.vertex_model
       }
+      dynamic "env" {
+        for_each = var.vertex_thinking == "" ? [] : [var.vertex_thinking]
+        content {
+          name  = "VERTEX_THINKING"
+          value = env.value
+        }
+      }
       env {
         name  = "AI_DAILY_CAPTURE_LIMIT"
         value = tostring(var.ai_daily_capture_limit)
