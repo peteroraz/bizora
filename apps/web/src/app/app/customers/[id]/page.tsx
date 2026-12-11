@@ -1,11 +1,13 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Permission, whatsAppHref } from "@bizora/contracts";
 import { Button, buttonVariants, FormField, Input, PageHeader, SafeForm, Select, SubmitButton, Tab, TabPanel, TabsRoot, Textarea } from "@bizora/ui";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { CustomerCredit, type CustomerCreditView } from "../../../../components/customer-credit";
 import { CustomerEdit, type EditableCustomer } from "../../../../components/customer-edit";
 import { RequireAccess } from "../../../../components/require-access";
@@ -45,7 +47,7 @@ function CustomerFullScreen() {
   const followups = useTranslations("followups");
   const roles = useTranslations("roles");
   const common = useTranslations("common");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [notes, setNotes] = useState<Note[]>([]);
   const [items, setItems] = useState<Followup[]>([]);

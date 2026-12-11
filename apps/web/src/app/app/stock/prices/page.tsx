@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { IDEMPOTENCY_HEADER, Permission, parseAmount, uuidv7 } from "@bizora/contracts";
 import { Button, Card, FormField, PageHeader } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { BackLink } from "../../../../components/action-link";
 import { type FoundProduct, ProductFinder } from "../../../../components/product-finder";
@@ -33,7 +35,7 @@ type ListPrice = {
  */
 function PricesScreen() {
   const t = useTranslations("pricing");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const place = usePlace();
   const unitName = useUnitName();
   const [lists, setLists] = useState<PriceList[] | null>(null);

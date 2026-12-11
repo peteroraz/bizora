@@ -1,7 +1,9 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Card } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 
@@ -10,7 +12,7 @@ type Item = { id: string; at: string; staffEmail: string; action: string; reason
 /** What Bizora staff looked at or did in this business, with who and why (ADR-039, Terms of use section 5). */
 export function SupportActivity() {
   const t = useTranslations("supportActivity");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [items, setItems] = useState<Item[] | null>(null);
 
   useEffect(() => {

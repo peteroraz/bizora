@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Permission } from "@bizora/contracts";
 import { Button, Card, FormField, PageHeader } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { BackLink } from "../../../../components/action-link";
 import { RequireAccess } from "../../../../components/require-access";
@@ -54,7 +56,7 @@ function shift(day: string, period: Period, by: number) {
  */
 function SalesReport() {
   const t = useTranslations("salesReport");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const access = useAccess();
   const unitName = useUnitName();
   const [period, setPeriod] = useState<Period>("month");

@@ -1,7 +1,9 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { addDays, formatDay } from "../i18n/format";
 
@@ -12,7 +14,7 @@ import { addDays, formatDay } from "../i18n/format";
  */
 export function DaySwitcher({ day, today, onChange }: { day: string; today: string; onChange: (day: string) => void }) {
   const t = useTranslations("common");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const calendar = useRef<HTMLInputElement>(null);
   // Older browsers cannot open the calendar from a button: show the date box itself instead.
   const [typing, setTyping] = useState(false);

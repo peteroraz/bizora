@@ -1,9 +1,11 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { IDEMPOTENCY_HEADER, Permission, UNIT_CODES, amountText, parseAmount, parseQuantity, uuidv7 } from "@bizora/contracts";
 import { Button, Card, FormField, Input, PageHeader, SafeForm, Select, SubmitButton } from "@bizora/ui";
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { RequireAccess } from "../../../../components/require-access";
 import { ScanButton } from "../../../../components/scan-button";
@@ -46,7 +48,7 @@ function NewProductScreen() {
   const access = useAccess();
   const seeCost = can(access, Permission.PRICES_COST_READ);
   const { currency } = usePlace();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const kobo = (text: string) => minorOf(text, currency);
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");

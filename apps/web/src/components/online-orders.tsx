@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Permission, uuidv7, type OnlineOrder, type OnlineOrderStatus } from "@bizora/contracts";
 import { Badge, Button, buttonVariants, Card, EmptyState, useToast } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { formatCurrency, formatPhone, formatWhen } from "../i18n/format";
 import { can } from "../lib/access";
@@ -25,7 +27,7 @@ export function OnlineOrders() {
   const share = useTranslations("share");
   const access = useAccess();
   const place = usePlace();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const toast = useToast();
   const [status, setStatus] = useState<OnlineOrderStatus>("open");
   const [items, setItems] = useState<OnlineOrder[] | null>(null);

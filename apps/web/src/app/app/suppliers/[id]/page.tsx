@@ -1,9 +1,11 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { IDEMPOTENCY_HEADER, Permission, SUPPLIER_PAID_FROM, amountText, parseAmount, quantityToString, uuidv7, whatsAppHref, type SupplierPaidFrom } from "@bizora/contracts";
 import { Button, Card, FormField, Input, PageHeader } from "@bizora/ui";
 import { useParams } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { BackLink } from "../../../../components/action-link";
 import { PhoneInput } from "../../../../components/phone-input";
@@ -20,7 +22,7 @@ import type { SupplierDetail, SupplierEntry } from "../../../../lib/supplier-cli
 /** One supplier: what is owed and when, paying them, what was owed before Bizora, and every delivery and payment. */
 function SupplierScreen() {
   const t = useTranslations("suppliers");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const unitName = useUnitName();
   const { id } = useParams<{ id: string }>();
   const access = useAccess();

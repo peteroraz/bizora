@@ -1,3 +1,4 @@
+import { formatLocale } from "@/i18n/format-locale";
 import type { PublicOnlineItem } from "@bizora/contracts";
 import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -32,7 +33,7 @@ export async function ItemCard({
   listable?: boolean;
 }) {
   const t = await getTranslations("storefront");
-  const locale = await getLocale();
+  const locale = formatLocale(await getLocale());
   const price = priceText(item, currency, locale, t);
   const unit = unitText(item, t);
   const ends = endsText(item.promoEnds, today, t);

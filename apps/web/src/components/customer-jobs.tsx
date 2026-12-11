@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Permission } from "@bizora/contracts";
 import { Badge, Card } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatCurrency, formatDay } from "../i18n/format";
@@ -16,7 +18,7 @@ const tone = { open: "warning", done: "success", cancelled: "neutral" } as const
 /** What has been done for this customer, what is going on now, and a new job for them (ADR-035). */
 export function CustomerJobs({ customerId, customerName }: { customerId: string; customerName: string }) {
   const t = useTranslations("jobs");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const access = useAccess();
   const { currency } = usePlace();
   const [items, setItems] = useState<JobListItem[] | null>(null);

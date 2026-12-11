@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Card } from "@bizora/ui";
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { formatCurrency } from "../../i18n/format";
 import { api } from "../../lib/api";
@@ -33,7 +35,7 @@ const quantityText = (thousandths: string) => {
 export function StockValue({ shops, wholeBusiness, seeCost }: { shops: Shop[]; wholeBusiness: boolean; seeCost: boolean }) {
   const t = useTranslations("reports");
   const s = useTranslations("reports.stock");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const unitName = useUnitName();
   const [shop, setShop] = useState("");
   const [value, setValue] = useState<Value | null>(null);

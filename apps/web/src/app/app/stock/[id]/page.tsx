@@ -1,5 +1,7 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import {
   IDEMPOTENCY_HEADER,
   Permission,
@@ -15,7 +17,7 @@ import {
 } from "@bizora/contracts";
 import { Badge, Button, Card, FormField, Input, PageHeader, SafeForm, Select, SubmitButton } from "@bizora/ui";
 import { useParams } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { RequireAccess } from "../../../../components/require-access";
 import { ProductBuying } from "../../../../components/product-buying";
@@ -100,7 +102,7 @@ function ProductScreen() {
   const common = useTranslations("common");
   const batchText = useTranslations("batches");
   const serialText = useTranslations("serials");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const { timezone: timeZone } = usePlace();
   const access = useAccess();
   const stockText = useStockText();

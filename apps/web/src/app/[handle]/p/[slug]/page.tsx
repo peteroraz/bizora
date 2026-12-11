@@ -1,3 +1,4 @@
+import { formatLocale } from "@/i18n/format-locale";
 import { themeColor } from "@bizora/ui";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!found) return { robots: { index: false, follow: false } };
   const { storefront, item } = found;
   const t = await getTranslations("storefront");
-  const price = priceText(item, storefront.currency, await getLocale(), t);
+  const price = priceText(item, storefront.currency, formatLocale(await getLocale()), t);
   const description = [price, item.description].filter(Boolean).join(". ") || storefront.name;
   return {
     title: `${item.name} | ${storefront.name}`,
@@ -38,7 +39,7 @@ export default async function StorefrontItemPage({ params }: Params) {
   if (!found) notFound();
   const { storefront, item } = found;
   const t = await getTranslations("storefront");
-  const locale = await getLocale();
+  const locale = formatLocale(await getLocale());
   const color = storefront.color ?? themeColor;
   const url = `${await siteOrigin()}/${storefront.handle}/p/${item.slug}`;
   const price = priceText(item, storefront.currency, locale, t);

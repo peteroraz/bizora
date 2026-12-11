@@ -1,9 +1,11 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Permission, amountText, parseAmount } from "@bizora/contracts";
 import { Card, FormField, Input, SafeForm, SubmitButton } from "@bizora/ui";
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { formatCurrency } from "../i18n/format";
 import { AmountInput } from "./typing";
@@ -24,7 +26,7 @@ export function limitText(minor: string | null, currency: string) {
  */
 export function CustomerCredit({ customerId, credit, owingMinor, currency = "NGN", onSaved }: { customerId: string; credit: CustomerCreditView; owingMinor: string; currency?: string; onSaved: () => void }) {
   const t = useTranslations("customers");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const access = useAccess();
   const canApprove = can(access, Permission.DEBTORS_MANAGE);
   const [allowed, setAllowed] = useState(credit.allowed);

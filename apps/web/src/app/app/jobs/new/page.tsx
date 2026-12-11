@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { currencyDigits, IDEMPOTENCY_HEADER, parseAmount, Permission, uuidv7, type CaptureResult } from "@bizora/contracts";
 import { Button, Card, FormField, Input, PageHeader, Select } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { BackLink } from "../../../../components/action-link";
@@ -28,7 +30,7 @@ const today = (timeZone: string) => new Intl.DateTimeFormat("en-CA", { timeZone 
  */
 function NewJobScreen() {
   const t = useTranslations("jobs");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const router = useRouter();
   const access = useAccess();
   const place = usePlace();

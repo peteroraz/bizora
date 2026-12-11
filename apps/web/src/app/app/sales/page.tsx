@@ -1,9 +1,11 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Permission, SALE_PAGE_SIZE } from "@bizora/contracts";
 import { Badge, Card, EmptyState, PageHeader } from "@bizora/ui";
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { DaySwitcher, dayFromAddress } from "../../../components/day-switcher";
 import { RequireAccess } from "../../../components/require-access";
@@ -28,7 +30,7 @@ function showDayInAddress(day: string | null) {
 
 function SalesScreen() {
   const t = useTranslations("sales");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const { timezone: timeZone } = usePlace();
   const access = useAccess();
   const canSell = can(access, Permission.SALES_CREATE);

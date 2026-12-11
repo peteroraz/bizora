@@ -1,7 +1,9 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Card } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { formatCurrency } from "../../i18n/format";
 import { api } from "../../lib/api";
@@ -28,7 +30,7 @@ type Flow = {
 export function MoneyInOut() {
   const t = useTranslations("reports");
   const c = useTranslations("reports.cf");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [period, setPeriod] = useState<Period>("month");
   const [day, setDay] = useState("");
   const [flow, setFlow] = useState<Flow | null>(null);

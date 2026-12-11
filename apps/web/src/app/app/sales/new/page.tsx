@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { IDEMPOTENCY_HEADER, Permission, parseAmount, parseQuantity, sellsProducts, sellsTyped, unitPriceFromTotal, uuidv7 } from "@bizora/contracts";
 import { Button, Card, FormField, Input, PageHeader, SafeForm, SubmitButton } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { PickedCustomer } from "../../../../components/customer-picker";
 import { RequireAccess } from "../../../../components/require-access";
@@ -86,7 +88,7 @@ function rememberRecent(key: string, productIds: string[]) {
 
 function QuickSaleScreen() {
   const t = useTranslations("sales");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const access = useAccess();
   const unitName = useUnitName();
   const stockText = useStockText();

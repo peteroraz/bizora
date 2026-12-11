@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { IDEMPOTENCY_HEADER, parseAmount, uuidv7 } from "@bizora/contracts";
 import { Button, Card, FormField, Input } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatCurrency } from "../i18n/format";
@@ -22,7 +24,7 @@ type Recorded = { number: string; saleId: string | null; minor: bigint; method: 
 export default function AmountSale({ owner, currency, onClose }: { owner: OutboxOwner | null; currency: string; onClose: () => void }) {
   const t = useTranslations("amountSale");
   const ts = useTranslations("sales");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<Method>("cash");
   const [what, setWhat] = useState("");

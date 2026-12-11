@@ -1,9 +1,11 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Badge, Button, Card, EmptyState, FormField, PageHeader, Textarea, useToast } from "@bizora/ui";
 import { ExternalLink, ImagePlus, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { formatWhen } from "../../../i18n/format";
 import { usePlace } from "../../../lib/access-context";
@@ -34,7 +36,7 @@ function pageFrom(value: string | null) {
  */
 function HelpScreen() {
   const t = useTranslations("help");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const place = usePlace();
   const toast = useToast();
   const search = useSearchParams();

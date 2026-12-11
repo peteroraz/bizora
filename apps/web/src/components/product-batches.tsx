@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { IDEMPOTENCY_HEADER, Permission, quantityToString, uuidv7 } from "@bizora/contracts";
 import { Badge, Button, Card } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { formatDay } from "../i18n/format";
 import { can } from "../lib/access";
@@ -27,7 +29,7 @@ export type BatchView = {
 /** How a batch's expiry reads: "Expired 5 days ago", "12 days left", or the date. */
 export function useExpiryText() {
   const t = useTranslations("batches");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   return (batch: Pick<BatchView, "expiryDate" | "daysLeft" | "status">) => {
     if (!batch.expiryDate || batch.daysLeft === null) return t("noExpiry");
     const date = formatDay(batch.expiryDate, locale);

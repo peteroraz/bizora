@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Permission } from "@bizora/contracts";
 import { Card, PageHeader } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { BackLink } from "../../../../components/action-link";
 import { DaySwitcher } from "../../../../components/day-switcher";
@@ -18,7 +20,7 @@ type View = "day" | "month";
 function ProfitScreen() {
   const t = useTranslations("money");
   const tr = useTranslations("readiness");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [view, setView] = useState<View>("day");
   const [day, setDay] = useState("");
   const [profit, setProfit] = useState<Profit | null>(null);

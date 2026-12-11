@@ -1,3 +1,4 @@
+import { formatLocale } from "@/i18n/format-locale";
 import { quantityToString } from "@bizora/contracts";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Fragment } from "react";
@@ -46,7 +47,7 @@ export async function loadReceipt(token: string): Promise<Receipt | null> {
 export async function ReceiptView({ token, receipt }: { token: string; receipt: Receipt }) {
   const t = await getTranslations("receipt");
   const units = await getTranslations("units");
-  const locale = await getLocale();
+  const locale = formatLocale(await getLocale());
   const money = (minor: string) => formatCurrency(BigInt(minor), receipt.currency, locale);
 
   return (

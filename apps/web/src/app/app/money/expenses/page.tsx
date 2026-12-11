@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Permission } from "@bizora/contracts";
 import { Button, Card, PageHeader } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { ActionLink, BackLink } from "../../../../components/action-link";
 import { RequireAccess } from "../../../../components/require-access";
@@ -18,7 +20,7 @@ type View = "range" | "waiting";
 /** Expenses: the last 30 days with totals by category, and the owner's approval queue (ADR-028). */
 function ExpensesScreen() {
   const t = useTranslations("money");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const access = useAccess();
   const records = can(access, Permission.EXPENSES_RECORD);
   const [view, setView] = useState<View>("range");

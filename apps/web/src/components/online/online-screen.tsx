@@ -1,7 +1,9 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Badge, Button, buttonVariants, Card, EmptyState, FormField, PageHeader, SafeForm, SubmitButton, Switch, useToast } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
 import { formatCurrency } from "../../i18n/format";
 import { api } from "../../lib/api";
@@ -170,7 +172,7 @@ export function OnlineScreen() {
 function ListingRow({ listing, handle, currency, onOpen }: { listing: OwnerListing; handle: string | null; currency: string; onOpen: () => void }) {
   const t = useTranslations("online.items");
   const shown = useTranslations("storefront.availability");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const price =
     listing.priceMode === "hidden" ? t("hiddenPrice") : listing.priceMode === "request" || listing.priceMinor === null ? t("requestPrice") : formatCurrency(BigInt(listing.priceMinor), currency, locale);
   return (

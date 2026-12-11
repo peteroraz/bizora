@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { IDEMPOTENCY_HEADER, LANDED_COST_KINDS, Permission, parseAmount, parseQuantity, spreadByWeight, uuidv7 } from "@bizora/contracts";
 import { Button, Card, FormField, PageHeader } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { BackLink } from "../../../../components/action-link";
 import { type FoundProduct, ProductFinder } from "../../../../components/product-finder";
@@ -26,7 +28,7 @@ const selectClass = "h-11 w-full rounded-control border border-border bg-input p
  */
 function DeliveryChargesScreen() {
   const t = useTranslations("pricing.delivery");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const access = useAccess();
   const place = usePlace();
   const unitName = useUnitName();

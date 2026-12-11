@@ -1,3 +1,4 @@
+import { formatLocale } from "@/i18n/format-locale";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ShopHeading, ShopMessage } from "./shop-heading";
 import { formatCurrency, formatDay, formatWhen } from "../i18n/format";
@@ -32,7 +33,7 @@ export async function loadStatement(token: string): Promise<Statement | null> {
 
 export async function StatementView({ token, statement }: { token: string; statement: Statement }) {
   const t = await getTranslations("statement");
-  const locale = await getLocale();
+  const locale = formatLocale(await getLocale());
   const money = (minor: string) => formatCurrency(BigInt(minor), statement.currency, locale);
 
   return (

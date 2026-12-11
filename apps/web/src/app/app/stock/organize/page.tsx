@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Permission, parseAmount } from "@bizora/contracts";
 import { Button, Card, EmptyState, PageHeader } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { BackLink } from "../../../../components/action-link";
 import { useUnitName } from "../../../../components/stock-quantity";
@@ -24,7 +26,7 @@ type Item = {
 /** Items the shop has been selling, ready to add a cost or stock when the owner wants (ADR-049). */
 function OrganizeScreen() {
   const t = useTranslations("stock");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const { currency } = usePlace();
   const unitName = useUnitName();
   const [items, setItems] = useState<Item[] | null>(null);

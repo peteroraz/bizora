@@ -1,5 +1,7 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { amountText, parseAmount, parseQuantity, quantityToString, type CaptureResult } from "@bizora/contracts";
 import {
   blocking,
@@ -18,7 +20,7 @@ import {
 } from "@bizora/contracts/voice";
 import { Button, Card, FormField, Input, Select, Textarea } from "@bizora/ui";
 import { Mic } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatCurrency } from "../i18n/format";
 import type { CachedProduct } from "../lib/offline/catalog";
@@ -86,7 +88,7 @@ const TYPED_UNITS = ["piece", "pack", "carton", "bag", "sachet", "bottle", "tin"
 
 export default function VoiceSale({ products, currency, owner, canChangePrice, canGiveCredit, typedItems = false, desk = false, onDone, onClose, queued, progressOf }: Props) {
   const t = useTranslations("sales.voice");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const unitName = useUnitName();
   const money = useCallback((minor: bigint) => formatCurrency(minor, currency, locale), [currency, locale]);
   const [online, setOnline] = useState(true);

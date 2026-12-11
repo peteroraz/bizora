@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { WEEKDAYS, type OpeningHours, type Weekday } from "@bizora/contracts";
 import { Badge, Button, Card, FormField, SafeForm, Select, SubmitButton } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { formatWhen } from "../i18n/format";
 import { api } from "../lib/api";
@@ -28,7 +30,7 @@ const draftFrom = (hours: OpeningHours | null): Record<Weekday, Day> =>
 export function WorkRulesSettings() {
   const t = useTranslations("workRules");
   const common = useTranslations("common");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [people, setPeople] = useState<Person[]>([]);
   const [useHours, setUseHours] = useState(false);

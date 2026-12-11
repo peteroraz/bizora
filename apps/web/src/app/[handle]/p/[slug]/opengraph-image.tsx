@@ -1,3 +1,4 @@
+import { formatLocale } from "@/i18n/format-locale";
 import { themeColor } from "@bizora/ui";
 import { ImageResponse } from "next/og";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -21,7 +22,7 @@ export default async function ItemPreview({ params }: { params: Promise<{ handle
   const photo = await loadPhotoDataUrl(handle, item.photos[0]);
   const logo = storefront.hasLogo ? await loadLogoDataUrl(handle) : null;
   return new ImageResponse(
-    <ShareCard format="preview" color={storefront.color ?? themeColor} business={storefront.name} title={item.name} line={item.promo} price={priceText(item, storefront.currency, await getLocale(), t)} photos={photo ? [photo] : []} logo={logo} link={`${new URL(await siteOrigin()).host}/${handle}`} />,
+    <ShareCard format="preview" color={storefront.color ?? themeColor} business={storefront.name} title={item.name} line={item.promo} price={priceText(item, storefront.currency, formatLocale(await getLocale()), t)} photos={photo ? [photo] : []} logo={logo} link={`${new URL(await siteOrigin()).host}/${handle}`} />,
     { ...size, fonts: await cardFonts() },
   );
 }

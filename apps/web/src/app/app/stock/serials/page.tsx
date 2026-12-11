@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Permission, normalizeSerial } from "@bizora/contracts";
 import { Badge, Card, FormField, Input, PageHeader, SafeForm, SubmitButton } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { BackLink } from "../../../../components/action-link";
 import { RequireAccess } from "../../../../components/require-access";
@@ -28,7 +30,7 @@ const TONE = { in_stock: "success", returned: "info", sold: "neutral", damaged: 
 /** Find a unit by its serial number or IMEI: where it is, who bought it, and what happened to it (ADR-062). */
 function SerialsScreen() {
   const t = useTranslations("serials");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const { timezone } = usePlace();
   const [items, setItems] = useState<Found[] | null>(null);
   const [error, setError] = useState<string | null>(null);

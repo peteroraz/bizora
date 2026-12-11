@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Permission } from "@bizora/contracts";
 import { Button, Card, PageHeader } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { ActionLink, BackLink } from "../../../../components/action-link";
 import { DaySwitcher } from "../../../../components/day-switcher";
@@ -20,7 +22,7 @@ import { problemOf, type CashPosition, type MoneyMove } from "../../../../lib/mo
  */
 function CashScreen() {
   const t = useTranslations("money");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const access = useAccess();
   const place = usePlace();
   const counts = can(access, Permission.CASH_CLOSE);

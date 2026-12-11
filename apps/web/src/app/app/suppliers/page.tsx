@@ -1,9 +1,11 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { IDEMPOTENCY_HEADER, Permission, uuidv7 } from "@bizora/contracts";
 import { Button, Card, FormField, Input, PageHeader } from "@bizora/ui";
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { PhoneInput } from "../../../components/phone-input";
 import { RequireAccess } from "../../../components/require-access";
@@ -18,7 +20,7 @@ import type { SupplierList } from "../../../lib/supplier-client";
 /** Suppliers with what is owed to each, the biggest debts first, and adding one (ADR-029). */
 function SuppliersScreen() {
   const t = useTranslations("suppliers");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const access = useAccess();
   const place = usePlace();
   const manages = can(access, Permission.PURCHASES_MANAGE);

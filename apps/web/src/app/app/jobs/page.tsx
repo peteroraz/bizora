@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Permission } from "@bizora/contracts";
 import { Badge, Card, Input, PageHeader } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ActionLink } from "../../../components/action-link";
@@ -19,7 +21,7 @@ const tone = { open: "warning", done: "success", cancelled: "neutral" } as const
 /** Jobs (ADR-035): work being done for customers, and what each still owes. */
 function JobsScreen() {
   const t = useTranslations("jobs");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const access = useAccess();
   const { currency } = usePlace();
   const [filter, setFilter] = useState<Filter>("open");

@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Card } from "@bizora/ui";
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { formatCurrency } from "../../i18n/format";
 import { api } from "../../lib/api";
@@ -18,7 +20,7 @@ const COLUMNS = ["notDueMinor", "days1to30Minor", "days31to60Minor", "days61to90
 export function WhoOwes() {
   const t = useTranslations("reports");
   const a = useTranslations("reports.ageing");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [report, setReport] = useState<Report | null>(null);
   const [failed, setFailed] = useState(false);
 

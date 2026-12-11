@@ -1,9 +1,11 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { IDEMPOTENCY_HEADER, Permission, uuidv7 } from "@bizora/contracts";
 import { Button, Card, EmptyState, FormField, PageHeader, SafeForm, SubmitButton } from "@bizora/ui";
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { BackLink } from "../../../../components/action-link";
 import { RequireAccess } from "../../../../components/require-access";
@@ -16,7 +18,7 @@ import type { TransferItem, TransferList } from "../../../../lib/money-client";
 /** Transfers waiting for confirmation (ADR-031): check each one against the bank before it counts as money in. */
 function TransfersScreen() {
   const t = useTranslations("money.transfers");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const place = usePlace();
   const [list, setList] = useState<TransferList | null>(null);
   const [failed, setFailed] = useState(false);

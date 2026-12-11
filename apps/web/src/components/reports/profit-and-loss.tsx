@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Card } from "@bizora/ui";
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { formatCurrency } from "../../i18n/format";
 import { api } from "../../lib/api";
@@ -40,7 +42,7 @@ type Report = {
 export function ProfitAndLoss({ shops, wholeBusiness }: { shops: Shop[]; wholeBusiness: boolean }) {
   const t = useTranslations("reports");
   const p = useTranslations("reports.pl");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [period, setPeriod] = useState<Period>("month");
   const [day, setDay] = useState("");
   const [shop, setShop] = useState("");

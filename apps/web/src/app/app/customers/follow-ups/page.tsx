@@ -1,7 +1,9 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { useEffect, useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { PageHeader } from "@bizora/ui";
 import Link from "next/link";
 import { Permission } from "@bizora/contracts";
@@ -15,7 +17,7 @@ const buckets = ["today", "overdue", "upcoming"] as const;
 
 function FollowupsScreen() {
   const t = useTranslations("followups");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [items, setItems] = useState<Record<string, Item[]>>({ today: [], overdue: [], upcoming: [] });
   const [timezone, setTimezone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
   const [pendingId, setPendingId] = useState<string | null>(null);

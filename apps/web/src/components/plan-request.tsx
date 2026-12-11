@@ -1,9 +1,11 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { BILLING_PAYMENT_METHODS, parseAmount, PAYMENT_PROOF_MAX_BYTES } from "@bizora/contracts";
 import { Button, Card, Checkbox, FormField, Input, Select, Textarea, useToast } from "@bizora/ui";
 import { fitPicture, toBase64 } from "@bizora/ui/picture";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { formatCount, formatCurrency, formatDay, formatWhen } from "../i18n/format";
 import { usePlace } from "../lib/access-context";
@@ -35,7 +37,7 @@ function lagosDay(timezone: string) {
  */
 export function PlanRequest({ onChanged }: { onChanged?: () => void }) {
   const t = useTranslations("planRequest");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const place = usePlace();
   const toast = useToast();
   const [current, setCurrent] = useState<Current | null>(null);

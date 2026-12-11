@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { IDEMPOTENCY_HEADER, parseAmount, Permission, quantityToString, uuidv7 } from "@bizora/contracts";
 import { Badge, Button, Card, FormField, Input, PageHeader, Select } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -25,7 +27,7 @@ const tone = { open: "warning", done: "success", cancelled: "neutral" } as const
 function JobScreen() {
   const t = useTranslations("jobs");
   const units = useTranslations("units");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const access = useAccess();
   const place = usePlace();
   const params = useParams<{ id: string }>();

@@ -1,9 +1,11 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { NOTIFICATION_KINDS, notificationHref, notificationTextKey, planNoticeValues } from "@bizora/contracts";
 import { EmptyState, PageHeader } from "@bizora/ui";
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { PhoneAlerts } from "../../../components/phone-alerts";
 import { formatWhen } from "../../../i18n/format";
@@ -14,7 +16,7 @@ type Notification = { id: string; kind: string; saleId: string | null; saleNumbe
 
 export default function NotificationsPage() {
   const t = useTranslations("notifications");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const { timezone: timeZone } = usePlace();
   const [items, setItems] = useState<Notification[] | null>(null);
 

@@ -1,7 +1,9 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Button, Card, FormField, SafeForm, Select, SubmitButton } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { formatCurrency } from "../i18n/format";
 import { usePlace } from "../lib/access-context";
@@ -16,7 +18,7 @@ type Left = { productsInStock: number; belowZero: number; cashMinor: string; sta
  */
 export function CloseShop({ shop, otherShops, onClosed }: { shop: { id: string; name: string }; otherShops: { id: string; name: string }[]; onClosed: (text: string) => void }) {
   const t = useTranslations("settings.closeShop");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const place = usePlace();
   const [left, setLeft] = useState<Left | null>(null);
   const [reason, setReason] = useState("");
