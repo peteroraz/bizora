@@ -12,7 +12,7 @@ asks:
   - why is my profit low
   - money collected vs revenue
   - why is cash found not profit
-related: [money-expenses, sales-sales-report, stock-add-products, stock-name-list-and-organise]
+related: [reports-financial-reports, money-expenses, sales-sales-report, stock-add-products, stock-name-list-and-organise]
 ---
 Profit is what you sold after discounts and returns, less:
 - what the goods cost you;
@@ -39,3 +39,4 @@ POS cash-out fees count too.
 - **Products with no cost price** make profit look too high. Add costs to your products, or under **Organise what you sell**.
 - **Goods count at what they cost you when sold.** Rent and other running costs count on the day they are recorded.
 - **Money not from sales is not profit.** This includes cash found in a count and "other money in". It is shown apart.
+- **For a statement to print or show your accountant,** open **Reports**: profit and loss beside the period before, and on paid plans what you own and owe.

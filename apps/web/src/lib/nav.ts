@@ -13,7 +13,7 @@ export const primaryNav = [
   { id: "online", href: "/app/online", icon: "online", enabled: true },
   // ADR-080: storefront enquiries.
   { id: "enquiries", href: "/app/enquiries", icon: "enquiries", enabled: true },
-  { id: "reports", href: "/app/reports", icon: "reports", enabled: false },
+  { id: "reports", href: "/app/reports", icon: "reports", enabled: true },
   { id: "settings", href: "/app/settings", icon: "settings", enabled: true },
 ] as const;
 
@@ -43,9 +43,5 @@ export function bottomItemsFor<T extends { id: NavId }>(role: string | null | un
   const chosen = new Set(bottom.map((item) => item.id));
   return { bottom, more: items.filter((item) => !chosen.has(item.id)) };
 }
-
-export const comingSoonModules = {
-  reports: "reports",
-} as const;
 
 export type NavId = (typeof primaryNav)[number]["id"];

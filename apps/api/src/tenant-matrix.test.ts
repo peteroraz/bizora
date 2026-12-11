@@ -311,6 +311,10 @@ describe("tenant isolation matrix (ADR-043)", () => {
       // A report for B's shop (ADR-058).
       ["get", `/api/v1/sales/report?branchId=${b.branchId}`, {}],
       ["get", `/api/v1/sales/report.csv?branchId=${b.branchId}`, {}],
+      // Financial reports for B's shop (ADR-100).
+      ["get", `/api/v1/reports/profit-and-loss?branchId=${b.branchId}`, {}],
+      ["get", `/api/v1/reports/stock-value?branchId=${b.branchId}`, {}],
+      ["get", `/api/v1/reports/stock-value.csv?branchId=${b.branchId}`, {}],
     ];
     const failures: string[] = [];
     for (const [method, path, body] of tries) {

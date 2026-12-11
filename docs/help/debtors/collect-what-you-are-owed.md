@@ -13,6 +13,7 @@ asks:
   - send customer statement
   - overdue debts
   - cancel a payment recorded by mistake
+  - list of everyone who owes me
 related: [customers-sell-on-credit, money-check-transfers]
 ---
 **Debtors** lists customers who owe you, most overdue first. It shows the total owed to you and what is overdue.
