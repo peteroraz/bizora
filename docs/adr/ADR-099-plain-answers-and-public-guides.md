@@ -44,10 +44,11 @@ The owner tried Basic Zora on staging. Three problems:
 - **"guide" and "guides" are reserved** as business link names, so no storefront can take the address.
 
 ### Measured
-- **Tuned set, 137 questions:** 95.6% right first, 98.5% in the top three.
+- **Tuned set, 137 questions:** 94.9% right first, 98.5% in the top three (95.6% before the suspend and remove staff change was merged).
 - **Held-out set, 44 questions:** 81.8% right first, 95.5% in the top three.
   - Of the questions written before tuning for the new guides, those tuned on were moved to the tuned set, and five new held-out questions were written afterwards.
   - The floor for right first is now 80%, from 82%, to match the honest score of the larger set. The top-three floor is unchanged.
+  - After ADR-098 lengthened the staff article, Zora is wrongly sure on 4 of the 44 held-out questions (9.1%): "sales staff should only see their own sales" now picks that article with confidence. The right answer is still in its top three. The floor for wrongly sure goes from 8% to 10%, rather than tuning on held-out questions.
 - **Never sure on an off-topic question,** as before.
 
 ### Fixed on the way
