@@ -1,7 +1,9 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Button } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 import { formatDay } from "../i18n/format";
@@ -30,7 +32,7 @@ export function ProfitReadiness({
   compact?: boolean;
 }) {
   const t = useTranslations("readiness");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   if (readiness.ready) return null;

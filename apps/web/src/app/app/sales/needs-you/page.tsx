@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Permission } from "@bizora/contracts";
 import { Button, Card, EmptyState, FormField, Input, PageHeader } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { BackLink } from "../../../../components/action-link";
 import { RequireAccess } from "../../../../components/require-access";
@@ -22,7 +24,7 @@ type Problem = {
 /** Sales a phone could not sync. The owner records them, or says they were not sales (ADR-050). */
 function NeedsYouScreen() {
   const t = useTranslations("sales");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const place = usePlace();
   const [items, setItems] = useState<Problem[] | null>(null);
   const [reasonFor, setReasonFor] = useState<string | null>(null);

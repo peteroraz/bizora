@@ -1,5 +1,7 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import {
   type CaptureResult,
   type CaptureTarget,
@@ -21,7 +23,7 @@ import {
   uuidv7,
 } from "@bizora/contracts";
 import { Badge, Button, Card } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { formatCurrency } from "../i18n/format";
 import { usePlace } from "../lib/access-context";
 import { useState } from "react";
@@ -84,7 +86,7 @@ type StockChoice = { as: StockNewItemChoice; price: string };
 
 export function ImportReview<F extends string>({ columns, synonyms, endpoint, extra = {}, templateName, templateExample, onSaved, capture, stockNames = false }: Props<F>) {
   const t = useTranslations("imports");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const { currency } = usePlace();
   const [rows, setRows] = useState<Record<F, string>[]>([]);
   /** An amount column added up; cells that are not amounts yet count as nothing. */

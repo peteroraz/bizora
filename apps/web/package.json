@@ -31,6 +31,7 @@
   },
   "devDependencies": {
     "@bizora/config": "workspace:*",
+    "@formatjs/icu-messageformat-parser": "^3.5.23",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.1.7",
     "@types/node": "^22.15.21",

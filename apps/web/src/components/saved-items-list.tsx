@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import type { SavedItem } from "@bizora/contracts";
 import { Button } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { formatCurrency } from "../i18n/format";
 import { usePlace } from "../lib/access-context";
@@ -12,7 +14,7 @@ import { useUnitName } from "./stock-quantity";
 /** Items typed in at sales and remembered (ADR-041). The owner can remove a misspelt or old one. */
 export function SavedItemsList() {
   const t = useTranslations("settings.savedItems");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const place = usePlace();
   const unitName = useUnitName();
   const [items, setItems] = useState<SavedItem[] | null>(null);

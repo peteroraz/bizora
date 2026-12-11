@@ -1,7 +1,9 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Badge, Button, Card, FormField, Input } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { formatWhen } from "../i18n/format";
 import { usePlace } from "../lib/access-context";
@@ -26,7 +28,7 @@ type List = { canApprove: boolean; waiting: Request[]; decided: Request[] };
  */
 export function StockRequests({ onDecided }: { onDecided?: () => void }) {
   const t = useTranslations("stockRequests");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const { timezone } = usePlace();
   const [list, setList] = useState<List | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});

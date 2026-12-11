@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { IDEMPOTENCY_HEADER, uuidv7 } from "@bizora/contracts";
 import { Card, FormField, SafeForm, SubmitButton } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { formatWhen } from "../i18n/format";
 import { api } from "../lib/api";
@@ -15,7 +17,7 @@ export function SaleComments({ saleId, comments, onAdded }: { saleId: string; co
   const t = useTranslations("sales");
   const place = usePlace();
   const roles = useTranslations("roles");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [body, setBody] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);

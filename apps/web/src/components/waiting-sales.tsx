@@ -1,7 +1,9 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Badge, Card } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { formatCurrency, formatWhen } from "../i18n/format";
 import { useAccess, usePlace } from "../lib/access-context";
@@ -14,7 +16,7 @@ import { dismissRejected, items, subscribe, type OutboxItem } from "../lib/offli
  */
 export function WaitingSales() {
   const t = useTranslations("sales.waiting");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const access = useAccess();
   const place = usePlace();
   const [list, setList] = useState<OutboxItem[]>([]);

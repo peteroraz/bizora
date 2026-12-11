@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { IDEMPOTENCY_HEADER, Permission, parseAmount, uuidv7 } from "@bizora/contracts";
 import { Button, Card, FormField, Input, PageHeader } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { BackLink } from "../../../../components/action-link";
 import { RequireAccess } from "../../../../components/require-access";
@@ -18,7 +20,7 @@ import { problemOf } from "../../../../lib/money-client";
  */
 function PosCashoutScreen() {
   const t = useTranslations("money");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const place = usePlace();
   const today = dayKey(new Date(), place.timezone);
   const [amount, setAmount] = useState("");

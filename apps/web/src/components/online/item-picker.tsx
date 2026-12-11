@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { ONLINE_ADD_ALL_KINDS } from "@bizora/contracts";
 import { Badge, Button, Input, Sheet, useToast } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { formatCurrency } from "../../i18n/format";
 import { api } from "../../lib/api";
@@ -18,7 +20,7 @@ type Kind = (typeof ONLINE_ADD_ALL_KINDS)[number];
 export default function ItemPicker({ currency, onClose, onAdded }: { currency: string; onClose: () => void; onAdded: () => void }) {
   const t = useTranslations("online.picker");
   const errors = useTranslations("online.errors");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const toast = useToast();
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<Kind>("all");

@@ -1,13 +1,15 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatLocale } from "@/i18n/format-locale";
+
+import { useTranslations } from "next-intl";
 import { addDays, formatDay } from "../i18n/format";
 
 // Kept apart from the day switcher: the quick sale screen needs this one only (JavaScript budget, Spec §8).
 /** Quick choices for when credit should be paid, plus the calendar for any other day. */
 export function DueDatePicker({ id, value, today, onChange }: { id: string; value: string; today: string; onChange: (day: string) => void }) {
   const t = useTranslations("common");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const choices = [
     [7, t("inWeek")],
     [14, t("inTwoWeeks")],

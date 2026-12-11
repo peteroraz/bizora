@@ -1,7 +1,9 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Button, Card, FormField, Input } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { formatCurrency } from "../i18n/format";
 import { HELD_OLD_MS, type HeldSale } from "../lib/offline/held-sales";
@@ -22,7 +24,7 @@ export default function HeldPanel(props: {
 }) {
   const { mode, items, suggestedName, cartEmpty, onHold, onResume, onDelete, onClose } = props;
   const t = useTranslations("held");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [name, setName] = useState(suggestedName);
   const [now] = useState(() => Date.now());
   // Delete asks once more on the same button, so a stray tap does not lose a customer's cart.

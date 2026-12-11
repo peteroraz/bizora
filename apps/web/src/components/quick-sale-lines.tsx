@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { amountText, typeNumber } from "@bizora/contracts";
 import { FormField } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { formatCurrency } from "../i18n/format";
 import type { CachedProduct } from "../lib/offline/catalog";
 import { listPrice, sellingUnits } from "../lib/sales-client";
@@ -31,7 +33,7 @@ export default function QuickSaleLines(props: {
 }) {
   const { priced, currency, canDiscount, priceOpen, onPriceOpen, onStep, onChange, units = [] } = props;
   const t = useTranslations("sales");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const unitName = useUnitName();
   const stockText = useStockText();
   const money = (minor: bigint) => formatCurrency(minor, currency, locale);

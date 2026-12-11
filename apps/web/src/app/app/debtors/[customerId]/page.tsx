@@ -1,10 +1,12 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { IDEMPOTENCY_HEADER, Permission, amountText, parseAmount, uuidv7 } from "@bizora/contracts";
 import { Badge, Button, Card, EmptyState, FormField, Input, PageHeader, SafeForm, Select, SubmitButton } from "@bizora/ui";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { RequireAccess } from "../../../../components/require-access";
 import { AmountInput, SentenceInput } from "../../../../components/typing";
@@ -33,7 +35,7 @@ function AccountScreen() {
   const t = useTranslations("debtors");
   const place = usePlace();
   const methods = useTranslations("sales");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const access = useAccess();
   const { customerId } = useParams<{ customerId: string }>();
   const [account, setAccount] = useState<Account | null>(null);

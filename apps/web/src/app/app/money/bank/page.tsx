@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { IDEMPOTENCY_HEADER, Permission, type ReconcileTarget, uuidv7 } from "@bizora/contracts";
 import { Badge, Button, Card, Checkbox, EmptyState, FormField, Input, PageHeader, Select, Tab, TabPanel, TabsRoot } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { RequireAccess } from "../../../../components/require-access";
 import { formatCurrency, formatDay } from "../../../../i18n/format";
@@ -57,7 +59,7 @@ function patternFrom(description: string) {
 
 function BankInbox() {
   const t = useTranslations("bank");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [tab, setTab] = useState<"open" | "done">("open");
   const [inbox, setInbox] = useState<Inbox | null>(null);
   const [rules, setRules] = useState<Rule[]>([]);
@@ -265,7 +267,7 @@ function BankInbox() {
 
 function LineHeader({ line, amount }: { line: Line; amount: string }) {
   const t = useTranslations("bank");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   return (
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div className="min-w-0">
@@ -283,7 +285,7 @@ function LineHeader({ line, amount }: { line: Line; amount: string }) {
 /** The "Other…" panel: say what this money is when Bizora has no good guess. */
 function Classify({ line, currency, busy, onSave }: { line: Line; currency: string; busy: boolean; onSave: (target: ReconcileTarget, rulePattern?: string) => void }) {
   const t = useTranslations("bank");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [choice, setChoice] = useState<Choice>("debtor");
   const [customers, setCustomers] = useState<Customer[] | null>(null);
   const [customerId, setCustomerId] = useState("");

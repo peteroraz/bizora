@@ -11,6 +11,8 @@ asks:
   - switch on jobs
   - hide parts of the menu I don't use
   - change language or dark mode
+  - use bizora in pidgin
+  - change the app to pidgin
   - download all my records
   - backup my data
   - return policy days
@@ -43,5 +45,5 @@ related: [sales-what-staff-can-sell, sales-desk-cashier-storekeeper, settings-sh
 ## Good to know
 
 - **Changing the type of business** changes the words and screens Bizora shows. Your records stay.
-- **Languages:** Pidgin, Hausa, Igbo and Yoruba are listed, but Bizora's words are still in English until the translations are done.
+- **Languages:** choose **English (Nigeria)** or **Pidgin (test)** under **Look**. Pidgin covers the main screens (Home, sales, stock, customers, debtors, money) and is being checked with traders; other screens, receipts and messages to customers stay in English. Money, numbers and dates look the same in both. Hausa, Igbo and Yoruba come once they are written and tested with speakers.
 - **Downloading records** leaves out passwords, PINs and pictures.

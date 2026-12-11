@@ -1,9 +1,11 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Permission } from "@bizora/contracts";
 import { Card, PageHeader } from "@bizora/ui";
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { ActionLink } from "../../../components/action-link";
 import { RequireAccess } from "../../../components/require-access";
@@ -18,7 +20,7 @@ import { ProfitReadiness } from "../../../components/profit-readiness";
 function MoneyScreen() {
   const t = useTranslations("money");
   const tr = useTranslations("readiness");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const access = useAccess();
   const place = usePlace();
   const reconciles = can(access, Permission.BANK_RECONCILE);

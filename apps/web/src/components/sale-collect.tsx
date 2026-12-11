@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { IDEMPOTENCY_HEADER, Permission, parseAmount, uuidv7 } from "@bizora/contracts";
 import { Button, Card, FormField, SafeForm, SubmitButton } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { dayKey, formatCurrency } from "../i18n/format";
 import { DueDatePicker } from "./due-date-picker";
@@ -22,7 +24,7 @@ type Credit = { allowed: boolean; limitMinor: string | null; owingMinor: string 
  */
 export function SaleCollect({ sale, onDone }: { sale: SaleDetail; onDone: (sale: SaleDetail) => void }) {
   const t = useTranslations("sales");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const access = useAccess();
   const canCredit = can(access, Permission.SALES_CREDIT, Permission.DEBTORS_MANAGE);
   const canApproveCredit = can(access, Permission.DEBTORS_MANAGE);

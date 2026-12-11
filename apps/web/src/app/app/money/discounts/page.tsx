@@ -1,9 +1,11 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Permission } from "@bizora/contracts";
 import { Card, PageHeader } from "@bizora/ui";
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { BackLink } from "../../../../components/action-link";
 import { DaySwitcher } from "../../../../components/day-switcher";
@@ -18,7 +20,7 @@ type View = "day" | "month";
 /** Discounts and cancellations (ADR-031): where money left at the counter, and who did it, for a day or a month. */
 function DiscountsScreen() {
   const t = useTranslations("money.discounts");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const place = usePlace();
   const [view, setView] = useState<View>("day");
   const [day, setDay] = useState("");

@@ -1,9 +1,11 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Permission, PRODUCT_PAGE_SIZE } from "@bizora/contracts";
 import { Badge, Button, Card, EmptyState, FormField, Input, PageHeader, SafeForm, Select, SubmitButton } from "@bizora/ui";
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { RequireAccess } from "../../../components/require-access";
 import { useStockText, useUnitName } from "../../../components/stock-quantity";
@@ -53,7 +55,7 @@ function StockScreen() {
   const batchText = useTranslations("batches");
   const serialText = useTranslations("serials");
   const reorderText = useTranslations("reorder");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const access = useAccess();
   const stockText = useStockText();
   const unitName = useUnitName();

@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Permission } from "@bizora/contracts";
 import { Badge, Button, buttonVariants, Card, EmptyState, PageHeader, useToast } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { formatPhone, formatWhen } from "../../../i18n/format";
 import { api } from "../../../lib/api";
@@ -65,7 +67,7 @@ function Enquiries() {
   const share = useTranslations("share");
   const access = useAccess();
   const place = usePlace();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const toast = useToast();
   const [status, setStatus] = useState<"new" | "handled">("new");
   const [items, setItems] = useState<Enquiry[] | null>(null);

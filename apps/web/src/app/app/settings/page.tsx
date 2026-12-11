@@ -1,5 +1,6 @@
 "use client";
 
+
 import {
   ALWAYS_VISIBLE_MODULES,
   Permission,
@@ -57,7 +58,8 @@ type Business = {
 type Branch = { id: string; name: string; phoneE164: string | null; address: AddressValue | null; kind?: "shop" | "warehouse" };
 type BranchDraft = { name: string; phone: string; address: AddressValue; kind: "shop" | "warehouse" };
 
-const locales = ["en-NG", "pcm", "ha", "ig", "yo"] as const;
+/** Languages a trader can choose. Hausa, Igbo and Yoruba come once written and tested with speakers (ADR-101). */
+const locales = ["en-NG", "pcm"] as const;
 
 function fromAddress(address: Partial<AddressValue> | null, countryCode: string): AddressValue {
   const empty = emptyAddress(countryCode);
@@ -90,8 +92,9 @@ function SettingsScreen() {
   const nav = useTranslations("nav");
   const themeLabels = useTranslations("theme");
   const localeLabels = useTranslations("locales");
+  /** The chosen language itself, shown in the picker. */
+  const language = useLocale();
   const onboarding = useTranslations("onboarding");
-  const locale = useLocale();
   const access = useAccess();
   const isOwner = access.role === "OWNER" && !access.staffSession;
   const params = useSearchParams();
@@ -723,7 +726,7 @@ function SettingsScreen() {
             <FormField id="language" label={t("language")}>
               <Select
                 id="language"
-                value={locale}
+                value={language}
                 onChange={(event) => {
                   document.cookie = `bizora_locale=${event.target.value}; Path=/; Max-Age=31536000; SameSite=Lax`;
                   window.location.reload();

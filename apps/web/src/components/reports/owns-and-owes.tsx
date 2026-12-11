@@ -1,7 +1,9 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Card, Input } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { formatCurrency } from "../../i18n/format";
 import { api } from "../../lib/api";
@@ -26,7 +28,7 @@ type Sheet = {
 export function OwnsAndOwes() {
   const t = useTranslations("reports");
   const b = useTranslations("reports.bs");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [day, setDay] = useState("");
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [failed, setFailed] = useState(false);

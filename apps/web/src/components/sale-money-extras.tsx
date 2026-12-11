@@ -1,7 +1,9 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { FormField } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { formatCurrency } from "../i18n/format";
 import { AmountInput, SentenceInput } from "./typing";
 
@@ -17,7 +19,7 @@ type Props =
  */
 export default function SaleMoneyExtras(props: Props) {
   const t = useTranslations("sales");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const money = (minor: bigint) => formatCurrency(minor, props.currency, locale);
   if (props.kind === "change") {
     const { change } = props;

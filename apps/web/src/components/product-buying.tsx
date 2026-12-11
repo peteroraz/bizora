@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Permission } from "@bizora/contracts";
 import { Button, Card, FormField, Input } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { formatCurrency, formatDay, formatWhen } from "../i18n/format";
 import { can } from "../lib/access";
@@ -31,7 +33,7 @@ type ListPrice = { id: string; listName: string; listActive: boolean; unitCode: 
  */
 export function ProductBuying({ productId, currency }: { productId: string; currency: string }) {
   const t = useTranslations("pricing.product");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const access = useAccess();
   const place = usePlace();
   const unitName = useUnitName();

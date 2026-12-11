@@ -1,7 +1,9 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Button, Dialog, FormField, Input } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
 import { shopPrice, whatsappHref } from "./item-text";
 import { useOrderList } from "./order-list-store";
@@ -18,7 +20,7 @@ const VIA = ["whatsapp", "facebook", "instagram", "tiktok", "linkedin", "copy", 
  */
 export default function OrderListSheet({ handle, business, whatsapp, currency, link, color, onClose }: { handle: string; business: string; whatsapp: string; currency: string; link: string; color: string; onClose: () => void }) {
   const t = useTranslations("storefront.list");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const list = useOrderList(handle);
   const priced = list.lines.every((line) => line.priceMinor !== null);
   const total = priced ? list.lines.reduce((sum, line) => sum + BigInt(line.priceMinor as string) * BigInt(line.quantity), 0n) : null;

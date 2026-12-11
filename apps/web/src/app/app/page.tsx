@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Card, PageHeader } from "@bizora/ui";
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Permission } from "@bizora/contracts";
 import { can, homeCards } from "../../lib/access";
@@ -21,7 +23,7 @@ type Followup = { id: string; customerId: string; customerName: string; reason: 
 export default function AppHomePage() {
   const t = useTranslations("home");
   const tr = useTranslations("readiness");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const access = useAccess();
   const shown = homeCards(access);
   const seesCustomers = can(access, Permission.CUSTOMERS_READ);

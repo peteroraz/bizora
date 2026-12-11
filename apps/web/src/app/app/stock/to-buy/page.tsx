@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Permission } from "@bizora/contracts";
 import { Badge, Card, PageHeader } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { BackLink } from "../../../../components/action-link";
 import { RequireAccess } from "../../../../components/require-access";
@@ -30,7 +32,7 @@ type Item = {
 /** What to buy for this shop (ADR-063): products at or below their reorder point, grouped by the usual supplier. */
 function ToBuyScreen() {
   const t = useTranslations("reorder");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const { currency } = usePlace();
   const access = useAccess();
   const stockText = useStockText();

@@ -1,10 +1,12 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { IDEMPOTENCY_HEADER, Permission, quantityToString, uuidv7 } from "@bizora/contracts";
 import { Badge, Button, Card, EmptyState, FormField, PageHeader, SafeForm, SubmitButton } from "@bizora/ui";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { RequireAccess } from "../../../../components/require-access";
 import { SaleCollect } from "../../../../components/sale-collect";
@@ -28,7 +30,7 @@ const STAGE_TONE = { awaiting_payment: "warning", awaiting_release: "info", comp
 
 function SaleScreen() {
   const t = useTranslations("sales");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const { timezone: timeZone } = usePlace();
   const access = useAccess();
   const unitName = useUnitName();

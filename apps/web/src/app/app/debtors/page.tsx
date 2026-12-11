@@ -1,9 +1,11 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Permission } from "@bizora/contracts";
 import { Badge, Card, EmptyState, FormField, Input, PageHeader } from "@bizora/ui";
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { RequireAccess } from "../../../components/require-access";
 import { formatCurrency, formatDay, formatPhone } from "../../../i18n/format";
@@ -14,7 +16,7 @@ type Data = { currency: string; today: string; totals: { owingMinor: string; ove
 
 function DebtorsScreen() {
   const t = useTranslations("debtors");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [filter, setFilter] = useState<"all" | "overdue">("all");
   const [query, setQuery] = useState("");
   const [data, setData] = useState<Data | null>(null);

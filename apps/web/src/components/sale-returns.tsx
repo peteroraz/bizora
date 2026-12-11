@@ -1,8 +1,10 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { IDEMPOTENCY_HEADER, quantityToString, typeNumber, uuidv7 } from "@bizora/contracts";
 import { Button, Card, FormField, Input, SafeForm, SubmitButton } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { formatCurrency, formatWhen } from "../i18n/format";
 import { api } from "../lib/api";
@@ -25,7 +27,7 @@ const toThousandths = (text: string) => {
 /** The returns already recorded on a sale (ADR-030). */
 export function SaleReturnsList({ sale }: { sale: SaleDetail }) {
   const t = useTranslations("sales.returns");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const { timezone: timeZone } = usePlace();
   const unitName = useUnitName();
   if (sale.returns.length === 0) return null;
@@ -73,7 +75,7 @@ function moneyLine(item: SaleReturn, money: (minor: string) => string, t: Return
 /** Take goods back from a customer: pick how many of each item, whether they go back on the shelf, and how the money goes back. */
 export function SaleReturnPanel({ sale, onDone }: { sale: SaleDetail; onDone: (next: SaleDetail) => void }) {
   const t = useTranslations("sales.returns");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const unitName = useUnitName();
   const [open, setOpen] = useState(false);
   const [choices, setChoices] = useState<Record<string, Choice>>({});

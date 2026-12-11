@@ -1,7 +1,9 @@
 "use client";
 
+import { useFormatLocale } from "@/i18n/format-locale";
+
 import { Card } from "@bizora/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { formatCount, formatCurrency, formatDay } from "../i18n/format";
 import { api } from "../lib/api";
@@ -25,7 +27,7 @@ const LIMITS = ["max_branches", "max_staff", "max_devices"] as const;
 /** Settings › Plan (ADR-087): the plan in force, when it ends, what it allows, and what Bizora has recorded. */
 export function PlanPanel() {
   const t = useTranslations("planPanel");
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [summary, setSummary] = useState<Summary | null>(null);
   const [history, setHistory] = useState<History | null>(null);
 
