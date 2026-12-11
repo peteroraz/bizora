@@ -60,8 +60,16 @@ export class InvitationService {
     if (email) {
       const existingUser = await this.findUserByEmail(email);
       if (existingUser) {
-        const existingMembership = await this.tenants.findMembership(tenant.tenantId, existingUser.id);
-        if (existingMembership) {
+        // ADR-098: someone removed can be invited again; someone suspended is switched back on instead.
+        const [existingMembership] = await this.db
+          .select({ status: memberships.status })
+          .from(memberships)
+          .where(and(eq(memberships.tenantId, tenant.tenantId), eq(memberships.userId, existingUser.id)))
+          .limit(1);
+        if (existingMembership?.status === "INACTIVE") {
+          throw new ApiError("MEMBER_SUSPENDED", "That person is suspended. Switch them back on from Staff instead of inviting them.", 409);
+        }
+        if (existingMembership && existingMembership.status !== "REMOVED") {
           throw new ApiError("ALREADY_MEMBER", "That user already belongs to this workspace.", 409);
         }
       }
@@ -292,23 +300,7 @@ export class InvitationService {
         .from(memberships)
         .where(and(eq(memberships.tenantId, invitation.tenantId), eq(memberships.userId, user.id)))
         .limit(1);
-      if (existingMembership) {
-        throw new ApiError("ALREADY_MEMBER", "That user already belongs to this workspace.", 409);
-      }
-
-      const membershipId = newId();
-      await tx.insert(memberships).values({
-        id: membershipId,
-        tenantId: invitation.tenantId,
-        userId: user.id,
-        role: invitation.role,
-        businessId: invitation.businessId,
-        branchId: invitation.branchId,
-        receivesEnquiries: invitation.receivesEnquiries,
-        status: "ACTIVE",
-        createdBy: user.id,
-        updatedBy: user.id,
-      });
+      const membershipId = await this.joinWorkspace(tx, invitation, user.id, existingMembership);
       await tx
         .update(invitations)
         .set({ acceptedBy: user.id, updatedBy: user.id })
@@ -416,22 +408,7 @@ export class InvitationService {
         .from(memberships)
         .where(and(eq(memberships.tenantId, invitation.tenantId), eq(memberships.userId, user.id)))
         .limit(1);
-      if (existingMembership) {
-        throw new ApiError("ALREADY_MEMBER", "That user already belongs to this workspace.", 409);
-      }
-      const membershipId = newId();
-      await tx.insert(memberships).values({
-        id: membershipId,
-        tenantId: invitation.tenantId,
-        userId: user.id,
-        role: invitation.role,
-        businessId: invitation.businessId,
-        branchId: invitation.branchId,
-        receivesEnquiries: invitation.receivesEnquiries,
-        status: "ACTIVE",
-        createdBy: user.id,
-        updatedBy: user.id,
-      });
+      const membershipId = await this.joinWorkspace(tx, invitation, user.id, existingMembership);
       await tx
         .update(invitations)
         .set({ acceptedBy: user.id, updatedBy: user.id })
@@ -465,7 +442,8 @@ export class InvitationService {
   async listPeople(tenantId: string) {
     const rows = await this.tenants.listMemberships(tenantId);
     const result = [];
-    for (const membership of rows) {
+    // Removed people have left (ADR-098); they stay in the activity log, not in the list.
+    for (const membership of rows.filter((row) => row.status !== "REMOVED")) {
       const user = await this.findUserById(membership.userId);
       result.push({
         membershipId: membership.id,
@@ -485,6 +463,32 @@ export class InvitationService {
       });
     }
     return result;
+  }
+
+  /**
+   * The invited person joins. Someone removed earlier (ADR-098) comes back on their old membership, with the job and
+   * shop of the new invitation, so their past sales stay theirs. Anyone else already here cannot join twice.
+   */
+  private async joinWorkspace(
+    tx: Parameters<Parameters<AppDatabase["transaction"]>[0]>[0],
+    invitation: { tenantId: string; role: string; businessId: string | null; branchId: string | null; receivesEnquiries: boolean },
+    userId: string,
+    existing: typeof memberships.$inferSelect | undefined,
+  ) {
+    if (existing && existing.status !== "REMOVED") {
+      throw new ApiError("ALREADY_MEMBER", "That user already belongs to this workspace.", 409);
+    }
+    const values = { role: invitation.role, businessId: invitation.businessId, branchId: invitation.branchId, receivesEnquiries: invitation.receivesEnquiries, status: "ACTIVE", updatedBy: userId };
+    if (existing) {
+      await tx
+        .update(memberships)
+        .set({ ...values, defaultBranchId: null, updatedAt: new Date() })
+        .where(and(eq(memberships.tenantId, invitation.tenantId), eq(memberships.id, existing.id)));
+      return existing.id;
+    }
+    const membershipId = newId();
+    await tx.insert(memberships).values({ id: membershipId, tenantId: invitation.tenantId, userId, ...values, createdBy: userId });
+    return membershipId;
   }
 
   private async deliverInvitation(email: string, token: string) {

@@ -26,7 +26,9 @@ function LoginForm() {
             ? t("invite")
             : reason === "email"
               ? t("emailUnconfirmed")
-              : null;
+              : reason === "suspended"
+                ? t("suspended")
+                : null;
   const [error, setError] = useState<string | null>(reasonMessage);
   const [pending, setPending] = useState(false);
 

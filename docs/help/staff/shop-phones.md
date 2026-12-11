@@ -11,6 +11,7 @@ asks:
   - staff forgot their PIN
   - shop phone is locked, too many wrong PINs
   - remove a lost shop phone
+  - remove a staff from the shop phone
 related: [staff-invite-staff, getting-started-sign-in, getting-started-working-offline]
 ---
 Staff without an email can sign in on the shop's own phone or tablet. They tap their name and type their PIN. The phone must be turned on as a shop device first.
@@ -36,4 +37,5 @@ Staff without an email can sign in on the shop's own phone or tablet. They tap t
 - **Shop mode signs the owner out on that phone.** Sign in again as the owner to turn it off with **Turn off Shop mode on this device**.
   - Wait until no changes are waiting to sync before you turn it off.
 - **The phone locks after a few minutes of no use.** Staff tap their name to carry on.
-- **A staff member who has left:** tap **Turn off**.
+- **A staff member on leave:** tap **Suspend** next to their name. Tap **Switch back on** when they return.
+- **A staff member who has left:** tap **Remove**. They come off every shop phone; their sales stay.

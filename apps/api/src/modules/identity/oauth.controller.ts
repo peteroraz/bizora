@@ -91,6 +91,10 @@ export class OauthController {
         res.redirect("/login?reason=link");
         return;
       }
+      if (error instanceof ApiError && error.code === "ACCESS_SUSPENDED") {
+        res.redirect("/login?reason=suspended");
+        return;
+      }
       if (error instanceof ApiError && error.code === "INVITE_EMAIL_MISMATCH") {
         res.redirect("/login?reason=invite");
         return;

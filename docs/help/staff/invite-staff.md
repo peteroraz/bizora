@@ -10,6 +10,10 @@ asks:
   - send staff invitation on whatsapp
   - change a staff member's role
   - a staff has left, how do I remove them
+  - suspend a staff
+  - stop my staff from signing in
+  - delete a staff
+  - my staff is on leave
   - staff should only work in one shop
   - my staff did not get the invitation
 related: [staff-shop-phones, staff-roles, settings-shops]
@@ -32,9 +36,18 @@ Invitations not yet accepted show under **Waiting to join**. You can **Send agai
 
 Next to their name, tap **Change**. Choose the new job or shop and tap **Save**. They are signed out, and see the change when they sign in again. **Bizora opens in** sets which shop they start in.
 
-## Someone has left
+## Suspend or remove someone
 
-Next to their name, tap **Turn off**, so they can no longer sign in. Also remove any shop phone they used, under **Shop devices**.
+This works the same for people who joined by email, by WhatsApp, or who use a PIN on the shop phone.
+
+- **Suspend:** for someone on leave, or while you check something. Next to their name, tap **Suspend**, then **Suspend** again. They are signed out at once and can't sign in. Their name shows **Suspended**. Tap **Switch back on** when they return.
+- **Remove:** for someone who has left. Next to their name, tap **Remove**, then **Remove** again. They leave your business and the list, and are signed out at once. To bring them back later, invite them again.
+
+You can write why. It is kept in the activity log.
+
+**Their sales, stock moves and records stay** either way. Removed staff don't count towards your plan; suspended staff don't either.
+
+If they used a shop phone they took with them, also remove it under **Shop devices**.
 
 ## Good to know
 

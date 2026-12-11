@@ -11,6 +11,7 @@ asks:
   - how I go change from one business to another
   - I have two businesses, how do I switch
   - my session expired
+  - my access is suspended
 related: [getting-started-create-your-business, staff-shop-phones, settings-account-security]
 ---
 Owners, managers and office staff sign in with their email. Shop staff on a shared shop phone sign in with their name and PIN instead.
@@ -36,4 +37,5 @@ Tap the business and shop name at the top of the screen (**Business and shop**).
 - **"Your session expired or was revoked":** you were signed out, or the owner signed everyone out. Sign in again.
 - **Shop staff?** On a shop phone, tap **Shop staff? Go to the PIN screen**, then tap your name and enter your PIN.
 - **Bizora stays signed in while you work.** On a shop phone it locks after a few minutes of no use. Tap your name to carry on.
+- **"Your access to this business is suspended":** the owner has suspended you. Ask them to switch you back on.
 - **Can't sign in with Google, but the email is yours?** Sign in with your password, then link Google from **Settings**.

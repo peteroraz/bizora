@@ -255,19 +255,9 @@ function StaffPageScreen() {
             if (!member || !managesPinStaff) return null;
             return (
               <>
-                <Badge tone={member.status === "active" ? "success" : "neutral"}>{member.status === "active" ? t("statusActive") : t("statusInactive")}</Badge>
                 <Button size="sm" variant="outline" disabled={pending} onClick={() => setResetFor(member)}>
                   {t("resetPin")}
                 </Button>
-                {member.status === "active" ? (
-                  <Button size="sm" variant="ghost" disabled={pending} onClick={() => void run(() => api(`/api/v1/staff/${member.id}/deactivate`, { method: "POST" }), t("deactivated", { name: member.displayName }))}>
-                    {t("deactivate")}
-                  </Button>
-                ) : (
-                  <Button size="sm" variant="ghost" disabled={pending} onClick={() => void run(() => api(`/api/v1/staff/${member.id}/reactivate`, { method: "POST" }), t("reactivated", { name: member.displayName }))}>
-                    {t("reactivate")}
-                  </Button>
-                )}
               </>
             );
           }}
