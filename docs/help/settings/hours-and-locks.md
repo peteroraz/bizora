@@ -1,6 +1,7 @@
 ---
 id: settings-hours-and-locks
 title: Opening hours and locking a shop
+short: "In Settings › Hours and locks, set when your shop is open. Outside those hours only the owner can record sales or money. You can also lock a shop at any time."
 module: settings
 roles: [OWNER, ADMINISTRATOR]
 screens: [/app/settings]

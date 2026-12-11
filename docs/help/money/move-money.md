@@ -1,6 +1,7 @@
 ---
 id: money-move-money
 title: Money in or out: owner's money and the bank
+short: "For cash that is not a sale or an expense, like your own money put in the drawer or cash taken to the bank, tap Record money in or out in Money."
 module: money
 roles: [OWNER, ADMINISTRATOR, MANAGER, ACCOUNTANT]
 screens: [/app/money/move]
@@ -10,6 +11,7 @@ asks:
   - paid cash into the bank
   - withdrew cash from bank into the drawer
   - money that is not from sales
+  - I took cash from the shop to the bank
 related: [money-cash-and-counts, money-bank-statements, money-profit]
 ---
 Record money that goes into or out of the drawer but isn't a sale or an expense. Then the cash still matches.

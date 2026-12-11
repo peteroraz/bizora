@@ -1,6 +1,7 @@
 ---
 id: stock-say-or-snap-stock
 title: Say or snap stock: counts, changes and moves
+short: "In Stock › Say or snap stock, say, snap or upload many changes at once: counts, damaged goods or moves. Check the rows Bizora makes, then save."
 module: stock
 roles: [OWNER, ADMINISTRATOR, MANAGER, INVENTORY]
 screens: [/app/stock/lists]

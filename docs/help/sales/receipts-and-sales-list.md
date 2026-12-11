@@ -1,6 +1,7 @@
 ---
 id: sales-receipts-and-sales-list
 title: See your sales, send receipts and cancel a sale
+short: "Open Sales to see today's sales. Tap a sale to send the receipt on WhatsApp, copy its link, or cancel it with a reason."
 module: sales
 roles: [OWNER, ADMINISTRATOR, MANAGER, SALES, CASHIER, ACCOUNTANT, AUDITOR]
 screens: [/app/sales, /app/sales/[id]]

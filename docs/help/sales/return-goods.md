@@ -1,6 +1,7 @@
 ---
 id: sales-return-goods
 title: Returns: take goods back or swap them
+short: "Open the sale the goods came from and tap Return goods. Choose what is coming back. Bizora takes the money off what the customer owes first, then gives back the rest."
 module: sales
 roles: [OWNER, ADMINISTRATOR, MANAGER]
 screens: [/app/sales/[id]]

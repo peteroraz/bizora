@@ -1,6 +1,7 @@
 ---
 id: sales-import-past-sales
 title: Bring in sales from a book or spreadsheet
+short: "Have old sales in a book or spreadsheet? In Sales, tap Import or snap sales, check the rows, and save, so your reports start complete."
 module: sales
 roles: [OWNER, ADMINISTRATOR, MANAGER, SALES, CASHIER]
 screens: [/app/sales/import]

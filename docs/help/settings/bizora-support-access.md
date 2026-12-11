@@ -1,6 +1,7 @@
 ---
 id: settings-bizora-support-access
 title: When Bizora support looked at your business
+short: "Bizora support can look at your records, read-only, only to help you. Settings › Bizora support lists every look and every action."
 module: settings
 roles: [OWNER, ADMINISTRATOR]
 screens: [/app/settings]

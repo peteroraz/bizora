@@ -1,6 +1,7 @@
 ---
 id: getting-started-notifications-and-alerts
 title: Notifications and phone alerts
+short: "The bell at the top shows what needs you. Open Notifications and tap Turn on alerts to be told on your phone even when Bizora is closed."
 module: home
 roles: all
 screens: [/app/notifications]

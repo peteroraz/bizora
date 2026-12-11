@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge, Button, Card, EmptyState, FormField, PageHeader, Textarea, useToast } from "@bizora/ui";
-import { ImagePlus, X } from "lucide-react";
+import { ExternalLink, ImagePlus, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
@@ -106,6 +106,14 @@ function HelpScreen() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <PageHeader title={t("title")} description={t("lead")} />
+      {/* ADR-099: every guide, and the whole user manual, on Bizora's website. */}
+      <a href="/guide" target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 rounded-card border border-border p-4 hover:bg-secondary" data-testid="help-guides">
+        <span>
+          <span className="block font-semibold">{t("guidesTitle")}</span>
+          <span className="block text-sm text-muted">{t("guidesLead")}</span>
+        </span>
+        <ExternalLink className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+      </a>
       <Zora
         from={from}
         onAskSupport={(question) => {

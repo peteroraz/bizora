@@ -1,6 +1,7 @@
 ---
 id: sales-say-a-sale
 title: Record a sale by voice
+short: "Tap Record sale by voice, then Tap and speak, and say the sale as you would tell a person: '5 bags of rice to Emeka, he paid 300 thousand'. Check it, then tap Confirm sale."
 module: sales
 roles: [OWNER, ADMINISTRATOR, MANAGER, SALES, CASHIER]
 screens: [/app/sales/new]
@@ -11,6 +12,7 @@ asks:
   - download offline voice
   - voice did not hear me well
   - snap a written order to fill the cart
+  - voice sale offline
 related: [sales-record-a-sale, getting-started-working-offline, stock-ai-photos-and-voice]
 ---
 Say a sale the way you would tell a person, for example: "5 bags of rice at 75 thousand each to Emeka. He paid 300 thousand, balance 75 thousand." Bizora fills in the items, price, customer and payment for you to check. Nothing is saved until you tap **Confirm sale**.

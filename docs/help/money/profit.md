@@ -1,6 +1,7 @@
 ---
 id: money-profit
 title: See your profit
+short: "In Money, tap See profit and choose a day or this month. Profit is what you sold, less what the goods cost you and what you spent running the business."
 module: money
 roles: [OWNER, ADMINISTRATOR, MANAGER, ACCOUNTANT, AUDITOR]
 screens: [/app/money/profit]

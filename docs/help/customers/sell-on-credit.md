@@ -1,6 +1,7 @@
 ---
 id: customers-sell-on-credit
 title: Sell on credit and set credit limits
+short: "First approve the customer for credit and give them a limit. Then, when you sell, choose them and leave part or all of the money owing."
 module: customers
 roles: [OWNER, ADMINISTRATOR, MANAGER, CASHIER]
 screens: [/app/customers/[id], /app/sales/new]

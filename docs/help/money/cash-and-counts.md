@@ -1,6 +1,7 @@
 ---
 id: money-cash-and-counts
 title: Cash in the drawer and cash counts
+short: "Bizora works out how much cash should be in each drawer. In Money, tap Count the cash, type what you counted, and Bizora shows if you are short or over."
 module: money
 roles: [OWNER, ADMINISTRATOR, MANAGER, CASHIER, ACCOUNTANT, AUDITOR]
 screens: [/app/money, /app/money/cash, /app/money/cash/count]

@@ -1,6 +1,7 @@
 ---
 id: debtors-collect-what-you-are-owed
 title: Collect what customers owe
+short: "Open Debtors to see who owes you, most overdue first. When someone pays, tap Record a payment. You can also tap Send reminder on WhatsApp."
 module: debtors
 roles: [OWNER, ADMINISTRATOR, MANAGER, CASHIER, ACCOUNTANT, AUDITOR]
 screens: [/app/debtors, /app/debtors/[customerId]]

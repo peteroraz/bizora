@@ -1,6 +1,7 @@
 ---
 id: sales-record-a-sale
 title: Record a sale
+short: "Tap New sale, pick what the customer is buying, then choose how they paid: cash, transfer, POS or on credit. Bizora takes it off your stock by itself."
 module: sales
 roles: [OWNER, ADMINISTRATOR, MANAGER, SALES, CASHIER]
 screens: [/app/sales/new]
@@ -13,6 +14,7 @@ asks:
   - how do I give change
   - can I just record the amount without items
   - how do I give a discount
+  - how much change do I give the customer
 related: [sales-say-a-sale, sales-hold-a-sale, sales-receipts-and-sales-list, customers-sell-on-credit, sales-what-staff-can-sell]
 ---
 Record each sale as it happens: what was sold, then how the customer paid. It works with no network, and the stock goes down by itself.

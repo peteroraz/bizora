@@ -1,6 +1,7 @@
 ---
 id: sales-hold-a-sale
 title: Hold a sale and serve the next customer
+short: "Customer stepped away? Tap Hold on the sale and say who it is for. Serve the next person, then tap Resume under Held sales."
 module: sales
 roles: [OWNER, ADMINISTRATOR, MANAGER, SALES, CASHIER]
 screens: [/app/sales/new]

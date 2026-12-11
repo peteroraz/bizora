@@ -1,6 +1,7 @@
 ---
 id: stock-move-between-shops
 title: Move stock between shops
+short: "In Stock › Transfers, tap New transfer, choose From and To and what is moving. Goods leave when sent and arrive when the other shop taps Receive."
 module: stock
 roles: [OWNER, ADMINISTRATOR, MANAGER, INVENTORY]
 screens: [/app/stock/transfers]

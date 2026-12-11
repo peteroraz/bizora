@@ -1,6 +1,7 @@
 ---
 id: sales-what-staff-can-sell
 title: Choose what staff can sell
+short: "In Settings › Setup, choose whether staff can sell only your products, or can also type in an item and its price."
 module: settings
 roles: [OWNER, ADMINISTRATOR]
 screens: [/app/settings]

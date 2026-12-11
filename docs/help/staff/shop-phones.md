@@ -1,6 +1,7 @@
 ---
 id: staff-shop-phones
 title: Shop phones and staff PINs
+short: "Staff with no email can sign in on the shop's phone: they tap their name and type their PIN. First add them in Staff, then tap Turn on Shop mode here on that phone."
 module: staff
 roles: [OWNER, ADMINISTRATOR, MANAGER, SALES, CASHIER, INVENTORY]
 screens: [/app/staff, /shop]
@@ -12,6 +13,7 @@ asks:
   - shop phone is locked, too many wrong PINs
   - remove a lost shop phone
   - remove a staff from the shop phone
+  - staff without email, how do they sign in
 related: [staff-invite-staff, getting-started-sign-in, getting-started-working-offline]
 ---
 Staff without an email can sign in on the shop's own phone or tablet. They tap their name and type their PIN. The phone must be turned on as a shop device first.

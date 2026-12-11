@@ -1,6 +1,7 @@
 ---
 id: customers-import
 title: Import customers from a spreadsheet
+short: "Have a list of customers in a spreadsheet? In Customers, tap Import, choose the CSV file, check the rows, and tap Import valid rows."
 module: customers
 roles: [OWNER, ADMINISTRATOR, MANAGER, SALES]
 screens: [/app/customers/import]

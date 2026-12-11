@@ -8,7 +8,7 @@ import { editDistance, words } from "./words.js";
  * spelling mistakes are read first. Then it picks the part of the article that answers the question.
  */
 
-export type HelpEntry = Pick<HelpArticle, "id" | "title" | "module" | "roles" | "businessTypes" | "screens" | "asks" | "related" | "body">;
+export type HelpEntry = Pick<HelpArticle, "id" | "title" | "short" | "module" | "roles" | "businessTypes" | "screens" | "asks" | "related" | "body"> & { broad?: boolean };
 
 /** What Zora knows about the person asking, so it answers for them. */
 export type HelpAsker = {
@@ -191,7 +191,9 @@ export function searchHelp(index: HelpIndex, question: string, asker: HelpAsker 
       const covered = coverage(index, doc, query, unknown);
       const allowed = allowedFor(doc.entry, asker);
       // Something the person can't do is still answered (so Zora can say who can), but after what they can do.
-      const score = (WEIGHT.title * title + WEIGHT.asks * asks + WEIGHT.body * body) * (0.5 + covered) * (allowed ? 1 : 0.7);
+      // An overview's title and text touch many subjects; only the ways people ask for it count in full (ADR-099).
+      const spread = doc.entry.broad ? 0.3 : 1;
+      const score = (WEIGHT.title * title * spread + WEIGHT.asks * asks + WEIGHT.body * body * spread) * (0.5 + covered) * (allowed ? 1 : 0.7);
       return { doc, score, covered, allowed };
     })
     .filter((hit) => hit.score > 0)

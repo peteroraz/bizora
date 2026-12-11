@@ -1,6 +1,7 @@
 ---
 id: stock-damaged-missing-found
 title: Damaged, missing or found goods
+short: "Open the product in Stock and tap Remove stock or Add stock. Choose what happened, such as Damaged, Missing or Found, and how many. It shows in the product's history."
 module: stock
 roles: [OWNER, ADMINISTRATOR, MANAGER, INVENTORY]
 screens: [/app/stock/[id]]

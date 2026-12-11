@@ -1,6 +1,7 @@
 ---
 id: money-bank-statements
 title: Match your bank statement
+short: "In Money, tap Upload a statement. Bizora matches each payment that came in to a sale or a customer who owes you, and you check the rest."
 module: money
 roles: [OWNER, ADMINISTRATOR, ACCOUNTANT]
 screens: [/app/money/bank, /app/money/bank/upload]

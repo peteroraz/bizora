@@ -1,6 +1,7 @@
 ---
 id: sales-desk-cashier-storekeeper
 title: Sales desk, cashier and storekeeper
+short: "In a bigger shop, one person records the sale, the cashier takes the money, and the storekeeper gives out the goods. Switch it on in Settings › Setup."
 module: sales
 roles: [OWNER, ADMINISTRATOR, MANAGER, SALES, CASHIER, INVENTORY]
 screens: [/app/sales]

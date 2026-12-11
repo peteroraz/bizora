@@ -1,6 +1,7 @@
 ---
 id: money-check-transfers
 title: Check transfers your staff recorded
+short: "Transfers your staff record wait until you see the money in your bank. Open Money › Check transfers and tap It came in, or It never came."
 module: money
 roles: [OWNER, ADMINISTRATOR, ACCOUNTANT]
 screens: [/app/money/transfers]

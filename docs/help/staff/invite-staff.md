@@ -1,6 +1,7 @@
 ---
 id: staff-invite-staff
 title: Invite staff and choose their job
+short: "Open Staff and invite them by email or WhatsApp, choosing their job and shop. Staff with no email can use a PIN on the shop phone instead."
 module: staff
 roles: [OWNER, ADMINISTRATOR, MANAGER]
 screens: [/app/staff, /invite]
