@@ -13,10 +13,10 @@ asks:
   - how much is my business worth
   - what do I own and what do I owe
   - where did my money go this month
-  - which customers have owed me the longest
+  - ageing of debts by 30 days
   - what is my stock worth
   - financial statement for the bank
-  - report for my accountant
+  - print a report to show my bank
   - how my business dey do this year
 related: [money-profit, sales-sales-report, debtors-collect-what-you-are-owed, stock-suppliers]
 ---
@@ -47,5 +47,5 @@ related: [money-profit, sales-sales-report, debtors-collect-what-you-are-owed, s
 - **Profit and loss is on every plan.** The other reports are part of paid plans. See **Settings › Plan**.
 - **Some goods sold have no cost price?** Profit looks too high. Add their costs, or use **Organise what you sell**.
 - **Staff who work in one shop** see profit and loss, stock value and customers' debts for their shop only. **What you own and owe** and **Money in and out** cover the whole business, so only people who work in all shops see them.
-- **Who can open Reports:** the owner, administrators, managers, accountants and auditors.
+- **Who can open Reports:** the owner, administrators and managers, and staff whose job is checking the books.
 - **The figures always match** Money › Profit, Debtors, Suppliers and Stock, because they come from the same books.
