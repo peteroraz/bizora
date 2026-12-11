@@ -132,6 +132,46 @@ export function owedOf(entries: SupplierLine[], today: string) {
   return { owedMinor: owed - paid, overdueMinor: overdue, nextPayBy };
 }
 
+/**
+ * What is still owed to a supplier, by how late it is (ADR-100). Payments settle the oldest debts first, as in
+ * owedOf. Each part left is placed by its pay-by date: not due yet, 1–30, 31–60, 61–90 or over 90 days late, or no
+ * date when none was given.
+ */
+export function ageOf(entries: SupplierLine[], today: string) {
+  const buckets = { notDue: 0n, days1to30: 0n, days31to60: 0n, days61to90: 0n, daysOver90: 0n, noDate: 0n };
+  let paid = 0n;
+  for (const entry of entries) if (!adds(entry.kind)) paid += entry.amountMinor;
+  const debts = entries.filter((entry) => adds(entry.kind)).sort((a, b) => (a.entryDate < b.entryDate ? -1 : a.entryDate > b.entryDate ? 1 : 0));
+  let settled = paid;
+  let oldestPayBy: string | null = null;
+  for (const debt of debts) {
+    const left = debt.amountMinor > settled ? debt.amountMinor - settled : 0n;
+    settled = settled > debt.amountMinor ? settled - debt.amountMinor : 0n;
+    if (left === 0n) continue;
+    if (!debt.payBy) {
+      buckets.noDate += left;
+      continue;
+    }
+    if (!oldestPayBy || debt.payBy < oldestPayBy) oldestPayBy = debt.payBy;
+    buckets[ageBucket(daysLate(debt.payBy, today))] += left;
+  }
+  return { ...buckets, oldestPayBy };
+}
+
+/** Whole days from a due day to today; zero or less is not late. */
+export function daysLate(due: string, today: string) {
+  return Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${due}T00:00:00Z`)) / 86_400_000);
+}
+
+/** The ageing bucket for a number of days late (ADR-100). */
+export function ageBucket(late: number): "notDue" | "days1to30" | "days31to60" | "days61to90" | "daysOver90" {
+  if (late <= 0) return "notDue";
+  if (late <= 30) return "days1to30";
+  if (late <= 60) return "days31to60";
+  if (late <= 90) return "days61to90";
+  return "daysOver90";
+}
+
 /** What is owed to one supplier now, read inside the caller's transaction. */
 export async function owedNow(tx: DbExecutor, tenantId: string, supplierId: string, today: string) {
   const rows = await tx

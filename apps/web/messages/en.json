@@ -610,11 +610,6 @@
     "online": "Bizora Online",
     "enquiries": "Orders and enquiries"
   },
-  "comingSoon": {
-    "badge": "Soon",
-    "reportsTitle": "Reports is coming soon",
-    "reportsBody": "You will get simple numbers for the day, the week, and the month."
-  },
   "home": {
     "welcome": "Welcome, {name}",
     "fallbackName": "there",
@@ -4168,6 +4163,177 @@
       "enquiries": "Enquiries",
       "reports": "Reports",
       "settings": "Settings"
+    }
+  },
+  "reports": {
+    "title": "Reports",
+    "lead": "How the business is doing, from the same books as the rest of Bizora.",
+    "tabsLabel": "Choose a report",
+    "tabs": {
+      "profit": "Profit and loss",
+      "owns": "What you own and owe",
+      "money": "Money in and out",
+      "owed": "Who owes, how long",
+      "stock": "Stock value"
+    },
+    "paidMark": "(paid plans)",
+    "about": {
+      "profit": "What you sold, what it cost you, your running costs, and what is left: your profit. Beside the period before.",
+      "owns": "What the business has (cash, bank, stock, money customers owe) and what it owes (suppliers and others), on any day. What is left is the owner's.",
+      "money": "Where your money came from and where it went: cash, bank and POS together, from the start of the period to the end.",
+      "owed": "Customers who owe you and what you owe suppliers, by how late it is.",
+      "stock": "What the goods on your shelves are worth today: at what they cost you, and at your selling price."
+    },
+    "periodLabel": "Period",
+    "periods": {
+      "week": "Week",
+      "month": "Month",
+      "year": "Year"
+    },
+    "earlier": "Earlier",
+    "later": "Later",
+    "shop": "Shop",
+    "allShops": "All shops",
+    "failed": "This report could not be loaded. Check your network and try again.",
+    "download": "Download as a spreadsheet (CSV)",
+    "print": "Print or save as PDF",
+    "wholeBusinessOnly": "This report covers the whole business, so only people who work in all shops can see it.",
+    "locked": {
+      "title": "Part of paid plans",
+      "owns": "See everything your business has and owes on any day, and what is truly yours.",
+      "money": "See where your money came from and where it went, month by month.",
+      "owed": "See who has owed you the longest, and which suppliers you are late paying.",
+      "stock": "See what the goods on your shelves are worth, at cost and at your selling price.",
+      "upgrade": "See plans in Settings › Plan"
+    },
+    "pl": {
+      "title": "Profit and loss: {period}",
+      "lead": "The same figures as Money › Profit.",
+      "thisPeriod": "This period",
+      "before": "Period before",
+      "sold": "Sold, before discounts and returns",
+      "discounts": "Discounts",
+      "returns": "Returns",
+      "revenue": "Revenue",
+      "cost": "What the goods sold cost you",
+      "gross": "Made on goods sold",
+      "posFees": "POS cash-out fees",
+      "runningCosts": "Running costs",
+      "noExpenses": "No running costs recorded.",
+      "totalCosts": "Total running costs",
+      "profit": "Profit",
+      "loss": "Loss",
+      "lossShort": "Loss",
+      "collected": "Money collected",
+      "collectedHint": "What actually reached your drawer, bank or POS from sales and debts paid. A sale on credit is revenue when sold, and money collected when paid.",
+      "notFromSales": "Money in that is not from sales",
+      "notFromSalesHint": "Such as cash found in a count. It is not profit, so it is left out above.",
+      "noCost": "Some goods sold have no cost price, so profit may look too high.",
+      "notReady": {
+        "waiting": "{count, plural, one {# running cost is} other {# running costs are}} waiting for approval, so profit may change.",
+        "offline": "{count, plural, one {# sale made with no network} other {# sales made with no network}} could not be saved yet, so profit may change.",
+        "notConfirmed": "Running costs are not confirmed for every day yet, so profit may change."
+      },
+      "seeWhat": "See what is missing"
+    },
+    "bs": {
+      "on": "On",
+      "title": "What the business owns and owes on {day}",
+      "has": "What the business has",
+      "owes": "What the business owes",
+      "owners": "The owner's share",
+      "hasTotal": "Total the business has",
+      "owesTotal": "Total the business owes",
+      "ownersTotal": "Total the owner's share",
+      "owesNothing": "The business owes nothing.",
+      "worth": "What is yours",
+      "worthHint": "What the business has, less what it owes.",
+      "balanced": "Both sides match: everything in the books is counted once.",
+      "notBalanced": "The two sides don't match. Tell Bizora support from the Help screen.",
+      "lines": {
+        "cash": "Cash in the shops",
+        "bank": "Bank",
+        "onTheWay": "POS and transfers on the way",
+        "debtors": "Customers who owe you",
+        "stock": "Stock (at what it cost)",
+        "jobs": "Jobs in progress",
+        "otherAssets": "Other things the business has",
+        "suppliers": "Suppliers you owe",
+        "customerAdvances": "Customers' money paid ahead",
+        "notFromSalesHeld": "Money held that is not from sales",
+        "otherLiabilities": "Other money the business owes",
+        "ownerPutIn": "Money the owner put in",
+        "ownerTookOut": "Money the owner took out",
+        "profitKept": "Profit kept from before",
+        "profitToDate": "Profit so far",
+        "notFromSales": "Other money in (not from sales)"
+      }
+    },
+    "cf": {
+      "title": "Money in and out: {period}",
+      "lead": "Cash in every shop, the bank and POS together.",
+      "opening": "At the start",
+      "in": "Money in",
+      "out": "Money out",
+      "none": "None.",
+      "totalIn": "Total in",
+      "totalOut": "Total out",
+      "closing": "At the end",
+      "moved": "{amount} moved between your own cash, bank and POS. It is not counted as in or out.",
+      "byMonth": "Month by month",
+      "month": "Month",
+      "net": "Left",
+      "kinds": {
+        "sales": "Sales",
+        "refunds": "Money given back on returns",
+        "debt_payments": "Customers paying what they owed",
+        "expenses": "Running costs",
+        "owner": "Owner's money in or out",
+        "bank": "Bank",
+        "other_in": "Other money in",
+        "pos_cashout": "POS cash-outs",
+        "stock_bought": "Goods bought",
+        "suppliers": "Suppliers paid",
+        "counts": "Cash counts (short or over)",
+        "deposits": "Job deposits",
+        "job_costs": "Paid for jobs",
+        "other": "Other"
+      }
+    },
+    "ageing": {
+      "customersTitle": "Customers who owe you",
+      "customersLead": "By how late they are against the day they said they would pay.",
+      "suppliersTitle": "What you owe suppliers",
+      "suppliersLead": "By how late you are against the pay-by day. Payments clear the oldest first.",
+      "total": "Total owed:",
+      "late": "Late:",
+      "nobody": "Nobody owes anything.",
+      "name": "Name",
+      "columns": {
+        "notDueMinor": "Not due yet",
+        "days1to30Minor": "1–30 days late",
+        "days31to60Minor": "31–60 days late",
+        "days61to90Minor": "61–90 days late",
+        "daysOver90Minor": "Over 90 days late",
+        "noDateMinor": "No pay day set",
+        "totalMinor": "Total"
+      }
+    },
+    "stock": {
+      "title": "Stock in {place}",
+      "allShops": "all shops",
+      "atCost": "At what it cost",
+      "atPrice": "At selling price",
+      "margin": "Would make",
+      "marginHint": "If all of it sold at today's prices, before running costs.",
+      "product": "Product",
+      "quantity": "How many",
+      "noCost": "No cost",
+      "noPrice": "No price",
+      "empty": "Nothing in stock.",
+      "withoutCost": "{count, plural, one {# product has} other {# products have}} no cost price, so the value at cost is too low.",
+      "withoutPrice": "{count, plural, one {# product has} other {# products have}} no selling price.",
+      "noCostAccess": "Only people who may see cost prices can see what the stock is worth."
     }
   }
 }

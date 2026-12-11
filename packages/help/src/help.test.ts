@@ -81,7 +81,7 @@ describe("Help articles (ADR-095)", () => {
     const problems = checkHelp({
       articles: [article("a", ["/app/sales", "/app/gone"]), { ...article("a", ["/login"], "a-again.md"), related: ["missing"] }],
       loadProblems: ["x.md: broken"],
-      routes: ["/login", "/app/sales", "/app/money", "/app/[module]"],
+      routes: ["/login", "/app/sales", "/app/money"],
       changedFiles: [],
       waiver: null,
     });

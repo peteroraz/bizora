@@ -366,7 +366,7 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
 
   return (
     <div className={collapsed ? "min-h-screen md:grid md:grid-cols-[4.5rem_1fr]" : "min-h-screen md:grid md:grid-cols-[15rem_1fr]"}>
-      <aside className="hidden border-r border-border bg-sidebar md:flex md:flex-col">
+      <aside className="hidden border-r border-border bg-sidebar md:flex md:flex-col print:hidden">
         <div className="flex items-center justify-between px-3 py-4">
           {collapsed ? null : (
             <Link href="/app" className="px-2 text-lg font-semibold">
@@ -380,7 +380,7 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
         <div className="px-2">{navigation(collapsed)}</div>
       </aside>
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-border bg-card px-3 py-2 md:px-6">
+        <header className="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-border bg-card px-3 py-2 md:px-6 print:hidden">
           <div className="md:hidden">
             <LazySheet
               open={menuOpen}
@@ -538,7 +538,7 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
           {suspended && !ownerView ? null : <AccessProvider value={access}>{children}</AccessProvider>}
         </main>
         <nav
-          className="fixed inset-x-0 bottom-0 z-30 grid border-t border-border bg-card md:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 grid border-t border-border bg-card md:hidden print:hidden"
           style={{ gridTemplateColumns: `repeat(${bottom.length + 1}, minmax(0, 1fr))` }}
           aria-label={t("mobile")}
         >

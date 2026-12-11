@@ -5,9 +5,7 @@ import { routeOfFile } from "./routes.js";
  * Screens that need no article, with the reason. Everything else under /app must be explained by at least one
  * article, so a new screen cannot ship without help (ADR-095).
  */
-export const ROUTES_WITHOUT_HELP: Record<string, string> = {
-  "/app/[module]": "a placeholder for parts of the app that are not built yet",
-};
+export const ROUTES_WITHOUT_HELP: Record<string, string> = {};
 
 /** Where the articles live, from the repository root. */
 export const HELP_DIR = "docs/help";

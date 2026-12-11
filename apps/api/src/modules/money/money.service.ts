@@ -51,14 +51,14 @@ const WAREHOUSE_CASH_NOTE = "This warehouse still has cash from before. Move it 
 
 const CATEGORY_ROLES = ["expense", "bank_charges", "materials"];
 /** Expense-type accounts that are the cost of what was sold, not running costs. */
-const COST_OF_SALES_ROLES = new Set(["cogs", "materials"]);
-const SALES_ROLES = new Set(["sales", "service_income"]);
+export const COST_OF_SALES_ROLES = new Set(["cogs", "materials"]);
+export const SALES_ROLES = new Set(["sales", "service_income"]);
 /** Accounts that hold money: the drawer, the bank, and POS or transfer payments on their way (ADR-075). */
-const MONEY_ROLES = new Set(["cash", "bank", "pos_clearing", "transfers_waiting"]);
+export const MONEY_ROLES = new Set(["cash", "bank", "pos_clearing", "transfers_waiting"]);
 /** Postings that bring money from customers, or give it back: sales, payments on credit, job deposits, refunds. */
 const COLLECTED_SOURCES = new Set(["sale", "payment", "job_deposit", "sale_return"]);
 
-const MOVEMENT_FLOW: Record<MoneyMovementKind, CashFlowKind> = {
+export const MOVEMENT_FLOW: Record<MoneyMovementKind, CashFlowKind> = {
   owner_in: "owner",
   owner_out: "owner",
   to_bank: "bank",
@@ -66,7 +66,7 @@ const MOVEMENT_FLOW: Record<MoneyMovementKind, CashFlowKind> = {
   other_in: "other_in",
   pos_cashout: "pos_cashout",
 };
-const SOURCE_FLOW: Record<string, CashFlowKind> = {
+export const SOURCE_FLOW: Record<string, CashFlowKind> = {
   sale: "sales",
   payment: "debt_payments",
   expense: "expenses",
