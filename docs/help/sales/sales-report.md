@@ -1,6 +1,7 @@
 ---
 id: sales-sales-report
 title: Sales report for a week, month or year
+short: "In Sales, open Sales report and choose a week, month or year. It shows your sales, best sellers, and sales by shop and by person."
 module: sales
 roles: [OWNER, ADMINISTRATOR, MANAGER, ACCOUNTANT, AUDITOR, SALES, CASHIER]
 screens: [/app/sales/report]

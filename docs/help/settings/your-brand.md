@@ -1,6 +1,7 @@
 ---
 id: settings-your-brand
 title: Your logo, colour and messages on receipts
+short: "Add your logo, brand colour and messages in Settings › Your brand. They show on your receipts, invoices and statements."
 module: settings
 roles: [OWNER, ADMINISTRATOR]
 screens: [/app/settings]

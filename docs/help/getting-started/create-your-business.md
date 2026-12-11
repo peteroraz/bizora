@@ -1,6 +1,7 @@
 ---
 id: getting-started-create-your-business
 title: Create your business on Bizora
+short: "Tap Create your business, fill in your name, email and a password, then answer six short questions about your business. It takes about two minutes."
 module: home
 roles: [OWNER]
 screens: [/register, /setup, /app/onboarding, /verify-email, /accept-terms]

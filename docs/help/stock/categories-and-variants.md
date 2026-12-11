@@ -1,6 +1,7 @@
 ---
 id: stock-categories-and-variants
 title: Categories, brands and variants (sizes, colours)
+short: "Group items into categories and brands so they are easy to find. For sizes or colours, make variants of one item."
 module: stock
 roles: [OWNER, ADMINISTRATOR, MANAGER]
 screens: [/app/stock/categories, /app/stock/attributes]

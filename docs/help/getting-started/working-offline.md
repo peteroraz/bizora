@@ -1,6 +1,7 @@
 ---
 id: getting-started-working-offline
 title: Working with no network
+short: "Yes, Bizora keeps working with no network. What you do is kept on your phone and sent by itself when the network comes back."
 module: home
 roles: all
 screens: [/app]

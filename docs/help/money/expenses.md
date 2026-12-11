@@ -1,6 +1,7 @@
 ---
 id: money-expenses
 title: Record and approve expenses
+short: "In Money, tap Record an expense for rent, transport, salaries and other costs. Expenses your staff record wait for the owner to approve them."
 module: money
 roles: [OWNER, ADMINISTRATOR, MANAGER, ACCOUNTANT]
 screens: [/app/money/expenses, /app/money/expenses/new]

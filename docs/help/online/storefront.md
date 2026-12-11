@@ -1,6 +1,7 @@
 ---
 id: online-storefront
 title: Your shop online (Bizora Online)
+short: "Bizora Online gives your business its own web page with your items and prices. Open Bizora Online, turn on Show my storefront online, add items, and share the link."
 module: online
 roles: [OWNER, ADMINISTRATOR]
 screens: [/app/online, /[handle], /[handle]/shop, /[handle]/p/[slug], /[handle]/poster]

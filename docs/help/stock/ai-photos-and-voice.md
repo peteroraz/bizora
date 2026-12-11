@@ -1,6 +1,7 @@
 ---
 id: stock-ai-photos-and-voice
 title: Bizora AI: snap or say instead of typing
+short: "Instead of typing, snap a price list, delivery note or sales book, or send a voice note. Bizora AI turns it into rows for you to check before saving."
 module: stock
 roles: [OWNER, ADMINISTRATOR, MANAGER, SALES, CASHIER, INVENTORY]
 screens: [/app/stock/import]

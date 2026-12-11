@@ -1,6 +1,7 @@
 ---
 id: online-orders-and-enquiries
 title: Online orders and enquiries
+short: "Orders and messages from your Bizora Online page show under Orders and enquiries. Open one to reply on WhatsApp, or tap Make the sale."
 module: enquiries
 roles: [OWNER, ADMINISTRATOR, MANAGER]
 screens: [/app/enquiries]

@@ -1,6 +1,7 @@
 ---
 id: customers-follow-ups
 title: Follow-ups: remember to call or visit customers
+short: "A follow-up reminds you to call or visit a customer on a day you choose. Add it on the customer's page; Bizora shows it on that day."
 module: customers
 roles: [OWNER, ADMINISTRATOR, MANAGER, SALES]
 screens: [/app/customers/follow-ups]

@@ -1,6 +1,7 @@
 ---
 id: settings-shops
 title: Add, change or close a shop
+short: "Each place you sell from or keep stock in is a shop. Add one in Settings › Shops. Each shop has its own stock, cash and staff."
 module: settings
 roles: [OWNER, ADMINISTRATOR, MANAGER]
 screens: [/app/settings]

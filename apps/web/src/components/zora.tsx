@@ -109,7 +109,7 @@ export function Zora({ from, onAskSupport }: { from?: string | undefined; onAskS
   return (
     <Card className="space-y-4 p-4" data-testid="zora">
       <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-primary text-primary-foreground" aria-hidden="true">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-primary text-primary-fg" aria-hidden="true">
           <Sparkles className="h-5 w-5" />
         </span>
         <div>
@@ -121,7 +121,7 @@ export function Zora({ from, onAskSupport }: { from?: string | undefined; onAskS
       <div className="space-y-4" aria-live="polite">
         {turns.map((turn) => (
           <div key={turn.key} className="space-y-2" data-testid="zora-turn">
-            <p className="ml-auto w-fit max-w-[85%] rounded-card bg-primary px-3 py-2 text-sm text-primary-foreground">{turn.question}</p>
+            <p className="ml-auto w-fit max-w-[85%] rounded-card bg-primary px-3 py-2 text-sm text-primary-fg">{turn.question}</p>
             <Answer
               turn={turn}
               roleName={(role) => ((ROLES as readonly string[]).includes(role) ? roleName(role) : role)}
@@ -183,9 +183,15 @@ function Answer({
     return (
       <div className="space-y-2 rounded-card border border-border p-3 text-sm" data-testid="zora-answer">
         <p>{t("noAnswer")}</p>
-        <Button type="button" size="sm" variant="outline" onClick={onAskSupport}>
-          {t("askSupport")}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" size="sm" variant="outline" onClick={onAskSupport}>
+            {t("askSupport")}
+          </Button>
+          <a href="/guide" target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-control px-3 text-sm font-medium text-primary hover:bg-secondary">
+            {t("allGuides")}
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </div>
       </div>
     );
   }
@@ -194,11 +200,13 @@ function Answer({
     return (
       <div className="space-y-2 rounded-card border border-border p-3 text-sm" data-testid="zora-answer">
         <p>{t("notSure")}</p>
-        <ul className="space-y-1">
+        {/* ADR-099: each choice with its plain answer, so the person may not need to open it. */}
+        <ul className="space-y-2">
           {turn.answers.map((answer) => (
             <li key={answer.article.id}>
-              <button type="button" className="text-left text-primary underline-offset-2 hover:underline" onClick={() => onPick(answer)}>
-                {answer.article.title}
+              <button type="button" className="w-full rounded-control border border-border p-2 text-left hover:bg-secondary" onClick={() => onPick(answer)} data-testid="zora-choice">
+                <span className="block font-medium text-primary">{answer.article.title}</span>
+                <span className="mt-0.5 block text-muted">{answer.article.short}</span>
               </button>
             </li>
           ))}
@@ -220,19 +228,20 @@ function Answer({
           {t("notYourRole", { roles: roles.map(roleName).join(", ") })}
         </p>
       ) : null}
+      {/* ADR-099: the plain answer first, in a sentence or two; the steps follow. */}
+      <p className="rounded-control bg-primary/5 p-3 text-sm" data-testid="zora-short">
+        <span className="font-semibold">{t("inShort")}</span> {shown.article.short}
+      </p>
       {turn.whole ? (
         <HelpMarkdown markdown={shown.article.body} />
-      ) : (
-        <>
-          {shown.intro ? <HelpMarkdown markdown={shown.intro} /> : null}
-          {shown.section ? (
-            <HelpMarkdown markdown={`${shown.section.heading ? `## ${shown.section.heading}\n\n` : ""}${shown.section.markdown}`} />
-          ) : null}
-        </>
-      )}
+      ) : shown.section ? (
+        <HelpMarkdown markdown={`${shown.section.heading ? `## ${shown.section.heading}\n\n` : ""}${shown.section.markdown}`} />
+      ) : shown.intro ? (
+        <HelpMarkdown markdown={shown.intro} />
+      ) : null}
       <div className="flex flex-wrap gap-2">
         {screen && shown.allowed ? (
-          <Link href={screen} className="inline-flex min-h-9 items-center gap-1 rounded-control bg-primary px-3 text-sm font-medium text-primary-foreground">
+          <Link href={screen} className="inline-flex min-h-9 items-center gap-1 rounded-control bg-primary px-3 text-sm font-medium text-primary-fg">
             {t("open")}
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
@@ -240,6 +249,10 @@ function Answer({
         <Button type="button" size="sm" variant="ghost" onClick={onWhole}>
           {turn.whole ? t("showLess") : t("readAll")}
         </Button>
+        <a href={`/guide/${shown.article.id}`} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-control px-3 text-sm font-medium text-primary hover:bg-secondary" data-testid="zora-full-guide">
+          {t("fullGuide")}
+          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+        </a>
       </div>
       {others.length > 0 ? (
         <div className="text-sm">

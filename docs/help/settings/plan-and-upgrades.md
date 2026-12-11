@@ -1,6 +1,7 @@
 ---
 id: settings-plan-and-upgrades
 title: Your plan and upgrading
+short: "Settings › Plan shows your plan. To upgrade, tap Ask Bizora to upgrade, choose the plan and how long, and you see the price. Pay after accepting the terms."
 module: settings
 roles: [OWNER, ADMINISTRATOR]
 screens: [/app/settings]

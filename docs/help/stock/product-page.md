@@ -1,6 +1,7 @@
 ---
 id: stock-product-page
 title: A product's page: history, price changes and photos
+short: "Tap a product in Stock to see how many are in each shop, every change and who made it. Change its price or photos from there."
 module: stock
 roles: [OWNER, ADMINISTRATOR, MANAGER, SALES, CASHIER, INVENTORY, ACCOUNTANT, AUDITOR]
 screens: [/app/stock/[id]]

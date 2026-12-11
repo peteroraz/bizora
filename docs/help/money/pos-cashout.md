@@ -1,6 +1,7 @@
 ---
 id: money-pos-cashout
 title: POS cash-out (giving customers cash)
+short: "When a customer pays on your POS and you give them cash, record it as a POS cash-out. Only your fee counts as profit."
 module: money
 roles: [OWNER, ADMINISTRATOR, MANAGER, CASHIER]
 screens: [/app/money/pos-cashout]

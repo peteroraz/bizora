@@ -1,6 +1,7 @@
 ---
 id: stock-suppliers
 title: Suppliers and what you owe them
+short: "Suppliers shows who you buy from and what you owe each one. To pay one, open them and tap Pay this supplier."
 module: stock
 roles: [OWNER, ADMINISTRATOR, MANAGER]
 screens: [/app/suppliers, /app/suppliers/[id]]

@@ -1,6 +1,7 @@
 ---
 id: stock-count-your-stock
 title: Count your stock
+short: "In Stock › Stock counts, tap Start counting, then type how many you counted. A manager or owner approves any difference before the stock changes."
 module: stock
 roles: [OWNER, ADMINISTRATOR, MANAGER, INVENTORY]
 screens: [/app/stock/counts]
@@ -11,6 +12,7 @@ asks:
   - approve a stock count
   - reject a count
   - count stock without network
+  - approve the count my staff did
 related: [stock-say-or-snap-stock, stock-damaged-missing-found, stock-product-page]
 ---
 Count what is on the shelf so Bizora matches it. A manager or owner approves any difference before the stock changes.

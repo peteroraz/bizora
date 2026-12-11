@@ -1,6 +1,7 @@
 ---
 id: getting-started-home
 title: Your home screen
+short: "Home shows how today is going: sales, money, cash, who owes you, low stock and anything waiting for you. What you see depends on your job."
 module: home
 roles: all
 screens: [/app]

@@ -1,6 +1,7 @@
 ---
 id: stock-add-products
 title: Add products to your stock
+short: "Open Stock and tap Add item. Give it a name, a price and how many you have. Everything else can wait."
 module: stock
 roles: [OWNER, ADMINISTRATOR, MANAGER]
 screens: [/app/stock, /app/stock/new]

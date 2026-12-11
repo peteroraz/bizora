@@ -1,6 +1,7 @@
 ---
 id: stock-to-buy
 title: To buy: know when to restock
+short: "To buy lists products that are running low, grouped by supplier, with how many to buy. Set when to restock on each product."
 module: stock
 roles: [OWNER, ADMINISTRATOR, MANAGER]
 screens: [/app/stock/to-buy]
@@ -10,6 +11,7 @@ asks:
   - reorder list
   - set reorder level
   - how much should I buy
+  - warn me before goods finish
 related: [stock-add-products, stock-suppliers, stock-record-a-delivery]
 ---
 **To buy** lists products in this shop that are at or below their reorder point. They are grouped by the supplier you usually buy from, with how much brings each back up.

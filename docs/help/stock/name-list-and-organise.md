@@ -1,6 +1,7 @@
 ---
 id: stock-name-list-and-organise
 title: Add names only, then organise them later
+short: "You can start with just the names of what you sell. Add prices, costs and quantities later, when you are ready."
 module: stock
 roles: [OWNER, ADMINISTRATOR, MANAGER]
 screens: [/app/stock/names, /app/stock/organize]

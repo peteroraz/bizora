@@ -93,7 +93,8 @@
     "privacy": "Privacy",
     "terms": "Terms",
     "signIn": "Sign in",
-    "register": "Create your business"
+    "register": "Create your business",
+    "guides": "Guides"
   },
   "public": {
     "navLabel": "Bizora",
@@ -3894,7 +3895,9 @@
     "reply": "Bizora support, {when}",
     "withCode": "The code of the last error you saw ({code}) goes with your report, so support can see what failed.",
     "reportTitle": "Tell Bizora support",
-    "fromZora": "I asked Zora: \"{question}\". It didn't have the answer. "
+    "fromZora": "I asked Zora: \"{question}\". It didn't have the answer. ",
+    "guidesTitle": "Guides and user manual",
+    "guidesLead": "Every guide on Bizora's website: read it, share it with your staff, or print the whole manual."
   },
   "planPanel": {
     "current": "Your plan",
@@ -4125,6 +4128,46 @@
     "askSupport": "Tell Bizora support",
     "notYourRole": "Your role can't do this. Ask someone who can: {roles}.",
     "loadFailed": "Zora could not load. Check your network and open Help again.",
-    "privacy": "Zora answers from Bizora's help, on your phone. Your questions go to Bizora, without your records, so help can be improved; they are deleted after 180 days."
+    "privacy": "Zora answers from Bizora's help, on your phone. Your questions go to Bizora, without your records, so help can be improved; they are deleted after 180 days.",
+    "inShort": "In short:",
+    "fullGuide": "Read the full guide",
+    "allGuides": "Browse all guides"
+  },
+  "guide": {
+    "brand": "Bizora",
+    "metaTitle": "Bizora guides: how to use Bizora",
+    "metaDescription": "Step-by-step guides for running your shop with Bizora: sales, stock, customers, debts, money, staff and more.",
+    "title": "Bizora guides",
+    "lead": "How to do everything in Bizora, step by step, in plain words. The same answers Zora gives in the app.",
+    "startHere": "New here? Start with your first week",
+    "manual": "User manual (all guides)",
+    "search": "Search the guides",
+    "searchPlaceholder": "For example: customer wants to pay later",
+    "noHits": "No guide matches those words. Try other words, or browse the list below.",
+    "pageTitle": "{title} · Bizora guide",
+    "breadcrumb": "Where you are",
+    "allGuides": "All guides",
+    "inShort": "In short:",
+    "openInBizora": "Open this in Bizora",
+    "related": "Related guides",
+    "stillStuck": "Want everything in one place?",
+    "manualTitle": "Bizora user manual",
+    "manualLead": "Every Bizora guide on one page, in order. Read it here, print it, or save it as a PDF.",
+    "print": "Print or save as PDF",
+    "contents": "Contents",
+    "groups": {
+      "home": "Getting started",
+      "sales": "Sales",
+      "jobs": "Jobs",
+      "stock": "Stock",
+      "customers": "Customers",
+      "debtors": "Debtors",
+      "money": "Money",
+      "staff": "Staff",
+      "online": "Bizora Online",
+      "enquiries": "Enquiries",
+      "reports": "Reports",
+      "settings": "Settings"
+    }
   }
 }

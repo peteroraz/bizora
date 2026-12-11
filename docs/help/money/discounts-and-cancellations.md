@@ -1,6 +1,7 @@
 ---
 id: money-discounts-and-cancellations
 title: Discounts, cancellations and returns, by person
+short: "In Money, tap See discounts and cancellations to see every discount, cancelled sale, return and missing transfer, and who did each one."
 module: money
 roles: [OWNER, ADMINISTRATOR, MANAGER, ACCOUNTANT, AUDITOR]
 screens: [/app/money/discounts]

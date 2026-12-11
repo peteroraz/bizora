@@ -1,6 +1,7 @@
 ---
 id: jobs-record-a-job
 title: Jobs for customers (repairs, tailoring, salons)
+short: "For repairs, tailoring or any work for a customer: open Jobs, tap New job, choose the customer and say or type the problem. Add work, parts and payments as you go."
 module: jobs
 roles: [OWNER, ADMINISTRATOR, MANAGER, SALES, CASHIER]
 businessTypes: all

@@ -1,6 +1,7 @@
 ---
 id: getting-started-sign-in
 title: Sign in, reset your password, or switch business
+short: "Sign in with your email and password, or with Google. Forgot your password? Tap Forgot password and Bizora emails you a link to set a new one."
 module: home
 roles: all
 screens: [/login, /forgot-password, /reset-password, /select-workspace]

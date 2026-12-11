@@ -11,6 +11,7 @@ import { appRoutes, routeOfFile } from "./routes.js";
 const ARTICLE = `---
 id: sales-record
 title: Record a sale
+short: "Tap New sale, pick what they are buying, and tap Save sale."
 module: sales
 roles: [OWNER, MANAGER, CASHIER]
 screens: [/app/sales/new]
@@ -26,12 +27,14 @@ Open **Sales**, then tap **New sale**. Pick what the customer is buying, check t
 const article = (id: string, screens: string[], file = `${id}.md`): HelpArticle => ({
   id,
   title: id,
+  short: "Tap the button on the screen.",
   module: "sales",
   roles: "all",
   businessTypes: "all",
   screens,
   asks: ["a", "b", "c"],
   related: [],
+  broad: false,
   body: "x".repeat(100),
   file,
 });
@@ -57,7 +60,7 @@ describe("Help articles (ADR-095)", () => {
     const { articles, problems } = await loadArticles(dir);
     expect(articles.map((one) => [one.id, one.file, one.businessTypes])).toEqual([["sales-record", "sales/record.md", "all"]]);
     expect(problems.join("\n")).toMatch(/bad\.md: id use lower-case words/);
-    for (const field of ["title", "module", "roles", "screens", "asks"]) expect(problems.join("\n")).toContain(`bad.md: ${field}`);
+    for (const field of ["title", "short", "module", "roles", "screens", "asks"]) expect(problems.join("\n")).toContain(`bad.md: ${field}`);
   });
 
   it("finds the site's screens and the screen a changed file belongs to", async () => {

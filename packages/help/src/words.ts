@@ -26,6 +26,7 @@ const PHRASES: [RegExp, string][] = [
   [/\bno get\b|\bdon'?t have\b|\bdo not have\b|\bdoes not have\b|\bdoesn'?t have\b|\bhas no\b|\bhave no\b/g, "without"],
   [/\b(?:enter|go to|go into|open|switch to|move to|change to) (?:my |the |another |other |second )+(?:business|company)\b/g, "switch business"],
   [/\bgive(?:s|n)? out\b|\bgave out\b|\brelease(?:d|s)?\b/g, "giveout"],
+  [/\bwhere (?:to|do i|should i|can i|i go|i fit) (?:start|begin)\b|\bfirst time\b/g, "start first"],
   [/\bhow (?:i|we) go\b/g, "how"],
   [/\bhow (?:i|we) fit\b/g, "how"],
   [/\bwetin\b/g, "what"],
@@ -111,6 +112,11 @@ const SAME: Record<string, string> = {
   stocktaking: "count",
   yesterday: "day", date: "day",
   invite: "invite",
+  // Guides and the manual (ADR-099)
+  manual: "guide", handbook: "guide", documentation: "guide", docs: "guide", doc: "guide", instruction: "guide", tutorial: "guide", booklet: "guide", guidebook: "guide",
+  begin: "start", beginning: "start", beginner: "new", newbie: "new",
+  // Suspending staff (ADR-098)
+  block: "suspend", ban: "suspend", deactivate: "suspend", disable: "suspend",
 };
 
 /** A light English stemmer: enough that "counting", "counts" and "counted" are one word. */

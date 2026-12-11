@@ -1,6 +1,7 @@
 ---
 id: stock-batches-serials-and-expiry
 title: Expiry dates, batches and serial numbers
+short: "For medicines, food or phones, switch on expiry dates, batches or serial numbers for that product under More options when you add or edit it."
 module: stock
 roles: [OWNER, ADMINISTRATOR, MANAGER, INVENTORY]
 businessTypes: all

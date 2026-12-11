@@ -1,6 +1,7 @@
 ---
 id: settings-account-security
 title: Your sign-in and devices
+short: "Settings › Sign-in shows how you sign in and which phones are signed in to your account. Lost a phone? Tap Log out other devices, then change your password."
 module: settings
 roles: all
 screens: [/app/settings]

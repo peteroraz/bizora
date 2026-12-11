@@ -1,6 +1,7 @@
 ---
 id: staff-roles
 title: What each staff role can do
+short: "Each person has one job, such as manager, cashier or storekeeper. The job decides what they can see and do, so no one person can take money and hide it."
 module: staff
 roles: all
 screens: [/app/staff]

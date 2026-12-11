@@ -13,7 +13,7 @@ if (problems.length || articles.length === 0) {
   console.error(`Help articles could not be bundled:\n${problems.join("\n") || "no articles found in docs/help"}`);
   process.exit(1);
 }
-const entries: HelpEntry[] = articles.map(({ id, title, module, roles, businessTypes, screens, asks, related, body }) => ({ id, title, module, roles, businessTypes, screens, asks, related, body }));
+const entries: HelpEntry[] = articles.map(({ id, title, short, module, roles, businessTypes, screens, asks, related, body, broad }) => ({ id, title, short, module, roles, businessTypes, screens, asks, related, body, ...(broad ? { broad } : {}) }));
 await mkdir(join(import.meta.dirname, "../dist"), { recursive: true });
 await writeFile(join(import.meta.dirname, "../dist/articles.json"), `${JSON.stringify({ articles: entries })}\n`);
 console.log(`Bundled ${entries.length} help articles for Zora.`);

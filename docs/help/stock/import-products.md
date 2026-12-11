@@ -1,6 +1,7 @@
 ---
 id: stock-import-products
 title: Import or snap your product list
+short: "In Stock, tap Import or snap products. Upload your list from a spreadsheet or snap a photo of it, check the rows, then save."
 module: stock
 roles: [OWNER, ADMINISTRATOR, MANAGER]
 screens: [/app/stock/import]

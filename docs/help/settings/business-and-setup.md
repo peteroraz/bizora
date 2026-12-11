@@ -1,6 +1,7 @@
 ---
 id: settings-business-and-setup
 title: Business details and how Bizora is set up
+short: "Settings holds your business details and how Bizora works for you: what you sell, your shops, receipts and more. Most of it is for the owner."
 module: settings
 roles: [OWNER, ADMINISTRATOR]
 screens: [/app/settings]

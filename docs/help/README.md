@@ -1,6 +1,6 @@
 # Bizora help articles
 
-These articles are what Zora, Bizora's assistant, knows about using Bizora (ADR-095, ADR-096). Zora finds the answer by matching the question's words against each article's title, `asks` lines and text, so good `asks` lines, in the words traders really use, matter as much as the steps. They can also be shown as help pages. Write them for traders: plain words, the exact names of buttons and screens, and short steps.
+These articles are what Zora, Bizora's assistant, knows about using Bizora (ADR-095, ADR-096). Zora finds the answer by matching the question's words against each article's title, `asks` lines and text, so good `asks` lines, in the words traders really use, matter as much as the steps. They are also Bizora's public guides at `/guide` and the user manual at `/guide/manual` (ADR-099). Write them for traders: plain words, the exact names of buttons and screens, and short steps.
 
 ## When to change them
 
@@ -20,6 +20,7 @@ One article per task, in the folder for its part of the app:
 ---
 id: sales-record-a-sale            # unique, lower-case words joined by -
 title: Record a sale               # what the person wants to do
+short: "Tap New sale, pick what the customer is buying, then choose how they paid."   # the answer in one or two plain sentences (up to 220 characters)
 module: sales                      # home, sales, jobs, stock, customers, debtors, money, staff, online, enquiries, reports, settings
 roles: [OWNER, ADMINISTRATOR, MANAGER, SALES, CASHIER]   # or: all
 businessTypes: all                 # or a list: shop, market-stall, wholesale, pharmacy, fashion, electronics, building, food, services, other
@@ -29,6 +30,7 @@ asks:                              # how people ask about it, in their own words
   - how I go sell for customer
   - where do I put what I sold
 related: [sales-receipts]          # other article ids
+broad: true                        # only for overviews that touch many subjects (first week, words, problems); leave out otherwise
 ---
 One or two sentences on what this is for.
 
@@ -43,6 +45,7 @@ One or two sentences on what this is for.
 ```
 
 Rules:
+- **`short` is what Zora says first,** and what the guides website shows under the title (ADR-099). Write it as you would say it to a trader at the counter: what to tap, where. Use the exact button and screen names, without bold.
 - **Bold** the exact words on a button, tab or field, so they match the screen.
 - Say who can do it when a role matters ("Only the owner or an administrator can…").
 - Give no figures or prices that change. Link to the screen instead.

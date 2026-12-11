@@ -1,6 +1,7 @@
 ---
 id: getting-started-help-and-support
 title: Ask Zora, or tell Bizora support
+short: "Ask Zora how to do anything in Bizora. If Zora can't help, tap Tell Bizora support and write what happened; support replies inside Bizora."
 module: home
 roles: all
 screens: [/app/help]
@@ -13,7 +14,8 @@ asks:
   - who is zora
   - ask zora a question
   - zora did not understand my question
-related: [settings-bizora-support-access, getting-started-working-offline]
+  - I want to complain to Bizora
+related: [getting-started-guides-and-manual, settings-bizora-support-access, getting-started-working-offline]
 ---
 Zora is Bizora's assistant. Ask it how to do anything in Bizora, and it shows you the steps, with the screen to open. If Zora can't help, tell Bizora support. Support reads every report and replies in Bizora.
 
@@ -37,6 +39,10 @@ Zora answers for you:
 3. Say what happened: what you were doing, what you expected, and what happened instead.
 4. To show the problem, tap **Add a screenshot**.
 5. Tap **Send to Bizora support**.
+
+## Guides and the user manual
+
+At the top of **Help**, tap **Guides and user manual** to open every guide on Bizora's website. You can share a guide with your staff, or print the whole manual. When Zora answers, tap **Read the full guide** to see that guide on its own page. See "Guides and the Bizora user manual".
 
 ## Good to know
 

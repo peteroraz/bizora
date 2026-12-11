@@ -9,7 +9,7 @@ export const HANDLE_PATTERN = /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){2,39}$/;
 /** First path parts Bizora uses or may use itself; no business may take them. */
 export const RESERVED_HANDLES = new Set([
   "about", "account", "admin", "api", "app", "apps", "assets", "auth", "billing", "blog", "bizora", "business", "careers",
-  "contact", "dashboard", "docs", "download", "favicon", "features", "health", "help", "home", "icon", "invite", "invoice",
+  "contact", "dashboard", "docs", "download", "favicon", "features", "guide", "guides", "health", "help", "home", "icon", "invite", "invoice",
   "invoices", "join", "legal", "login", "logout", "manifest", "news", "offline", "pay", "payment", "payments", "press",
   "pricing", "privacy", "providers", "r", "ready", "receipt", "receipts", "register", "reset", "robots", "s", "screens", "security",
   "select-workspace", "settings", "shop", "signin", "signup", "sitemap", "statement", "statements", "status", "store",

@@ -1,6 +1,7 @@
 ---
 id: sales-sales-that-need-you
 title: Offline sales that could not be saved
+short: "A sale made with no network sometimes can't be saved later, for example if its shop was closed. It waits under Sales that need you so you can fix it. Nothing is lost."
 module: sales
 roles: [OWNER, ADMINISTRATOR, MANAGER]
 screens: [/app/sales/needs-you]

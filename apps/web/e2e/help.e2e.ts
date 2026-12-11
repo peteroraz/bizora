@@ -43,6 +43,9 @@ test("Zora answers how to do something, opens the screen, and passes an unanswer
   const answer = zora.getByTestId("zora-answer").last();
   await expect(answer.getByRole("heading", { name: "Record and approve expenses" })).toBeVisible();
   await expect(answer).toContainText("Record an expense");
+  // ADR-099: the plain answer first, and the full guide on Bizora's website.
+  await expect(answer.getByTestId("zora-short")).toContainText("In short: In Money, tap Record an expense");
+  await expect(answer.getByTestId("zora-full-guide")).toHaveAttribute("href", "/guide/money-expenses");
   const feedback = page.waitForResponse((response) => /\/api\/v1\/zora\/questions\/[^/]+\/feedback$/.test(response.url()));
   await answer.getByRole("button", { name: "Yes" }).click();
   expect((await feedback).status()).toBe(200);
@@ -58,4 +61,28 @@ test("Zora answers how to do something, opens the screen, and passes an unanswer
   await missed.getByRole("button", { name: "Tell Bizora support" }).click();
   await expect(page.getByTestId("help-message")).toHaveValue(/I asked Zora: "what is the dollar rate today"/);
   await expect(page.getByTestId("help-message")).toBeFocused();
+});
+
+// ADR-099: every guide and the user manual are public pages, the same text Zora answers from.
+test("anyone can read the guides, search them, open one, and open the user manual", async ({ page }) => {
+  await page.goto("/guide");
+  await expect(page.getByRole("heading", { name: "Bizora guides" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Getting started" })).toBeVisible();
+  await page.getByLabel("Search the guides").fill("customer wan pay next week");
+  await expect(page.getByTestId("guide-hits")).toContainText("Sell on credit and set credit limits");
+  await page.getByTestId("guide-hits").getByRole("link", { name: /Sell on credit/ }).click();
+
+  await expect(page).toHaveURL(/\/guide\/customers-sell-on-credit$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Sell on credit and set credit limits" })).toBeVisible();
+  await expect(page.getByTestId("guide-short")).toContainText("First approve the customer for credit");
+  await expect(page.getByTestId("guide-open")).toHaveAttribute("href", /^\/app\//);
+  await expect(page).toHaveTitle(/Sell on credit and set credit limits · Bizora guide/);
+
+  await page.goto("/guide/manual");
+  await expect(page.getByRole("heading", { level: 1, name: "Bizora user manual" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Contents" })).toContainText("Your first week with Bizora");
+  await expect(page.getByTestId("print-manual")).toHaveText("Print or save as PDF");
+  expect(await page.locator("article").count()).toBeGreaterThan(55);
+
+  expect((await page.request.get("/guide/not-a-guide")).status()).toBe(404);
 });

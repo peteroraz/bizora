@@ -1,6 +1,7 @@
 ---
 id: customers-add-and-find
 title: Add, find and edit customers
+short: "Open Customers and tap Add customer. Type their name and phone number. To find them later, search their name or phone number."
 module: customers
 roles: [OWNER, ADMINISTRATOR, MANAGER, SALES, CASHIER]
 screens: [/app/customers, /app/customers/new, /app/customers/[id]]

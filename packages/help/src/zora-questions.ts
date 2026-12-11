@@ -98,7 +98,7 @@ export const ZORA_QUESTIONS: { question: string; answers: string[] }[] = [
   { question: "customer want to withdraw money with my pos", answers: ["money-pos-cashout"] },
   { question: "my opay pos charge", answers: ["money-pos-cashout"] },
   { question: "am i making profit", answers: ["money-profit"] },
-  { question: "why is my profit too high", answers: ["money-profit"] },
+  { question: "why is my profit too high", answers: ["money-profit", "getting-started-problems-and-fixes"] },
   { question: "customer showed fake transfer alert", answers: ["money-check-transfers"] },
   { question: "confirm transfers my cashier recorded", answers: ["money-check-transfers"] },
   { question: "upload bank statement", answers: ["money-bank-statements"] },
@@ -141,6 +141,25 @@ export const ZORA_QUESTIONS: { question: string; answers: string[] }[] = [
   { question: "upgrade my plan", answers: ["settings-plan-and-upgrades"] },
   { question: "who from bizora looked at my records", answers: ["settings-bizora-support-access"] },
   { question: "logout my account from other phones", answers: ["settings-account-security"] },
+  // New guides (ADR-099)
+  { question: "i am new, what do i do first", answers: ["getting-started-first-week"] },
+  { question: "how to start using bizora for my shop", answers: ["getting-started-first-week", "getting-started-create-your-business"] },
+  { question: "what is the difference between revenue and profit", answers: ["getting-started-words-bizora-uses", "money-profit"] },
+  { question: "wetin be debtor", answers: ["getting-started-words-bizora-uses", "debtors-collect-what-you-are-owed"] },
+  { question: "what does held sale mean", answers: ["getting-started-words-bizora-uses", "sales-hold-a-sale"] },
+  { question: "my cash no balance", answers: ["getting-started-problems-and-fixes", "money-cash-and-counts"] },
+  { question: "app not working well", answers: ["getting-started-problems-and-fixes"] },
+  { question: "where can i get the user manual", answers: ["getting-started-guides-and-manual"] },
+  { question: "print bizora guide as pdf", answers: ["getting-started-guides-and-manual"] },
+  { question: "documentation for bizora", answers: ["getting-started-guides-and-manual"] },
+  { question: "remove staff that left", answers: ["staff-invite-staff", "staff-shop-phones"] },
+  // Written as held-out on 11 Dec 2026, then tuned on (ADR-099), so moved here.
+  { question: "i dont know where to start with this app", answers: ["getting-started-first-week"] },
+  { question: "what is stock value", answers: ["getting-started-words-bizora-uses", "stock-add-products"] },
+  { question: "meaning of money collected", answers: ["getting-started-words-bizora-uses", "money-profit"] },
+  { question: "my drawer money is short every evening", answers: ["getting-started-problems-and-fixes", "money-cash-and-counts"] },
+  { question: "i need the bizora handbook", answers: ["getting-started-guides-and-manual"] },
+  { question: "share bizora instructions with my workers", answers: ["getting-started-guides-and-manual"] },
 ];
 
 /** Questions Bizora's help does not cover: Zora should say it isn't sure, not answer with confidence. */
@@ -198,4 +217,10 @@ export const ZORA_HOLDOUT: { question: string; answers: string[] }[] = [
   { question: "how to see profit for one day", answers: ["money-profit"] },
   { question: "set up price for carton and piece", answers: ["stock-add-products"] },
   { question: "who can approve expenses", answers: ["money-expenses", "staff-roles"] },
+  // Added 11 Dec 2026 after the guides were tuned (ADR-099), never tuned on.
+  { question: "is there a book that explains bizora", answers: ["getting-started-guides-and-manual"] },
+  { question: "explain what overdue means", answers: ["getting-started-words-bizora-uses", "debtors-collect-what-you-are-owed"] },
+  { question: "the stock in the app is different from my shelf", answers: ["getting-started-problems-and-fixes", "stock-count-your-stock"] },
+  { question: "first steps after creating my account", answers: ["getting-started-first-week", "getting-started-create-your-business"] },
+  { question: "can i read the guide on my laptop", answers: ["getting-started-guides-and-manual"] },
 ];

@@ -1,6 +1,7 @@
 ---
 id: stock-price-lists
 title: Wholesale and customer price lists
+short: "Make a price list, such as Wholesale, in Stock › Price lists. Give it to customers who buy at that price, and Bizora uses it when you sell to them."
 module: stock
 roles: [OWNER, ADMINISTRATOR, MANAGER]
 screens: [/app/stock/prices]

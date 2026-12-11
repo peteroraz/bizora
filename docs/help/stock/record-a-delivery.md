@@ -1,6 +1,7 @@
 ---
 id: stock-record-a-delivery
 title: Record stock that came in
+short: "When goods arrive, open Stock › Stock in, choose the supplier, add what came and what it cost, and how you paid. Your stock goes up."
 module: stock
 roles: [OWNER, ADMINISTRATOR, MANAGER, INVENTORY]
 screens: [/app/stock/receive, /app/stock/delivery]
