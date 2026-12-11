@@ -1,7 +1,7 @@
 "use client";
 
 import { isHigherPrivilege, Permission, STAFF_ROLES, type Role } from "@bizora/contracts";
-import { Badge, Button, Card, FormField, SafeForm, Select, SubmitButton, Switch } from "@bizora/ui";
+import { Badge, Button, Card, Dialog, FormField, SafeForm, Select, SubmitButton, Switch, Textarea } from "@bizora/ui";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 import { useAccess, usePlace } from "../lib/access-context";
@@ -62,7 +62,7 @@ export function PeopleList({
 }: {
   people: Person[];
   branches: Branch[];
-  /** Reset PIN and deactivate buttons for PIN staff, from the Staff page. */
+  /** Reset PIN for PIN staff, from the Staff page. */
   pinActions?: (membershipId: string) => React.ReactNode;
   onChanged: (message: string) => Promise<void> | void;
 }) {
@@ -129,13 +129,18 @@ export function PeopleList({
               </p>
               <p className="text-xs text-muted">{person.kind === "staff" ? t("kindPin") : (person.email ?? "")}</p>
             </div>
-            {person.status !== "ACTIVE" && person.kind === "person" ? <Badge tone="neutral">{t("statusInactive")}</Badge> : null}
-            {canChange(person) && editing !== person.membershipId ? (
+            {person.status !== "ACTIVE" ? (
+              <Badge tone="warning" data-testid="staff-suspended">
+                {t("suspendedBadge")}
+              </Badge>
+            ) : null}
+            {canChange(person) && editing !== person.membershipId && person.status === "ACTIVE" ? (
               <Button size="sm" variant="outline" onClick={() => setEditing(person.membershipId)}>
                 {t("change")}
               </Button>
             ) : null}
             {person.kind === "staff" ? pinActions?.(person.membershipId) : null}
+            {canChange(person) ? <StatusActions person={person} onChanged={onChanged} /> : null}
           </div>
           {person.kind === "person" && !person.branchId && branches.length > 1 && can(access, Permission.USERS_MANAGE) ? (
             // The shop Bizora opens in for someone who works in all shops (ADR-032).
@@ -206,6 +211,92 @@ export function PeopleList({
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * ADR-098: suspend someone (they cannot sign in until switched back on) or remove them (they leave the business).
+ * Each asks first, says what happens, and takes an optional reason for the activity log.
+ */
+function StatusActions({ person, onChanged }: { person: Person; onChanged: (message: string) => Promise<void> | void }) {
+  const t = useTranslations("staff");
+  const [asking, setAsking] = useState<"suspend" | "remove" | null>(null);
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const name = person.displayName ?? person.email ?? "";
+  const pin = person.kind === "staff";
+
+  async function run(action: "suspend" | "reactivate" | "remove") {
+    setError(null);
+    setPending(true);
+    const response = await api(`/api/v1/memberships/${person.membershipId}/${action}`, {
+      method: "POST",
+      body: JSON.stringify(reason.trim() ? { reason: reason.trim() } : {}),
+    }).catch(() => null);
+    setPending(false);
+    const payload = await response?.json().catch(() => null);
+    if (!response?.ok) {
+      setError(payload?.error?.message ?? t("actionFailed"));
+      return;
+    }
+    setAsking(null);
+    setReason("");
+    await onChanged(action === "suspend" ? t("suspended", { name }) : action === "reactivate" ? t("switchedOn", { name }) : t("removed", { name }));
+  }
+
+  const dialog = (action: "suspend" | "remove") => (
+    <Dialog
+      open={asking === action}
+      onOpenChange={(open) => {
+        setAsking(open ? action : null);
+        setError(null);
+      }}
+      title={action === "suspend" ? t("suspendTitle", { name }) : t("removeTitle", { name })}
+      description={action === "suspend" ? t("suspendLead") : pin ? t("removeLeadPin") : t("removeLead")}
+      trigger={
+        <Button size="sm" variant="ghost" className={action === "remove" ? "text-danger" : undefined} data-testid={`staff-${action}`}>
+          {action === "suspend" ? t("suspend") : t("remove")}
+        </Button>
+      }
+    >
+      <div className="space-y-3">
+        <FormField id={`reason-${action}-${person.membershipId}`} label={t("statusReason")} hint={t("statusReasonHint")}>
+          <Textarea id={`reason-${action}-${person.membershipId}`} rows={2} maxLength={200} value={reason} onChange={(event) => setReason(event.target.value)} />
+        </FormField>
+        {error ? (
+          <p className="text-sm text-danger" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="ghost" onClick={() => setAsking(null)}>
+            {t("cancel")}
+          </Button>
+          <Button type="button" variant={action === "remove" ? "danger" : "primary"} disabled={pending} onClick={() => void run(action)} data-testid={`staff-${action}-confirm`}>
+            {action === "suspend" ? t("suspendConfirm") : t("removeConfirm")}
+          </Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+
+  return (
+    <>
+      {person.status === "ACTIVE" ? (
+        dialog("suspend")
+      ) : (
+        <Button size="sm" variant="outline" disabled={pending} onClick={() => void run("reactivate")} data-testid="staff-reactivate">
+          {t("switchOn")}
+        </Button>
+      )}
+      {dialog("remove")}
+      {error && asking === null ? (
+        <p className="w-full text-sm text-danger" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </>
   );
 }
 

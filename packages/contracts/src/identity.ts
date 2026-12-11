@@ -302,6 +302,14 @@ export const updateMembershipSchema = z
   })
   .refine((value) => value.role !== undefined || value.branchId !== undefined || value.receivesEnquiries !== undefined, { message: "Choose a new shop or a new job." });
 
+/**
+ * ADR-098: suspend someone (they cannot sign in until switched back on) or remove them (they leave the business and
+ * can be invited or added again). Their sales and records stay. The reason is optional and kept in the activity log.
+ */
+export const MEMBERSHIP_STATUS_ACTIONS = ["suspend", "reactivate", "remove"] as const;
+export type MembershipStatusAction = (typeof MEMBERSHIP_STATUS_ACTIONS)[number];
+export const membershipStatusSchema = z.object({ reason: z.string().trim().max(200).optional() }).strict();
+
 export const createBranchSchema = z.object({
   name: z.string().min(1).max(160),
   businessId: z.string().uuid().optional(),

@@ -8,7 +8,7 @@ import {
   resetStaffPinSchema,
   uuidSchema,
 } from "@bizora/contracts";
-import { and, asc, desc, eq, gt, inArray, isNull, or, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, ne, or, type SQL } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
 import { newId } from "../../common/ids.js";
 import type { TenantContext } from "../../common/tenant-context.js";
@@ -63,7 +63,7 @@ export class StaffService {
       .innerJoin(users, eq(users.id, memberships.userId))
       .innerJoin(staffCredentials, eq(staffCredentials.membershipId, memberships.id))
       .leftJoin(branches, and(eq(branches.id, memberships.branchId), eq(branches.tenantId, memberships.tenantId)))
-      .where(and(eq(users.kind, "staff"), ...this.scopeFilters(tenant)))
+      .where(and(eq(users.kind, "staff"), ne(memberships.status, "REMOVED"), ...this.scopeFilters(tenant)))
       .orderBy(asc(users.displayName));
     return rows.map((row) => ({
       id: row.membership.id,
@@ -481,7 +481,7 @@ export class StaffService {
       .innerJoin(users, eq(users.id, memberships.userId))
       .innerJoin(staffCredentials, eq(staffCredentials.membershipId, memberships.id))
       .leftJoin(branches, and(eq(branches.id, memberships.branchId), eq(branches.tenantId, memberships.tenantId)))
-      .where(and(eq(memberships.id, membershipId), eq(users.kind, "staff"), ...this.scopeFilters(tenant)))
+      .where(and(eq(memberships.id, membershipId), eq(users.kind, "staff"), ne(memberships.status, "REMOVED"), ...this.scopeFilters(tenant)))
       .limit(1);
     if (!row) {
       throw new ApiError("NOT_FOUND", "Staff member was not found.", 404);

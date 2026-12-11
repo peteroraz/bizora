@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { isHigherPrivilege, Permission, STAFF_ROLES, updateMembershipSchema, type Role } from "@bizora/contracts";
-import { and, eq } from "drizzle-orm";
+import { isHigherPrivilege, membershipStatusSchema, Permission, STAFF_ROLES, updateMembershipSchema, type MembershipStatusAction, type Role } from "@bizora/contracts";
+import { and, eq, ne } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
 import { resolveStaffShop } from "../../common/staff-shop.js";
 import type { TenantContext } from "../../common/tenant-context.js";
@@ -8,6 +8,7 @@ import type { AppDatabase } from "../../db/database.js";
 import { branches, memberships, users } from "../../db/schema.js";
 import { DB } from "../../tokens.js";
 import { AuditService } from "../audit/audit.service.js";
+import { EntitlementService } from "../entitlements/entitlement.service.js";
 import { SessionService } from "../identity/session.service.js";
 
 /**
@@ -22,31 +23,15 @@ export class MembershipService {
     @Inject(DB) private readonly db: AppDatabase,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(SessionService) private readonly sessions: SessionService,
+    @Inject(EntitlementService) private readonly entitlements: EntitlementService,
   ) {}
 
   async update(tenant: TenantContext, membershipId: string, raw: unknown) {
     const payload = updateMembershipSchema.parse(raw);
-    const [row] = await this.db
-      .select({ membership: memberships, kind: users.kind, displayName: users.displayName })
-      .from(memberships)
-      .innerJoin(users, eq(users.id, memberships.userId))
-      .where(and(eq(memberships.tenantId, tenant.tenantId), eq(memberships.id, membershipId)))
-      .limit(1);
-    if (!row) throw new ApiError("NOT_FOUND", "That staff member was not found.", 404);
+    const row = await this.find(tenant, membershipId);
     const { membership } = row;
     const pinStaff = row.kind === "staff";
-
-    if (membership.id === tenant.membershipId) throw new ApiError("FORBIDDEN", "You cannot change your own shop or job.", 403);
-    if (membership.role === "OWNER") throw new ApiError("FORBIDDEN", "The owner's shop and job cannot be changed here.", 403);
-    if (!tenant.permissions.includes(pinStaff ? Permission.STAFF_MANAGE : Permission.USERS_MANAGE)) {
-      throw new ApiError("FORBIDDEN", pinStaff ? "You cannot change shop staff." : "Only the owner or an administrator can change this person.", 403);
-    }
-    if (isHigherPrivilege(membership.role as Role, tenant.role)) {
-      throw new ApiError("ROLE_ESCALATION_FORBIDDEN", "You cannot change someone whose job is above your own.", 403);
-    }
-    if (tenant.membershipBranchId && membership.branchId !== tenant.membershipBranchId) {
-      throw new ApiError("FORBIDDEN", "You can only change staff of your own shop.", 403);
-    }
+    this.assertMayChange(tenant, row, "change");
 
     const role = payload.role ?? (membership.role as Role);
     if (payload.role) {
@@ -101,6 +86,80 @@ export class MembershipService {
     // A new job or shop takes effect at once; getting enquiries or not needs no new sign-in.
     if (placeChanged) await this.sessions.revokeInTenant(tenant.tenantId, membership.userId);
     return this.present(updated ?? membership, row.displayName, row.kind);
+  }
+
+  /**
+   * ADR-098: suspend, switch back on, or remove someone, whether they sign in with their own email or a PIN on the
+   * shop phone. The same rules as changing their job. Suspended and removed people are signed out at once and cannot
+   * sign in here; their sales, stock moves and records stay. Removed people leave the list and the plan's count, and
+   * come back only by a new invitation (or, for PIN staff, by adding them again).
+   */
+  async setStatus(tenant: TenantContext, membershipId: string, action: MembershipStatusAction, raw: unknown) {
+    const { reason } = membershipStatusSchema.parse(raw ?? {});
+    const row = await this.find(tenant, membershipId);
+    const { membership } = row;
+    this.assertMayChange(tenant, row, action);
+    const from = membership.status;
+    let to: "ACTIVE" | "INACTIVE" | "REMOVED";
+    if (action === "suspend") {
+      if (from !== "ACTIVE") throw new ApiError("NOT_ACTIVE", "They are already suspended.", 409);
+      to = "INACTIVE";
+    } else if (action === "reactivate") {
+      if (from !== "INACTIVE") throw new ApiError("NOT_SUSPENDED", "They are not suspended.", 409);
+      await this.entitlements.assertWithinLimit(tenant.tenantId, "max_staff");
+      to = "ACTIVE";
+    } else {
+      to = "REMOVED";
+    }
+
+    const [updated] = await this.db
+      .update(memberships)
+      .set({ status: to, ...(to === "REMOVED" ? { receivesEnquiries: false, defaultBranchId: null } : {}), updatedAt: new Date(), updatedBy: tenant.userId })
+      .where(and(eq(memberships.tenantId, tenant.tenantId), eq(memberships.id, membership.id), eq(memberships.status, from)))
+      .returning();
+    if (!updated) throw new ApiError("CHANGED", "Someone else just changed this person. Look again.", 409);
+    await this.audit.record({
+      tenantId: tenant.tenantId,
+      actorUserId: tenant.userId,
+      action: action === "suspend" ? "membership.suspended" : action === "reactivate" ? "membership.reactivated" : "membership.removed",
+      entityType: "membership",
+      entityId: membership.id,
+      correlationId: tenant.correlationId,
+      businessId: membership.businessId,
+      branchId: membership.branchId,
+      metadata: { name: row.displayName, kind: row.kind, role: membership.role, from, to, ...(reason ? { reason } : {}) },
+    });
+    if (to !== "ACTIVE") await this.sessions.revokeInTenant(tenant.tenantId, membership.userId);
+    return { ...(await this.present(updated, row.displayName, row.kind)), status: updated.status };
+  }
+
+  private async find(tenant: TenantContext, membershipId: string) {
+    const [row] = await this.db
+      .select({ membership: memberships, kind: users.kind, displayName: users.displayName })
+      .from(memberships)
+      .innerJoin(users, eq(users.id, memberships.userId))
+      .where(and(eq(memberships.tenantId, tenant.tenantId), eq(memberships.id, membershipId), ne(memberships.status, "REMOVED")))
+      .limit(1);
+    if (!row) throw new ApiError("NOT_FOUND", "That staff member was not found.", 404);
+    return row;
+  }
+
+  /** Nobody changes themselves, the owner, someone above them, or (when tied to one shop) staff of another shop. */
+  private assertMayChange(tenant: TenantContext, row: { membership: typeof memberships.$inferSelect; kind: string }, action: "change" | MembershipStatusAction) {
+    const { membership } = row;
+    const pinStaff = row.kind === "staff";
+    const doing = action === "change" ? "change your own shop or job" : action === "remove" ? "remove yourself" : "suspend yourself";
+    if (membership.id === tenant.membershipId) throw new ApiError("FORBIDDEN", `You cannot ${doing}.`, 403);
+    if (membership.role === "OWNER") throw new ApiError("FORBIDDEN", action === "change" ? "The owner's shop and job cannot be changed here." : "The owner cannot be suspended or removed.", 403);
+    if (!tenant.permissions.includes(pinStaff ? Permission.STAFF_MANAGE : Permission.USERS_MANAGE)) {
+      throw new ApiError("FORBIDDEN", pinStaff ? "You cannot change shop staff." : "Only the owner or an administrator can change this person.", 403);
+    }
+    if (isHigherPrivilege(membership.role as Role, tenant.role)) {
+      throw new ApiError("ROLE_ESCALATION_FORBIDDEN", "You cannot change someone whose job is above your own.", 403);
+    }
+    if (tenant.membershipBranchId && membership.branchId !== tenant.membershipBranchId) {
+      throw new ApiError("FORBIDDEN", "You can only change staff of your own shop.", 403);
+    }
   }
 
   private async present(membership: typeof memberships.$inferSelect, displayName: string | null, kind: string) {

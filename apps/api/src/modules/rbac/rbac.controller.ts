@@ -1,6 +1,6 @@
-import { Body, Controller, Get, Inject, Param, ParseUUIDPipe, Patch, Post, Req, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Inject, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Req, UseGuards } from "@nestjs/common";
 import { ThrottlerGuard } from "@nestjs/throttler";
-import { Permission, success } from "@bizora/contracts";
+import { MEMBERSHIP_STATUS_ACTIONS, Permission, success, type MembershipStatusAction } from "@bizora/contracts";
 import type { Request } from "express";
 import { CurrentTenant, type TenantContext } from "../../common/tenant-context.js";
 import { PermissionGuard } from "./permission.guard.js";
@@ -30,6 +30,21 @@ export class RbacController {
   @RequireAnyPermission(Permission.USERS_MANAGE, Permission.STAFF_MANAGE)
   async updateMembership(@CurrentTenant() tenant: TenantContext, @Param("id", new ParseUUIDPipe()) id: string, @Body() body: unknown) {
     return success({ member: await this.members.update(tenant, id, body) }, tenant.correlationId);
+  }
+
+  /** ADR-098: suspend, switch back on (reactivate) or remove someone. Who may change whom is checked inside. */
+  @Post("memberships/:id/:action")
+  @HttpCode(200)
+  @UseGuards(TenantGuard, PermissionGuard)
+  @RequireAnyPermission(Permission.USERS_MANAGE, Permission.STAFF_MANAGE)
+  async setMembershipStatus(
+    @CurrentTenant() tenant: TenantContext,
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Param("action") action: string,
+    @Body() body: unknown,
+  ) {
+    if (!(MEMBERSHIP_STATUS_ACTIONS as readonly string[]).includes(action)) throw new NotFoundException();
+    return success({ member: await this.members.setStatus(tenant, id, action as MembershipStatusAction, body) }, tenant.correlationId);
   }
 
   @Get("invitations")

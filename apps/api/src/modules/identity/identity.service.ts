@@ -211,6 +211,15 @@ export class IdentityService {
     }
     const workspaces = await this.listWorkspaces(user.id);
     if (workspaces.length === 0) {
+      // ADR-098: say so plainly when the only business they worked for suspended them.
+      const [suspended] = await this.db
+        .select({ id: memberships.id })
+        .from(memberships)
+        .where(and(eq(memberships.userId, user.id), eq(memberships.status, "INACTIVE")))
+        .limit(1);
+      if (suspended) {
+        throw new ApiError("ACCESS_SUSPENDED", "Your access to this business is suspended. Ask the owner to switch you back on.", 403);
+      }
       if (!allowSetup) {
         throw new ApiError("NO_MEMBERSHIP", "This user has no tenant membership.", 403);
       }
