@@ -271,7 +271,15 @@
           "label": "Photo reads a day",
           "value": "5"
         },
-        "always": "Selling, stock, credit, receipts, offline sales, saying a sale and phone alerts are on every plan."
+        "always": "Selling, stock, credit, receipts, offline sales, saying a sale and phone alerts are on every plan.",
+        "photos": {
+          "label": "Photos a product",
+          "value": "2"
+        },
+        "online": {
+          "label": "Items on your online page",
+          "value": "5"
+        }
       },
       "paid": {
         "title": "Paid plans",
@@ -1477,7 +1485,10 @@
       "full": "This product has {max} photos. Remove one to add another.",
       "unreadable": "This phone could not open that picture. Take the photo with the camera, or save it as a JPEG first.",
       "failed": "That did not work. Try again.",
-      "needsNetwork": "Adding photos needs the internet. Connect and try again."
+      "needsNetwork": "Adding photos needs the internet. Connect and try again.",
+      "fullOnPlan": "Your {plan} plan allows {max} photos a product. Remove one to add another, or upgrade to add up to {most}.",
+      "overPlan": "Your {plan} plan shows the first {max} photos online. The others stay here.",
+      "seePlans": "See plans"
     },
     "lists": "Say or snap stock",
     "sentForApproval": "Sent to a manager or the owner. Stock changes when they approve it.",
@@ -3599,7 +3610,11 @@
       "noPrice": "No price yet: shows as Ask for price",
       "noPhoto": "No photo",
       "hiddenPrice": "Price hidden",
-      "requestPrice": "Ask for price"
+      "requestPrice": "Ask for price",
+      "onPlan": "Your {plan} plan shows up to {limit} items online at a time.",
+      "fullOnPlan": "Your {plan} plan shows {limit} items online at a time. Remove one to add another, or upgrade to show more.",
+      "hiddenByPlan": "Not shown on your plan",
+      "seePlans": "See plans"
     },
     "picker": {
       "title": "Add items",
@@ -3624,7 +3639,8 @@
       "addAllConfirm": "Add all {count} to your storefront? Each one starts with its price shown and stock in words. You can change or remove any of them.",
       "addAllYes": "Yes, add {count}",
       "addAllDone": "{count, plural, one {# item added} other {# items added}} to your storefront.",
-      "more": "Showing 40 of {count}. Search to find others, or add all {count}."
+      "more": "Showing 40 of {count}. Search to find others, or add all {count}.",
+      "addAllLimited": "{count, plural, one {# item added} other {# items added}}. Your plan shows up to {limit} items online at a time."
     },
     "editor": {
       "description": "What customers should know",
@@ -3671,7 +3687,11 @@
       "photo": "Welcome photo {n}",
       "full": "You have {max} photos. Remove one to add another.",
       "unreadable": "This phone could not open that picture. Take the photo with the camera, or save it as a JPEG first.",
-      "removed": "Photo removed."
+      "removed": "Photo removed.",
+      "fullOnPlan": "Your {plan} plan allows {max} welcome photos. Remove one to add another, or upgrade to add up to {most}.",
+      "overPlan": "Your {plan} plan shows the first {max} photos. Move the ones you want to the front.",
+      "notShown": "Not shown on your plan",
+      "seePlans": "See plans"
     }
   },
   "storefront": {
@@ -3929,7 +3949,13 @@
     },
     "receipt": "Receipt",
     "next": "Next: {plan} from {date}.",
-    "ended": "Your {plan} plan ended on {date}. Ask Bizora to renew it to switch its features back on."
+    "ended": "Your {plan} plan ended on {date}. Ask Bizora to renew it to switch its features back on.",
+    "shows": {
+      "productPhotos": "Photos a product",
+      "homePhotos": "Photos on your online welcome page",
+      "onlineItems": "Items online at a time",
+      "all": "All"
+    }
   },
   "planRequest": {
     "askTitle": "Need more?",

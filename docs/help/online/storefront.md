@@ -13,6 +13,8 @@ asks:
   - print a QR code poster for my shop
   - hide prices on my storefront
   - show my shop on google
+  - why are only 5 items on my storefront
+  - not shown on your plan
 related: [online-orders-and-enquiries, settings-your-brand, settings-plan-and-upgrades]
 ---
 Bizora Online gives your business its own page. Customers see your items, prices and what is in stock, then message you on WhatsApp or send an order. Costs and stock numbers are never shown.
@@ -46,6 +48,10 @@ Tap an item to change:
 
 ## Good to know
 
+- **On the Free plan,** your storefront shows 5 items at a time, 2 photos of each, and 2 welcome page photos.
+  - The first 5 items in your list show. Items after them say **Not shown on your plan**.
+  - To show a different one, remove an item above it. On a paid plan, everything shows. Nothing is deleted.
+  - **Add all** on Free adds only as many items as there is room for.
 - **Show prices** off shows **Ask for price** on every item.
 - **Show my storefront on Google** lets Google list it, usually within a few days. Off, only people with your link find it.
 - **Bizora Online is part of paid plans.** See **Settings › Plan**.

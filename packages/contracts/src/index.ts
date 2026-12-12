@@ -14,10 +14,11 @@ export {
   planFeatureSchema,
   planLimitSchema,
   planLimitsSchema,
+  planShowLimits,
   resetStaffPinSchema,
   staffRoleSchema,
 } from "./staff.js";
-export type { PlanFeature, PlanLimit, PlanLimits, StaffRole } from "./staff.js";
+export type { PlanFeature, PlanLimit, PlanLimits, PlanShowLimits, StaffRole } from "./staff.js";
 export { STAFF_ROLES, isWeakPin } from "./staff-roles.js";
 export { addressInputSchema, countryRule, formatAddressDisplay, optionalPhoneSchema, phoneE164Schema } from "./address.js";
 export type { AddressDisplay, AddressInput } from "./address.js";

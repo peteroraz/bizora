@@ -715,7 +715,13 @@
       "maxDevices": "Shop phones",
       "aiDailyReads": "Photo and voice reads a day",
       "features": "Paid features",
-      "retired": "Stop selling this plan"
+      "retired": "Stop selling this plan",
+      "productPhotos": "Photos a product",
+      "productPhotosHint": "1 to 5. Empty: 5, the most there is.",
+      "homePhotos": "Photos on the online welcome page",
+      "homePhotosHint": "0 to 6. Empty: 6, the most there is.",
+      "onlineItems": "Items online at a time",
+      "onlineItemsHint": "Empty: no limit."
     },
     "edit": {
       "open": "Change",
@@ -737,7 +743,9 @@
       "title": "New paid plan",
       "description": "Add prices after saving.",
       "done": "Plan added"
-    }
+    },
+    "showNumbers": "{photos} photos a product · {welcome} welcome photos · {items} items online",
+    "allItems": "all"
   },
   "billing": {
     "title": "Plan and payments",

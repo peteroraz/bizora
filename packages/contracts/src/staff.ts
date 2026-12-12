@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { optionalPhoneSchema } from "./address.js";
+import { ONLINE_HOME_PHOTO_MAX } from "./online.js";
 import { STAFF_ROLES, isWeakPin } from "./staff-roles.js";
+import { PRODUCT_PHOTO_MAX } from "./stock.js";
 
 export { STAFF_ROLES, isWeakPin };
 
@@ -52,6 +54,12 @@ export const planLimitsSchema = z.object({
   max_devices: z.number().int().nonnegative(),
   /** Photo and voice reads a day (6d). Absent: the server's own daily limit applies. */
   ai_daily_reads: z.number().int().nonnegative().optional(),
+  /** Photos a product may have (ADR-103). Absent: the most any plan allows (PRODUCT_PHOTO_MAX). */
+  max_photos_per_product: z.number().int().min(1).max(PRODUCT_PHOTO_MAX).optional(),
+  /** Photos on the Bizora Online welcome page (ADR-103). Absent: ONLINE_HOME_PHOTO_MAX. */
+  max_home_photos: z.number().int().min(0).max(ONLINE_HOME_PHOTO_MAX).optional(),
+  /** Items shown on Bizora Online at a time (ADR-103). Absent: no limit. */
+  max_online_items: z.number().int().positive().optional(),
   features: z.object({
     multi_currency: z.boolean().default(false),
     whatsapp_automation: z.boolean().default(false),
@@ -63,3 +71,16 @@ export const planLimitsSchema = z.object({
   }),
 });
 export type PlanLimits = z.infer<typeof planLimitsSchema>;
+
+/**
+ * What a plan lets a business show (ADR-103): photos a product, photos on the online welcome page, and items on
+ * its online page at a time (null: no limit). Photos and items over these stay saved; only the first ones show.
+ */
+export function planShowLimits(limits: Pick<PlanLimits, "max_photos_per_product" | "max_home_photos" | "max_online_items">) {
+  return {
+    productPhotos: limits.max_photos_per_product ?? PRODUCT_PHOTO_MAX,
+    homePhotos: limits.max_home_photos ?? ONLINE_HOME_PHOTO_MAX,
+    onlineItems: limits.max_online_items ?? null,
+  };
+}
+export type PlanShowLimits = ReturnType<typeof planShowLimits>;
