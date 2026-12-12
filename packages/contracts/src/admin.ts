@@ -24,6 +24,8 @@ export const ADMIN_ABILITIES = {
   "audit.read": ["super_admin", "operations", "auditor"],
   /** Add, change and remove Bizora staff. */
   "staff.manage": ["super_admin"],
+  /** Send a business a message in the app, to its owners, managers or everyone (ADR-102). */
+  "business.message": ["super_admin", "support", "operations"],
   /** Suspend a business: it can no longer record anything; the owner can only read and download (ADR-071). */
   "business.suspend": ["super_admin", "operations"],
   /** Lift a suspension. For fraud or security, a different person from the one who suspended (ADR-071). */
@@ -120,3 +122,13 @@ export const adminSuspendSchema = z.object({
   reviewOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD.").optional(),
 });
 export type AdminSuspendInput = z.infer<typeof adminSuspendSchema>;
+
+/** Who in a business gets a message from Bizora (ADR-102). */
+export const BUSINESS_MESSAGE_AUDIENCES = ["owners", "owners_and_managers", "everyone"] as const;
+export type BusinessMessageAudience = (typeof BUSINESS_MESSAGE_AUDIENCES)[number];
+
+/** A message from Bizora that a business reads in the app and gets as a phone alert (ADR-102). */
+export const businessMessageSchema = z.object({
+  audience: z.enum(BUSINESS_MESSAGE_AUDIENCES),
+  text: z.string().trim().min(5, "Write the message.").max(500, "Keep the message to 500 characters."),
+});

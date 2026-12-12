@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { useCan } from "@/components/admin-shell";
 import { BillingPanel } from "@/components/billing-panel";
+import { type Contact, ContactPanel } from "@/components/contact-panel";
 import { FeaturesPanel } from "@/components/features-panel";
 import { LifecyclePanel } from "@/components/lifecycle-panel";
 import { StorefrontPanel } from "@/components/storefront-panel";
@@ -25,13 +26,14 @@ type Profile = {
   handle: string;
   sample?: boolean;
   phone: string | null;
+  contacts: Contact[];
   signedUpAt: string;
   setUpAt: string | null;
   lastActivityAt: string | null;
   plan: { code: string; name: string; since: string } | null;
   businesses: { id: string; name: string; type: string | null; country: string; currency: string; timezone: string }[];
   shops: { id: string; name: string; business: string | null; status: "open" | "locked" | "closed"; aiReadsToday: number; aiReads30Days: number }[];
-  people: { userId: string; name: string; email: string | null; signsInWith: "email" | "pin"; role: string; status: string; shop: string | null; emailVerified: boolean; lastSeenAt: string | null }[];
+  people: { userId: string; name: string; email: string | null; phone: string | null; signsInWith: "email" | "pin"; role: string; status: string; shop: string | null; emailVerified: boolean; lastSeenAt: string | null }[];
   invitations: { id: string; email: string | null; phoneE164?: string | null; role: string; shop: string | null; sentAt: string; expiresAt: string; expired: boolean }[];
   devices: { id: string; name: string; shop: string | null; addedAt: string; lastSeenAt: string | null; status: "active" | "suspended" | "stopped" }[];
   storage: { productPhotos: number; bytes: number };
@@ -100,6 +102,8 @@ export default function BusinessPage() {
         </div>
         <p className="max-w-prose rounded-card border border-border bg-sidebar px-4 py-2 text-sm">{t("privacy")}</p>
       </div>
+
+      <ContactPanel tenantId={profile.id} businessName={profile.name} contacts={profile.contacts} onSent={() => void load()} />
 
       {canView ? (
         <Section title={t("supportView")}>
@@ -211,6 +215,7 @@ export default function BusinessPage() {
                 <TableCell>
                   <div className="font-medium">{person.name}</div>
                   {person.email ? <div className="text-muted">{person.email}</div> : null}
+                  {person.phone ? <div className="text-muted tabular-nums">{profile.contacts.find((contact) => contact.phoneE164 === person.phone)?.display ?? person.phone}</div> : null}
                 </TableCell>
                 <TableCell>
                   {person.role}

@@ -324,7 +324,8 @@
       "case_screenshot_viewed": "Looked at a report's screenshot",
       "business_noted": "Added a note to a business",
       "business_tagged": "Tagged a business",
-      "business_untagged": "Removed a tag from a business"
+      "business_untagged": "Removed a tag from a business",
+      "business_message_sent": "Sent a message in the app"
     }
   },
   "errors": {
@@ -1230,5 +1231,40 @@
     "allRead": "Mark all read",
     "empty": "Nothing new.",
     "unread": "New"
+  },
+  "contact": {
+    "title": "Contact",
+    "none": "This business has not given a phone number.",
+    "phone": "Phone",
+    "whose": "What it is",
+    "uses": {
+      "business": "The business ({name})",
+      "company": "Company: {name}",
+      "shop": "Shop: {name}",
+      "online": "WhatsApp on their Bizora Online page",
+      "person": "{name} ({role})"
+    },
+    "whatsApp": "WhatsApp",
+    "whatsAppLabel": "Chat with {phone} on WhatsApp",
+    "whatsAppGreeting": "Hello, this is Bizora support, about {business}. ",
+    "call": "Call",
+    "callLabel": "Call {phone}",
+    "sendMessage": "Send a message in the app",
+    "messageTitle": "Send a message in the app",
+    "messageLead": "It shows in their notifications and as a phone alert, from Bizora. They cannot reply to it: tell them how to reach you if you need an answer.",
+    "audience": "Who gets it",
+    "audiences": {
+      "owners": "The owners",
+      "owners_and_managers": "Owners and managers",
+      "everyone": "Everyone who works there"
+    },
+    "message": "Message",
+    "messageHint": "Plain words. {left} characters left.",
+    "preview": "They will see",
+    "previewText": "Message from Bizora: {text}",
+    "cancel": "Cancel",
+    "send": "Send",
+    "sending": "Sending…",
+    "sent": "{count, plural, one {Sent to # person.} other {Sent to # people.}}"
   }
 }

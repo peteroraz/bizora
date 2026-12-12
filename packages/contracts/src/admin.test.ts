@@ -8,7 +8,7 @@ describe("Admin portal roles (ADR-037)", () => {
     expect(adminCan(["support"], "audit.read")).toBe(false);
     expect(adminCan(["operations"], "audit.read")).toBe(true);
     expect(adminCan(["finance", "viewer"], "support.act")).toBe(false);
-    expect(adminAbilities(["super_admin"])).toHaveLength(22);
+    expect(adminAbilities(["super_admin"])).toHaveLength(23);
     // ADR-097: the Auditor reads and sees upgrade timelines, but changes nothing; finance acts but sees no timeline.
     expect(adminAbilities(["auditor"])).toEqual(["businesses.read", "people.read", "audit.read", "plans.read", "billing.read", "upgrades.audit", "inbox.read"]);
     expect(adminCan(["finance"], "upgrades.audit")).toBe(false);
@@ -23,6 +23,10 @@ describe("Admin portal roles (ADR-037)", () => {
     expect(adminCan(["support"], "business.suspend")).toBe(false);
     expect(adminCan(["finance", "viewer"], "business.reinstate")).toBe(false);
     expect(adminCan(["owner"], "businesses.read")).toBe(false);
+    // Messages in the app (ADR-102): support, operations and super admins; never finance, viewers or auditors.
+    expect(adminCan(["support"], "business.message")).toBe(true);
+    expect(adminCan(["operations"], "business.message")).toBe(true);
+    expect(adminCan(["finance", "viewer", "auditor"], "business.message")).toBe(false);
     // Taking a storefront down (ADR-078): support may, finance and viewers may not.
     expect(adminCan(["support"], "storefront.take_down")).toBe(true);
     expect(adminCan(["finance", "viewer"], "storefront.take_down")).toBe(false);

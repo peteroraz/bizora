@@ -1278,7 +1278,8 @@
       "plan_ended": "Your {plan} plan don end. Your business dey on Free until you renew am.",
       "online_order": "New order from your Bizora Online page: {summary}.",
       "plan_sent_back": "Bizora no fit confirm your payment for {reference}: {reason}",
-      "plan_payment_recorded": "Bizora don record your payment of {amount} for {reference}. Your plan go on soon."
+      "plan_payment_recorded": "Bizora don record your payment of {amount} for {reference}. Your plan go on soon.",
+      "bizora_message": "Bizora send you message: {summary}"
     },
     "alertFallback": "Something need you. Open Bizora to see am.",
     "alerts": {
