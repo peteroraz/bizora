@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { msToWaitForLagosMidnight } from "./test-support/clear-of-midnight.js";
+import { msToWaitForLagosMidnight } from "./test-clock/clear-of-midnight.js";
 
 describe("tests start clear of midnight in Lagos", () => {
   it("waits only in the last two minutes of the Lagos day, until 15 seconds after midnight", () => {
