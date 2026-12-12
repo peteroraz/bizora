@@ -9,6 +9,7 @@ import type { AppDatabase, DbExecutor } from "../../db/database.js";
 import { productPhotos, products } from "../../db/schema.js";
 import { DB } from "../../tokens.js";
 import { AuditService } from "../audit/audit.service.js";
+import { EntitlementService } from "../entitlements/entitlement.service.js";
 import { imageSize } from "../branding/logo-image.js";
 import { requireBusiness, requireProduct } from "./inventory-scope.js";
 
@@ -35,7 +36,7 @@ export async function mainPhotos(executor: DbExecutor, tenantId: string, product
 }
 
 /**
- * Product photos (ADR-033): up to 5 a product, so staff and customers can see what an item looks like. Photos are
+ * Product photos (ADR-033): up to 5 a product (fewer on some plans, ADR-103), so staff and customers can see what an item looks like. Photos are
  * checked from their own bytes (a real JPEG or PNG within the size limits), kept with the product, and served only
  * to signed-in staff of the business.
  */
@@ -44,12 +45,15 @@ export class ProductPhotoService {
   constructor(
     @Inject(DB) private readonly db: AppDatabase,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(EntitlementService) private readonly entitlements: EntitlementService,
   ) {}
 
+  /** The product's photos, and how many the plan lets it have (ADR-103): photos over that stay, and show only here. */
   async list(tenant: TenantContext, productId: string) {
     const business = await requireBusiness(this.db, tenant);
     await requireProduct(this.db, tenant, business.id, productId, { includeArchived: true });
-    return { items: await this.views(tenant.tenantId, productId) };
+    const [items, limits] = await Promise.all([this.views(tenant.tenantId, productId), this.entitlements.showLimits(tenant.tenantId)]);
+    return { items, max: limits.productPhotos, plan: limits.plan, capped: limits.capped.productPhotos };
   }
 
   async add(tenant: TenantContext, productId: string, raw: unknown) {
@@ -60,6 +64,7 @@ export class ProductPhotoService {
     if (!size || size.type !== payload.contentType) throw this.problem("not_image");
     if (size.width < PRODUCT_PHOTO_MIN_SIDE || size.height < PRODUCT_PHOTO_MIN_SIDE) throw this.problem("too_small");
     if (size.width > PRODUCT_PHOTO_MAX_SIDE || size.height > PRODUCT_PHOTO_MAX_SIDE) throw this.problem("too_large_pixels");
+    const limits = await this.entitlements.showLimits(tenant.tenantId);
     await this.db.transaction(async (tx) => {
       const business = await requireBusiness(tx, tenant);
       const product = await requireProduct(tx, tenant, business.id, productId);
@@ -69,6 +74,12 @@ export class ProductPhotoService {
         .select({ position: productPhotos.position })
         .from(productPhotos)
         .where(and(eq(productPhotos.tenantId, tenant.tenantId), eq(productPhotos.productId, product.id)));
+      if (existing.length >= limits.productPhotos && limits.productPhotos < PRODUCT_PHOTO_MAX) {
+        // ADR-103: the plan allows fewer photos than Bizora can keep.
+        throw new ApiError("PLAN_LIMIT", `Your ${limits.plan} plan allows ${limits.productPhotos} photos a product. Remove one, or upgrade to add up to ${PRODUCT_PHOTO_MAX}.`, 402, [
+          { field: "max_photos_per_product", message: `${existing.length}/${limits.productPhotos}` },
+        ]);
+      }
       if (existing.length >= PRODUCT_PHOTO_MAX) {
         throw new ApiError("TOO_MANY_PHOTOS", `A product can have up to ${PRODUCT_PHOTO_MAX} photos. Remove one first.`, 409);
       }

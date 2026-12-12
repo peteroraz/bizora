@@ -55,6 +55,15 @@ export function availabilityOf(item: Pick<ListedItem, "kind" | "countsStock" | "
   return onHand <= (item.lowStockLevel ?? DEFAULT_LOW) ? "low" : "in_stock";
 }
 
+/**
+ * The items a storefront shows (ADR-103): those still sold, in the owner's order, up to the plan's limit (null: all).
+ * The rest stay listed and show again on a plan with room for them.
+ */
+export function shownOnline<T extends { archived: boolean }>(items: T[], limit: number | null): T[] {
+  const sold = items.filter((item) => !item.archived);
+  return limit === null ? sold : sold.slice(0, limit);
+}
+
 /** The items behind a business's listings, with each one's stock on hand across its open shops. */
 export async function listedItems(db: DbExecutor, tenantId: string, businessId: string) {
   const listings = await db
@@ -159,6 +168,20 @@ export class OnlineService {
     @Inject(EntitlementService) private readonly entitlements: EntitlementService,
   ) {}
 
+  /**
+   * How many more items can show online on the plan in force (ADR-103). Counted under the business's "add" lock, so two
+   * phones cannot both add the last one. The plan is read before the transaction starts.
+   */
+  private async roomOnline(executor: DbExecutor, tenantId: string, businessId: string, limits: Awaited<ReturnType<EntitlementService["showLimits"]>>) {
+    if (limits.onlineItems === null) return { limits, room: Number.POSITIVE_INFINITY };
+    const shown = (await listedItems(executor, tenantId, businessId)).filter((item) => !item.archived).length;
+    return { limits, room: Math.max(0, limits.onlineItems - shown) };
+  }
+
+  private fullOnline(plan: string, limit: number) {
+    return new ApiError("PLAN_LIMIT", `Your ${plan} plan shows ${limit} items online at a time. Remove one, or upgrade to show more.`, 402, [{ field: "max_online_items", message: String(limit) }]);
+  }
+
   async overview(tenant: TenantContext) {
     const business = await requireBusiness(this.db, tenant);
     const planIncludesOnline = await this.entitlements.hasFeature(tenant.tenantId, "online");
@@ -172,6 +195,8 @@ export class OnlineService {
     const items = await listedItems(this.db, tenant.tenantId, business.id);
     const photos = await firstPhotos(this.db, tenant.tenantId, items.flatMap((item) => (item.listing.productId ? [item.listing.productId] : [])));
     const today = localDate(new Date(), business.timezone);
+    const limits = await this.entitlements.showLimits(tenant.tenantId);
+    const shown = new Set(shownOnline(items, limits.onlineItems).map((item) => item.listing.id));
     return {
       name: org?.name ?? business.name,
       handle: org?.handle ?? null,
@@ -182,6 +207,8 @@ export class OnlineService {
       live: Boolean(settings?.published && !settings.takenDownAt && org?.hold !== "suspended" && planIncludesOnline),
       // Whether the plan in force includes Bizora Online (ADR-087); without it the storefront stays closed.
       planIncludesOnline,
+      // ADR-103: what the plan shows. Items and photos over these stay saved and show again on a bigger plan.
+      showLimits: { plan: limits.plan, onlineItems: limits.onlineItems, homePhotos: limits.homePhotos, productPhotos: limits.productPhotos },
       otherBusinessOnline: Boolean(otherOnline),
       listings: items.map((item) => ({
         ...this.presentListing(item.listing),
@@ -191,6 +218,8 @@ export class OnlineService {
         unit: item.unit,
         availability: item.archived ? null : availabilityOf(item, item.quantity),
         archived: item.archived,
+        // Listed, still sold, but past the plan's limit: not on the storefront until there is room (ADR-103).
+        hiddenByPlan: !item.archived && !shown.has(item.listing.id),
         photo: item.listing.productId ? (photos.get(item.listing.productId) ?? null) : null,
         // Things to fix before customers see them (ADR-078): a price shown that is missing, or no photo.
         warnings: [
@@ -260,12 +289,17 @@ export class OnlineService {
    */
   async addAll(tenant: TenantContext, raw: unknown) {
     const payload = onlineAddAllSchema.parse(raw ?? {});
+    const planLimits = await this.entitlements.showLimits(tenant.tenantId);
     return this.db.transaction(async (tx) => {
       const business = await requireBusiness(tx, tenant);
       // One "Add all" at a time per business, so two taps cannot list the same item twice.
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`online-add-all:${business.id}`}))`);
-      const found = await this.findCandidates(tx, tenant.tenantId, business.id, payload.q ?? "", payload.kind ?? "all", ADD_ALL_MAX);
-      if (found.length === 0) return { added: 0 };
+      const { limits, room } = await this.roomOnline(tx, tenant.tenantId, business.id, planLimits);
+      const candidates = await this.findCandidates(tx, tenant.tenantId, business.id, payload.q ?? "", payload.kind ?? "all", ADD_ALL_MAX);
+      if (candidates.length === 0) return { added: 0, limitedTo: null };
+      if (room === 0 && limits.onlineItems !== null) throw this.fullOnline(limits.plan, limits.onlineItems);
+      // ADR-103: on a plan that shows a few items, "Add all" adds as many as there is room for, in A–Z order.
+      const found = candidates.slice(0, room);
       const taken = new Set(
         (await tx.select({ slug: onlineListings.slug }).from(onlineListings).where(and(eq(onlineListings.tenantId, tenant.tenantId), eq(onlineListings.businessId, business.id)))).map((row) => row.slug),
       );
@@ -309,7 +343,7 @@ export class OnlineService {
         },
         tx,
       );
-      return { added: rows.length };
+      return { added: rows.length, limitedTo: rows.length < candidates.length ? limits.onlineItems : null };
     });
   }
 
@@ -368,8 +402,11 @@ export class OnlineService {
 
   async addListing(tenant: TenantContext, raw: unknown) {
     const payload = onlineListingCreateSchema.parse(raw);
+    const planLimits = await this.entitlements.showLimits(tenant.tenantId);
     return this.db.transaction(async (tx) => {
       const business = await requireBusiness(tx, tenant);
+      // The same lock as "Add all", so two phones cannot both add the last item the plan shows (ADR-103).
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`online-add-all:${business.id}`}))`);
       let name: string;
       let price: bigint | null;
       let countsStock = false;
@@ -403,6 +440,8 @@ export class OnlineService {
         .where(and(eq(onlineListings.tenantId, tenant.tenantId), payload.productId ? eq(onlineListings.productId, payload.productId) : eq(onlineListings.savedItemId, payload.savedItemId as string)))
         .limit(1);
       if (already) throw new ApiError("ALREADY_LISTED", "That item is already on your storefront.", 409);
+      const { limits, room } = await this.roomOnline(tx, tenant.tenantId, business.id, planLimits);
+      if (room === 0 && limits.onlineItems !== null) throw this.fullOnline(limits.plan, limits.onlineItems);
       const slug = await this.freeSlug(tx, tenant.tenantId, business.id, onlineSlug(name));
       const [{ next } = { next: 0 }] = await tx
         .select({ next: sql<number>`coalesce(max(${onlineListings.position}) + 1, 0)::int` })

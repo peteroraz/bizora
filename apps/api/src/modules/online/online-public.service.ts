@@ -11,7 +11,7 @@ import { DB } from "../../tokens.js";
 import { BrandingService } from "../branding/branding.service.js";
 import { EntitlementService } from "../entitlements/entitlement.service.js";
 import { homePhotoList } from "./online-home-photos.service.js";
-import { availabilityOf, listedItems } from "./online.service.js";
+import { availabilityOf, listedItems, shownOnline } from "./online.service.js";
 
 const notFound = () => new ApiError("NOT_FOUND", "This page is not available.", 404);
 
@@ -32,8 +32,10 @@ export class OnlinePublicService {
     const live = await this.live(handle);
     const profile = await this.branding.publicProfile(live.handle);
     const items = await listedItems(this.db, live.tenantId, live.businessId);
-    const visible = items.filter((item) => !item.archived);
-    const photos = await this.photosFor(live.tenantId, visible.flatMap((item) => (item.listing.productId && item.kind !== "service" ? [item.listing.productId] : [])));
+    // ADR-103: only what the plan shows: the first items in the owner's order, and the first photos of each.
+    const limits = await this.entitlements.showLimits(live.tenantId);
+    const visible = shownOnline(items, limits.onlineItems);
+    const photos = await this.photosFor(live.tenantId, visible.flatMap((item) => (item.listing.productId && item.kind !== "service" ? [item.listing.productId] : [])), limits.productPhotos);
     const today = localDate(new Date(), live.timezone);
     return {
       handle: live.handle,
@@ -49,7 +51,7 @@ export class OnlinePublicService {
       hasLogo: profile.hasLogo,
       currency: live.currency,
       showOnGoogle: live.settings.showOnGoogle,
-      homePhotos: await homePhotoList(this.db, live.tenantId, live.businessId),
+      homePhotos: (await homePhotoList(this.db, live.tenantId, live.businessId)).slice(0, limits.homePhotos),
       today,
       items: visible.map((item): PublicOnlineItem => {
         const promoActive = Boolean(item.listing.promoText && (!item.listing.promoFrom || item.listing.promoFrom <= today) && (!item.listing.promoTo || item.listing.promoTo >= today));
@@ -82,7 +84,8 @@ export class OnlinePublicService {
    */
   async orderable(handle: string) {
     const live = await this.live(handle);
-    const items = (await listedItems(this.db, live.tenantId, live.businessId)).filter((item) => !item.archived);
+    // Only what the storefront shows can be ordered (ADR-103).
+    const items = shownOnline(await listedItems(this.db, live.tenantId, live.businessId), (await this.entitlements.showLimits(live.tenantId)).onlineItems);
     return {
       tenantId: live.tenantId,
       businessId: live.businessId,
@@ -115,7 +118,7 @@ export class OnlinePublicService {
     if (!/^[0-9a-f-]{36}$/i.test(photoId)) throw notFound();
     const live = await this.live(handle);
     const [row] = await this.db
-      .select({ data: productPhotos.data, contentType: productPhotos.contentType, sha256: productPhotos.sha256 })
+      .select({ data: productPhotos.data, contentType: productPhotos.contentType, sha256: productPhotos.sha256, productId: productPhotos.productId, position: productPhotos.position })
       .from(productPhotos)
       .innerJoin(onlineListings, and(eq(onlineListings.tenantId, productPhotos.tenantId), eq(onlineListings.productId, productPhotos.productId)))
       .innerJoin(products, and(eq(products.tenantId, productPhotos.tenantId), eq(products.id, productPhotos.productId)))
@@ -131,7 +134,12 @@ export class OnlinePublicService {
       )
       .limit(1);
     if (!row) throw notFound();
-    return row;
+    // ADR-103: a photo past the plan's number, or of an item the storefront does not show, is not served.
+    const limits = await this.entitlements.showLimits(live.tenantId);
+    if (row.position >= limits.productPhotos) throw notFound();
+    const shown = shownOnline(await listedItems(this.db, live.tenantId, live.businessId), limits.onlineItems);
+    if (!shown.some((item) => item.listing.productId === row.productId)) throw notFound();
+    return { data: row.data, contentType: row.contentType, sha256: row.sha256 };
   }
 
   /** A welcome-page photo of a live storefront (ADR-079). */
@@ -144,6 +152,9 @@ export class OnlinePublicService {
       .where(and(eq(onlineHomePhotos.tenantId, live.tenantId), eq(onlineHomePhotos.businessId, live.businessId), eq(onlineHomePhotos.id, photoId)))
       .limit(1);
     if (!row) throw notFound();
+    // ADR-103: only the welcome photos the plan shows.
+    const shown = (await homePhotoList(this.db, live.tenantId, live.businessId)).slice(0, (await this.entitlements.showLimits(live.tenantId)).homePhotos);
+    if (!shown.some((photo) => photo.id === photoId)) throw notFound();
     return row;
   }
 
@@ -163,12 +174,20 @@ export class OnlinePublicService {
           .leftJoin(products, and(eq(products.tenantId, onlineListings.tenantId), eq(products.id, onlineListings.productId)))
           .leftJoin(savedItems, and(eq(savedItems.tenantId, onlineListings.tenantId), eq(savedItems.id, onlineListings.savedItemId)))
           .where(and(inArray(onlineListings.tenantId, rows.map((row) => row.tenantId)), isNull(products.archivedAt), isNull(savedItems.archivedAt)))
+          .orderBy(asc(onlineListings.position), asc(onlineListings.createdAt))
       : [];
-    return rows.map((row) => ({
-      handle: row.handle,
-      updatedAt: row.updatedAt.toISOString(),
-      items: listings.filter((listing) => listing.tenantId === row.tenantId && listing.businessId === row.businessId).map((listing) => ({ slug: listing.slug, updatedAt: listing.updatedAt.toISOString() })),
-    }));
+    // ADR-103: only the items each storefront shows on its plan, in the owner's order.
+    const withItems = rows.filter((row) => listings.some((listing) => listing.tenantId === row.tenantId));
+    const limits = new Map(await Promise.all(withItems.map(async (row) => [row.tenantId, (await this.entitlements.showLimits(row.tenantId)).onlineItems] as const)));
+    return rows.map((row) => {
+      const mine = listings.filter((listing) => listing.tenantId === row.tenantId && listing.businessId === row.businessId);
+      const limit = limits.get(row.tenantId) ?? null;
+      return {
+        handle: row.handle,
+        updatedAt: row.updatedAt.toISOString(),
+        items: (limit === null ? mine : mine.slice(0, limit)).map((listing) => ({ slug: listing.slug, updatedAt: listing.updatedAt.toISOString() })),
+      };
+    });
   }
 
   private async live(handle: string) {
@@ -189,7 +208,7 @@ export class OnlinePublicService {
     return { ...row, businessId: row.settings.businessId };
   }
 
-  private async photosFor(tenantId: string, productIds: string[]) {
+  private async photosFor(tenantId: string, productIds: string[], perProduct: number) {
     const map = new Map<string, { id: string; v: string }[]>();
     if (productIds.length === 0) return map;
     const rows = await this.db
@@ -197,7 +216,10 @@ export class OnlinePublicService {
       .from(productPhotos)
       .where(and(eq(productPhotos.tenantId, tenantId), inArray(productPhotos.productId, productIds)))
       .orderBy(asc(productPhotos.position));
-    for (const row of rows) map.set(row.productId, [...(map.get(row.productId) ?? []), { id: row.id, v: row.sha256.slice(0, 12) }]);
+    for (const row of rows) {
+      const list = map.get(row.productId) ?? [];
+      if (list.length < perProduct) map.set(row.productId, [...list, { id: row.id, v: row.sha256.slice(0, 12) }]);
+    }
     return map;
   }
 }

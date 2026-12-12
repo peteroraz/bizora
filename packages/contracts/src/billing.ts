@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { ONLINE_HOME_PHOTO_MAX } from "./online.js";
+import { PRODUCT_PHOTO_MAX } from "./stock.js";
 
 /**
  * Plans, subscriptions and payments (ADR-087). Bizora sells plans by hand: a trader pays outside the app, Bizora
@@ -33,6 +35,10 @@ export const planEditSchema = z
     maxStaff: z.number().int().min(0).max(100_000),
     maxDevices: z.number().int().min(0).max(10_000),
     aiDailyReads: z.number().int().min(0).max(10_000),
+    /** ADR-103. Left out: the plan keeps what it has. productPhotos and homePhotos null: the most there is; onlineItems null: no limit. */
+    productPhotos: z.number().int().min(1).max(PRODUCT_PHOTO_MAX).nullable().optional(),
+    homePhotos: z.number().int().min(0).max(ONLINE_HOME_PHOTO_MAX).nullable().optional(),
+    onlineItems: z.number().int().min(1).max(100_000).nullable().optional(),
     features: z.object({ ai: z.boolean(), online: z.boolean(), whatsapp_automation: z.boolean() }).strict(),
     retired: z.boolean().optional(),
     reason,

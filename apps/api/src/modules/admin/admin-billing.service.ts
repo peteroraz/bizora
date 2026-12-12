@@ -28,7 +28,18 @@ const rowsOf = (result: unknown) => (Array.isArray(result) ? result : ((result a
 /** The plan's own numbers and features, as stored, from what the Admin portal sends. */
 function limitsFrom(input: PlanEdit, current: Record<string, unknown> = {}) {
   const features = { ...((current.features as Record<string, boolean>) ?? {}), ...input.features };
-  return planLimitsSchema.parse({ max_branches: input.maxBranches, max_staff: input.maxStaff, max_devices: input.maxDevices, ai_daily_reads: input.aiDailyReads, features });
+  // ADR-103: a number left out keeps what the plan has; null takes the limit away (the most there is).
+  const keep = (key: string, value: number | null | undefined) => (value === undefined ? current[key] : (value ?? undefined));
+  return planLimitsSchema.parse({
+    max_branches: input.maxBranches,
+    max_staff: input.maxStaff,
+    max_devices: input.maxDevices,
+    ai_daily_reads: input.aiDailyReads,
+    max_photos_per_product: keep("max_photos_per_product", input.productPhotos),
+    max_home_photos: keep("max_home_photos", input.homePhotos),
+    max_online_items: keep("max_online_items", input.onlineItems),
+    features,
+  });
 }
 
 /** A proof of payment: a photo or a PDF of the transfer, checked to be what it says. */
@@ -69,7 +80,15 @@ export class AdminBillingService {
           kind: plan.kind,
           description: plan.description,
           retired: plan.retired,
-          limits: { maxBranches: limits.max_branches, maxStaff: limits.max_staff, maxDevices: limits.max_devices, aiDailyReads: limits.ai_daily_reads ?? 0 },
+          limits: {
+            maxBranches: limits.max_branches,
+            maxStaff: limits.max_staff,
+            maxDevices: limits.max_devices,
+            aiDailyReads: limits.ai_daily_reads ?? 0,
+            productPhotos: limits.max_photos_per_product ?? null,
+            homePhotos: limits.max_home_photos ?? null,
+            onlineItems: limits.max_online_items ?? null,
+          },
           features: { ai: limits.features.ai, online: limits.features.online, whatsapp_automation: limits.features.whatsapp_automation },
           prices: prices.filter((price) => price.planCode === plan.code).map((price) => ({ months: price.months, currency: price.currency, priceMinor: price.priceMinor.toString() })),
           subscribers: running.get(plan.code) ?? 0,
