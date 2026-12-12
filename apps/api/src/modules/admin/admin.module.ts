@@ -31,6 +31,7 @@ import { TenantModule } from "../tenant/tenant.module.js";
 import { AdminMeasuresService } from "./admin-measures.service.js";
 import { AdminLifecycleService } from "./admin-lifecycle.service.js";
 import { AdminStorefrontService } from "./admin-storefront.service.js";
+import { AdminMessagesService } from "./admin-messages.service.js";
 import { BillingModule } from "../billing/billing.module.js";
 import { NotificationsModule } from "../notifications/notifications.module.js";
 import { AdminAuditService } from "./admin-audit.service.js";
@@ -46,6 +47,6 @@ import { AdminStaffService } from "./admin-staff.service.js";
 @Module({
   imports: [BillingModule, NotificationsModule, IdentityModule, RbacModule, StaffModule, TenantModule, EntitlementsModule, SalesModule, InventoryModule, CustomersModule, DebtorsModule, MoneyModule, ZoraModule, StaffInboxModule],
   controllers: [AdminCostsController, AdminZoraController, AdminBillingReportsController, AdminBillingController, AdminPlanRequestsController, AdminCasesController, AdminSupportToolsController, AdminAuthController, AdminController, AdminStaffController, AdminBusinessController, SupportActivityController],
-  providers: [AdminBillingReportsService, AdminBillingService, AdminPlanRequestsService, AdminUpgradesService, AdminCasesService, AdminSupportToolsService, AdminLifecycleService, AdminStorefrontService, AdminMeasuresService, AdminAuditService, AdminSessionService, AdminDirectoryService, AdminStaffService, AdminRecordsService, AdminLimitsService, AdminGuard, PermissionGuard],
+  providers: [AdminBillingReportsService, AdminBillingService, AdminPlanRequestsService, AdminUpgradesService, AdminCasesService, AdminSupportToolsService, AdminLifecycleService, AdminStorefrontService, AdminMessagesService, AdminMeasuresService, AdminAuditService, AdminSessionService, AdminDirectoryService, AdminStaffService, AdminRecordsService, AdminLimitsService, AdminGuard, PermissionGuard],
 })
 export class AdminModule {}
