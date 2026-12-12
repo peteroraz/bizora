@@ -32,7 +32,10 @@ test("an owner switches to Pidgin (test); the main screens speak Pidgin and mone
   await page.goto("/app/settings?tab=appearance");
   const picker = page.getByLabel("Language");
   await expect(picker.locator("option")).toHaveText(["English (Nigeria)", "Pidgin (test)"]);
+  // Choosing a language reloads the page: wait for it, so the next step does not cut the reload short.
+  const reloaded = page.waitForEvent("load");
   await picker.selectOption("pcm");
+  await reloaded;
   await expect(page.getByLabel("Language")).toHaveValue("pcm");
 
   const screens: { path: string; name: string; says: string }[] = [
@@ -62,7 +65,9 @@ test("an owner switches to Pidgin (test); the main screens speak Pidgin and mone
 
   // Back to English.
   await page.goto("/app/settings?tab=appearance");
+  const backToEnglish = page.waitForEvent("load");
   await page.getByLabel("Language").selectOption("en-NG");
+  await backToEnglish;
   await page.goto("/app");
   await expect(page.getByText("Revenue today", { exact: true })).toBeVisible();
 });
