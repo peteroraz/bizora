@@ -9,5 +9,7 @@ export default defineConfig({
     maxWorkers: 1,
     testTimeout: 30_000,
     hookTimeout: 30_000,
+    // Each file starts clear of midnight in Lagos, so "today" stays one day for the whole file.
+    setupFiles: ["./src/test-clock/clear-of-midnight.setup.ts"],
   },
 });
