@@ -2,38 +2,53 @@
 
 import { PRODUCT_PHOTO_MAX } from "@bizora/contracts";
 import { Card } from "@bizora/ui";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../lib/api";
 import { photoToUpload } from "../lib/capture-client";
 
 type Photo = { id: string; position: number; width: number; height: number; url: string };
+/** How many photos the plan allows a product (ADR-103); photos over it stay, and only the first show online. */
+type Allowance = { max: number; plan: string; capped: boolean };
+type PhotoList = { items: Photo[] } & Partial<Allowance>;
 
 /**
- * A product's photos (ADR-033): up to 5, the first is the main one shown in lists. Those who manage products add a
+ * A product's photos (ADR-033): up to 5 (fewer on some plans, ADR-103), the first is the main one shown in lists. Those who manage products add a
  * photo from the camera or the phone's pictures, make one the main photo, or remove one.
  */
 export function ProductPhotos({ productId, productName, canManage, onChange }: { productId: string; productName: string; canManage: boolean; onChange?: (mainUrl: string | null) => void }) {
   const t = useTranslations("stock.photos");
   const [photos, setPhotos] = useState<Photo[] | null>(null);
+  const [allowance, setAllowance] = useState<Allowance>({ max: PRODUCT_PHOTO_MAX, plan: "", capped: false });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<Photo | null>(null);
   const input = useRef<HTMLInputElement>(null);
 
+  const remember = useCallback((list: PhotoList) => {
+    setAllowance({ max: list.max ?? PRODUCT_PHOTO_MAX, plan: list.plan ?? "", capped: list.capped ?? false });
+  }, []);
+
   const apply = useCallback(
-    (items: Photo[]) => {
-      setPhotos(items);
-      onChange?.(items[0]?.url ?? null);
+    (list: PhotoList) => {
+      setPhotos(list.items);
+      remember(list);
+      onChange?.(list.items[0]?.url ?? null);
     },
-    [onChange],
+    [onChange, remember],
   );
 
   useEffect(() => {
     void api(`/api/v1/products/${productId}/photos`)
-      .then(async (response) => (response.ok ? setPhotos((await response.json()).data.items) : setPhotos([])))
+      .then(async (response) => {
+        if (!response.ok) return setPhotos([]);
+        const list = (await response.json()).data as PhotoList;
+        setPhotos(list.items);
+        remember(list);
+      })
       .catch(() => setPhotos([]));
-  }, [productId]);
+  }, [productId, remember]);
 
   async function send(path: string, init: RequestInit) {
     setBusy(true);
@@ -41,12 +56,12 @@ export function ProductPhotos({ productId, productName, canManage, onChange }: {
     const response = await api(path, init).catch(() => null);
     const payload = response ? await response.json().catch(() => null) : null;
     setBusy(false);
-    if (response?.ok) return apply(payload.data.items);
+    if (response?.ok) return apply(payload.data as PhotoList);
     setError(response ? (payload?.error?.message ?? t("failed")) : t("needsNetwork"));
   }
 
   async function add(files: FileList | null) {
-    const list = [...(files ?? [])].slice(0, PRODUCT_PHOTO_MAX - (photos?.length ?? 0));
+    const list = [...(files ?? [])].slice(0, Math.max(0, allowance.max - (photos?.length ?? 0)));
     for (const file of list) {
       const photo = await photoToUpload(file);
       if (!photo) {
@@ -60,12 +75,13 @@ export function ProductPhotos({ productId, productName, canManage, onChange }: {
 
   if (photos === null) return null;
   if (photos.length === 0 && !canManage) return null;
-  const full = photos.length >= PRODUCT_PHOTO_MAX;
+  const full = photos.length >= allowance.max;
+  const planLimited = allowance.capped && allowance.max < PRODUCT_PHOTO_MAX;
   return (
     <Card>
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm font-medium">{t("title")}</p>
-        <p className="text-xs text-muted">{t("count", { count: photos.length, max: PRODUCT_PHOTO_MAX })}</p>
+        <p className="text-xs text-muted">{t("count", { count: photos.length, max: allowance.max })}</p>
       </div>
       <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5" aria-label={t("title")} data-testid="product-photos">
         {photos.map((photo, index) => (
@@ -95,7 +111,15 @@ export function ProductPhotos({ productId, productName, canManage, onChange }: {
           </li>
         ) : null}
       </ul>
-      {full && canManage ? <p className="mt-2 text-xs text-muted">{t("full", { max: PRODUCT_PHOTO_MAX })}</p> : null}
+      {full && canManage && planLimited ? (
+        <p className="mt-2 text-xs text-muted" data-testid="product-photos-plan">
+          {photos.length > allowance.max ? t("overPlan", { max: allowance.max, plan: allowance.plan }) : t("fullOnPlan", { max: allowance.max, plan: allowance.plan, most: PRODUCT_PHOTO_MAX })}{" "}
+          <Link href="/app/settings?tab=plan" className="font-medium text-primary underline-offset-2 hover:underline">
+            {t("seePlans")}
+          </Link>
+        </p>
+      ) : null}
+      {full && canManage && !planLimited ? <p className="mt-2 text-xs text-muted">{t("full", { max: allowance.max })}</p> : null}
       {error ? (
         <p className="mt-2 text-sm text-danger" role="alert">
           {error}

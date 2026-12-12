@@ -15,6 +15,8 @@ type Summary = {
   plan: { code: string; name: string; endsOn: string | null; daysLeft: number | null; source: "payment" | "free_time" | null };
   limits: { max_branches: number; max_staff: number; max_devices: number; ai_daily_reads: number; features?: Record<string, boolean> };
   usage: { max_branches: number; max_staff: number; max_devices: number; ai_daily_reads?: number };
+  /** ADR-103: photos a product, welcome-page photos, and items online at a time (null: all). */
+  shows?: { productPhotos: number; homePhotos: number; onlineItems: number | null };
 };
 type History = {
   periods: { id: string; plan: string; startsOn: string; endsOn: string; source: "payment" | "free_time"; endedEarly: boolean }[];
@@ -88,6 +90,28 @@ export function PlanPanel() {
             <span>{t("limits.ai_daily_reads")}</span>
             <span className="tabular-nums">{t("perDay", { count: formatCount(limits.ai_daily_reads, locale) })}</span>
           </li>
+          {summary.shows ? (
+            <>
+              <li className="flex justify-between gap-3 py-2">
+                <span>{t("shows.productPhotos")}</span>
+                <span className="tabular-nums" data-testid="plan-shows-productPhotos">
+                  {formatCount(summary.shows.productPhotos, locale)}
+                </span>
+              </li>
+              <li className="flex justify-between gap-3 py-2">
+                <span>{t("shows.homePhotos")}</span>
+                <span className="tabular-nums" data-testid="plan-shows-homePhotos">
+                  {formatCount(summary.shows.homePhotos, locale)}
+                </span>
+              </li>
+              <li className="flex justify-between gap-3 py-2">
+                <span>{t("shows.onlineItems")}</span>
+                <span className="tabular-nums" data-testid="plan-shows-onlineItems">
+                  {summary.shows.onlineItems === null ? t("shows.all") : formatCount(summary.shows.onlineItems, locale)}
+                </span>
+              </li>
+            </>
+          ) : null}
           {FEATURES.map((feature) => (
             <li key={feature} className="flex justify-between gap-3 py-2">
               <span>{t(`features.${feature}`)}</span>

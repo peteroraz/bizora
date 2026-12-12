@@ -9,6 +9,7 @@ import type { AppDatabase, DbExecutor } from "../../db/database.js";
 import { businesses, onlineHomePhotos } from "../../db/schema.js";
 import { DB } from "../../tokens.js";
 import { AuditService } from "../audit/audit.service.js";
+import { EntitlementService } from "../entitlements/entitlement.service.js";
 import { imageSize } from "../branding/logo-image.js";
 import { requireBusiness } from "../inventory/inventory-scope.js";
 
@@ -32,7 +33,7 @@ export async function homePhotoList(executor: DbExecutor, tenantId: string, busi
 }
 
 /**
- * The storefront's welcome-page photos (ADR-079): up to 6, chosen by the owner, shown as a slideshow. Same checks
+ * The storefront's welcome-page photos (ADR-079): up to 6 (fewer on some plans, ADR-103), chosen by the owner, shown as a slideshow. Same checks
  * as product photos; every change is in the activity log.
  */
 @Injectable()
@@ -40,6 +41,7 @@ export class OnlineHomePhotoService {
   constructor(
     @Inject(DB) private readonly db: AppDatabase,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(EntitlementService) private readonly entitlements: EntitlementService,
   ) {}
 
   async add(tenant: TenantContext, raw: unknown) {
@@ -50,11 +52,18 @@ export class OnlineHomePhotoService {
     if (!size || size.type !== payload.contentType) throw this.problem("not_image");
     if (size.width < MIN_SIDE || size.height < MIN_SIDE) throw this.problem("too_small");
     if (size.width > PRODUCT_PHOTO_MAX_SIDE || size.height > PRODUCT_PHOTO_MAX_SIDE) throw this.problem("too_big");
+    const limits = await this.entitlements.showLimits(tenant.tenantId);
     return this.db.transaction(async (tx) => {
       const business = await requireBusiness(tx, tenant);
       // One photo added at a time per business, so two phones cannot both add the seventh.
       await tx.select({ id: businesses.id }).from(businesses).where(and(eq(businesses.tenantId, tenant.tenantId), eq(businesses.id, business.id))).for("update");
       const existing = await homePhotoList(tx, tenant.tenantId, business.id);
+      if (existing.length >= limits.homePhotos && limits.homePhotos < ONLINE_HOME_PHOTO_MAX) {
+        // ADR-103: the plan allows fewer welcome photos than Bizora can keep.
+        throw new ApiError("PLAN_LIMIT", `Your ${limits.plan} plan allows ${limits.homePhotos} welcome-page photos. Remove one, or upgrade to add up to ${ONLINE_HOME_PHOTO_MAX}.`, 402, [
+          { field: "max_home_photos", message: `${existing.length}/${limits.homePhotos}` },
+        ]);
+      }
       if (existing.length >= ONLINE_HOME_PHOTO_MAX) {
         throw new ApiError("TOO_MANY_PHOTOS", `The welcome page can have up to ${ONLINE_HOME_PHOTO_MAX} photos. Remove one first.`, 409);
       }

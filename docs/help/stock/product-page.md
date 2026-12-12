@@ -10,6 +10,7 @@ asks:
   - who changed my price
   - see the history of a product
   - add photo to product
+  - why can I only add 2 photos
   - remove a product
   - how many do I have in each shop
   - why does it say below zero
@@ -22,7 +23,7 @@ Tap a product in **Stock** to open its page. It shows how many are in each shop,
 - **Stock in each shop**, and anything **on the way** between shops.
 - **History**: every sale, delivery, count, move and correction, with who did it and when.
 - **Changes**: price, cost and name changes, with the reason given.
-- **Photos**: up to 5. Tap **Add photo**, and **Make this the main photo** for the one shown in lists.
+- **Photos**: up to 5, or 2 on the Free plan. Tap **Add photo**, and **Make this the main photo** for the one shown in lists. Photos added before a plan ended stay; your online page shows the first ones your plan allows.
 
 ## Change the price or details
 

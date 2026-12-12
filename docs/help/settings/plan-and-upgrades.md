@@ -7,6 +7,7 @@ roles: [OWNER, ADMINISTRATOR]
 screens: [/app/settings]
 asks:
   - what is on my plan
+  - what is on the free plan
   - how do I upgrade
   - how much does bizora cost
   - I need more staff or shops
@@ -25,10 +26,12 @@ related: [online-storefront, staff-invite-staff, settings-shops]
 
 **Your plan** shows:
 - the plan and its end date;
-- **What your plan allows**: shops, staff, shop phones, photo and voice reads a day;
+- **What your plan allows**: shops, staff, shop phones, photo and voice reads a day, photos a product, welcome page photos, and items online at a time;
 - whether Bizora Online and WhatsApp sending are included.
 
 **Selling, stock, debtors, offline sales, voice sales and phone alerts work on every plan.**
+
+**The Free plan** has 2 shops, 1 staff member besides you, 1 shop phone and 5 photo reads a day. It also has 2 photos a product, 2 welcome page photos, 5 items on your online page at a time, and the profit and loss report. The other reports are on paid plans.
 
 ## Ask to upgrade or renew
 

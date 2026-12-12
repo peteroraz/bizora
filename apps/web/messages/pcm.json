@@ -1004,7 +1004,10 @@
       "full": "This goods get {max} photos already. Remove one to add another.",
       "unreadable": "This phone no fit open that picture. Snap the photo with camera, or save am as JPEG first.",
       "failed": "E no work. Try am again.",
-      "needsNetwork": "To add photo, you need internet. Connect and try am again."
+      "needsNetwork": "To add photo, you need internet. Connect and try am again.",
+      "fullOnPlan": "Your {plan} plan allow {max} photos for one goods. Remove one to add another, or upgrade to add up to {most}.",
+      "overPlan": "Your {plan} plan dey show only the first {max} photos online. The others still dey here.",
+      "seePlans": "See plans"
     },
     "lists": "Talk or snap stock",
     "sentForApproval": "E don go to manager or the owner. Stock go change when dem approve am.",

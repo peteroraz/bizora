@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { AppEnv } from "@bizora/config/env";
-import { planLimitsSchema, type PlanFeature, type PlanLimit, type PlanLimits } from "@bizora/contracts";
+import { planLimitsSchema, planShowLimits, type PlanFeature, type PlanLimit, type PlanLimits, type PlanShowLimits } from "@bizora/contracts";
 import { and, asc, desc, eq, gt, gte, isNull, lte, ne, sql } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
 import type { AppDatabase } from "../../db/database.js";
@@ -150,6 +150,8 @@ export class EntitlementService {
       next: next ? { plan: next.planName, startsOn: next.startsOn } : null,
       ended,
       limits: plan.limits,
+      // ADR-103: photos a product, welcome-page photos and items online at a time (null: all).
+      shows: planShowLimits(plan.limits),
       usage,
     };
   }
@@ -187,6 +189,16 @@ export class EntitlementService {
         { field: limit, message: `${usage[limit]}/${allowed}` },
       ]);
     }
+  }
+
+  /**
+   * Photos a product, welcome-page photos and online items the plan in force shows (ADR-103), with the plan's name for
+   * the message when one is over. `capped` is true for a number lower than the most any plan allows.
+   */
+  async showLimits(tenantId: string): Promise<PlanShowLimits & { plan: string; capped: { productPhotos: boolean; homePhotos: boolean } }> {
+    const plan = await this.plan(tenantId);
+    const shown = planShowLimits(plan.limits);
+    return { ...shown, plan: plan.name, capped: { productPhotos: plan.limits.max_photos_per_product !== undefined, homePhotos: plan.limits.max_home_photos !== undefined } };
   }
 
   async hasFeature(tenantId: string, feature: PlanFeature): Promise<boolean> {

@@ -2,6 +2,7 @@
 
 import { ONLINE_HOME_PHOTO_MAX } from "@bizora/contracts";
 import { Button, buttonVariants, Card, useToast } from "@bizora/ui";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { api } from "../../lib/api";
@@ -9,16 +10,17 @@ import { photoToUpload } from "../../lib/capture-client";
 import { failure } from "./online-types";
 
 /**
- * The welcome page's photos (ADR-079): up to 6, shrunk on the phone before sending, shown in this order. The first
+ * The welcome page's photos (ADR-079): up to 6 (fewer on some plans, ADR-103), shrunk on the phone before sending, shown in this order. The first
  * one is what visitors see first.
  */
-export function HomePhotos({ photos, onChange }: { photos: { id: string; v: string }[]; onChange: () => void }) {
+export function HomePhotos({ photos, onChange, max = ONLINE_HOME_PHOTO_MAX, plan = "" }: { photos: { id: string; v: string }[]; onChange: () => void; max?: number; plan?: string }) {
   const t = useTranslations("online.home");
   const errors = useTranslations("online.errors");
   const toast = useToast();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
-  const full = photos.length >= ONLINE_HOME_PHOTO_MAX;
+  const full = photos.length >= max;
+  const planLimited = max < ONLINE_HOME_PHOTO_MAX;
 
   async function send(path: string, init: RequestInit) {
     const response = await api(path, init).catch(() => null);
@@ -28,7 +30,7 @@ export function HomePhotos({ photos, onChange }: { photos: { id: string; v: stri
 
   async function add(files: FileList | null) {
     setBusy(true);
-    for (const file of [...(files ?? [])].slice(0, ONLINE_HOME_PHOTO_MAX - photos.length)) {
+    for (const file of [...(files ?? [])].slice(0, Math.max(0, max - photos.length))) {
       const photo = await photoToUpload(file);
       if (!photo) {
         toast.push(t("unreadable"), "danger");
@@ -46,15 +48,16 @@ export function HomePhotos({ photos, onChange }: { photos: { id: string; v: stri
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="text-lg font-semibold">{t("title")}</h2>
-          <p className="text-sm text-muted">{t("lead", { max: ONLINE_HOME_PHOTO_MAX })}</p>
+          <p className="text-sm text-muted">{t("lead", { max })}</p>
         </div>
-        <p className="text-sm text-muted">{t("count", { count: photos.length, max: ONLINE_HOME_PHOTO_MAX })}</p>
+        <p className="text-sm text-muted">{t("count", { count: photos.length, max })}</p>
       </div>
       {photos.length > 0 ? (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {photos.map((photo, index) => (
             <li key={photo.id} className="space-y-2">
-              <img src={`/api/v1/online/home-photos/${photo.id}?v=${photo.v}`} alt={t("photo", { n: index + 1 })} className="aspect-[4/3] w-full rounded-control border border-border object-cover" loading="lazy" />
+              <img src={`/api/v1/online/home-photos/${photo.id}?v=${photo.v}`} alt={t("photo", { n: index + 1 })} className={`aspect-[4/3] w-full rounded-control border border-border object-cover${index >= max ? " opacity-50" : ""}`} loading="lazy" />
+              {index >= max ? <p className="text-xs text-muted">{t("notShown")}</p> : null}
               <div className="flex flex-wrap gap-1">
                 {index === 0 ? (
                   <span className="inline-flex h-8 items-center px-2 text-xs font-medium text-muted">{t("isFirst")}</span>
@@ -83,8 +86,15 @@ export function HomePhotos({ photos, onChange }: { photos: { id: string; v: stri
           ))}
         </ul>
       ) : null}
-      {full ? (
-        <p className="text-sm text-muted">{t("full", { max: ONLINE_HOME_PHOTO_MAX })}</p>
+      {full && planLimited ? (
+        <p className="text-sm text-muted" data-testid="home-photos-plan">
+          {photos.length > max ? t("overPlan", { max, plan }) : t("fullOnPlan", { max, plan, most: ONLINE_HOME_PHOTO_MAX })}{" "}
+          <Link href="/app/settings?tab=plan" className="font-medium text-primary underline-offset-2 hover:underline">
+            {t("seePlans")}
+          </Link>
+        </p>
+      ) : full ? (
+        <p className="text-sm text-muted">{t("full", { max })}</p>
       ) : (
         <label className="inline-flex">
           <input ref={input} type="file" accept="image/*" multiple className="sr-only" disabled={busy} onChange={(event) => void add(event.target.files)} data-testid="home-photo-input" />

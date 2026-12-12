@@ -19,7 +19,7 @@ const STEPS = ["create", "products", "sell"] as const;
 /** Smaller things Bizora does, in the words owners use; each one is real and on main. */
 const MORE = ["voice", "snap", "alerts", "hold", "stock", "profit", "staff", "help"] as const;
 /** What the Free plan allows (ADR-084). Keep in step with the Free plan in Admin › Plans. */
-const FREE_PLAN = ["shops", "staff", "phones", "reads"] as const;
+const FREE_PLAN = ["shops", "staff", "phones", "reads", "photos", "online"] as const;
 const STOREFRONT_ITEMS = ["one", "two", "three"] as const;
 const QUESTIONS = ["internet", "phones", "staff", "online", "price", "currency", "data"] as const;
 
@@ -201,7 +201,7 @@ export default async function HomePage() {
           <div className="space-y-8">
             <div>
               <p className="text-xl font-semibold">{t("plans.free.title")}</p>
-              <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+              <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
                 {FREE_PLAN.map((row) => (
                   <div key={row} className="border-t-2 border-primary pt-2">
                     <dt className="text-sm text-muted">{t(`plans.free.${row}.label`)}</dt>

@@ -66,7 +66,9 @@ export default function ItemPicker({ currency, onClose, onAdded }: { currency: s
     setAdding(null);
     setConfirming(false);
     if (!response?.ok) return toast.push(await failure(response, errors("generic")), "danger");
-    toast.push(t("addAllDone", { count: (await response.json()).data.added }), "success");
+    const result = (await response.json()).data as { added: number; limitedTo: number | null };
+    // ADR-103: on a plan that shows a few items, only as many as there was room for were added.
+    toast.push(result.limitedTo === null ? t("addAllDone", { count: result.added }) : t("addAllLimited", { count: result.added, limit: result.limitedTo }), "success");
     setRefresh((count) => count + 1);
     onAdded();
   }

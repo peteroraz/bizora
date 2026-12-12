@@ -1,3 +1,4 @@
+import { EntitlementsModule } from "../entitlements/entitlements.module.js";
 import { Module } from "@nestjs/common";
 import { DocumentsModule } from "../documents/documents.module.js";
 import { IdempotencyModule } from "../idempotency/idempotency.module.js";
@@ -23,7 +24,7 @@ import { StockRequestService } from "./stock-request.service.js";
 import { StockService } from "./stock.service.js";
 
 @Module({
-  imports: [TenantModule, IdempotencyModule, SyncModule, DocumentsModule, LedgerModule, NotificationsModule],
+  imports: [TenantModule, IdempotencyModule, SyncModule, DocumentsModule, LedgerModule, NotificationsModule, EntitlementsModule],
   controllers: [InventoryController, CatalogController, StockOperationsController],
   providers: [BatchService, ProductService, CatalogService, TransferService, CountSessionService, ProductPhotoService, StockService, StockRequestService, InventorySyncHandler, PermissionGuard, AttributeService, SerialService, ReorderService],
   exports: [StockService, ProductService, SerialService, CatalogService],

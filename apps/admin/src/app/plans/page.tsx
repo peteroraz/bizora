@@ -1,6 +1,6 @@
 "use client";
 
-import { PAID_FEATURES, PLAN_MONTHS, amountText, parseAmount } from "@bizora/contracts";
+import { ONLINE_HOME_PHOTO_MAX, PAID_FEATURES, PLAN_MONTHS, PRODUCT_PHOTO_MAX, amountText, parseAmount } from "@bizora/contracts";
 import { Badge, Button, Card, Checkbox, FormField, Input, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@bizora/ui";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
@@ -16,14 +16,30 @@ type Plan = {
   kind: "free" | "paid" | "internal";
   description: string | null;
   retired: boolean;
-  limits: { maxBranches: number; maxStaff: number; maxDevices: number; aiDailyReads: number };
+  limits: { maxBranches: number; maxStaff: number; maxDevices: number; aiDailyReads: number; productPhotos: number | null; homePhotos: number | null; onlineItems: number | null };
   features: Record<Feature, boolean>;
   prices: { months: number; currency: string; priceMinor: string }[];
   subscribers: number;
 };
-type Draft = { code: string; name: string; description: string; maxBranches: string; maxStaff: string; maxDevices: string; aiDailyReads: string; features: Record<Feature, boolean>; retired: boolean };
+type Draft = {
+  code: string;
+  name: string;
+  description: string;
+  maxBranches: string;
+  maxStaff: string;
+  maxDevices: string;
+  aiDailyReads: string;
+  productPhotos: string;
+  homePhotos: string;
+  onlineItems: string;
+  features: Record<Feature, boolean>;
+  retired: boolean;
+};
 
 const NUMBERS = ["maxBranches", "maxStaff", "maxDevices", "aiDailyReads"] as const;
+/** ADR-103: left empty, the plan has the most there is (5 photos a product, 6 welcome photos, every item online). */
+const SHOW_NUMBERS = ["productPhotos", "homePhotos", "onlineItems"] as const;
+const optional = (value: string) => (value.trim() === "" ? null : Number(value));
 const CURRENCY = "NGN";
 
 function draftOf(plan: Plan | null): Draft {
@@ -35,6 +51,9 @@ function draftOf(plan: Plan | null): Draft {
     maxStaff: String(plan?.limits.maxStaff ?? 1),
     maxDevices: String(plan?.limits.maxDevices ?? 1),
     aiDailyReads: String(plan?.limits.aiDailyReads ?? 0),
+    productPhotos: plan?.limits.productPhotos == null ? "" : String(plan.limits.productPhotos),
+    homePhotos: plan?.limits.homePhotos == null ? "" : String(plan.limits.homePhotos),
+    onlineItems: plan?.limits.onlineItems == null ? "" : String(plan.limits.onlineItems),
     features: plan?.features ?? { ai: true, online: true, whatsapp_automation: true },
     retired: plan?.retired ?? false,
   };
@@ -48,6 +67,9 @@ function bodyOf(draft: Draft, reason: string) {
     maxStaff: Number(draft.maxStaff),
     maxDevices: Number(draft.maxDevices),
     aiDailyReads: Number(draft.aiDailyReads),
+    productPhotos: optional(draft.productPhotos),
+    homePhotos: optional(draft.homePhotos),
+    onlineItems: optional(draft.onlineItems),
     features: draft.features,
     retired: draft.retired,
     reason,
@@ -74,6 +96,11 @@ function PlanFields({ draft, setDraft, isNew, kind }: { draft: Draft; setDraft: 
         {NUMBERS.map((field) => (
           <FormField key={field} id={`${prefix}-${field}`} label={t(`fields.${field}`)}>
             <Input id={`${prefix}-${field}`} inputMode="numeric" pattern="[0-9]*" value={draft[field]} onChange={(event) => setDraft({ ...draft, [field]: event.target.value.replace(/\D/g, "") })} required />
+          </FormField>
+        ))}
+        {SHOW_NUMBERS.map((field) => (
+          <FormField key={field} id={`${prefix}-${field}`} label={t(`fields.${field}`)} hint={t(`fields.${field}Hint`)}>
+            <Input id={`${prefix}-${field}`} inputMode="numeric" pattern="[0-9]*" value={draft[field]} onChange={(event) => setDraft({ ...draft, [field]: event.target.value.replace(/\D/g, "") })} />
           </FormField>
         ))}
       </div>
@@ -228,6 +255,13 @@ export default function PlansPage() {
                   </TableCell>
                   <TableCell className="text-sm tabular-nums">
                     {t("numbers", { shops: plan.limits.maxBranches, staff: plan.limits.maxStaff, phones: plan.limits.maxDevices, reads: plan.limits.aiDailyReads })}
+                    <div className="text-muted">
+                      {t("showNumbers", {
+                        photos: plan.limits.productPhotos ?? PRODUCT_PHOTO_MAX,
+                        welcome: plan.limits.homePhotos ?? ONLINE_HOME_PHOTO_MAX,
+                        items: plan.limits.onlineItems === null ? t("allItems") : String(plan.limits.onlineItems),
+                      })}
+                    </div>
                   </TableCell>
                   <TableCell className="text-sm">
                     {PAID_FEATURES.filter((feature) => plan.features[feature]).map((feature) => t(`features.${feature}`)).join(", ") || t("noFeatures")}

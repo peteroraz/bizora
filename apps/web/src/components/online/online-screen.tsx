@@ -3,6 +3,7 @@
 import { useFormatLocale } from "@/i18n/format-locale";
 
 import { Badge, Button, buttonVariants, Card, EmptyState, FormField, PageHeader, SafeForm, SubmitButton, Switch, useToast } from "@bizora/ui";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
 import { formatCurrency } from "../../i18n/format";
@@ -61,6 +62,9 @@ export function OnlineScreen() {
 
   const link = data.handle ? `${origin}/${data.handle}` : null;
   const takenDown = data.settings.takenDown;
+  // ADR-103: a plan may show only a few items online at a time.
+  const itemLimit = data.showLimits?.onlineItems ?? null;
+  const onlineFull = itemLimit !== null && data.listings.filter((listing) => !listing.archived).length >= itemLimit;
   const tone = takenDown ? "danger" : data.live ? "success" : "neutral";
   return (
     <div className="mx-auto max-w-3xl space-y-6" data-testid="online-screen">
@@ -134,8 +138,20 @@ export function OnlineScreen() {
             <h2 className="text-lg font-semibold">{t("items.title")}</h2>
             <p className="text-sm text-muted">{t("items.count", { count: data.listings.length })}</p>
           </div>
-          <Button onClick={() => setPicking(true)}>{t("items.add")}</Button>
+          <Button onClick={() => setPicking(true)} disabled={onlineFull}>
+            {t("items.add")}
+          </Button>
         </div>
+        {itemLimit !== null ? (
+          <p className="text-sm text-muted" data-testid="online-items-plan">
+            {onlineFull ? t("items.fullOnPlan", { limit: itemLimit, plan: data.showLimits?.plan ?? "" }) : t("items.onPlan", { limit: itemLimit, plan: data.showLimits?.plan ?? "" })}{" "}
+            {onlineFull ? (
+              <Link href="/app/settings?tab=plan" className="font-medium text-primary underline-offset-2 hover:underline">
+                {t("items.seePlans")}
+              </Link>
+            ) : null}
+          </p>
+        ) : null}
         {data.listings.length === 0 ? (
           <EmptyState title={t("items.emptyTitle")} description={t("items.emptyBody")} />
         ) : (
@@ -147,7 +163,7 @@ export function OnlineScreen() {
         )}
       </Card>
 
-      <HomePhotos photos={data.homePhotos} onChange={() => void load()} />
+      <HomePhotos photos={data.homePhotos} onChange={() => void load()} {...(data.showLimits ? { max: data.showLimits.homePhotos, plan: data.showLimits.plan } : {})} />
 
       <DetailsForm data={data} busy={busy} onSave={(body) => saveSettings(body, t("details.saved"))} />
 
@@ -199,6 +215,7 @@ function ListingRow({ listing, handle, currency, onOpen }: { listing: OwnerListi
             {listing.isNew ? <Badge tone="info">{t("new")}</Badge> : null}
             {listing.promoActive ? <Badge tone="success">{listing.promoText}</Badge> : null}
             {listing.warnings.includes("archived") ? <Badge tone="danger">{t("archived")}</Badge> : null}
+            {listing.hiddenByPlan ? <Badge tone="warning">{t("hiddenByPlan")}</Badge> : null}
             {listing.warnings.includes("no_price") ? <Badge tone="warning">{t("noPrice")}</Badge> : null}
             {listing.warnings.includes("no_photo") ? <Badge tone="warning">{t("noPhoto")}</Badge> : null}
           </span>
