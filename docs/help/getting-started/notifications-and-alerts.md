@@ -11,13 +11,16 @@ asks:
   - where is the bell
   - why am I not getting alerts on my phone
   - alerts are blocked
+  - message from bizora
+  - did bizora send me a message
 related: [sales-desk-cashier-storekeeper, online-orders-and-enquiries]
 ---
 The bell at the top of Bizora shows what needs you. It lists:
 - sales that were paid, given out, cancelled or commented on;
 - transfers to check, and stock changes to approve;
 - new storefront orders and enquiries;
-- replies from Bizora support.
+- replies from Bizora support;
+- messages from Bizora, such as news about your plan or a planned update. They start with "Message from Bizora". You cannot reply to them in the app: to answer, contact Bizora support.
 
 Phone alerts tell you even when Bizora is closed.
 
@@ -33,3 +36,4 @@ Phone alerts tell you even when Bizora is closed.
 - Alerts are per phone. Turn them on for each phone you use.
 - People near your phone may see alerts on the lock screen. Your phone's settings can hide them.
 - **To stop them,** tap **Turn off alerts**.
+- **Bizora never asks for your password or PIN** in a message. If a message asks for one, do not answer it, and tell Bizora support.

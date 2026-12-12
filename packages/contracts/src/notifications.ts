@@ -32,6 +32,7 @@ export const NOTIFICATION_KINDS = [
   "plan.started",
   "plan.ending",
   "plan.ended",
+  "bizora.message",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -43,6 +44,7 @@ export function notificationHref(item: NotificationLink) {
   if (item.kind === "online.enquiry") return "/app/enquiries";
   if (item.kind === "online.order") return "/app/enquiries?tab=orders";
   if (item.kind === "support.reply") return "/app/help";
+  if (item.kind === "bizora.message") return "/app/notifications";
   if (item.kind.startsWith("plan.")) return "/app/settings?tab=plan";
   if (item.kind.startsWith("online.")) return "/app/online";
   if (item.kind.startsWith("stock.")) return "/app/stock";

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { uuidSchema } from "@bizora/contracts";
+import { checkPhone, uuidSchema } from "@bizora/contracts";
 import { and, count, desc, eq, gte, ilike, inArray, isNull, max, or, sql, sum, type SQL } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
 import type { AppDatabase } from "../../db/database.js";
@@ -10,6 +10,7 @@ import {
   businesses,
   invitations,
   memberships,
+  onlineSettings,
   organizationLogos,
   organizationPlans,
   organizations,
@@ -119,7 +120,7 @@ export class AdminDirectoryService {
     const since = dayString(29);
     const today = dayString(0);
     const counted = await this.counts(tenantId);
-    const [plan, businessRows, branchRows, people, pending, devices, reads, photos, logo, lastSession, lastAudit] = await Promise.all([
+    const [plan, businessRows, branchRows, people, pending, devices, reads, photos, logo, lastSession, lastAudit, online] = await Promise.all([
       this.db
         .select({ code: organizationPlans.planCode, name: plans.name, startedAt: organizationPlans.startedAt })
         .from(organizationPlans)
@@ -138,6 +139,7 @@ export class AdminDirectoryService {
           role: memberships.role,
           status: memberships.status,
           branchId: memberships.branchId,
+          phoneE164: memberships.phoneE164,
           emailVerifiedAt: users.emailVerifiedAt,
         })
         .from(memberships)
@@ -162,6 +164,7 @@ export class AdminDirectoryService {
       this.db.select({ bytes: organizationLogos.byteSize }).from(organizationLogos).where(eq(organizationLogos.tenantId, tenantId)).limit(1),
       this.db.select({ at: max(sessions.lastUsedAt) }).from(sessions).where(eq(sessions.tenantId, tenantId)),
       this.db.select({ at: max(auditEvents.createdAt) }).from(auditEvents).where(eq(auditEvents.tenantId, tenantId)),
+      this.db.select({ whatsappE164: onlineSettings.whatsappE164 }).from(onlineSettings).where(eq(onlineSettings.tenantId, tenantId)),
     ]);
     const lastActivity = [lastSession[0]?.at, lastAudit[0]?.at]
       .filter((value): value is Date => value instanceof Date || typeof value === "string")
@@ -181,6 +184,13 @@ export class AdminDirectoryService {
       handle: organization.handle,
       sample: organization.isSample,
       phone: organization.phoneE164,
+      contacts: phoneContacts([
+        { phoneE164: organization.phoneE164, what: "business", name: organization.name },
+        ...businessRows.map((business) => ({ phoneE164: business.phoneE164, what: "company" as const, name: business.name })),
+        ...branchRows.map((branch) => ({ phoneE164: branch.phoneE164, what: "shop" as const, name: branch.name })),
+        ...online.map((settings) => ({ phoneE164: settings.whatsappE164, what: "online" as const, name: null })),
+        ...people.filter((person) => person.status !== "REMOVED").map((person) => ({ phoneE164: person.phoneE164, what: "person" as const, name: person.name, role: person.role })),
+      ]),
       signedUpAt: organization.createdAt.toISOString(),
       setUpAt: organization.onboardingCompletedAt?.toISOString() ?? null,
       lastActivityAt: lastActivity?.toISOString() ?? null,
@@ -210,6 +220,7 @@ export class AdminDirectoryService {
         userId: person.userId,
         name: person.name,
         email: person.email,
+        phone: person.phoneE164,
         signsInWith: person.kind === "staff" ? "pin" : "email",
         role: person.role,
         status: person.status,
@@ -347,4 +358,25 @@ export class AdminDirectoryService {
 function toIso(value: Date | string | null | undefined) {
   if (!value) return null;
   return new Date(value).toISOString();
+}
+
+type ContactUse = { what: "business" | "company" | "shop" | "online" | "person"; name: string | null; role?: string };
+
+/**
+ * Every phone number a business gave Bizora, once each, with what it is for (ADR-102): the business, each company and
+ * shop, the WhatsApp number of its online page, and the people who work there. Support calls or chats from here.
+ */
+function phoneContacts(entries: (ContactUse & { phoneE164: string | null })[]) {
+  const byPhone = new Map<string, { phoneE164: string; display: string; uses: ContactUse[] }>();
+  for (const { phoneE164, ...use } of entries) {
+    if (!phoneE164) continue;
+    const found = byPhone.get(phoneE164);
+    if (found) {
+      found.uses.push(use);
+      continue;
+    }
+    const checked = checkPhone(phoneE164, "NG");
+    byPhone.set(phoneE164, { phoneE164, display: checked?.ok ? checked.international : phoneE164, uses: [use] });
+  }
+  return [...byPhone.values()];
 }

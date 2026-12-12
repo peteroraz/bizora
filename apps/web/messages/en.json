@@ -2180,7 +2180,8 @@
       "plan_ended": "Your {plan} plan has ended. Your business is on Free until it is renewed.",
       "online_order": "New order from your Bizora Online page: {summary}.",
       "plan_sent_back": "Bizora could not confirm your payment for {reference}: {reason}",
-      "plan_payment_recorded": "Bizora recorded your payment of {amount} for {reference}. Your plan will be switched on shortly."
+      "plan_payment_recorded": "Bizora recorded your payment of {amount} for {reference}. Your plan will be switched on shortly.",
+      "bizora_message": "Message from Bizora: {summary}"
     },
     "alertFallback": "Something needs you. Open Bizora to see it.",
     "alerts": {

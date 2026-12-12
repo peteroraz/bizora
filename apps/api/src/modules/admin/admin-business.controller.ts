@@ -8,6 +8,7 @@ import { AdminLifecycleService } from "./admin-lifecycle.service.js";
 import { AdminStorefrontService } from "./admin-storefront.service.js";
 import { AdminMeasuresService } from "./admin-measures.service.js";
 import { AdminLimitsService } from "./admin-limits.service.js";
+import { AdminMessagesService } from "./admin-messages.service.js";
 import { AdminRecordsService, SUPPORT_PAGES, type SupportPage } from "./admin-records.service.js";
 import { AdminCan, AdminGuard, CurrentAdmin, requestMeta, type AdminRequest } from "./admin.guard.js";
 import type { AdminStaffMember } from "./admin-session.service.js";
@@ -40,7 +41,16 @@ export class AdminBusinessController {
     @Inject(AdminMeasuresService) private readonly measures: AdminMeasuresService,
     @Inject(AdminLifecycleService) private readonly lifecycle: AdminLifecycleService,
     @Inject(AdminStorefrontService) private readonly storefront: AdminStorefrontService,
+    @Inject(AdminMessagesService) private readonly messages: AdminMessagesService,
   ) {}
+
+  /** A message from Bizora in the business's notifications and phone alerts (ADR-102). */
+  @Post("messages")
+  @HttpCode(200)
+  @AdminCan("business.message")
+  async sendMessage(@Param("id", ParseUUIDPipe) id: string, @Body() body: unknown, @CurrentAdmin() admin: AdminStaffMember, @Req() req: AdminRequest) {
+    return success({ message: await this.messages.send(id, body, admin, actorMeta(admin, req)) }, req.correlationId ?? "admin");
+  }
 
   /** Whether Bizora has suspended this business, and every change with who, why and when (ADR-071). */
   @Get("lifecycle")

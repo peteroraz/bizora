@@ -188,6 +188,8 @@ export {
   adminStaffRolesSchema,
   adminLimitsSchema,
   adminSuspendSchema,
+  BUSINESS_MESSAGE_AUDIENCES,
+  businessMessageSchema,
   HOLD_REASONS,
   HOLD_REVIEW_DAYS,
   LIFECYCLE_SIGN_IN_MINUTES,
@@ -195,7 +197,7 @@ export {
   ADMIN_LIMITS,
   SUPPORT_VIEW_MINUTES,
 } from "./admin.js";
-export type { AdminAbility, AdminLimit, AdminRole, AdminStaffAddInput, AdminSuspendInput, HoldReason } from "./admin.js";
+export type { AdminAbility, AdminLimit, AdminRole, AdminStaffAddInput, AdminSuspendInput, BusinessMessageAudience, HoldReason } from "./admin.js";
 export * from "./online.js";
 export * from "./notifications.js";
 export * from "./support.js";
