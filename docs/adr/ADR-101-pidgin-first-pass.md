@@ -55,3 +55,24 @@ Settings offers **English (Nigeria)** and **Pidgin (test)**. Hausa, Igbo and Yor
 - The owner and 2–3 traders review the screens. "(test)" comes off once they agree.
 - New English phrases on these screens show in English for Pidgin users until someone translates them. The test does not require every phrase to be translated.
 - Zora's answers and the help articles stay English for now.
+
+## Second pass (12 Dec 2026)
+
+The owner chose the second pass before Advanced Zora, before the traders' review of the first pass came back. It uses the same word list. Changes from the review apply to both passes.
+
+**Translated:** 1,231 more phrases, 2,388 in all. They cover:
+- Settings, Staff and shop phones (with the shop-phone sign-in screen), Reports and the sales report;
+- Bizora Online with its orders and questions, plans and upgrading, Help and Zora's screen;
+- jobs, imports, price lists, deliveries with charges, bank lines, suppliers, opening hours and locks;
+- transfers and counts, reorder, attributes, serial numbers, batches and expiry, categories;
+- photo and voice reading, and barcode scanning.
+
+**Kept in English, beyond the first pass:**
+- **Column names of import tables and bank statements.** The empty templates are made from these names, and Bizora reads files back by the English names. A Pidgin template would not import.
+- **Unit names and job names.** Units are printed on receipts; job names are the words used across the business.
+- **WhatsApp replies to customers** from orders and questions, which customers read.
+- **What goes to Bizora support** with a report, such as "I asked Zora…".
+- **Wording that names what customers see** ("Ask for price", "In stock, Few left or Out of stock") stays as the storefront shows it, inside a Pidgin sentence.
+- **Short labels and buttons** that traders already say in English, as in the first pass.
+
+About 870 phrases stay English in all. They are the kinds above and the short first-pass labels. The browser test covers Staff, Settings, Reports, Online and Help in Pidgin too.
