@@ -1,6 +1,6 @@
-# Bizora architecture overview
+# Bukora architecture overview
 
-Bizora is a multi-tenant SaaS modular monolith for small traders. It covers:
+Bukora is a multi-tenant SaaS modular monolith for small traders. It covers:
 
 - sales, at the counter and offline, including items typed in before they are products (`docs/catalog/QUICK_CATALOG.md`, ADR-049);
 - customers, debtors and payments;
@@ -13,7 +13,7 @@ Bizora is a multi-tenant SaaS modular monolith for small traders. It covers:
 - invoices and receipts;
 - staff, roles and shop phones;
 - photo and voice capture into drafts;
-- an Admin portal for Bizora staff.
+- an Admin portal for Bukora staff.
 
 Status: pre-pilot (`docs/PILOT_READINESS_STATUS.md`).
 
@@ -28,7 +28,7 @@ Status: pre-pilot (`docs/PILOT_READINESS_STATUS.md`).
   - entitlements and switches, exports, telemetry and measures;
   - the Admin portal's API.
   `ai` and `crm` are empty folders for later work.
-- `apps/admin` — Next.js Admin portal for Bizora staff (ADR-037, ADR-039, ADR-045), on its own origin, signed in with Google.
+- `apps/admin` — Next.js Admin portal for Bukora staff (ADR-037, ADR-039, ADR-045), on its own origin, signed in with Google.
 - `apps/worker` — Process placeholder for later jobs. Nothing runs there yet.
 - PostgreSQL is the system of record. Redis is provisioned locally for later queues.
 - Google Cloud Run + Cloud SQL is the target runtime. Secrets belong in Secret Manager.

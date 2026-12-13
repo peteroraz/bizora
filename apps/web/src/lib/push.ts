@@ -2,7 +2,7 @@ import { api } from "./api";
 import { isShopMode } from "./shop-mode";
 
 /**
- * Phone alerts (ADR-083). The phone's browser makes a push address for Bizora; the API keeps it for the person and
+ * Phone alerts (ADR-083). The phone's browser makes a push address for Bukora; the API keeps it for the person and
  * business signed in, and sends each new notification there. The service worker (public/sw.js) shows it, worded
  * from the app's own texts, which this file hands it.
  */

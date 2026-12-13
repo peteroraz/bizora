@@ -30,10 +30,10 @@ function lagosDay(timezone: string) {
 }
 
 /**
- * Asking Bizora to upgrade or renew (ADR-088, ADR-097). The owner picks a plan and a length and sees the price.
- * Bizora offers exactly that. The owner accepts Bizora's payment conditions and refund policy, then sees where to
- * pay, and sends what they paid with a photo or PDF. Bizora checks it and switches the plan on. Nothing here is typed
- * by Bizora, and nothing the owner sent is changed: Bizora can only send it back, saying why.
+ * Asking Bukora to upgrade or renew (ADR-088, ADR-097). The owner picks a plan and a length and sees the price.
+ * Bukora offers exactly that. The owner accepts Bukora's payment conditions and refund policy, then sees where to
+ * pay, and sends what they paid with a photo or PDF. Bukora checks it and switches the plan on. Nothing here is typed
+ * by Bukora, and nothing the owner sent is changed: Bukora can only send it back, saying why.
  */
 export function PlanRequest({ onChanged }: { onChanged?: () => void }) {
   const t = useTranslations("planRequest");

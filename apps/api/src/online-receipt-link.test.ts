@@ -48,7 +48,7 @@ describe("ADR-081: receipts (and invoices, through the same branding) point to t
     expect(body.toString("latin1")).toMatch(/\/URI \(https?:\/\/[^)]+\/mama-ada\)/);
     expect(images(body)).toBeGreaterThan(0);
 
-    // Suspended by Bizora: no link to a page customers cannot open.
+    // Suspended by Bukora: no link to a page customers cannot open.
     await h.client.query("UPDATE organizations SET bizora_hold = 'suspended', hold_reason_code = 'terms', hold_since = now() WHERE id = $1", [owner.tenantId]);
     body = await receipt();
     expect(body.toString("latin1")).not.toMatch(/\/URI \([^)]*\/mama-ada\)/);

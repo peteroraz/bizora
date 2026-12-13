@@ -26,7 +26,7 @@ import { homePhotoList } from "./online-home-photos.service.js";
 type ListingRow = typeof onlineListings.$inferSelect;
 type SettingsRow = typeof onlineSettings.$inferSelect;
 
-/** An item as stored behind a listing, read with only the fields Bizora Online may use. Never cost or supplier. */
+/** An item as stored behind a listing, read with only the fields Bukora Online may use. Never cost or supplier. */
 export type ListedItem = {
   listing: ListingRow;
   name: string;
@@ -157,7 +157,7 @@ async function firstPhotos(db: DbExecutor, tenantId: string, productIds: string[
 }
 
 /**
- * Bizora Online for the owner (ADR-078): the storefront switch, its details, and which items show and how. Every
+ * Bukora Online for the owner (ADR-078): the storefront switch, its details, and which items show and how. Every
  * change is audited. Only people with online.manage reach these.
  */
 @Injectable()
@@ -205,7 +205,7 @@ export class OnlineService {
       settings: this.presentSettings(settings),
       homePhotos: await homePhotoList(this.db, tenant.tenantId, business.id),
       live: Boolean(settings?.published && !settings.takenDownAt && org?.hold !== "suspended" && planIncludesOnline),
-      // Whether the plan in force includes Bizora Online (ADR-087); without it the storefront stays closed.
+      // Whether the plan in force includes Bukora Online (ADR-087); without it the storefront stays closed.
       planIncludesOnline,
       // ADR-103: what the plan shows. Items and photos over these stay saved and show again on a bigger plan.
       showLimits: { plan: limits.plan, onlineItems: limits.onlineItems, homePhotos: limits.homePhotos, productPhotos: limits.productPhotos },
@@ -235,8 +235,8 @@ export class OnlineService {
 
   async saveSettings(tenant: TenantContext, raw: unknown) {
     const payload = onlineSettingsSchema.parse(raw);
-    // Putting the storefront online needs a plan with Bizora Online (ADR-087). Checked before the transaction.
-    if (payload.published === true) await this.entitlements.assertFeature(tenant.tenantId, "online", "Bizora Online is part of paid plans. Ask Bizora to upgrade your plan to put your shop online.");
+    // Putting the storefront online needs a plan with Bukora Online (ADR-087). Checked before the transaction.
+    if (payload.published === true) await this.entitlements.assertFeature(tenant.tenantId, "online", "Bukora Online is part of paid plans. Ask Bukora to upgrade your plan to put your shop online.");
     return this.db.transaction(async (tx) => {
       const business = await requireBusiness(tx, tenant);
       const current = await this.settingsFor(tx, tenant.tenantId, business.id);
@@ -516,7 +516,7 @@ export class OnlineService {
 
   private async assertCanPublish(tx: DbExecutor, tenant: TenantContext, business: BusinessRow, current: SettingsRow | null) {
     if (current?.takenDownAt) {
-      throw new ApiError("TAKEN_DOWN", `Bizora support has taken this storefront down: ${current.takenDownReason ?? "no reason given"}. Contact Bizora support.`, 403);
+      throw new ApiError("TAKEN_DOWN", `Bukora support has taken this storefront down: ${current.takenDownReason ?? "no reason given"}. Contact Bukora support.`, 403);
     }
     const [other] = await tx
       .select({ businessId: onlineSettings.businessId })

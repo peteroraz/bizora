@@ -59,7 +59,7 @@ const TEXT_TYPES = new Set(["text", "character varying", "character", "jsonb", "
 const FORMULA_START = /^[=+\-@\t\r]/;
 const MAX_ROWS = 500_000;
 
-const README = `Bizora business records export
+const README = `Bukora business records export
 ==============================
 
 Made: {made}
@@ -125,7 +125,7 @@ export class BusinessExportService {
       const select = sql.join(names.map((name) => sql.raw(`${quote(name)}::text AS ${quote(name)}`)), sql`, `);
       const order = sql.raw(entry.order ?? (names.includes("id") ? "id" : names[1] ?? "tenant_id"));
       const rows = rowsOf(await this.db.execute(sql`SELECT ${select} FROM ${sql.raw(quote(entry.table))} WHERE tenant_id = ${tenant.tenantId} ORDER BY ${order} LIMIT ${MAX_ROWS + 1}`));
-      if (rows.length > MAX_ROWS) throw new ApiError("EXPORT_TOO_BIG", "This business has too many records to download at once. Contact Bizora support.", 413);
+      if (rows.length > MAX_ROWS) throw new ApiError("EXPORT_TOO_BIG", "This business has too many records to download at once. Contact Bukora support.", 413);
       const textual = new Set(wanted.filter((column) => TEXT_TYPES.has(String(column.data_type))).map((column) => String(column.column_name)));
       files.push({ name: `${entry.file}.csv`, data: Buffer.from(toCsv(names, rows, textual), "utf8") });
       counts[entry.file] = rows.length;

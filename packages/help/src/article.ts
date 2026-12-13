@@ -5,7 +5,7 @@ import { z } from "zod";
 const allOr = <T extends z.ZodTypeAny>(item: T) => z.union([z.literal("all"), z.array(item).min(1)]);
 
 /**
- * One help article (ADR-095): how to do one thing in Bizora, written for traders. The fields let Zora answer for the
+ * One help article (ADR-095): how to do one thing in Bukora, written for traders. The fields let Zora answer for the
  * person asking: only what their role may do, in their kind of business, with the screen to open.
  */
 export const helpArticleMetaSchema = z.object({

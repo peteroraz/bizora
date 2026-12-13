@@ -33,7 +33,7 @@ type Business = typeof businesses.$inferSelect;
 type Supplier = typeof suppliers.$inferSelect;
 /**
  * Suppliers and what is owed to them (ADR-029). Paying a supplier posts Dr "Suppliers we owe" Cr cash, bank or the
- * owner's money; an amount owed from before Bizora posts Dr the owner's money put in Cr "Suppliers we owe". Stock
+ * owner's money; an amount owed from before Bukora posts Dr the owner's money put in Cr "Suppliers we owe". Stock
  * bought on credit already credited "Suppliers we owe" when it came in (supplier-ledger.ts).
  */
 @Injectable()
@@ -282,7 +282,7 @@ export class SupplierService {
     return this.detail(tenant, supplierId);
   }
 
-  /** An amount already owed before Bizora: Dr the owner's money put in, Cr "Suppliers we owe". */
+  /** An amount already owed before Bukora: Dr the owner's money put in, Cr "Suppliers we owe". */
   async addOpening(tenant: TenantContext, supplierId: string, raw: unknown) {
     const payload = supplierOpeningSchema.parse(raw);
     const id = payload.id ?? newId();
@@ -300,9 +300,9 @@ export class SupplierService {
           entryDate: date,
           source: { type: "supplier_opening", id },
           postingKey: `supplier-opening:${id}`,
-          description: `Already owed to ${supplier.name} before Bizora`.slice(0, 240),
+          description: `Already owed to ${supplier.name} before Bukora`.slice(0, 240),
           lines: [
-            { account: { role: "capital" }, debitMinor: amount, memo: "Owed before Bizora" },
+            { account: { role: "capital" }, debitMinor: amount, memo: "Owed before Bukora" },
             { account: { role: "payable" }, creditMinor: amount, memo: supplier.name.slice(0, 240) },
           ],
         },

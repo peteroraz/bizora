@@ -282,7 +282,7 @@ export class SaleService {
         actorType: tenant.actorType ?? "HUMAN",
       });
       await this.insertLines(tx, tenant, business.id, id, lines, []);
-      // Made from an online order (ADR-092): the order is marked sold and the sale counts as Bizora Online.
+      // Made from an online order (ADR-092): the order is marked sold and the sale counts as Bukora Online.
       if (payload.onlineOrderId && (await linkOnlineOrder(tx, tenant, business.id, payload.onlineOrderId, id))) {
         await tx.update(sales).set({ onlineOrderId: payload.onlineOrderId }).where(and(eq(sales.tenantId, tenant.tenantId), eq(sales.id, id)));
       }
@@ -879,7 +879,7 @@ export class SaleService {
       actionLabel: "Open it",
       actionUrl: `${publicWebOrigin(this.env)}${sale.receiptPath}`,
     });
-    await this.email.send({ to, subject: `Your ${sale.businessName ?? "Bizora"} receipt`, kind: "receipt", correlationId: tenant.correlationId, ...rendered });
+    await this.email.send({ to, subject: `Your ${sale.businessName ?? "Bukora"} receipt`, kind: "receipt", correlationId: tenant.correlationId, ...rendered });
     await this.audit.record({
       tenantId: tenant.tenantId,
       actorUserId: tenant.userId,

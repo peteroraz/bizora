@@ -27,7 +27,7 @@ export function PeriodPicker({ period, ending, onChange }: { period: CostPeriod;
 }
 
 /**
- * The periods as bars, oldest first: each bar is the whole cost, and its dark part what Bizora measured businesses
+ * The periods as bars, oldest first: each bar is the whole cost, and its dark part what Bukora measured businesses
  * using. A table under the bars gives the same figures for screen readers and for reading exact amounts.
  */
 export function CostBars({ period, series }: { period: CostPeriod; series: { start: string; totalMicros: string; measuredMicros: string }[] }) {

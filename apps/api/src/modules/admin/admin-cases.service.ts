@@ -197,7 +197,7 @@ export class AdminCasesService {
         tx,
         current.tenantId,
         reporters.map((row) => row.membershipId),
-        { kind: "support.reply", saleId: null, actorName: "Bizora support", data: { number: reference(current.number), summary: input.body.slice(0, 300) } },
+        { kind: "support.reply", saleId: null, actorName: "Bukora support", data: { number: reference(current.number), summary: input.body.slice(0, 300) } },
       );
     });
     await this.log(actor, input.toTrader ? "case.replied" : "case.noted", id, current.tenantId, {});

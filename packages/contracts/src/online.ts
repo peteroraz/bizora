@@ -2,7 +2,7 @@ import { z } from "zod";
 import { optionalPhoneSchema } from "./address.js";
 
 /**
- * Bizora Online (ADR-078): a business's public storefront at its link name, built from chosen products, services and
+ * Bukora Online (ADR-078): a business's public storefront at its link name, built from chosen products, services and
  * remembered typed items. Nothing here ever carries a cost, a stock count, a supplier or a customer.
  */
 

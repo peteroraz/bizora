@@ -1,5 +1,5 @@
 /**
- * A Bizora staff member acting on a business from the Admin portal (ADR-037). Recorded in the business's own
+ * A Bukora staff member acting on a business from the Admin portal (ADR-037). Recorded in the business's own
  * audit events as BIZORA_SUPPORT, with the staff email and reason, so the owner can see who did what and why.
  */
 export type SupportActor = {

@@ -53,7 +53,7 @@ describe("error wording", () => {
   it("gives a short code to tell support when something breaks on our side", () => {
     const broken = shown(new Error("database went away"));
     expect(broken).toMatchObject({ status: 500, code: "INTERNAL_ERROR" });
-    expect(broken.message).toBe("Something went wrong on our side. Try again in a moment. If it keeps happening, tell Bizora support this code: a1b2c3d4.");
+    expect(broken.message).toBe("Something went wrong on our side. Try again in a moment. If it keeps happening, tell Bukora support this code: a1b2c3d4.");
     expect(broken.message).not.toContain("database");
     expect(shown(new HttpException("Bad Gateway", 502)).message).toMatch(/^Something went wrong on our side/);
   });

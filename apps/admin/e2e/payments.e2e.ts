@@ -9,7 +9,7 @@ async function signInWithGoogle(page: Page, email: string) {
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
-test("Bizora staff see plans ending soon and download the payments", async ({ page }) => {
+test("Bukora staff see plans ending soon and download the payments", async ({ page }) => {
   await signInWithGoogle(page, "lead@bizora.test");
   await page.getByRole("link", { name: "Payments" }).click();
   await expect(page.getByRole("heading", { name: "Ending in the next 14 days" })).toBeVisible();

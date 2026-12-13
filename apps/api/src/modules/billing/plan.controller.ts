@@ -7,7 +7,7 @@ import { TenantGuard } from "../tenant/tenant.guard.js";
 import { PlanRequestService } from "./plan-request.service.js";
 
 /**
- * Asking Bizora to upgrade, Bizora's offer, accepting its terms, sending what was paid, and receipts (ADR-088,
+ * Asking Bukora to upgrade, Bukora's offer, accepting its terms, sending what was paid, and receipts (ADR-088,
  * ADR-097). For people who run the business.
  */
 @Controller("api/v1/plan")

@@ -71,7 +71,7 @@ When the shop sells products only, an unknown item stops the sale until a produc
 - **Local development.**
   - `pnpm install`, then `pnpm dev`. `predev` copies the speech runtime into `apps/web/public/voice/ort/`.
   - To use real speech, run `pnpm --filter @bizora/web voice:models` once. It needs access to huggingface.co and checks every file against the lock.
-  - Without the model, the panel says offline voice is not available yet. Typing the sale in words, and Bizora AI when online, still work.
+  - Without the model, the panel says offline voice is not available yet. Typing the sale in words, and Bukora AI when online, still work.
 - **CI.** The e2e job:
   - fetches the model (cached by the hash of `models.json` and the lock) and prints the lock;
   - makes a robot-voice test recording with `espeak-ng`;
@@ -89,19 +89,19 @@ When the shop sells products only, an unknown item stops the sale until a produc
    - Open **New sale** and tap **Record sale by voice**, then **Download offline voice**.
    - Standard is about 95 MB in all and stays on this phone. Phones with more memory can choose **Best accuracy** (about 265 MB) in Settings.
    - You can also do this in **Settings › Appearance › Offline voice on this phone**, which shows the size and lets you remove it.
-2. **Open Bizora once with a network,** so your products and customer names are saved on the phone.
+2. **Open Bukora once with a network,** so your products and customer names are saved on the phone.
 3. **Record a sale.**
    - Tap **Record sale by voice**, then **Tap and speak**.
    - Say the sale, for example: *"Five bags of rice at seventy-five thousand each to Emeka. He paid three hundred thousand, balance seventy-five thousand."*
    - Tap **Stop**. Up to 30 seconds.
 4. **Check it.**
    - Fix any wrong words and tap **Read again**, or change the product, quantity, price, customer or payment directly.
-   - Anything Bizora is unsure about is listed in plain words.
+   - Anything Bukora is unsure about is listed in plain words.
    - If money is still owed, add the date and a note.
 5. **Tap Confirm sale.**
    - With no network, it shows under **Sales › Sales on this phone, not yet confirmed**.
    - It is sent by itself when the network is back.
-   - If Bizora refuses it (for example, the customer is not allowed credit), it shows **Needs review**.
+   - If Bukora refuses it (for example, the customer is not allowed credit), it shows **Needs review**.
 6. **No microphone, or noisy?** Tap **Type the sale in words instead**; it is read the same way.
 
 Tips:
@@ -180,7 +180,7 @@ Record 20 real sales from traders on each, and log the words heard against the w
 - **Customer names on the phone** are names, IDs and credit-allowed only, saved per business and per person. Cashiers get a limited list. Cleared on sign-out with the saved product list.
 - **Kept on sign-out:** the speech model, which holds no business data, and sales waiting to sync, so nothing is lost.
 - **Tenant isolation.** The server never trusts the phone's business or customer: the sale is checked again on sync, and a customer from another business is refused.
-- **Model integrity.** Version-pinned paths, served from Bizora's own site, SHA-256 lock checked at build.
+- **Model integrity.** Version-pinned paths, served from Bukora's own site, SHA-256 lock checked at build.
 - **CSP.** `'wasm-unsafe-eval'` (WebAssembly only, not `eval`) and `worker-src 'self' blob:`. Scripts still need the page nonce.
 
 ## Licences
@@ -197,8 +197,8 @@ Record 20 real sales from traders on each, and log the words heard against the w
 ## Known limitations
 
 - **English only.** It was measured on read-out Nigerian English, not real market sales; the review step still matters, and every value can be edited.
-- **The download** is about 95 MB for Standard or 265 MB for Best accuracy (13 MB more with WebGPU). Phones low on space are told before downloading. The phone may remove it to free space; Bizora notices and offers to download again.
+- **The download** is about 95 MB for Standard or 265 MB for Best accuracy (13 MB more with WebGPU). Phones low on space are told before downloading. The phone may remove it to free space; Bukora notices and offers to download again.
 - **30 seconds** per recording. One sale per recording.
-- **After a Bizora update,** open the voice screen once with a network before using it offline.
-- **The offline customer list** is limited (5,000, or 2,000 for cashiers) and is as fresh as the last time Bizora was opened online. A new customer cannot be created from voice offline; pick walk-in or add them on the Customers screen.
+- **After a Bukora update,** open the voice screen once with a network before using it offline.
+- **The offline customer list** is limited (5,000, or 2,000 for cashiers) and is as fresh as the last time Bukora was opened online. A new customer cannot be created from voice offline; pick walk-in or add them on the Customers screen.
 - **Quantities and prices** use the shop's base currency. A different currency said is flagged, not converted.

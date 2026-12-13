@@ -31,11 +31,11 @@ describe("DATABASE_SOCKET_DIR", () => {
         ...base,
         EMAIL_PROVIDER: "resend",
         EMAIL_API_KEY: "re_test",
-        EMAIL_FROM: "Bizora <hello@bizora.test>",
+        EMAIL_FROM: "Bukora <hello@bizora.test>",
         GOOGLE_OAUTH_CLIENT_ID: "google-client",
         GOOGLE_OAUTH_CLIENT_SECRET: "google-secret",
       }).EMAIL_FROM,
-    ).toBe("Bizora <hello@bizora.test>");
+    ).toBe("Bukora <hello@bizora.test>");
   });
 
   it("rejects a relative path", () => {

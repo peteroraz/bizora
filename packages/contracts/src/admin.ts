@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * The Admin portal (ADR-037): Bizora's own staff, never business users. Each role grants a set of abilities;
+ * The Admin portal (ADR-037): Bukora's own staff, never business users. Each role grants a set of abilities;
  * a person may hold several roles. Super admins manage staff; nobody can remove the last super admin.
  */
 export const ADMIN_ROLES = ["super_admin", "support", "operations", "finance", "viewer", "auditor"] as const;
@@ -20,9 +20,9 @@ export const ADMIN_ABILITIES = {
   "limits.manage": ["super_admin", "operations"],
   /** Stop a lost or stolen shop phone. */
   "devices.stop": ["super_admin", "support", "operations"],
-  /** Read what Bizora staff did. */
+  /** Read what Bukora staff did. */
   "audit.read": ["super_admin", "operations", "auditor"],
-  /** Add, change and remove Bizora staff. */
+  /** Add, change and remove Bukora staff. */
   "staff.manage": ["super_admin"],
   /** Send a business a message in the app, to its owners, managers or everyone (ADR-102). */
   "business.message": ["super_admin", "support", "operations"],
@@ -30,9 +30,9 @@ export const ADMIN_ABILITIES = {
   "business.suspend": ["super_admin", "operations"],
   /** Lift a suspension. For fraud or security, a different person from the one who suspended (ADR-071). */
   "business.reinstate": ["super_admin", "operations"],
-  /** Take a Bizora Online storefront offline when it breaks the rules, or put it back. The business keeps selling (ADR-078). */
+  /** Take a Bukora Online storefront offline when it breaks the rules, or put it back. The business keeps selling (ADR-078). */
   "storefront.take_down": ["super_admin", "support", "operations"],
-  /** See the plans Bizora sells (ADR-087). */
+  /** See the plans Bukora sells (ADR-087). */
   "plans.read": ["super_admin", "support", "operations", "finance", "viewer", "auditor"],
   /** Create and change plans, their numbers, features and prices (ADR-087). */
   "plans.manage": ["super_admin", "finance"],
@@ -44,13 +44,13 @@ export const ADMIN_ABILITIES = {
   "upgrades.audit": ["super_admin", "auditor"],
   /** ADR-097: read one's own notifications in the Admin portal. Every staff member. */
   "inbox.read": ["super_admin", "support", "operations", "finance", "viewer", "auditor"],
-  /** ADR-097: change Bizora's payment conditions and refund policy for plans (each change a new version). */
+  /** ADR-097: change Bukora's payment conditions and refund policy for plans (each change a new version). */
   "terms.manage": ["super_admin"],
   /** Read support cases, reports, notes and tags (ADR-085). */
   "cases.read": ["super_admin", "support", "operations", "viewer"],
   /** Open, assign and close cases, write notes and replies, tag businesses, see report screenshots (ADR-085). */
   "cases.act": ["super_admin", "support", "operations"],
-  /** See what running Bizora costs: Google's bill, other services, and each business's activity (ADR-093). */
+  /** See what running Bukora costs: Google's bill, other services, and each business's activity (ADR-093). */
   "costs.read": ["super_admin", "finance", "operations"],
   /** Change the prices that activity is costed at, and the fixed monthly costs (ADR-093). */
   "costs.manage": ["super_admin", "finance"],
@@ -105,7 +105,7 @@ export type AdminLimit = (typeof ADMIN_LIMITS)[number];
 
 export type AdminStaffAddInput = z.infer<typeof adminStaffAddSchema>;
 
-/** Why Bizora suspended a business (ADR-071). The owner sees the category; the note stays with Bizora staff. */
+/** Why Bukora suspended a business (ADR-071). The owner sees the category; the note stays with Bukora staff. */
 export const HOLD_REASONS = ["fraud", "security", "abuse", "terms", "ownership", "regulatory", "payment_dispute", "other"] as const;
 export type HoldReason = (typeof HOLD_REASONS)[number];
 /** Reasons serious enough that the person who suspended cannot also lift the suspension. */
@@ -123,11 +123,11 @@ export const adminSuspendSchema = z.object({
 });
 export type AdminSuspendInput = z.infer<typeof adminSuspendSchema>;
 
-/** Who in a business gets a message from Bizora (ADR-102). */
+/** Who in a business gets a message from Bukora (ADR-102). */
 export const BUSINESS_MESSAGE_AUDIENCES = ["owners", "owners_and_managers", "everyone"] as const;
 export type BusinessMessageAudience = (typeof BUSINESS_MESSAGE_AUDIENCES)[number];
 
-/** A message from Bizora that a business reads in the app and gets as a phone alert (ADR-102). */
+/** A message from Bukora that a business reads in the app and gets as a phone alert (ADR-102). */
 export const businessMessageSchema = z.object({
   audience: z.enum(BUSINESS_MESSAGE_AUDIENCES),
   text: z.string().trim().min(5, "Write the message.").max(500, "Keep the message to 500 characters."),

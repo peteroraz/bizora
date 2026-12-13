@@ -5,7 +5,7 @@ import type { AppDatabase } from "../../db/database.js";
 import { adminAudit } from "../../db/schema.js";
 import { DB } from "../../tokens.js";
 
-/** Everything Bizora staff do in the Admin portal, including what they looked at (ADR-037). Never edited. */
+/** Everything Bukora staff do in the Admin portal, including what they looked at (ADR-037). Never edited. */
 @Injectable()
 export class AdminAuditService {
   constructor(@Inject(DB) private readonly db: AppDatabase) {}

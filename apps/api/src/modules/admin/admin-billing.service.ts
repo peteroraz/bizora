@@ -49,7 +49,7 @@ function proofFrom(input: { contentType: string; dataBase64: string } | undefine
 }
 
 /**
- * Plans, payments and subscriptions in the Admin portal (ADR-087). Bizora sells plans by hand: staff record a payment
+ * Plans, payments and subscriptions in the Admin portal (ADR-087). Bukora sells plans by hand: staff record a payment
  * and switch a plan on for some months, or give free time. Nothing here is edited or deleted: payments are voided and
  * subscriptions ended early, each with a reason, and every action is in the Staff log.
  */

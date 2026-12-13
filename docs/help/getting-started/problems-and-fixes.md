@@ -20,7 +20,7 @@ asks:
 related: [getting-started-working-offline, money-cash-and-counts, money-profit, stock-count-your-stock, getting-started-help-and-support]
 broad: true
 ---
-Find your problem below. If it isn't here, ask Zora in your own words, or tap **Tell Bizora support** on the **Help** screen.
+Find your problem below. If it isn't here, ask Zora in your own words, or tap **Tell Bukora support** on the **Help** screen.
 
 ## A sale or change is not showing
 
@@ -57,6 +57,6 @@ Find your problem below. If it isn't here, ask Zora in your own words, or tap **
 ## Other things
 
 - **Forgot your password:** on the sign-in screen, tap **Forgot password**.
-- **Phone alerts not coming:** open **Notifications** and tap **Turn on alerts**. On an iPhone, add Bizora to the Home Screen first.
+- **Phone alerts not coming:** open **Notifications** and tap **Turn on alerts**. On an iPhone, add Bukora to the Home Screen first.
 - **Photo or voice reads ran out:** each shop has a number of reads a day. Type the rows, or try again tomorrow.
 - **A feature says it is part of paid plans:** see your plan in **Settings › Plan**.

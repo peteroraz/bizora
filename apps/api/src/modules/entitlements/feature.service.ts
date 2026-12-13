@@ -74,7 +74,7 @@ export class FeatureService {
     });
   }
 
-  /** Bizora operations switch one feature for one business, with a reason. Recorded in both activity logs by the caller and here. */
+  /** Bukora operations switch one feature for one business, with a reason. Recorded in both activity logs by the caller and here. */
   async set(tenantId: string, raw: unknown, actor: SupportActor) {
     const parsed = setBusinessFeatureSchema.safeParse(raw ?? {});
     if (!parsed.success) {

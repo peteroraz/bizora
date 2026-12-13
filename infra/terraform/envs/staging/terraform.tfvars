@@ -11,7 +11,7 @@ invite_token_expose       = false
 wif_mode                  = "main_branch"
 custom_domain             = "bizora-staging.baseportals.app"
 email_provider            = "resend"
-email_from                = "Bizora <no-reply@mail.baseportals.app>"
+email_from                = "Bukora <no-reply@mail.baseportals.app>"
 google_oauth_client_id    = "811307087654-7u9v5uvc4kq239bnvbco70pdckacertk.apps.googleusercontent.com"
 ai_provider               = "vertex"
 

@@ -101,9 +101,9 @@ describe("online orders", () => {
     expect((await orders(other.token)).items).toEqual([]);
   });
 
-  it("marks the order sold by the sale made from it, counts it as Bizora Online, and opens it again if the sale is cancelled", async () => {
+  it("marks the order sold by the sale made from it, counts it as Bukora Online, and opens it again if the sale is cancelled", async () => {
     const first = (await orders(owner.token)).items.find((item: { code: string }) => item.code === "W-1001");
-    const sale = await sell(chosen, { onlineOrderId: first.id, note: "Bizora Online order W-1001" });
+    const sale = await sell(chosen, { onlineOrderId: first.id, note: "Bukora Online order W-1001" });
     const sold = (await orders(owner.token, "sold")).items.find((item: { code: string }) => item.code === "W-1001");
     expect(sold).toMatchObject({ status: "sold", saleId: sale.body.data.sale.id, saleNumber: "R-000001", handledByName: "Sales Sade" });
 

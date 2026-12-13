@@ -5,13 +5,13 @@ Pilot readiness, item 25. 23 Nov 2026; the pilot section went live on 24 Nov 202
 ## What changed in the app
 
 - **Terms of use** (`/terms`), **version 2026-11-24** (ADR-068). Section **13. The pilot** is now live. It says:
-  - Bizora is a test version in a pilot: it may have faults, change or be unavailable, and holds no security or data protection certification;
-  - Bizora support may see the records read-only, as section 5 explains, and every look is shown to the owner;
-  - Google Cloud keeps the records for Bizora; backups are kept but are not a promise; the owner should download their own copy;
+  - Bukora is a test version in a pilot: it may have faults, change or be unavailable, and holds no security or data protection certification;
+  - Bukora support may see the records read-only, as section 5 explains, and every look is shown to the owner;
+  - Google Cloud keeps the records for Bukora; backups are kept but are not a promise; the owner should download their own copy;
   - experimental features, such as saying a sale, may be wrong more often, and must be checked before confirming; features can be switched per business;
   - **offline storage on the phone:** products, prices, stock, customer names and unsent work stay on the device until sent. Lock phones, and do not clear the browser's data while work is waiting;
   - **voice on the phone:** speech is turned into words on the phone, and the recording is not sent or kept. It can mishear names, numbers and amounts, is tested in English only, and nothing is saved until checked and confirmed;
-  - Bizora is **not accounting, tax or legal advice**;
+  - Bukora is **not accounting, tax or legal advice**;
   - the pilot may end, with at least 30 days' notice and time to download records.
 
   Every owner is asked to accept the new version the next time they open the app. `admin-part2.test.ts` checks it.

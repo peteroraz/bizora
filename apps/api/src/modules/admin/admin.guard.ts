@@ -22,7 +22,7 @@ export const CurrentAdmin = createParamDecorator((_data: unknown, context: Execu
 
 /**
  * Admin routes take only the portal's own cookie, never a business sign-in, and only from the portal itself: a
- * request sent by another site (even another Bizora address) is refused before anything is read.
+ * request sent by another site (even another Bukora address) is refused before anything is read.
  */
 export function refuseForeignRequest(request: Request, env: AppEnv) {
   const fetchSite = request.headers["sec-fetch-site"];

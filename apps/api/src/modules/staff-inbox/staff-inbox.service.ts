@@ -12,7 +12,7 @@ import { renderEmail } from "../email/templates.js";
 export type StaffAlert = { kind: string; title: string; lines: string[]; link: string; actionLabel: string };
 
 /**
- * What Bizora staff are told (ADR-097): a notification in the Admin portal, and an email, to every active staff
+ * What Bukora staff are told (ADR-097): a notification in the Admin portal, and an email, to every active staff
  * member who can act on it. The notification carries the whole story, so staff can act from it; tapping it opens
  * the page. Email never blocks the step that caused it.
  */

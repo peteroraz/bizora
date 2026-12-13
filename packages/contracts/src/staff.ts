@@ -56,9 +56,9 @@ export const planLimitsSchema = z.object({
   ai_daily_reads: z.number().int().nonnegative().optional(),
   /** Photos a product may have (ADR-103). Absent: the most any plan allows (PRODUCT_PHOTO_MAX). */
   max_photos_per_product: z.number().int().min(1).max(PRODUCT_PHOTO_MAX).optional(),
-  /** Photos on the Bizora Online welcome page (ADR-103). Absent: ONLINE_HOME_PHOTO_MAX. */
+  /** Photos on the Bukora Online welcome page (ADR-103). Absent: ONLINE_HOME_PHOTO_MAX. */
   max_home_photos: z.number().int().min(0).max(ONLINE_HOME_PHOTO_MAX).optional(),
-  /** Items shown on Bizora Online at a time (ADR-103). Absent: no limit. */
+  /** Items shown on Bukora Online at a time (ADR-103). Absent: no limit. */
   max_online_items: z.number().int().positive().optional(),
   features: z.object({
     multi_currency: z.boolean().default(false),
@@ -66,7 +66,7 @@ export const planLimitsSchema = z.object({
     advanced_reports: z.boolean().default(false),
     ai: z.boolean().default(false),
     integrations: z.boolean().default(false),
-    /** Bizora Online: storefront, enquiries, shop poster (ADR-087). Plans from before it existed had it. */
+    /** Bukora Online: storefront, enquiries, shop poster (ADR-087). Plans from before it existed had it. */
     online: z.boolean().default(true),
   }),
 });

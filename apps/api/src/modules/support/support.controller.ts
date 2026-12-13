@@ -4,7 +4,7 @@ import { CurrentTenant, type TenantContext } from "../../common/tenant-context.j
 import { TenantGuard } from "../tenant/tenant.guard.js";
 import { SupportService } from "./support.service.js";
 
-/** Report a problem or an idea to Bizora support (ADR-085). Anyone signed in to a business, any role. */
+/** Report a problem or an idea to Bukora support (ADR-085). Anyone signed in to a business, any role. */
 @Controller("api/v1/support")
 @UseGuards(TenantGuard)
 export class SupportController {

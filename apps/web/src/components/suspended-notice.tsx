@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 /**
- * Bizora has suspended this business (ADR-071). The owner sees why, in a word, above every screen, and can still read
+ * Bukora has suspended this business (ADR-071). The owner sees why, in a word, above every screen, and can still read
  * and download. Staff see only this: the server refuses everything else, and their saved work waits on the phone.
  * Loaded only for a suspended business, so it adds nothing to anyone else's screens.
  */

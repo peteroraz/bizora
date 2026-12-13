@@ -240,7 +240,7 @@ describe("tenant isolation matrix (ADR-043)", () => {
     ids.onlineOrder = (await request(h.http).get("/api/v1/online-orders").set(auth(bt)).expect(200)).body.data.items[0].id;
     // ADR-096: a question B asked Zora, which A must not mark.
     ids.zoraQuestion = (await request(h.http).post("/api/v1/zora/questions").set(auth(bt)).send({ question: "Bravotenant question", articleId: null, confidence: "none" }).expect(201)).body.data.id;
-    // A plan payment Bizora recorded for B (ADR-087), whose receipt A must not get (ADR-088).
+    // A plan payment Bukora recorded for B (ADR-087), whose receipt A must not get (ADR-088).
     const recorder = randomUUID();
     await h.client.query("INSERT INTO admin_staff (id, email, name, roles) VALUES ($1, 'finance@bizora.test', 'Finance', '{finance}')", [recorder]);
     ids.planPayment = (

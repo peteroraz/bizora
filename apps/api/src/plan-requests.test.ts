@@ -13,7 +13,7 @@ import { fakeGoogle } from "./test-admin-oidc.js";
 import { auth, shop, staff, type Shop } from "./test-support.js";
 
 const ADMIN = "http://admin.bizora.test";
-const BANK = { companyName: "Bizora Technologies Ltd", companyAddress: "12 Allen Avenue, Ikeja", companyContact: "billing@bizora.test", bankName: "GTBank", accountName: "Bizora Technologies Ltd", accountNumber: "0123456789", paymentNote: "Transfers only", reason: "Our billing account" };
+const BANK = { companyName: "Bukora Technologies Ltd", companyAddress: "12 Allen Avenue, Ikeja", companyContact: "billing@bizora.test", bankName: "GTBank", accountName: "Bukora Technologies Ltd", accountNumber: "0123456789", paymentNote: "Transfers only", reason: "Our billing account" };
 const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 const PDF = Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF").toString("base64");
 const TERMS = {
@@ -138,7 +138,7 @@ describe("ADR-097: an upgrade asked with its price, offered as asked, paid with 
     expect(read.body.data.unread).toBe(0);
   });
 
-  it("keeps Bizora's bank details and terms; only a super admin writes a new version of the terms", async () => {
+  it("keeps Bukora's bank details and terms; only a super admin writes a new version of the terms", async () => {
     await request(http).put("/api/admin/v1/billing-settings").set(as(money)).send(BANK).expect(200);
     const terms = (await request(http).get("/api/admin/v1/billing-terms").set(as(audit)).expect(200)).body.data.items;
     expect(terms).toEqual([expect.objectContaining({ version: 1, reason: "First version (draft for review, ADR-097)" })]);
@@ -175,7 +175,7 @@ describe("ADR-097: an upgrade asked with its price, offered as asked, paid with 
     await request(http).post("/api/v1/plan/request/terms").set(auth(owner.token)).send({ version: 2, accept: false }).expect(400);
     const accepted = (await request(http).post("/api/v1/plan/request/terms").set(auth(owner.token)).send({ version: 2, accept: true }).expect(200)).body.data;
     expect(accepted.terms).toMatchObject({ accepted: true, acceptedBy: "Chika Phones Owner" });
-    expect(accepted.pay).toEqual({ bankName: "GTBank", accountName: "Bizora Technologies Ltd", accountNumber: "0123456789", note: "Transfers only", reference: accepted.request.reference });
+    expect(accepted.pay).toEqual({ bankName: "GTBank", accountName: "Bukora Technologies Ltd", accountNumber: "0123456789", note: "Transfers only", reference: accepted.request.reference });
   });
 
   it("takes what the owner paid with a photo or PDF, refuses anything else, and tells finance, saying when it is short", async () => {

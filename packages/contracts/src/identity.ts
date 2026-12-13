@@ -102,7 +102,7 @@ export const registerRequestSchema = z.object({
 });
 
 /** The version of the Terms of use in force (ADR-039; the pilot section, ADR-068). Changing it asks every owner to accept again. */
-export const TERMS_VERSION = "2026-11-24";
+export const TERMS_VERSION = "2026-12-14";
 
 export const acceptTermsSchema = z.object({
   version: z.literal(TERMS_VERSION, { errorMap: () => ({ message: "These terms have changed. Reload the page." }) }),
@@ -325,5 +325,5 @@ export const closeShopSchema = z
   })
   .strict();
 
-/** The shop someone's Bizora opens in when they may work in more than one (ADR-032). Null clears it. */
+/** The shop someone's Bukora opens in when they may work in more than one (ADR-032). Null clears it. */
 export const defaultShopSchema = z.object({ branchId: z.string().uuid().nullable() }).strict();

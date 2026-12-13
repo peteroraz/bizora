@@ -24,7 +24,7 @@ Every capability, labelled, as of **3 Dec 2026** (first written 24 Nov). "main" 
 | Amount-only sales, held sales, approving credit inside the sale | IMPLEMENTED | main | A line can be just an amount (ADR-069). A cart can be put aside on the phone under a name (ADR-070). Owners and managers approve a customer for credit in the sale itself (ADR-073). |
 | Typed items and the quick catalog | IMPLEMENTED | main | Items sold before they are products, matched to products by name later (ADR-041, ADR-049, ADR-052). |
 | Voice sale on the phone | IMPLEMENTED BUT NEEDS PILOT VALIDATION | main | Experimental and switchable per business. Review is mandatory. Several sales in one recording come in #61. English only; not tried on real market speech. |
-| Receipts and invoices (PDF, WhatsApp link) | IMPLEMENTED | main | "Paid in full" is no longer printed (#58). Serial numbers print on receipts (#66). While Bizora Online is on, receipts and invoices carry a QR code to the storefront (ADR-081). Sending on WhatsApp needs a plan that includes it once #109 is merged. |
+| Receipts and invoices (PDF, WhatsApp link) | IMPLEMENTED | main | "Paid in full" is no longer printed (#58). Serial numbers print on receipts (#66). While Bukora Online is on, receipts and invoices carry a QR code to the storefront (ADR-081). Sending on WhatsApp needs a plan that includes it once #109 is merged. |
 | Returns and swaps | IMPLEMENTED | main | A return time limit the owner can override (#63). |
 | Customers, credit, debtors, statements | IMPLEMENTED | main | Standard credit terms: the due date is set by itself and no comment is needed (#63). |
 | Sales by day; sales report by week, month and year | IMPLEMENTED | main | The report has a chart, top items, by shop and by staff, and a CSV (#62). |
@@ -40,7 +40,7 @@ Every capability, labelled, as of **3 Dec 2026** (first written 24 Nov). "main" 
 | Attributes, batches and expiry, serials and IMEIs, reorder rules | IMPLEMENTED | main | Each is off until switched on per product, so simple shops see nothing new. |
 | Product files in and out; camera scanning; fast search | IMPLEMENTED | main | Scanning needs a browser with a barcode reader (Chrome on Android). |
 | Imports that add new items | IMPLEMENTED | main | Items in an import that are not products are listed, and a manager chooses product, service or typed (ADR-074). |
-| Bizora Online: storefront, welcome page, enquiries, QR poster | IMPLEMENTED BUT NEEDS PILOT VALIDATION | main | At the business's own link. Customers order on WhatsApp or send a question; nothing is paid online (ADR-078 to ADR-081). Not yet used by real customers. |
+| Bukora Online: storefront, welcome page, enquiries, QR poster | IMPLEMENTED BUT NEEDS PILOT VALIDATION | main | At the business's own link. Customers order on WhatsApp or send a question; nothing is paid online (ADR-078 to ADR-081). Not yet used by real customers. |
 | Staff in one place | IMPLEMENTED | main | People with a sign-in, PIN staff and invitations on one Staff page, each tied to a shop or all shops (ADR-077). |
 | Phone alerts | IMPLEMENTED BUT NEEDS PILOT VALIDATION | main | Every in-app notification is also sent to the phones a person turned alerts on for, with no amounts (ADR-083). Not tried on real Android phones or on an iPhone added to the home screen. |
 | Help and reporting a problem | IMPLEMENTED | main | Help in the app sends a report to the Admin inbox, with the support code of the last error. Replies come back as notifications (ADR-085, ADR-086). |
@@ -52,7 +52,7 @@ Every capability, labelled, as of **3 Dec 2026** (first written 24 Nov). "main" 
 | Records export | IMPLEMENTED | main | ZIP of CSV files, owner and administrators, audited. |
 | Card and online payments | NOT REQUIRED FOR PILOT | | Locked off. Payments are recorded as cash, transfer or POS. |
 | Ask Zora and other AI agents | NOT REQUIRED FOR PILOT | | Nothing acts on anyone's behalf. |
-| Advanced accounting and tax calculations | NOT REQUIRED FOR PILOT | | Locked off. The Terms say Bizora is not accounting or tax advice. |
+| Advanced accounting and tax calculations | NOT REQUIRED FOR PILOT | | Locked off. The Terms say Bukora is not accounting or tax advice. |
 | Plans and billing | PARTIAL | main, #109 | Every business starts on Free: 2 shops, 1 staff, 1 shop phone, 5 photo reads a day (ADR-084); support raises numbers per business. Paid plans are recorded by hand, with payments and proof, and end on their date (ADR-087, #109). Free keeps every feature on until the owner switches them off. **Missing:** upgrade requests in the app, reminders before a plan ends, a payments report (patches 2b and 2c). No payment gateway. |
 | Languages other than English | NOT REQUIRED FOR PILOT | | |
 

@@ -156,7 +156,7 @@ describe("ADR-085: the support inbox", () => {
     expect(report).toMatchObject({ status: "waiting", replies: [{ body: "Turn the printer off and on, then try again. Tell us if it still fails." }] });
 
     const cashierInbox = await request(http).get("/api/v1/notifications").set(auth(cashier)).expect(200);
-    expect(cashierInbox.body.data.items[0]).toMatchObject({ kind: "support.reply", actorName: "Bizora support" });
+    expect(cashierInbox.body.data.items[0]).toMatchObject({ kind: "support.reply", actorName: "Bukora support" });
     const ownerInbox = await request(http).get("/api/v1/notifications").set(auth(owner.token)).expect(200);
     expect(ownerInbox.body.data.items.some((item: { kind: string }) => item.kind === "support.reply")).toBe(false);
   });
@@ -184,7 +184,7 @@ describe("ADR-085: the support inbox", () => {
     expect(actions).toEqual(expect.arrayContaining(["business.noted", "business.tagged", "business.untagged", "case.noted", "case.opened", "case.replied", "case.screenshot_viewed", "case.updated"]));
   });
 
-  it("still takes a report when Bizora has suspended the business", async () => {
+  it("still takes a report when Bukora has suspended the business", async () => {
     await request(http).post(`/api/admin/v1/businesses/${other.tenantId}/suspend`).set(as(boss)).send({ reasonCode: "fraud", reason: "Checking chargebacks reported by customers" }).expect(200);
     await request(http).post("/api/v1/support/reports").set(auth(other.token)).send({ message: "Why is my business suspended?" }).expect(201);
     await request(http).get("/api/v1/support/reports").set(auth(other.token)).expect(200);

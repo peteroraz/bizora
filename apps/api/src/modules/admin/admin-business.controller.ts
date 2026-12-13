@@ -44,7 +44,7 @@ export class AdminBusinessController {
     @Inject(AdminMessagesService) private readonly messages: AdminMessagesService,
   ) {}
 
-  /** A message from Bizora in the business's notifications and phone alerts (ADR-102). */
+  /** A message from Bukora in the business's notifications and phone alerts (ADR-102). */
   @Post("messages")
   @HttpCode(200)
   @AdminCan("business.message")
@@ -52,7 +52,7 @@ export class AdminBusinessController {
     return success({ message: await this.messages.send(id, body, admin, actorMeta(admin, req)) }, req.correlationId ?? "admin");
   }
 
-  /** Whether Bizora has suspended this business, and every change with who, why and when (ADR-071). */
+  /** Whether Bukora has suspended this business, and every change with who, why and when (ADR-071). */
   @Get("lifecycle")
   @AdminCan("businesses.read")
   async lifecycleState(@Param("id", ParseUUIDPipe) id: string, @Req() req: AdminRequest) {
@@ -73,7 +73,7 @@ export class AdminBusinessController {
     return success({ lifecycle: await this.lifecycle.reinstate(id, body, admin, actorMeta(admin, req)) }, req.correlationId ?? "admin");
   }
 
-  /** The business's Bizora Online storefront, and whether support has taken it down (ADR-078). */
+  /** The business's Bukora Online storefront, and whether support has taken it down (ADR-078). */
   @Get("storefront")
   @AdminCan("businesses.read")
   async storefrontState(@Param("id", ParseUUIDPipe) id: string, @Req() req: AdminRequest) {

@@ -53,12 +53,12 @@ test("a full-size phone photo is accepted for a product, the welcome page and a 
   expect(home.request().postData()?.length ?? 0).toBeLessThan(800 * 1024);
   await expect(page.getByRole("img", { name: "Welcome photo 1" })).toBeVisible();
 
-  // A screenshot for Bizora support.
+  // A screenshot for Bukora support.
   await page.goto("/app/help");
   await page.getByLabel("Add a screenshot").setInputFiles(photo);
   await expect(page.getByText("Screenshot added")).toBeVisible();
   await page.getByTestId("help-message").fill("The receipt did not print after a cash sale.");
   const sentReport = page.waitForResponse((response) => response.url().endsWith("/api/v1/support/reports") && response.request().method() === "POST");
-  await page.getByRole("button", { name: "Send to Bizora support" }).click();
+  await page.getByRole("button", { name: "Send to Bukora support" }).click();
   expect((await sentReport).status()).toBe(201);
 });

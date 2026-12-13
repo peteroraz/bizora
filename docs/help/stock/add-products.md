@@ -8,7 +8,7 @@ screens: [/app/stock, /app/stock/new]
 asks:
   - how do I add a product
   - add item to my stock
-  - how do I put my goods in bizora
+  - how do I put my goods in bukora
   - set the price of a product
   - carton of 24 pieces, how do I set pack size
   - warn me when stock is low
@@ -32,7 +32,7 @@ related: [stock-product-page, stock-import-products, stock-name-list-and-organis
 Tap **More options** for:
 - **Pack sizes**, for example 1 carton = 24 pieces, with a **Price per pack**;
 - **Warn me when stock falls to**: the low stock level, shown on Home and in **To buy**;
-- **Cost price**, so Bizora can work out profit;
+- **Cost price**, so Bukora can work out profit;
 - **Barcode**, **Brand** and **Your own code (SKU)**;
 - **What is it?**:
   - **Goods you keep in stock**;
@@ -47,4 +47,4 @@ Tap **More options** for:
 - **The stock value** at the top is your stock at cost, and what it is worth at your selling prices.
 - **Stock is kept shop by shop.** Pick a shop at the top of the screen to see its stock.
 - **No network:** a new product is saved on the phone and can be sold there at once. Photos and new brands need the network.
-- **Can't sell more than you have.** Bizora stops a sale that would take stock below zero.
+- **Can't sell more than you have.** Bukora stops a sale that would take stock below zero.

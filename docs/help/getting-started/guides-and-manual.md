@@ -1,7 +1,7 @@
 ---
 id: getting-started-guides-and-manual
-title: Guides and the Bizora user manual
-short: "Every guide is also on Bizora's website, so you can read it on any phone, share it with staff, or print the whole user manual. Tap Guides and user manual on the Help screen."
+title: Guides and the Bukora user manual
+short: "Every guide is also on Bukora's website, so you can read it on any phone, share it with staff, or print the whole user manual. Tap Guides and user manual on the Help screen."
 module: home
 roles: all
 screens: [/guide, /guide/[id], /guide/manual]
@@ -9,23 +9,23 @@ asks:
   - where is the user manual
   - is there a guide or documentation
   - can I print the guide
-  - download bizora manual pdf
+  - download bukora manual pdf
   - send the guide to my staff
-  - tutorial on how to use bizora
-  - I want to read everything about bizora
+  - tutorial on how to use bukora
+  - I want to read everything about bukora
   - where I fit see the manual
 related: [getting-started-help-and-support, getting-started-first-week, getting-started-problems-and-fixes]
 broad: true
 ---
-Everything Zora knows is also written as guides on Bizora's website. Anyone can read them, signed in or not.
+Everything Zora knows is also written as guides on Bukora's website. Anyone can read them, signed in or not.
 
 ## Open the guides
 
-- In Bizora, open **Help** and tap **Guides and user manual**.
+- In Bukora, open **Help** and tap **Guides and user manual**.
 - When Zora answers, tap **Read the full guide** to open that guide on its own page.
 - Or go straight to the website's **/guide** page.
 
-Guides are grouped by part of the app: getting started, sales, stock, customers, money, staff and settings. Each guide has a button to open that screen in Bizora.
+Guides are grouped by part of the app: getting started, sales, stock, customers, money, staff and settings. Each guide has a button to open that screen in Bukora.
 
 ## The user manual
 
@@ -36,5 +36,5 @@ Guides are grouped by part of the app: getting started, sales, stock, customers,
 
 ## Good to know
 
-- **The guides are always up to date.** They change whenever Bizora changes.
+- **The guides are always up to date.** They change whenever Bukora changes.
 - **Guides don't show anything about your business.** Your sales and records stay private in your account.

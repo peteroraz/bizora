@@ -6,7 +6,7 @@ import { onlineOrders } from "../../db/schema.js";
 /**
  * ADR-092, inside a sale's transaction: the sale was made from this online order. The first sale marks the order as
  * sold. A later one (two staff at once, or a sale saved offline arriving late) is still kept and still counts as
- * Bizora Online; the order stays with the first. Answers whether the order belongs to the business.
+ * Bukora Online; the order stays with the first. Answers whether the order belongs to the business.
  */
 export async function linkOnlineOrder(tx: DbExecutor, tenant: TenantContext, businessId: string, orderId: string, saleId: string) {
   const [row] = await tx

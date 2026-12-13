@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 /**
  * Speech to text on the phone (ADR-040), in its own thread so the screen never freezes. Uses Whisper through
- * Transformers.js and ONNX Runtime (WebAssembly, or WebGPU where the phone has it). Every file comes from Bizora's own
+ * Transformers.js and ONNX Runtime (WebAssembly, or WebGPU where the phone has it). Every file comes from Bukora's own
  * address and is kept in this model's own cache, so after the first download it works with no network.
  * Audio arrives as numbers in memory and is dropped after it is read; nothing is stored or sent anywhere.
  */

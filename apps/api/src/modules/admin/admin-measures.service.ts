@@ -31,7 +31,7 @@ const COUNTED = [
 ] as const;
 
 /**
- * Pilot measures for Bizora staff (ADR-045): counts per business, from the records themselves and from pilot events.
+ * Pilot measures for Bukora staff (ADR-045): counts per business, from the records themselves and from pilot events.
  * No names of customers, no amounts per sale, nothing anyone typed. Sale value is a total per currency, in minor units.
  */
 @Injectable()

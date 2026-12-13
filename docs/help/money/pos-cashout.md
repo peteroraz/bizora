@@ -27,7 +27,7 @@ A POS cash-out is when a customer pays on your POS machine and you give them cas
 
 ## Good to know
 
-- **"The drawer should have…":** Bizora warns you when you give out more than the drawer should hold.
+- **"The drawer should have…":** Bukora warns you when you give out more than the drawer should hold.
 - **The POS provider's own charges** show on your bank statement. Record them as an expense, choosing **Bank and POS charges** under **What was it for?**.
 - **Cash-outs paid by bank transfer** instead of on the POS are not covered yet.
 - **POS cash-outs need the network.**

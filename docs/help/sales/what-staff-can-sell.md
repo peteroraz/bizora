@@ -21,7 +21,7 @@ You decide whether staff can only sell your products, or can also type in an ite
 1. Open **Settings › Setup**.
 2. Under **What staff can sell**, choose:
    - **Only products in my list:** staff pick from your products. Stock is checked and counted.
-   - **Any item, typed in:** staff type the item and its price. Bizora remembers it for next time. No stock is counted.
+   - **Any item, typed in:** staff type the item and its price. Bukora remembers it for next time. No stock is counted.
    - **Both:** pick from your products, or type an item that is not in your list.
 3. Tap **Save**.
 

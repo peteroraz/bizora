@@ -27,7 +27,7 @@ test("receipts and statements open at the business's own link, old links move th
   const handle = `ama-${suffix.slice(-6)}`;
   await page.goto("/app/settings?tab=brand");
   await page.getByLabel("Link name").fill("app");
-  await expect(page.getByText("That name is kept for Bizora. Try another.")).toBeVisible();
+  await expect(page.getByText("That name is kept for Bukora. Try another.")).toBeVisible();
   await page.getByLabel("Link name").fill(handle);
   await expect(page.getByText("This name is free.")).toBeVisible();
   await page.getByLabel("About your business").fill("Braids, wigs and hair care in Osu.");

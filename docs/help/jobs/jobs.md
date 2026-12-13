@@ -26,7 +26,7 @@ related: [customers-add-and-find, debtors-collect-what-you-are-owed, stock-add-p
 ## Start a job
 
 1. Open **Jobs** and tap **New job**.
-2. Say what you did for the customer, or type it. Bizora shows **What I understood**, then lists each line.
+2. Say what you did for the customer, or type it. Bukora shows **What I understood**, then lists each line.
 3. Choose the **Customer**, or type a new customer's name. A name is enough.
 4. Add what is being worked on, for example the car and plate number. Add **The problem, or what the customer asked for**, and the **Ready by** day.
 5. Check each line under **Work, parts and helpers**:
@@ -51,4 +51,4 @@ related: [customers-add-and-find, debtors-collect-what-you-are-owed, stock-add-p
 - **Jobs are on the customer's page** under **Jobs**, so their history builds up.
 - **Turning Jobs on:** service businesses have Jobs on from the start. Other shops switch it on in **Settings › Setup**, under **What to show in the menu**.
 - **Jobs need the network.**
-- **Not yet in Bizora:** quotes for the customer to approve, printed job cards, assigning technicians, and tailoring measurements (put measurements in the problem field for now).
+- **Not yet in Bukora:** quotes for the customer to approve, printed job cards, assigning technicians, and tailoring measurements (put measurements in the problem field for now).

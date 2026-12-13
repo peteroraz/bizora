@@ -21,7 +21,7 @@ import type { TenantContext } from "../../common/tenant-context.js";
 export class TenantRepository {
   constructor(@Inject(DB) private readonly db: AppDatabase) {}
 
-  /** Bizora's hold on a business (ADR-071), read on every request by the tenant guard. */
+  /** Bukora's hold on a business (ADR-071), read on every request by the tenant guard. */
   async organizationHold(tenantId: string) {
     const [row] = await this.db
       .select({ hold: organizations.bizoraHold, reasonCode: organizations.holdReasonCode })

@@ -42,7 +42,7 @@ export type SupportPage = (typeof SUPPORT_PAGES)[number];
 
 const PERSONAL_KEYS = /^(phone|phoneE164|customerPhone|whatsapp|whatsappE164|email|customerEmail)$/;
 
-/** Customers' phone numbers and emails are partly hidden from Bizora staff: 0803***567, a***@mail.com. */
+/** Customers' phone numbers and emails are partly hidden from Bukora staff: 0803***567, a***@mail.com. */
 export function maskPersonal(value: unknown, key = ""): unknown {
   if (typeof value === "string" && PERSONAL_KEYS.test(key)) {
     if (value.includes("@")) {
@@ -59,7 +59,7 @@ export function maskPersonal(value: unknown, key = ""): unknown {
 }
 
 /**
- * The support view (ADR-039): a Bizora staff member with records.read opens it on one business, with a reason, for
+ * The support view (ADR-039): a Bukora staff member with records.read opens it on one business, with a reason, for
  * 60 minutes. Owners agree to this in the Terms of use, so no approval is asked each time. Every page read is written
  * to the staff log and to the business's own activity, where the owner sees it.
  */
@@ -191,24 +191,24 @@ export class AdminRecordsService {
   }
 
   /**
-   * The owner is told by email whenever Bizora staff open their records (ADR-042), as well as seeing it in Settings
-   * › Bizora support. Sending never blocks the support view.
+   * The owner is told by email whenever Bukora staff open their records (ADR-042), as well as seeing it in Settings
+   * › Bukora support. Sending never blocks the support view.
    */
   private async tellOwner(userId: string, reason: string, expiresAt: Date) {
     try {
       const [user] = await this.db.select({ email: users.email }).from(users).where(eq(users.id, userId)).limit(1);
       if (!user?.email) return;
       const rendered = renderEmail({
-        title: "Bizora support is looking at your records",
+        title: "Bukora support is looking at your records",
         paragraphs: [
-          `A member of Bizora support opened your business records, read-only, until ${expiresAt.toUTCString()}.`,
+          `A member of Bukora support opened your business records, read-only, until ${expiresAt.toUTCString()}.`,
           `Reason given: ${reason}`,
-          "Every page they open is listed in Settings › Bizora support. If you did not expect this, reply to Bizora support.",
+          "Every page they open is listed in Settings › Bukora support. If you did not expect this, reply to Bukora support.",
         ],
         actionLabel: "See what support looked at",
         actionUrl: `${publicWebOrigin(this.env)}/app/settings`,
       });
-      await this.email.send({ to: user.email, subject: "Bizora support opened your records", kind: "support_access", ...rendered });
+      await this.email.send({ to: user.email, subject: "Bukora support opened your records", kind: "support_access", ...rendered });
     } catch {
       // The view is still logged for the owner in Settings.
     }

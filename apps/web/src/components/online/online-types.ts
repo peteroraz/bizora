@@ -35,7 +35,7 @@ export type OnlineOverview = {
   suspended: boolean;
   currency: string;
   live: boolean;
-  /** False when the plan does not include Bizora Online (ADR-087): the storefront stays offline. */
+  /** False when the plan does not include Bukora Online (ADR-087): the storefront stays offline. */
   planIncludesOnline?: boolean;
   /** What the plan shows (ADR-103): items online at a time (null: all), welcome photos and photos a product. */
   showLimits?: { plan: string; onlineItems: number | null; homePhotos: number; productPhotos: number };

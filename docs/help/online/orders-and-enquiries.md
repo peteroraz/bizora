@@ -1,7 +1,7 @@
 ---
 id: online-orders-and-enquiries
 title: Online orders and enquiries
-short: "Orders and messages from your Bizora Online page show under Orders and enquiries. Open one to reply on WhatsApp, or tap Make the sale."
+short: "Orders and messages from your Bukora Online page show under Orders and enquiries. Open one to reply on WhatsApp, or tap Make the sale."
 module: enquiries
 roles: [OWNER, ADMINISTRATOR, MANAGER]
 screens: [/app/enquiries]
@@ -14,7 +14,7 @@ asks:
   - save enquiry as customer
 related: [online-storefront, sales-hold-a-sale, sales-record-a-sale]
 ---
-Orders and messages customers send from your Bizora Online page appear under **Orders and enquiries**. They are kept for 12 months.
+Orders and messages customers send from your Bukora Online page appear under **Orders and enquiries**. They are kept for 12 months.
 
 ## Orders
 

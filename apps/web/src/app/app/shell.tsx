@@ -46,7 +46,7 @@ import { useAlertTexts } from "../../lib/push-texts";
 import { bottomItemsFor, primaryNav, type NavId } from "../../lib/nav";
 import { rememberVerifyBannerHidden, VERIFY_BANNER_HIDE_SECONDS } from "../../lib/verify-banner";
 
-// Shown only for a business Bizora has suspended (ADR-071), so it is not part of anyone else's first download.
+// Shown only for a business Bukora has suspended (ADR-071), so it is not part of anyone else's first download.
 const SuspendedNotice = lazy(() => import("../../components/suspended-notice"));
 
 const icons = {
@@ -354,7 +354,7 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
     );
   }
 
-  // Bizora suspended this business (ADR-071): the owner keeps reading; staff see only why.
+  // Bukora suspended this business (ADR-071): the owner keeps reading; staff see only why.
   const suspended = profile.organization?.bizoraHold === "suspended";
   const ownerView = profile.tenant?.role === "OWNER";
 
@@ -447,7 +447,7 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
                     </label>
                   ) : null}
                   {branchId && !profile.membership?.branchId && membershipId ? (
-                    // The shop Bizora opens in next time (ADR-032).
+                    // The shop Bukora opens in next time (ADR-032).
                     defaultShop === branchId ? (
                       <p className="text-sm text-muted">{t("opensHere")}</p>
                     ) : (

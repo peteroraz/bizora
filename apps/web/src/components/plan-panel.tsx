@@ -26,7 +26,7 @@ type History = {
 const FEATURES = ["ai", "online", "whatsapp_automation"] as const;
 const LIMITS = ["max_branches", "max_staff", "max_devices"] as const;
 
-/** Settings › Plan (ADR-087): the plan in force, when it ends, what it allows, and what Bizora has recorded. */
+/** Settings › Plan (ADR-087): the plan in force, when it ends, what it allows, and what Bukora has recorded. */
 export function PlanPanel() {
   const t = useTranslations("planPanel");
   const locale = useFormatLocale();

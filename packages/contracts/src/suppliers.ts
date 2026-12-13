@@ -51,7 +51,7 @@ export const supplierPaymentSchema = z.object({
 });
 export type SupplierPaymentInput = z.infer<typeof supplierPaymentSchema>;
 
-/** What was already owed to a supplier before the business used Bizora. */
+/** What was already owed to a supplier before the business used Bukora. */
 export const supplierOpeningSchema = z.object({
   id: deviceId.optional(),
   amountMinor: positiveMinor,

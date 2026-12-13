@@ -25,10 +25,10 @@ type Turn = {
 const ROLES = ["OWNER", "ADMINISTRATOR", "MANAGER", "SALES", "CASHIER", "INVENTORY", "ACCOUNTANT", "AUDITOR", "EMPLOYEE"] as const;
 
 /**
- * Basic Zora (ADR-096): answers "how do I…" questions from Bizora's help articles, on the phone, with no AI. It
+ * Basic Zora (ADR-096): answers "how do I…" questions from Bukora's help articles, on the phone, with no AI. It
  * answers for the person: only parts of the app they see, for their kind of business, and it says who can do what
  * their role cannot. It shows the part of the article that answers, with the screen to open. Each question is sent
- * to Bizora, with how sure the answer was and whether it helped, so missing help can be written.
+ * to Bukora, with how sure the answer was and whether it helped, so missing help can be written.
  */
 export function Zora({ from, onAskSupport }: { from?: string | undefined; onAskSupport: (question: string) => void }) {
   const t = useTranslations("zora");

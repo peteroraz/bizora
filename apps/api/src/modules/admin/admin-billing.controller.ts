@@ -82,7 +82,7 @@ export class AdminBillingController {
   }
 }
 
-/** Upgrade requests, offers, receipts and Bizora's own details (ADR-088). Finance and super admins only. */
+/** Upgrade requests, offers, receipts and Bukora's own details (ADR-088). Finance and super admins only. */
 @Controller("api/admin/v1")
 @UseGuards(AdminGuard)
 export class AdminPlanRequestsController {
@@ -154,7 +154,7 @@ export class AdminPlanRequestsController {
     return success(await this.requests.close(id, body, { ...actor(admin, req), name: admin.name }), ok(req));
   }
 
-  /** ADR-097: Bizora's payment conditions and refund policy, in versions. */
+  /** ADR-097: Bukora's payment conditions and refund policy, in versions. */
   @Get("billing-terms")
   @AdminCan("billing.read")
   async terms(@Req() req: AdminRequest) {

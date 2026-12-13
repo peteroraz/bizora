@@ -21,7 +21,7 @@ const ADMIN = "http://admin.bizora.test";
 
 type Pending = { challenge: string; nonce: string; email: string; verified: boolean; sub: string };
 
-describe("ADR-039: Terms of use, support view, limits per business, owner sees Bizora support", () => {
+describe("ADR-039: Terms of use, support view, limits per business, owner sees Bukora support", () => {
   let app: INestApplication;
   let client: PGlite;
   let http: Parameters<typeof request>[0];
@@ -170,11 +170,11 @@ describe("ADR-039: Terms of use, support view, limits per business, owner sees B
 
   it("asks owners to accept the Terms of use, and records who accepted which version", async () => {
     const me = await request(http).get("/api/v1/auth/me").set(auth(owner.access)).expect(200);
-    expect(me.body.data).toMatchObject({ termsRequired: true, termsVersion: "2026-11-24" });
+    expect(me.body.data).toMatchObject({ termsRequired: true, termsVersion: "2026-12-14" });
     await request(http).post("/api/v1/auth/accept-terms").set(auth(owner.access)).send({ version: "2020-01-01", accept: true }).expect(400);
-    await request(http).post("/api/v1/auth/accept-terms").set(auth(owner.access)).send({ version: "2026-11-24" }).expect(400);
-    await request(http).post("/api/v1/auth/accept-terms").set(auth(owner.access)).send({ version: "2026-11-24", accept: true }).expect(200);
-    await request(http).post("/api/v1/auth/accept-terms").set(auth(owner.access)).send({ version: "2026-11-24", accept: true }).expect(200);
+    await request(http).post("/api/v1/auth/accept-terms").set(auth(owner.access)).send({ version: "2026-12-14" }).expect(400);
+    await request(http).post("/api/v1/auth/accept-terms").set(auth(owner.access)).send({ version: "2026-12-14", accept: true }).expect(200);
+    await request(http).post("/api/v1/auth/accept-terms").set(auth(owner.access)).send({ version: "2026-12-14", accept: true }).expect(200);
     expect((await request(http).get("/api/v1/auth/me").set(auth(owner.access)).expect(200)).body.data.termsRequired).toBe(false);
     const rows = await client.query<{ method: string }>("SELECT method FROM terms_acceptances WHERE user_id = $1", [ownerId]);
     expect(rows.rows).toEqual([{ method: "in_app" }]);
@@ -280,7 +280,7 @@ describe("ADR-039: Terms of use, support view, limits per business, owner sees B
     expect(mails[0]!.text).toContain("read-only");
   });
 
-  it("shows the owner what Bizora staff looked at and did, with who and why", async () => {
+  it("shows the owner what Bukora staff looked at and did, with who and why", async () => {
     const seen = await request(http).get("/api/v1/support-activity").set(auth(owner.access)).expect(200);
     const items = seen.body.data.items as { staffEmail: string; action: string; reason: string | null; page: string | null }[];
     expect(items.find((item) => item.action === "support.view_opened" && item.staffEmail === "helper@bizora.test")?.reason).toBe("Owner says yesterday's cash is wrong");

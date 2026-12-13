@@ -1,6 +1,6 @@
 # Costs: connecting Google's bill and keeping prices right
 
-What Bizora costs is shown to Bizora staff in the admin portal under **Costs** (ADR-093). Bizora measures what each business uses as it happens. Google's own daily bill is read from BigQuery once billing export is turned on. Until then, Google's part is an estimate, shown as one.
+What Bukora costs is shown to Bukora staff in the admin portal under **Costs** (ADR-093). Bukora measures what each business uses as it happens. Google's own daily bill is read from BigQuery once billing export is turned on. Until then, Google's part is an estimate, shown as one.
 
 ## 1. Turn on billing export (once, in the console)
 
@@ -20,7 +20,7 @@ Terraform cannot turn this on; only the console can.
    - Save.
 5. Google starts writing within a few hours. Earlier days are not filled in, except the current month in some cases.
 
-## 2. Tell Bizora where the bill is
+## 2. Tell Bukora where the bill is
 
 1. After a few hours, find the table Google made. Its name is `gcp_billing_export_v1_` followed by the billing account ID with `_` for `-`:
    ```sh
@@ -41,7 +41,7 @@ The `bizora-costs` scheduler job runs this every morning at 06:30 Lagos time. It
 
 ### One billing account, two projects
 
-Billing export is set once for the whole billing account. Every project on that account lands in the same table, and Bizora only reads rows for its own project. When production gets its own project:
+Billing export is set once for the whole billing account. Every project on that account lands in the same table, and Bukora only reads rows for its own project. When production gets its own project:
 
 - Set its `billing_export_table` to the same table.
 - Give production's API service account read access to that dataset:
@@ -52,7 +52,7 @@ Billing export is set once for the whole billing account. Every project on that 
 
 ## 3. Add the fixed monthly costs
 
-Enter anything paid by the month that the meter cannot see, under **Prices and fixed costs**, then **Add a fixed cost**. For example: GitHub, the email service, domains, NDPC registration spread over 12 months, and the Google Workspace seats used for Bizora.
+Enter anything paid by the month that the meter cannot see, under **Prices and fixed costs**, then **Add a fixed cost**. For example: GitHub, the email service, domains, NDPC registration spread over 12 months, and the Google Workspace seats used for Bukora.
 
 - Choose **Google Cloud** as the payee only for Google costs that billing export does not include.
   - On days that Google's bill covers, Google fixed costs are left out, so nothing is counted twice.
@@ -81,6 +81,6 @@ A new price applies from the day chosen, and every day since then is priced agai
   - Check that the API service account has Data Viewer on the dataset and Job User on the project.
   - Check that `billing_export_location` matches the dataset's location.
 - **Google's figure is much higher than measured activity**: this is expected.
-  - Cloud SQL, the always-on server, and the load balancer are paid whether anyone uses Bizora or not.
+  - Cloud SQL, the always-on server, and the load balancer are paid whether anyone uses Bukora or not.
   - That difference is the "share of the rest", split between businesses by how much each used.
 - **A business shows no AI reads but owners used AI**: only reads made after this was deployed are counted.

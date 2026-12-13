@@ -18,8 +18,8 @@ function titleOf(message: string) {
 }
 
 /**
- * Reports from traders to Bizora support (ADR-085). Each report opens a case in the Admin portal. A person sees
- * their own reports in this business, what happened to them, and Bizora's replies; nothing else.
+ * Reports from traders to Bukora support (ADR-085). Each report opens a case in the Admin portal. A person sees
+ * their own reports in this business, what happened to them, and Bukora's replies; nothing else.
  */
 @Injectable()
 export class SupportService {
@@ -42,7 +42,7 @@ export class SupportService {
         .from(supportReports)
         .where(and(eq(supportReports.tenantId, tenant.tenantId), eq(supportReports.userId, tenant.userId), gt(supportReports.createdAt, sql`now() - interval '1 day'`)));
       if ((sent?.n ?? 0) >= SUPPORT_REPORTS_PER_DAY) {
-        throw new ApiError("TOO_MANY_REPORTS", `You have sent ${SUPPORT_REPORTS_PER_DAY} reports today. Bizora support has them; add to one of those instead, or try again tomorrow.`, 429);
+        throw new ApiError("TOO_MANY_REPORTS", `You have sent ${SUPPORT_REPORTS_PER_DAY} reports today. Bukora support has them; add to one of those instead, or try again tomorrow.`, 429);
       }
       const caseId = newId();
       await tx.insert(supportCases).values({ id: caseId, tenantId: tenant.tenantId, title: titleOf(input.message), source: "report" });
@@ -70,7 +70,7 @@ export class SupportService {
     });
   }
 
-  /** This person's reports in this business, newest first, with Bizora's replies. */
+  /** This person's reports in this business, newest first, with Bukora's replies. */
   async mine(tenant: TenantContext) {
     const rows = await this.db
       .select({ id: supportReports.id, caseId: supportReports.caseId, kind: supportReports.kind, message: supportReports.message, sentAt: supportReports.createdAt, status: supportCases.status, number: supportCases.number })

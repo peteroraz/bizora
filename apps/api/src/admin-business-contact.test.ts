@@ -13,11 +13,11 @@ import { fakeGoogle } from "./test-admin-oidc.js";
 import { auth, shop, staff, type Shop } from "./test-support.js";
 
 const ADMIN = "http://admin.bizora.test";
-const MESSAGE = "Hello from Bizora. We will update the app tonight at 11pm; it takes five minutes.";
+const MESSAGE = "Hello from Bukora. We will update the app tonight at 11pm; it takes five minutes.";
 
 type Notice = { kind: string; actorName: string | null; data: { summary?: string } };
 
-describe("ADR-102: Bizora support contacts a business", () => {
+describe("ADR-102: Bukora support contacts a business", () => {
   let app: INestApplication;
   let client: PGlite;
   let http: Parameters<typeof request>[0];
@@ -32,7 +32,7 @@ describe("ADR-102: Bizora support contacts a business", () => {
   const as = (cookie: string) => ({ cookie, "x-bizora-admin": "1" });
   const url = (id: string) => `/api/admin/v1/businesses/${id}`;
   const inbox = async (token: string) => (await request(http).get("/api/v1/notifications").set(auth(token)).expect(200)).body.data.items as Notice[];
-  const fromBizora = async (token: string) => (await inbox(token)).filter((item) => item.kind === "bizora.message");
+  const fromBukora = async (token: string) => (await inbox(token)).filter((item) => item.kind === "bizora.message");
 
   beforeAll(async () => {
     google = await fakeGoogle();
@@ -107,13 +107,13 @@ describe("ADR-102: Bizora support contacts a business", () => {
     expect(JSON.stringify(theirs.contacts)).not.toContain("2348031234567");
   });
 
-  it("sends a message to the owners only, from Bizora, and keeps who sent it", async () => {
+  it("sends a message to the owners only, from Bukora, and keeps who sent it", async () => {
     const sent = await request(http).post(`${url(owner.tenantId)}/messages`).set(as(helper)).send({ audience: "owners", text: `  ${MESSAGE}  ` }).expect(200);
     expect(sent.body.data.message).toEqual({ audience: "owners", sentTo: 1 });
-    expect(await fromBizora(owner.token)).toEqual([expect.objectContaining({ kind: "bizora.message", actorName: "Bizora", data: { summary: MESSAGE } })]);
-    expect(await fromBizora(manager)).toEqual([]);
-    expect(await fromBizora(cashier)).toEqual([]);
-    expect(await fromBizora(other.token)).toEqual([]);
+    expect(await fromBukora(owner.token)).toEqual([expect.objectContaining({ kind: "bizora.message", actorName: "Bukora", data: { summary: MESSAGE } })]);
+    expect(await fromBukora(manager)).toEqual([]);
+    expect(await fromBukora(cashier)).toEqual([]);
+    expect(await fromBukora(other.token)).toEqual([]);
 
     // The Admin portal's history and the business's own audit log both keep it.
     const profile = (await request(http).get(url(owner.tenantId)).set(as(boss)).expect(200)).body.data;
@@ -125,13 +125,13 @@ describe("ADR-102: Bizora support contacts a business", () => {
   it("reaches owners and managers, or everyone, but never people removed or suspended", async () => {
     const managers = await request(http).post(`${url(owner.tenantId)}/messages`).set(as(boss)).send({ audience: "owners_and_managers", text: "Your plan renews next week." }).expect(200);
     expect(managers.body.data.message.sentTo).toBe(2);
-    expect((await fromBizora(manager)).map((item) => item.data.summary)).toEqual(["Your plan renews next week."]);
-    expect(await fromBizora(cashier)).toEqual([]);
+    expect((await fromBukora(manager)).map((item) => item.data.summary)).toEqual(["Your plan renews next week."]);
+    expect(await fromBukora(cashier)).toEqual([]);
 
     await client.query("UPDATE memberships SET status = 'SUSPENDED' WHERE tenant_id = $1 AND role = 'MANAGER'", [owner.tenantId]);
     const everyone = await request(http).post(`${url(owner.tenantId)}/messages`).set(as(boss)).send({ audience: "everyone", text: "New: Pidgin is in Settings." }).expect(200);
     expect(everyone.body.data.message.sentTo).toBe(2);
-    expect((await fromBizora(cashier)).map((item) => item.data.summary)).toEqual(["New: Pidgin is in Settings."]);
+    expect((await fromBukora(cashier)).map((item) => item.data.summary)).toEqual(["New: Pidgin is in Settings."]);
     await client.query("UPDATE memberships SET status = 'ACTIVE' WHERE tenant_id = $1 AND role = 'MANAGER'", [owner.tenantId]);
   });
 

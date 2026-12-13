@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** What the trader sells. The trade types (6d) let Bizora switch on what each trade needs later: expiry for pharmacies, sizes for fashion. */
+/** What the trader sells. The trade types (6d) let Bukora switch on what each trade needs later: expiry for pharmacies, sizes for fashion. */
 export const businessTypeSchema = z.enum([
   "shop",
   "market-stall",
@@ -27,7 +27,7 @@ export const traderModuleSchema = z.enum([
   "debtors",
   "money",
   "staff",
-  // Bizora Online (ADR-078). Only owners and administrators see it, through online.manage.
+  // Bukora Online (ADR-078). Only owners and administrators see it, through online.manage.
   "online",
   // ADR-080: storefront enquiries, for the owner, managers and people the owner chose.
   "enquiries",

@@ -1,4 +1,4 @@
-# Bizora in Pidgin: word list and style (draft for the owner's review, 11 Dec 2026)
+# Bukora in Pidgin: word list and style (draft for the owner's review, 11 Dec 2026)
 
 Language code `pcm` (Nigerian Pidgin). The app shows it as **Pidgin (test)** in Settings until the owner and 2–3 traders have reviewed it. Any phrase not yet translated shows in English.
 
@@ -17,16 +17,16 @@ Language code `pcm` (Nigerian Pidgin). The app shows it as **Pidgin (test)** in 
 
 ## Stays in English
 
-- **Names:** Bizora, Zora, Bizora Online, WhatsApp, Google, Paystack, plan names, product and shop names.
+- **Names:** Bukora, Zora, Bukora Online, WhatsApp, Google, Paystack, plan names, product and shop names.
 - **Words traders use as they are:** POS, PIN, CSV, PDF, Excel, QR code, email, link, app, OTP, transfer, receipt, invoice.
 - **What customers see:**
   - receipts, invoices and statements;
   - WhatsApp messages sent to customers;
   - emails;
-  - the business's Bizora Online page.
+  - the business's Bukora Online page.
 - **Legal text:** Terms, Privacy, the refund policy.
-- **Bizora's public website and guides,** for now.
-- **The Admin portal,** which is for Bizora staff.
+- **Bukora's public website and guides,** for now.
+- **The Admin portal,** which is for Bukora staff.
 
 ## Word list
 
@@ -68,7 +68,7 @@ Language code `pcm` (Nigerian Pidgin). The app shows it as **Pidgin (test)** in 
 | choose / pick | pick | "Pick one" |
 | optional | (if you want) | "Note (if you want)" |
 | required | you must fill am | — |
-| no network / offline | no network | "No network. Bizora go send am when network come back." |
+| no network / offline | no network | "No network. Bukora go send am when network come back." |
 | waiting to sync | dey wait to send | "4 changes dey wait to send" |
 | saving / saved | e dey save / e don save | — |
 | sending / sent | e dey send / e don send | — |

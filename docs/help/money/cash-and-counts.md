@@ -1,7 +1,7 @@
 ---
 id: money-cash-and-counts
 title: Cash in the drawer and cash counts
-short: "Bizora works out how much cash should be in each drawer. In Money, tap Count the cash, type what you counted, and Bizora shows if you are short or over."
+short: "Bukora works out how much cash should be in each drawer. In Money, tap Count the cash, type what you counted, and Bukora shows if you are short or over."
 module: money
 roles: [OWNER, ADMINISTRATOR, MANAGER, CASHIER, ACCOUNTANT, AUDITOR]
 screens: [/app/money, /app/money/cash, /app/money/cash/count]
@@ -14,7 +14,7 @@ asks:
   - close the day
 related: [money-move-money, money-expenses, money-pos-cashout, getting-started-home]
 ---
-Bizora keeps track of what should be in each shop's cash drawer. It adds cash sales and debts paid in cash, and takes off expenses, refunds and cash taken out. Count the drawer to check it matches.
+Bukora keeps track of what should be in each shop's cash drawer. It adds cash sales and debts paid in cash, and takes off expenses, refunds and cash taken out. Count the drawer to check it matches.
 
 ## See the cash
 
@@ -28,7 +28,7 @@ Bizora keeps track of what should be in each shop's cash drawer. It adds cash sa
 
 1. Open **Money** and tap **Count the cash**, or **Count the cash at** a shop.
 2. Count all the notes and coins in the drawer and enter the total in **Cash counted**.
-3. Tap **Save**. Bizora tells you whether the drawer **Matches**, is **Short by** an amount, or is over.
+3. Tap **Save**. Bukora tells you whether the drawer **Matches**, is **Short by** an amount, or is over.
 
 ## Good to know
 

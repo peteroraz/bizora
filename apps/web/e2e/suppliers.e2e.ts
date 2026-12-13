@@ -54,8 +54,8 @@ test("stock bought on credit is owed to its supplier, paid off, and cancelled pa
   await expect(page.getByTestId("supplier-owed")).toContainText("₦30,000.00");
   await expect(page.getByTestId("supplier-owed")).toContainText("₦30,000.00 is late");
 
-  // What was owed before Bizora.
-  await page.getByRole("button", { name: "Already owed before Bizora" }).click();
+  // What was owed before Bukora.
+  await page.getByRole("button", { name: "Already owed before Bukora" }).click();
   await page.getByLabel("Amount owed").pressSequentially("5000");
   await page.getByRole("button", { name: "Add what was owed" }).click();
   await expect(page.getByTestId("supplier-owed")).toContainText("₦35,000.00");

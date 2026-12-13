@@ -37,7 +37,7 @@ test("product photos, a spoken sale and a forwarded voice note for damaged stock
   await expect(page.getByRole("img", { name: "Peak Milk, photo 1" })).toBeVisible();
   await expect(page.getByText("1 of 5")).toBeVisible();
 
-  // Say the sale through Bizora AI (offline voice is not downloaded here): the words are read on the phone and shown
+  // Say the sale through Bukora AI (offline voice is not downloaded here): the words are read on the phone and shown
   // for checking; nothing is saved until Confirm sale (ADR-040).
   await page.goto("/app/sales/new");
   await page.getByTestId("say-sale").click();

@@ -14,7 +14,7 @@ asks:
   - I can't close my shop
 related: [stock-move-between-shops, staff-invite-staff, settings-plan-and-upgrades]
 ---
-Each place you sell from, or keep stock in, is a shop in Bizora. Each has its own stock, cash and staff.
+Each place you sell from, or keep stock in, is a shop in Bukora. Each has its own stock, cash and staff.
 
 ## Add a shop
 
@@ -25,7 +25,7 @@ Each place you sell from, or keep stock in, is a shop in Bizora. Each has its ow
 ## Close a shop (owner only)
 
 1. Open **Settings › Shops** and choose **Close** next to the shop.
-2. Bizora shows what is still in it: stock, cash, staff who work only there, and customers.
+2. Bukora shows what is still in it: stock, cash, staff who work only there, and customers.
 3. Under **Move stock, cash, staff and customers to**, choose another shop.
 4. Write why you are closing it, for example "lease ended", and tap **Close**.
 

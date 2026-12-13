@@ -99,7 +99,7 @@ export class AdminSupportToolsService {
     return { errors, sales };
   }
 
-  /** The business's story, newest first: its account, staff, phones, Bizora's own actions, and what went wrong. */
+  /** The business's story, newest first: its account, staff, phones, Bukora's own actions, and what went wrong. */
   async timeline(tenantId: string) {
     const [organization] = rowsOf(await this.db.execute(sql`SELECT id, created_at FROM organizations WHERE id = ${tenantId}`));
     if (!organization) throw new ApiError("NOT_FOUND", "Business was not found.", 404);

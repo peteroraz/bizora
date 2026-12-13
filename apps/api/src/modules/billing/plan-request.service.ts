@@ -23,9 +23,9 @@ const lengthText = (months: number) => `${months} ${months === 1 ? "month" : "mo
 const METHOD: Record<string, string> = { transfer: "Bank transfer", cash: "Cash", pos: "POS", other: "Other" };
 
 /**
- * Asking Bizora to upgrade or renew (ADR-088, ADR-097). The owner picks a plan and length and sees its price, which
- * stays with the request. Bizora offers exactly that. The owner accepts Bizora's payment conditions and refund policy,
- * then sees where to pay, and sends what they paid with a photo or PDF. Bizora records the payment, and someone else
+ * Asking Bukora to upgrade or renew (ADR-088, ADR-097). The owner picks a plan and length and sees its price, which
+ * stays with the request. Bukora offers exactly that. The owner accepts Bukora's payment conditions and refund policy,
+ * then sees where to pay, and sends what they paid with a photo or PDF. Bukora records the payment, and someone else
  * switches the plan on (ADR-087), which closes the request. Staff are told at each step that needs them.
  */
 @Injectable()
@@ -60,7 +60,7 @@ export class PlanRequestService {
     };
   }
 
-  /** The business's open request, Bizora's offer on it, the terms to accept, where to pay once accepted, and what was sent. */
+  /** The business's open request, Bukora's offer on it, the terms to accept, where to pay once accepted, and what was sent. */
   async current(tenantId: string) {
     const [request] = await this.db
       .select()
@@ -132,7 +132,7 @@ export class PlanRequestService {
   async create(tenant: TenantContext, raw: unknown) {
     const input = planRequestSchema.parse(raw ?? {});
     const [plan] = await this.db.select().from(plans).where(eq(plans.code, input.planCode)).limit(1);
-    if (!plan || plan.kind !== "paid" || plan.retired) throw new ApiError("VALIDATION_FAILED", "Choose one of Bizora's plans.", 400, [{ field: "planCode", message: "Unknown plan." }]);
+    if (!plan || plan.kind !== "paid" || plan.retired) throw new ApiError("VALIDATION_FAILED", "Choose one of Bukora's plans.", 400, [{ field: "planCode", message: "Unknown plan." }]);
     const [price] = await this.db.select().from(planPrices).where(and(eq(planPrices.planCode, plan.code), eq(planPrices.months, input.months))).limit(1);
     if (!price) throw new ApiError("VALIDATION_FAILED", `${plan.name} is not sold for ${lengthText(input.months)}. Choose another length.`, 400, [{ field: "months", message: "No price for this length." }]);
     const who = await this.owner(tenant);
@@ -174,7 +174,7 @@ export class PlanRequestService {
       });
     } catch (error) {
       if (String((error as { code?: string; cause?: { code?: string } }).code ?? (error as { cause?: { code?: string } }).cause?.code) === "23505") {
-        throw new ApiError("REQUEST_OPEN", "You already asked Bizora. Wait for the answer here, or cancel that request first.", 409);
+        throw new ApiError("REQUEST_OPEN", "You already asked Bukora. Wait for the answer here, or cancel that request first.", 409);
       }
       throw error;
     }
@@ -182,11 +182,11 @@ export class PlanRequestService {
     return this.current(tenant.tenantId);
   }
 
-  /** The owner cancels a request Bizora has not been paid for yet. */
+  /** The owner cancels a request Bukora has not been paid for yet. */
   async cancel(tenant: TenantContext) {
     const request = await this.openRequest(tenant.tenantId);
     if (!request || !["open", "offered"].includes(request.status)) {
-      throw new ApiError(request ? "PAYMENT_SENT" : "NOT_FOUND", request ? "You have sent Bizora your payment, so this request can no longer be cancelled here. Tell Bizora support." : "There is no request to cancel.", request ? 409 : 404);
+      throw new ApiError(request ? "PAYMENT_SENT" : "NOT_FOUND", request ? "You have sent Bukora your payment, so this request can no longer be cancelled here. Tell Bukora support." : "There is no request to cancel.", request ? 409 : 404);
     }
     const who = await this.owner(tenant);
     await this.db.transaction(async (tx) => {
@@ -200,7 +200,7 @@ export class PlanRequestService {
   async acceptTerms(tenant: TenantContext, raw: unknown) {
     const input = planTermsAcceptSchema.parse(raw ?? {});
     const { request, offer } = await this.payable(tenant.tenantId);
-    if (offer.termsVersion !== input.version) throw new ApiError("TERMS_CHANGED", "Bizora's terms have changed since you opened this. Read them again before accepting.", 409);
+    if (offer.termsVersion !== input.version) throw new ApiError("TERMS_CHANGED", "Bukora's terms have changed since you opened this. Read them again before accepting.", 409);
     const who = await this.owner(tenant);
     await this.db.transaction(async (tx) => {
       await tx
@@ -212,11 +212,11 @@ export class PlanRequestService {
     return this.current(tenant.tenantId);
   }
 
-  /** What the owner paid, with a photo or PDF. Bizora's finance staff are told to check it. */
+  /** What the owner paid, with a photo or PDF. Bukora's finance staff are told to check it. */
   async sendPayment(tenant: TenantContext, raw: unknown) {
     const input = planEvidenceSchema.parse(raw ?? {});
     const { request, offer } = await this.payable(tenant.tenantId);
-    if (!request.termsAcceptedAt || request.termsVersion !== offer.termsVersion) throw new ApiError("TERMS_NOT_ACCEPTED", "Accept Bizora's payment conditions and refund policy first.", 409);
+    if (!request.termsAcceptedAt || request.termsVersion !== offer.termsVersion) throw new ApiError("TERMS_NOT_ACCEPTED", "Accept Bukora's payment conditions and refund policy first.", 409);
     const today = await this.entitlements.today(tenant.tenantId);
     if (input.paidOn > today) throw new ApiError("VALIDATION_FAILED", "The day you paid cannot be after today.", 400, [{ field: "paidOn", message: "After today." }]);
     const file = readPaymentProof(input.evidence, "evidence");
@@ -261,7 +261,7 @@ export class PlanRequestService {
     return this.current(tenant.tenantId);
   }
 
-  /** The offer ended before the owner paid: they ask Bizora for a new one, for the same request. */
+  /** The offer ended before the owner paid: they ask Bukora for a new one, for the same request. */
   async askNewOffer(tenant: TenantContext) {
     const request = await this.openRequest(tenant.tenantId);
     const offer = request ? await this.latestOffer(request.id) : null;
@@ -289,10 +289,10 @@ export class PlanRequestService {
 
   async settings() {
     const [row] = await this.db.select().from(billingSettings).where(eq(billingSettings.id, 1)).limit(1);
-    return row ?? { companyName: "Bizora", companyAddress: null, companyContact: null, bankName: null, accountName: null, accountNumber: null, paymentNote: null, updatedAt: new Date(0), updatedByStaffId: null, id: 1 };
+    return row ?? { companyName: "Bukora", companyAddress: null, companyContact: null, bankName: null, accountName: null, accountNumber: null, paymentNote: null, updatedAt: new Date(0), updatedByStaffId: null, id: 1 };
   }
 
-  /** One version of Bizora's terms, or the newest. */
+  /** One version of Bukora's terms, or the newest. */
   async terms(version?: number) {
     const [row] = version
       ? await this.db.select().from(billingTerms).where(eq(billingTerms.version, version)).limit(1)
@@ -300,7 +300,7 @@ export class PlanRequestService {
     return row ?? null;
   }
 
-  /** The receipt PDF for one payment. Owners get receipts for payments that stand; Bizora staff also for void ones. */
+  /** The receipt PDF for one payment. Owners get receipts for payments that stand; Bukora staff also for void ones. */
   async receipt(tenantId: string, paymentId: string, options: { allowVoided: boolean }) {
     if (!uuidSchema.safeParse(paymentId).success) throw new ApiError("NOT_FOUND", "Payment was not found.", 404);
     const [payment] = await this.db
@@ -359,10 +359,10 @@ export class PlanRequestService {
   private async payable(tenantId: string) {
     const request = await this.openRequest(tenantId);
     const offer = request ? await this.latestOffer(request.id) : null;
-    if (!request || !offer) throw new ApiError("NO_OFFER", "Bizora has not sent you an offer yet.", 409);
-    if (request.status !== "offered") throw new ApiError("PAYMENT_SENT", "Bizora already has your payment to check.", 409);
-    if (offer.validUntil < (await this.entitlements.today(tenantId))) throw new ApiError("OFFER_EXPIRED", `This offer ended on ${offer.validUntil}. Ask Bizora for a new one before you pay.`, 409);
-    if (!offer.termsVersion) throw new ApiError("NO_TERMS", "This offer has no terms to accept. Ask Bizora for a new offer.", 409);
+    if (!request || !offer) throw new ApiError("NO_OFFER", "Bukora has not sent you an offer yet.", 409);
+    if (request.status !== "offered") throw new ApiError("PAYMENT_SENT", "Bukora already has your payment to check.", 409);
+    if (offer.validUntil < (await this.entitlements.today(tenantId))) throw new ApiError("OFFER_EXPIRED", `This offer ended on ${offer.validUntil}. Ask Bukora for a new one before you pay.`, 409);
+    if (!offer.termsVersion) throw new ApiError("NO_TERMS", "This offer has no terms to accept. Ask Bukora for a new offer.", 409);
     return { request, offer };
   }
 

@@ -61,7 +61,7 @@ describe("ADR-096: questions asked of Zora", () => {
     expect((await h.client.query("SELECT count(*)::int AS n FROM zora_questions WHERE question = 'old question'")).rows[0]).toEqual({ n: 0 });
   });
 
-  it("shows Bizora staff who read cases what Zora could not answer, and which answers did not help", async () => {
+  it("shows Bukora staff who read cases what Zora could not answer, and which answers did not help", async () => {
     await request(h.http).post("/api/v1/zora/questions").set(auth(bayo.token)).send({ question: "what is the dollar rate today", articleId: null, confidence: "none" }).expect(201);
     const report = await request(h.http).get("/api/admin/v1/zora?days=30").set(as(boss)).expect(200);
     expect(report.body.data.totals).toMatchObject({ asked: 3, sure: 1, likely: 1, unsure: 1, didNotHelp: 1, businesses: 2 });

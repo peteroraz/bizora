@@ -75,7 +75,7 @@ export class ProductPhotoService {
         .from(productPhotos)
         .where(and(eq(productPhotos.tenantId, tenant.tenantId), eq(productPhotos.productId, product.id)));
       if (existing.length >= limits.productPhotos && limits.productPhotos < PRODUCT_PHOTO_MAX) {
-        // ADR-103: the plan allows fewer photos than Bizora can keep.
+        // ADR-103: the plan allows fewer photos than Bukora can keep.
         throw new ApiError("PLAN_LIMIT", `Your ${limits.plan} plan allows ${limits.productPhotos} photos a product. Remove one, or upgrade to add up to ${PRODUCT_PHOTO_MAX}.`, 402, [
           { field: "max_photos_per_product", message: `${existing.length}/${limits.productPhotos}` },
         ]);

@@ -41,7 +41,7 @@ const addBuckets = (into: Buckets, from: Buckets) => {
 /**
  * Financial reports from the books (ADR-100): profit and loss, what the business owns and owes, money in and out, how
  * long people have owed, and stock value. Every figure comes from the same double-entry books and stock balances as
- * the rest of Bizora, so the reports agree with Money › Profit, Debtors, Suppliers and Stock.
+ * the rest of Bukora, so the reports agree with Money › Profit, Debtors, Suppliers and Stock.
  *
  * Profit and loss is on every plan. The others need a plan with advanced reports. What the business owns and owes,
  * money in and out, and what is owed to suppliers cover the whole business, so someone tied to one shop sees only

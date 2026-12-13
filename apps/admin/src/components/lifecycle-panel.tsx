@@ -21,7 +21,7 @@ type Lifecycle = {
 
 /**
  * Suspend or reinstate a business (ADR-071). Both need a fresh sign-in and a reason; fraud and security suspensions
- * are lifted by someone else. The note stays with Bizora staff; the owner sees only the category.
+ * are lifted by someone else. The note stays with Bukora staff; the owner sees only the category.
  */
 export function LifecyclePanel({ tenantId }: { tenantId: string }) {
   const t = useTranslations("lifecycle");

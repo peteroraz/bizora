@@ -15,7 +15,7 @@ const MAX = 500;
 
 /**
  * How support reaches a business (ADR-102): every phone number it gave, with WhatsApp and call links, and a message
- * that shows in the app and as a phone alert, from "Bizora", to its owners, managers or everyone.
+ * that shows in the app and as a phone alert, from "Bukora", to its owners, managers or everyone.
  */
 export function ContactPanel({ tenantId, businessName, contacts, onSent }: { tenantId: string; businessName: string; contacts: Contact[]; onSent: () => void }) {
   const t = useTranslations("contact");

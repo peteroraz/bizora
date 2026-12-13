@@ -15,10 +15,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const protocol = incoming.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
   return {
     metadataBase: new URL(`${protocol}://${host}`),
-    title: "Bizora",
+    title: "Bukora",
     description: t("lead"),
     manifest: "/manifest.webmanifest",
-    applicationName: "Bizora",
+    applicationName: "Bukora",
   };
 }
 

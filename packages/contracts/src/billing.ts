@@ -3,7 +3,7 @@ import { ONLINE_HOME_PHOTO_MAX } from "./online.js";
 import { PRODUCT_PHOTO_MAX } from "./stock.js";
 
 /**
- * Plans, subscriptions and payments (ADR-087). Bizora sells plans by hand: a trader pays outside the app, Bizora
+ * Plans, subscriptions and payments (ADR-087). Bukora sells plans by hand: a trader pays outside the app, Bukora
  * records the payment and switches the plan on for a number of months. The plan in force is worked out from the dates
  * on every request; with none in force the business is on its base plan (Free).
  */
@@ -85,9 +85,9 @@ export type SubscriptionStart = z.infer<typeof subscriptionStartSchema>;
 export const subscriptionEndSchema = z.object({ reason }).strict();
 
 /**
- * ADR-088 and ADR-097: asking Bizora to upgrade or renew. The owner picks a plan and a length, and sees its price,
- * which is kept with the request. Bizora answers with an offer of exactly that, which the owner accepts with
- * Bizora's payment conditions and refund policy before seeing where to pay. The owner then sends what they paid,
+ * ADR-088 and ADR-097: asking Bukora to upgrade or renew. The owner picks a plan and a length, and sees its price,
+ * which is kept with the request. Bukora answers with an offer of exactly that, which the owner accepts with
+ * Bukora's payment conditions and refund policy before seeing where to pay. The owner then sends what they paid,
  * with evidence. One staff member records the payment and another switches the plan on. Nothing the owner asked
  * for or sent is changed by staff: they can only send it back, or reject it, with a reason.
  */
@@ -98,7 +98,7 @@ export const PLAN_REQUEST_OPEN = ["open", "offered", "paid_claimed", "payment_re
 /** Days an offer can be paid against. Fixed, so nothing about an offer is typed by staff. */
 export const PLAN_OFFER_DAYS = 7;
 
-/** The owner's request: a plan and length that have a price, and anything Bizora should know. */
+/** The owner's request: a plan and length that have a price, and anything Bukora should know. */
 export const planRequestSchema = z
   .object({
     planCode: z.string().trim().min(1).max(32),
@@ -124,13 +124,13 @@ export const planEvidenceSchema = z
   })
   .strict();
 
-/** Staff confirm they have seen the money in Bizora's account; nothing else is typed. */
+/** Staff confirm they have seen the money in Bukora's account; nothing else is typed. */
 export const planRecordSchema = z.object({ seenInAccount: z.literal(true) }).strict();
 
 /** Sending the owner's payment back, or rejecting an upgrade: always with a reason the owner or the log will see. */
 export const planReasonSchema = z.object({ reason }).strict();
 
-/** Bizora's payment conditions and refund policy for plans. Every change is a new version; owners accept a version. */
+/** Bukora's payment conditions and refund policy for plans. Every change is a new version; owners accept a version. */
 export const billingTermsSchema = z
   .object({
     paymentConditions: z.string().trim().min(20).max(3000),
@@ -150,7 +150,7 @@ const optionalText = (max: number) =>
     .nullable()
     .optional();
 
-/** Bizora's own details: printed on payment receipts, and the account owners pay into. */
+/** Bukora's own details: printed on payment receipts, and the account owners pay into. */
 export const billingSettingsSchema = z
   .object({
     companyName: z.string().trim().min(2).max(160),

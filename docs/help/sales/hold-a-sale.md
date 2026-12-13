@@ -26,4 +26,4 @@ When a customer steps away, for example to get more money, hold their sale. Serv
 - **A held sale is not a sale yet.** Nothing is recorded, paid or taken from stock until you finish it.
 - **Held sales stay on that phone only,** up to 20 at a time. Delete old ones you won't finish.
 - **"Some were held yesterday or earlier":** resume or delete them.
-- **Orders agreed on WhatsApp** from your Bizora Online page can be brought into a sale the same way. See "Online orders and enquiries".
+- **Orders agreed on WhatsApp** from your Bukora Online page can be brought into a sale the same way. See "Online orders and enquiries".
