@@ -141,13 +141,17 @@ describe("ADR-097: an upgrade asked with its price, offered as asked, paid with 
   it("keeps Bukora's bank details and terms; only a super admin writes a new version of the terms", async () => {
     await request(http).put("/api/admin/v1/billing-settings").set(as(money)).send(BANK).expect(200);
     const terms = (await request(http).get("/api/admin/v1/billing-terms").set(as(audit)).expect(200)).body.data.items;
-    expect(terms).toEqual([expect.objectContaining({ version: 1, reason: "First version (draft for review, ADR-097)" })]);
+    expect(terms).toEqual([
+      expect.objectContaining({ version: 2, reason: "Bizora is now called Bukora (ADR-104). Nothing else changed." }),
+      expect.objectContaining({ version: 1, reason: "First version (draft for review, ADR-097)" }),
+    ]);
     expect(terms[0].refundPolicy).toContain("within 7 days of your plan starting");
     await request(http).post("/api/admin/v1/billing-terms").set(as(money)).send(TERMS).expect(403);
     await request(http).post("/api/admin/v1/billing-terms").set(as(boss)).send({ ...TERMS, reason: "" }).expect(400);
     const saved = await request(http).post("/api/admin/v1/billing-terms").set(as(boss)).send(TERMS).expect(201);
     expect(saved.body.data.items.map((item: { version: number; by: string | null }) => [item.version, item.by])).toEqual([
-      [2, "boss"],
+      [3, "boss"],
+      [2, null],
       [1, null],
     ]);
   });
@@ -155,13 +159,13 @@ describe("ADR-097: an upgrade asked with its price, offered as asked, paid with 
   it("makes exactly the offer the owner asked for, at the price kept, for 7 days, with the newest terms; nothing typed", async () => {
     await request(http).post(`/api/admin/v1/plan-requests/${requestId}/offer`).set(as(helper)).expect(403);
     const offered = await request(http).post(`/api/admin/v1/plan-requests/${requestId}/offer`).set(as(money)).expect(200);
-    expect(offered.body.data).toMatchObject({ request: { status: "offered" }, offer: { planName: "Growth", months: 3, priceMinor: "4000000", termsVersion: 2, by: "money" } });
+    expect(offered.body.data).toMatchObject({ request: { status: "offered" }, offer: { planName: "Growth", months: 3, priceMinor: "4000000", termsVersion: 3, by: "money" } });
     expect(offered.body.data.offer.validUntil).toBe((await client.query<{ d: string }>("SELECT to_char($1::date + 7, 'YYYY-MM-DD') AS d", [await today()])).rows[0]?.d);
     await request(http).post(`/api/admin/v1/plan-requests/${requestId}/offer`).set(as(money)).expect(409);
 
     const now = await mine();
     expect(now.offer).toMatchObject({ planName: "Growth", months: 3, priceMinor: "4000000", expired: false });
-    expect(now.terms).toMatchObject({ version: 2, paymentConditions: TERMS.paymentConditions, refundPolicy: TERMS.refundPolicy, accepted: false });
+    expect(now.terms).toMatchObject({ version: 3, paymentConditions: TERMS.paymentConditions, refundPolicy: TERMS.refundPolicy, accepted: false });
     // Where to pay is shown only once the conditions and refund policy are accepted.
     expect(now.pay).toBeNull();
     expect((await kinds(owner.token)).filter((item) => item.kind === "plan.offer")).toHaveLength(1);
@@ -171,9 +175,9 @@ describe("ADR-097: an upgrade asked with its price, offered as asked, paid with 
 
   it("needs the owner to accept the terms they were shown before sending a payment", async () => {
     expect((await request(http).post("/api/v1/plan/request/payment").set(auth(owner.token)).send(pay("4000000")).expect(409)).body.error.code).toBe("TERMS_NOT_ACCEPTED");
-    expect((await request(http).post("/api/v1/plan/request/terms").set(auth(owner.token)).send({ version: 1, accept: true }).expect(409)).body.error.code).toBe("TERMS_CHANGED");
-    await request(http).post("/api/v1/plan/request/terms").set(auth(owner.token)).send({ version: 2, accept: false }).expect(400);
-    const accepted = (await request(http).post("/api/v1/plan/request/terms").set(auth(owner.token)).send({ version: 2, accept: true }).expect(200)).body.data;
+    expect((await request(http).post("/api/v1/plan/request/terms").set(auth(owner.token)).send({ version: 2, accept: true }).expect(409)).body.error.code).toBe("TERMS_CHANGED");
+    await request(http).post("/api/v1/plan/request/terms").set(auth(owner.token)).send({ version: 3, accept: false }).expect(400);
+    const accepted = (await request(http).post("/api/v1/plan/request/terms").set(auth(owner.token)).send({ version: 3, accept: true }).expect(200)).body.data;
     expect(accepted.terms).toMatchObject({ accepted: true, acceptedBy: "Chika Phones Owner" });
     expect(accepted.pay).toEqual({ bankName: "GTBank", accountName: "Bukora Technologies Ltd", accountNumber: "0123456789", note: "Transfers only", reference: accepted.request.reference });
   });
@@ -193,7 +197,7 @@ describe("ADR-097: an upgrade asked with its price, offered as asked, paid with 
     await request(http).get(`/api/admin/v1/plan-requests/${requestId}`).set(as(helper)).expect(403);
     const seen = await detail(money);
     expect(seen).toMatchObject({
-      request: { status: "paid_claimed", planName: "Growth", months: 3, priceMinor: "4000000", termsVersion: 2, termsAcceptedBy: "Chika Phones Owner" },
+      request: { status: "paid_claimed", planName: "Growth", months: 3, priceMinor: "4000000", termsVersion: 3, termsAcceptedBy: "Chika Phones Owner" },
       business: { id: owner.tenantId, name: "Chika Phones", owner: { email: "owner@upgrade.test" }, plan: { name: "Free" } },
       evidence: [{ amountMinor: "3500000", againstOffer: "-500000", status: "waiting", fileType: "image/png" }],
       can: { offer: false, sendBack: true, record: false, confirm: false },
@@ -270,7 +274,7 @@ describe("ADR-097: an upgrade asked with its price, offered as asked, paid with 
   it("lets a super admin record and confirm alone, marked on the timeline", async () => {
     const asked = (await request(http).post("/api/v1/plan/request").set(auth(other.token)).send({ planCode: "growth", months: 1 }).expect(201)).body.data.request.id as string;
     await request(http).post(`/api/admin/v1/plan-requests/${asked}/offer`).set(as(boss)).expect(200);
-    await request(http).post("/api/v1/plan/request/terms").set(auth(other.token)).send({ version: 2, accept: true }).expect(200);
+    await request(http).post("/api/v1/plan/request/terms").set(auth(other.token)).send({ version: 3, accept: true }).expect(200);
     await request(http).post("/api/v1/plan/request/payment").set(auth(other.token)).send(pay("1500000")).expect(200);
     await request(http).post(`/api/admin/v1/plan-requests/${asked}/record`).set(as(boss)).send({ seenInAccount: true }).expect(200);
     expect((await detail(boss, asked)).twoPeople).toBe("super_admin_may");
@@ -284,7 +288,7 @@ describe("ADR-097: an upgrade asked with its price, offered as asked, paid with 
     await request(http).post(`/api/admin/v1/plan-requests/${asked}/offer`).set(as(money)).expect(200);
     expect((await request(http).post("/api/v1/plan/request/new-offer").set(auth(other.token)).expect(409)).body.error.code).toBe("OFFER_VALID");
     await client.query("UPDATE plan_offers SET valid_until = valid_until - 30 WHERE request_id = $1", [asked]);
-    expect((await request(http).post("/api/v1/plan/request/terms").set(auth(other.token)).send({ version: 2, accept: true }).expect(409)).body.error.code).toBe("OFFER_EXPIRED");
+    expect((await request(http).post("/api/v1/plan/request/terms").set(auth(other.token)).send({ version: 3, accept: true }).expect(409)).body.error.code).toBe("OFFER_EXPIRED");
     const renewed = (await request(http).post("/api/v1/plan/request/new-offer").set(auth(other.token)).expect(200)).body.data;
     expect(renewed).toMatchObject({ request: { status: "open" }, offer: null });
     await request(http).post(`/api/admin/v1/plan-requests/${asked}/offer`).set(as(money)).expect(200);
