@@ -38,7 +38,7 @@ test("an owner switches to Pidgin (test); the main screens speak Pidgin and mone
   await reloaded;
   await expect(page.getByLabel("Language")).toHaveValue("pcm");
 
-  const screens: { path: string; name: string; says: string }[] = [
+  const screens: { path: string; name: string; says: string; lead?: true }[] = [
     { path: "/app", name: "home", says: "Money from sales today" },
     { path: "/app/sales/new", name: "new-sale", says: "Wetin you sell?" },
     { path: "/app/sales", name: "sales", says: "Total for the day" },
@@ -47,10 +47,18 @@ test("an owner switches to Pidgin (test); the main screens speak Pidgin and mone
     { path: "/app/debtors", name: "debtors", says: "Nobody dey owe you" },
     { path: "/app/money", name: "money", says: "Cash for the shops" },
     { path: "/app/money/profit", name: "profit", says: "Money from sales" },
+    // Second pass (ADR-101): Staff, Settings, Reports, Online, Help.
+    { path: "/app/staff", name: "staff", lead: true, says: "Add shop staff wey go sign in with PIN for your shop phone or tablet. Dem no need email." },
+    { path: "/app/settings", name: "settings", lead: true, says: "Your business, shops, staff, and how you sign in." },
+    { path: "/app/reports", name: "reports", lead: true, says: "How the business dey do, from the same books wey the rest of Bukzora dey use." },
+    { path: "/app/online", name: "online", lead: true, says: "Show your items for your own page. Customers go see prices and wetin dey stock, then message you for WhatsApp." },
+    { path: "/app/help", name: "help", lead: true, says: "Ask Zora how to do anything for Bukzora. If Zora no fit help, tell Bukzora support wetin no work, or wetin go make Bukzora better for you." },
   ];
   for (const screen of screens) {
     await page.goto(screen.path);
-    await expect(page.getByText(screen.says, { exact: true }).first()).toBeVisible();
+    // A screen's lead line is hidden on small phones, so for those the check is that it is on the page.
+    const said = page.getByText(screen.says, { exact: true }).first();
+    await (screen.lead ? expect(said).toBeAttached() : expect(said).toBeVisible());
     if (shots) await page.screenshot({ path: `${shots}/${screen.name}.png`, fullPage: true });
   }
 
