@@ -19,7 +19,7 @@ import { api } from "../../../../lib/api";
 import { problemOf } from "../../../../lib/money-client";
 import type { SupplierDetail, SupplierEntry } from "../../../../lib/supplier-client";
 
-/** One supplier: what is owed and when, paying them, what was owed before Bizora, and every delivery and payment. */
+/** One supplier: what is owed and when, paying them, what was owed before Bukzora, and every delivery and payment. */
 function SupplierScreen() {
   const t = useTranslations("suppliers");
   const locale = useFormatLocale();

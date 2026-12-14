@@ -1,6 +1,6 @@
 {
-  "name": "Bizora",
-  "short_name": "Bizora",
+  "name": "Bukzora",
+  "short_name": "Bukzora",
   "description": "Run your business: sales, stock, customers and money, even with no network.",
   "start_url": "/app",
   "display": "standalone",

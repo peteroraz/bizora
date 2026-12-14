@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 /**
- * Zora, Bizora's assistant (ADR-096). Basic Zora answers in the app from the help articles, with no AI. The app
- * records each question and how sure the answer was, so Bizora can see what Zora could not answer.
+ * Zora, Bukzora's assistant (ADR-096). Basic Zora answers in the app from the help articles, with no AI. The app
+ * records each question and how sure the answer was, so Bukzora can see what Zora could not answer.
  */
 export const ZORA_CONFIDENCE = ["sure", "likely", "unsure", "none"] as const;
 export type ZoraConfidence = (typeof ZORA_CONFIDENCE)[number];

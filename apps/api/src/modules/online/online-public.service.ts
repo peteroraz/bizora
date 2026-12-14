@@ -16,9 +16,9 @@ import { availabilityOf, listedItems, shownOnline } from "./online.service.js";
 const notFound = () => new ApiError("NOT_FOUND", "This page is not available.", 404);
 
 /**
- * Bizora Online for the public (ADR-078). No sign-in. Every answer is built here from an allow-list of fields, never
+ * Bukzora Online for the public (ADR-078). No sign-in. Every answer is built here from an allow-list of fields, never
  * from the internal product data, so a cost, a stock count, a supplier or a customer cannot reach a storefront.
- * A storefront shows only while it is published, not taken down by Bizora support, and the business not suspended.
+ * A storefront shows only while it is published, not taken down by Bukzora support, and the business not suspended.
  */
 @Injectable()
 export class OnlinePublicService {
@@ -201,7 +201,7 @@ export class OnlinePublicService {
       .where(and(eq(organizations.handle, parsed.data), eq(organizations.bizoraHold, "none"), eq(onlineSettings.published, true), isNull(onlineSettings.takenDownAt)))
       .limit(1);
     if (!row) throw notFound();
-    // A plan without Bizora Online keeps the storefront closed, like an unpublished one (ADR-087).
+    // A plan without Bukzora Online keeps the storefront closed, like an unpublished one (ADR-087).
     if (!(await this.entitlements.hasFeature(row.tenantId, "online"))) throw notFound();
     // ADR-093: storefront visits are counted for the business whose page it is.
     meterTenant(row.tenantId);

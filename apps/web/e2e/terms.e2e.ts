@@ -17,7 +17,7 @@ test("an owner who has not accepted the Terms of use accepts them before using t
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/accept-terms$/);
   await expect(page.getByRole("heading", { name: "Accept the Terms of use" })).toBeVisible();
-  await expect(page.getByText("Bizora staff may see your records, read-only")).toBeVisible();
+  await expect(page.getByText("Bukzora staff may see your records, read-only")).toBeVisible();
 
   // Nothing in the app opens until they accept.
   await page.goto("/app/sales");
@@ -29,12 +29,12 @@ test("an owner who has not accepted the Terms of use accepts them before using t
   await page.getByRole("button", { name: "Accept and continue" }).click();
   await expect(page).toHaveURL(/\/app(\/onboarding)?$/);
 
-  // The terms, with the section on Bizora staff access.
-  await page.goto("/terms#bizora-access");
+  // The terms, with the section on Bukzora staff access.
+  await page.goto("/terms#bukzora-access");
   await expect(page.getByRole("heading", { name: "Terms of use", level: 1 })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "5. When Bizora staff can see your business" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "5. When Bukzora staff can see your business" })).toBeVisible();
 
-  // The owner can see what Bizora staff did: nothing yet.
+  // The owner can see what Bukzora staff did: nothing yet.
   await page.goto("/app/settings?tab=support");
-  await expect(page.getByTestId("support-activity")).toContainText("Bizora staff have not looked at or changed anything in your business.");
+  await expect(page.getByTestId("support-activity")).toContainText("Bukzora staff have not looked at or changed anything in your business.");
 });

@@ -141,7 +141,7 @@ export class ImportService {
       const price = this.money(row.price, "price", errors, business.baseCurrencyCode);
       const cost = this.money(row.cost, "cost", errors, business.baseCurrencyCode);
       if (cost !== null && !seeCost) errors.push({ field: "cost", message: "Only someone who can see cost prices can import them. Leave cost empty." });
-      // A file Bizora exported says 0 for none in stock, and may say 0 for the low stock level (ADR-065).
+      // A file Bukzora exported says 0 for none in stock, and may say 0 for the low stock level (ADR-065).
       const quantity = row.quantity.trim() === "0" ? null : this.quantity(row.quantity, "quantity", errors);
       const lowStock = row.lowStock.trim() === "0" ? 0n : this.quantity(row.lowStock, "lowStock", errors);
       const packUnit = row.packUnit.trim() ? unitFromText(row.packUnit) : null;

@@ -154,7 +154,7 @@ describe("sprint 6e: links that come from the business", () => {
     expect(receipt.body.data.receipt).toMatchObject({ handle: "shop-a", businessName: "Shop a" });
   });
 
-  it("lets the owner choose the name and a line about the business, but not one that is taken or kept for Bizora", async () => {
+  it("lets the owner choose the name and a line about the business, but not one that is taken or kept for Bukzora", async () => {
     const http = app.getHttpServer();
     const free = await request(http).get("/api/v1/organizations/current/handle-check").query({ handle: "Ada-Stores" }).set(auth(a.token)).expect(200);
     expect(free.body.data).toEqual({ handle: "ada-stores", available: true, reason: null });

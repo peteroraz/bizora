@@ -1,6 +1,6 @@
 # Deployment
 
-Bizora runs on Cloud Run and Cloud SQL in `europe-west1`.
+Bukzora runs on Cloud Run and Cloud SQL in `europe-west1`.
 
 | | Staging | Production |
 | --- | --- | --- |
@@ -361,7 +361,7 @@ An empty Google client id does not mount the client secret. `email_provider = "c
 
 ```hcl
 email_provider = "resend"
-email_from     = "Bizora <no-reply@mail.baseportals.app>"
+email_from     = "Bukzora <no-reply@mail.baseportals.app>"
 ```
 
 `google_oauth_client_id` is set in `infra/terraform/envs/staging/terraform.tfvars`. Add a version of `bizora-email-api-key` before the apply that sets `email_provider = "resend"`. Add a version of `bizora-google-oauth-client-secret` before applying that client id. Cloud Run mounts `latest` and a missing version stops the new revision. Production stays on `console` until it has its own from-address and secret version, and leaves the Google client id empty.
@@ -389,7 +389,7 @@ The web hostname is a CNAME, so it cannot also carry the mail records. Sending u
 3. Set every one of those records to **DNS only** (grey cloud). Do not proxy them.
 4. Wait until Resend marks the domain verified.
 5. Create an API key restricted to sending, and add it as a version of `bizora-email-api-key` before applying the Resend env values.
-6. `EMAIL_FROM` is `Bizora <no-reply@mail.baseportals.app>`.
+6. `EMAIL_FROM` is `Bukzora <no-reply@mail.baseportals.app>`.
 
 ### Secret versions on Windows PowerShell
 
@@ -433,7 +433,7 @@ Apply after the Resend key version and the Google client-secret version exist. C
   - AI capture from photos and voice (ADR-018, switched on per environment and per business, ADR-045);
   - offline voice (ADR-040, ADR-041, ADR-044).
 
-  - Bizora Online: storefront, enquiries and QR poster (ADR-078 to ADR-081);
+  - Bukzora Online: storefront, enquiries and QR poster (ADR-078 to ADR-081);
   - phone alerts (ADR-083);
   - Help, the support inbox and support tools (ADR-085, ADR-086);
   - plans and payments recorded by hand (ADR-084, ADR-087).
@@ -459,7 +459,7 @@ Apply after the Resend key version and the Google client-secret version exist. C
 - Desk flow (ADR-016): taking payment and giving out goods need the network; only recording the sale works offline. Notifications are in the app (checked every minute) and, for people who turn them on, sent to their phones as alerts (ADR-083, VAPID key in Secret Manager `bizora-vapid-private-key`, made by Terraform). WhatsApp alerts are not built. What a customer owes counts credit sales only, until debtor payments arrive in Sprint 6.
 - AI capture (ADR-018) reads photos, PDFs and voice notes into rows a person checks. It can misread handwriting, so the review table and the import checks stay in charge. It needs the network. Photos and recordings are not stored, so they cannot be looked at again later. The daily limit is per organization, not per plan yet.
 - Debtors (ADR-019): what a customer owes is the balance of their credit sales; a payment cannot exceed it (no customer credit or advance payments yet). Payments older than 7 days are refused. Reminders are WhatsApp links a person taps, not automatic messages. Money a customer sends above what they owe is kept as their advance only through bank statement matching (ADR-020).
-- Business links (ADR-024): links use Bizora's own domain with the business's name in the path; sub-addresses or custom domains are not set up. Link names are unique worldwide and some are reserved for Bizora. WhatsApp keeps its own copy of a link preview, so a new logo can take time to show on links already shared.
+- Business links (ADR-024): links use Bukzora's own domain with the business's name in the path; sub-addresses or custom domains are not set up. Link names are unique worldwide and some are reserved for Bukzora. WhatsApp keeps its own copy of a link preview, so a new logo can take time to show on links already shared.
 - Screens (ADR-022): sign-up still needs an email (phone-number sign-up is not built). The homepage "Chat with us on WhatsApp" button shows only when `NEXT_PUBLIC_SUPPORT_WHATSAPP` (international digits) is set at build time; the homepage shows the Free plan's numbers (from `public.plans.free` in `apps/web/messages/en.json`, not from the database) and no prices. Quick-sale tiles come from what this phone sold recently, then the product list; they are not shop-wide best sellers. Removed customers who have sales are archived (hidden from lists, kept on old sales); customers who owe cannot be removed. Photo and voice reads a day come from the plan (`ai_daily_reads`; 5 on Free), never more than `AI_DAILY_CAPTURE_LIMIT`.
 - Branding (ADR-021): one logo, colour and set of messages per company, used by all its shops. Logos are PNG or JPG, at most 512 KB, kept in the database; the app shrinks them to 600 pixels before upload. The customer's receipt and statement web pages do not show the logo or messages yet, only the PDFs do. Letters outside the DejaVu Sans font (such as emoji) print as empty boxes.
 - Bank statements (ADR-020): only money in is matched; money out lines are skipped until Sprint 7. All bank accounts post to one Bank ledger account (1100); the account name typed on upload is a label only. Cash paid into the bank is taken from the main branch's drawer. Suggestions look for transfers recorded within 3 days of the bank date and the same amount. At most 5,000 lines per upload.
@@ -475,10 +475,10 @@ Apply after the Resend key version and the Google client-secret version exist. C
 
 ## Admin portal (ADR-037)
 
-`bizora-admin` is Bizora's back office for its own staff. Terraform creates the service; the deploy skips it until it exists.
+`bizora-admin` is Bukzora's back office for its own staff. Terraform creates the service; the deploy skips it until it exists.
 
 1. In `envs/staging/terraform.tfvars`, put your Google account in `admin_bootstrap_emails`. Keep `admin_custom_domain = "admin-staging.baseportals.app"`.
 2. Run `terraform apply` for staging.
 3. Run `terraform output admin_custom_domain_dns_records`. Create each record in Cloudflare as DNS only (grey cloud). The certificate follows within about 15 minutes to an hour.
-4. In Google Cloud Console, under APIs & Services, then Credentials, open the OAuth client that Bizora already uses. Add this authorised redirect URI: `https://admin-staging.baseportals.app/api/admin/v1/auth/google/callback`.
+4. In Google Cloud Console, under APIs & Services, then Credentials, open the OAuth client that Bukzora already uses. Add this authorised redirect URI: `https://admin-staging.baseportals.app/api/admin/v1/auth/google/callback`.
 5. Merge or re-run the deploy, then open `https://admin-staging.baseportals.app` and sign in with Google. Your account becomes the first super admin. Add the rest of the team under Staff.

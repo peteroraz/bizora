@@ -120,7 +120,7 @@ describe("sale documents", () => {
     expect(brandFor(null, "receipt")).toEqual({ color: null, logo: null, message: null, terms: null });
   });
 
-  it("moves long terms to a second page, with the Bizora line on every page", async () => {
+  it("moves long terms to a second page, with the Bukzora line on every page", async () => {
     const terms = Array.from({ length: 12 }, (_, index) => `${index + 1}. ${"Goods once sold cannot be returned except where they are faulty. ".repeat(4)}`).join("\n");
     const pdf = await renderPdf(documentModel(base, "invoice"), { color: "#0B6E4F", logo: null, message: "Pay to GTBank 0123456789.", terms });
     const text = pdf.toString("latin1");

@@ -20,7 +20,7 @@ const addPhoto = async (http: Harness["http"], token: string, productId: string)
 /** Fields a storefront item may carry (ADR-078). Anything else is a leak. */
 const ITEM_FIELDS = ["availability", "category", "description", "featured", "isNew", "kind", "name", "photos", "priceMinor", "priceMode", "promo", "promoEnds", "slug", "unit"];
 
-describe("ADR-078: Bizora Online storefront", () => {
+describe("ADR-078: Bukzora Online storefront", () => {
   let h: Harness;
   let google: Awaited<ReturnType<typeof fakeGoogle>>;
   let owner: Shop;
@@ -73,7 +73,7 @@ describe("ADR-078: Bizora Online storefront", () => {
   it("is in the side menu of new businesses, and the migration adds it to existing ones", async () => {
     const menu = async () => (await request(h.http).get("/api/v1/businesses").set(auth(owner.token)).expect(200)).body.data.items[0].visibleModules as string[];
     expect(await menu()).toContain("online");
-    // A business set up before Bizora Online had no such menu item.
+    // A business set up before Bukzora Online had no such menu item.
     await h.client.query("UPDATE businesses SET visible_modules = array_remove(visible_modules, 'online') WHERE id = $1", [owner.businessId]);
     expect(await menu()).not.toContain("online");
     await h.client.exec(readFileSync(new URL("../drizzle/0058_online_menu.sql", import.meta.url), "utf8"));
@@ -205,7 +205,7 @@ describe("ADR-078: Bizora Online storefront", () => {
     await request(h.http).get("/api/v1/public/storefronts/mama-ada").expect(200);
   });
 
-  it("lets Bizora support take it down with a reason, tells the owner, and the owner cannot put it back", async () => {
+  it("lets Bukzora support take it down with a reason, tells the owner, and the owner cannot put it back", async () => {
     const url = `/api/admin/v1/businesses/${owner.tenantId}/storefront`;
     await request(h.http).post(`${url}/take-down`).set(as(boss)).send({ reason: "x" }).expect(400);
     const done = await request(h.http).post(`${url}/take-down`).set(as(boss)).send({ reason: "Fake designer bags reported" }).expect(200);

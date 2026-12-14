@@ -1,7 +1,7 @@
 ---
 id: sales-record-a-sale
 title: Record a sale
-short: "Tap New sale, pick what the customer is buying, then choose how they paid: cash, transfer, POS or on credit. Bizora takes it off your stock by itself."
+short: "Tap New sale, pick what the customer is buying, then choose how they paid: cash, transfer, POS or on credit. Bukzora takes it off your stock by itself."
 module: sales
 roles: [OWNER, ADMINISTRATOR, MANAGER, SALES, CASHIER]
 screens: [/app/sales/new]
@@ -38,12 +38,12 @@ Record each sale as it happens: what was sold, then how the customer paid. It wo
 
 For a quick sale with no items, tap **Just the amount**. Type what it came to and how they paid, then tap **Record**.
 - The owner switches this on in **Settings › Setup** with **Let me record just the amount**.
-- Profit can't be worked out for these sales, because Bizora doesn't know what was sold.
+- Profit can't be worked out for these sales, because Bukzora doesn't know what was sold.
 
 ## Good to know
 
 - **"Only 3 in stock":** you can't sell more than is on the shelf. Count the stock or record the delivery first.
 - **Changing the price:** only an owner or manager can sell below the list price. Tap **Change price** if your role allows it.
-- **Customer prices:** if the customer has their own price list (for example wholesale), Bizora uses it and shows **Selling at … prices for this customer**.
+- **Customer prices:** if the customer has their own price list (for example wholesale), Bukzora uses it and shows **Selling at … prices for this customer**.
 - **No network:** the sale is saved on the phone with an offline number. It gets its receipt number when the network is back.
 - **Selling something not in your products:** that depends on **What staff can sell** in Settings.

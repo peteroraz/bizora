@@ -170,7 +170,7 @@ export class ShopService {
   }
 
   /**
-   * Sets the shop someone's Bizora opens in. People set their own; those who manage users set anyone's. Someone tied
+   * Sets the shop someone's Bukzora opens in. People set their own; those who manage users set anyone's. Someone tied
    * to one shop always opens there.
    */
   async setDefaultShop(tenant: TenantContext, membershipId: string, raw: unknown) {
@@ -184,7 +184,7 @@ export class ShopService {
       if (!branch || branch.closedAt) throw new ApiError("VALIDATION_ERROR", "Choose an open shop.", 400, [{ field: "branchId", message: "Choose an open shop." }]);
       if (member.businessId && branch.businessId !== member.businessId) throw new ApiError("VALIDATION_ERROR", "That shop is in another business.", 400, [{ field: "branchId", message: "Choose a shop they can work in." }]);
       if (member.branchId && member.branchId !== branchId) {
-        throw new ApiError("VALIDATION_ERROR", "This person works in one shop only; that is always the shop Bizora opens in.", 400, [{ field: "branchId", message: "Tied to one shop." }]);
+        throw new ApiError("VALIDATION_ERROR", "This person works in one shop only; that is always the shop Bukzora opens in.", 400, [{ field: "branchId", message: "Tied to one shop." }]);
       }
     }
     await this.db.update(memberships).set({ defaultBranchId: branchId, updatedAt: new Date() }).where(eq(memberships.id, member.id));

@@ -4,7 +4,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 const apiOrigin = process.env.API_ORIGIN ?? "http://localhost:3001";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
-/** The Admin portal (ADR-037): Bizora staff only, never indexed, never framed, talks only to /api/admin. */
+/** The Admin portal (ADR-037): Bukzora staff only, never indexed, never framed, talks only to /api/admin. */
 const nextConfig: NextConfig = {
   output: process.platform === "win32" ? undefined : "standalone",
   transpilePackages: ["@bizora/ui", "@bizora/contracts"],

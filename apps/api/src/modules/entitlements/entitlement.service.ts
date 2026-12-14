@@ -13,9 +13,9 @@ const rowsOf = <T>(result: unknown) => (Array.isArray(result) ? result : ((resul
 export const DEFAULT_PLAN_CODE = "free";
 
 const LIMIT_MESSAGES: Record<PlanLimit, string> = {
-  max_branches: "Your plan allows {limit} shop(s). To add another, ask Bizora support to raise your plan.",
-  max_staff: "Your plan allows {limit} staff besides the owner. To add more, ask Bizora support to raise your plan.",
-  max_devices: "Your plan allows {limit} shop phone(s). Turn off Shop mode on another phone, or ask Bizora support to raise your plan.",
+  max_branches: "Your plan allows {limit} shop(s). To add another, ask Bukzora support to raise your plan.",
+  max_staff: "Your plan allows {limit} staff besides the owner. To add more, ask Bukzora support to raise your plan.",
+  max_devices: "Your plan allows {limit} shop phone(s). Turn off Shop mode on another phone, or ask Bukzora support to raise your plan.",
 };
 
 export type PlanUsage = Record<PlanLimit, number>;
@@ -156,7 +156,7 @@ export class EntitlementService {
     };
   }
 
-  /** The business's own plan history (ADR-087): each period and each payment Bizora recorded, newest first. */
+  /** The business's own plan history (ADR-087): each period and each payment Bukzora recorded, newest first. */
   async history(tenantId: string) {
     const [subs, pays] = await Promise.all([
       this.db.select().from(subscriptions).where(eq(subscriptions.tenantId, tenantId)).orderBy(desc(subscriptions.startsOn)),

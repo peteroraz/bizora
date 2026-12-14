@@ -3,7 +3,7 @@
 @source "..";
 
 /*
- * The portal wears its own colour so staff always know they are in Bizora's back office, not a business's app
+ * The portal wears its own colour so staff always know they are in Bukzora's back office, not a business's app
  * (ADR-037): aubergine ink for the bar, violet for actions. Everything else comes from the shared kit.
  */
 :root {

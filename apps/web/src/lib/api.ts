@@ -110,7 +110,7 @@ export function rememberError(response: Pick<Response, "status" | "headers">) {
   }
 }
 
-/** The support code of an error in the last half hour, for a report to Bizora support. */
+/** The support code of an error in the last half hour, for a report to Bukzora support. */
 export function lastErrorCode(now = Date.now()): string | null {
   if (typeof window === "undefined") return null;
   try {

@@ -16,7 +16,7 @@ const FEATURES = [
   { key: "home", src: "/screens/home.webp" },
 ] as const;
 const STEPS = ["create", "products", "sell"] as const;
-/** Smaller things Bizora does, in the words owners use; each one is real and on main. */
+/** Smaller things Bukzora does, in the words owners use; each one is real and on main. */
 const MORE = ["voice", "snap", "alerts", "hold", "stock", "profit", "staff", "help"] as const;
 /** What the Free plan allows (ADR-084). Keep in step with the Free plan in Admin › Plans. */
 const FREE_PLAN = ["shops", "staff", "phones", "reads", "photos", "online"] as const;

@@ -177,14 +177,14 @@ export function renderReport(results: SampleResult[], specs: string[], when: str
     })
     .join("");
   return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Bizora AI model comparison</title>
+<html lang="en"><head><meta charset="utf-8"><title>Bukzora AI model comparison</title>
 <style>
 body{font:15px/1.5 system-ui,sans-serif;margin:2rem auto;max-width:72rem;padding:0 1rem;color:#1d2433}
 h1{font-size:1.5rem}h3{margin:2rem 0 .5rem;border-top:1px solid #d8dde6;padding-top:1rem}h4{margin:1rem 0 .25rem;font-size:1rem}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid #d8dde6;padding:.25rem .5rem;text-align:left;vertical-align:top}
 th{background:#f3f5f8}.muted{color:#667085;font-weight:normal}.ok{background:#e7f6ec}.off{background:#fdecec}
 </style></head><body>
-<h1>Bizora AI model comparison</h1>
+<h1>Bukzora AI model comparison</h1>
 <p class="muted">Run ${escape(when)} on ${results.length} samples. Prices are Google's list prices in US dollars (ADR-094). Green cells match the right answer, red ones do not.</p>
 <table><thead><tr><th>Model</th><th>Right</th><th>Time per read</th><th>Cost of 1,000 reads like these</th><th>Failed</th></tr></thead><tbody>${summaryRows}</tbody></table>
 ${samples}

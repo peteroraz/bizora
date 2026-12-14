@@ -32,7 +32,7 @@ const env: AppEnv = {
 };
 
 const password = "LocalOnly!Passw0rd";
-// "Today" in the shop's timezone, as Bizora counts it. UTC would be a day behind between 23:00 and midnight UTC.
+// "Today" in the shop's timezone, as Bukzora counts it. UTC would be a day behind between 23:00 and midnight UTC.
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
 
@@ -148,7 +148,7 @@ describe("sprint 7c: suppliers and what is owed to them", () => {
     expect(await owedInBooks()).toBe("25000000");
   });
 
-  it("adds a supplier with a checked phone, and what was owed before Bizora", async () => {
+  it("adds a supplier with a checked phone, and what was owed before Bukzora", async () => {
     await request(http).post("/api/v1/suppliers").set(auth(manager)).send({ name: "Mama Nkechi Oils", phone: "0803 123" }).expect(400);
     const added = await request(http).post("/api/v1/suppliers").set(auth(manager)).send({ name: "Mama Nkechi Oils", phone: "0803 123 4567" }).expect(201);
     expect(added.body.data.supplier).toMatchObject({ name: "Mama Nkechi Oils", phoneE164: "+2348031234567" });

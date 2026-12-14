@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * Bank statements and the reconciliation inbox (ADR-020). Statement lines of money in are matched to payments
- * already recorded, to debtors, or classified. Bizora never moves money; it reads, matches and records.
+ * already recorded, to debtors, or classified. Bukzora never moves money; it reads, matches and records.
  */
 export const STATEMENT_IMPORT_COLUMNS = {
   date: ["date", "trans date", "transaction date", "value date", "txn date", "tran date", "posting date", "date posted", "trans time", "transaction time"],

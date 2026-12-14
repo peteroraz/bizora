@@ -53,7 +53,7 @@
     "failed": "That link don expire or dem don use am before. Ask for new one."
   },
   "invite": {
-    "emailHint": "Na this email you go take sign in. If you dey use Bizora before, put that email and the password.",
+    "emailHint": "Na this email you go take sign in. If you dey use Bukzora before, put that email and the password.",
     "title": "Join business",
     "submit": "Accept the invitation",
     "pending": "E dey join…",
@@ -65,7 +65,7 @@
     "pending": "E dey check…",
     "done": "Your email don confirm.",
     "failed": "That link don expire or dem don use am before. Send new one from Settings.",
-    "continue": "Continue go Bizora"
+    "continue": "Continue go Bukzora"
   },
   "password": {
     "mismatch": "The two passwords no be the same.",
@@ -102,7 +102,7 @@
     "currentSuffix": " · na here you dey",
     "switchFailed": "We no fit change business. Try am again.",
     "comingSoon": "{label}, e dey come soon",
-    "verify": "Confirm your email so your account go safe well. You fit still dey use Bizora for now.",
+    "verify": "Confirm your email so your account go safe well. You fit still dey use Bukzora for now.",
     "resend": "Send the email again",
     "resendOk": "Confirmation email don go.",
     "resendFailed": "We no fit send the confirmation email.",
@@ -114,8 +114,8 @@
     "hideForNow": "Hide am for one week",
     "lockSoon": "This screen go lock in 30 seconds. Touch anywhere to continue work.",
     "keepWorking": "Continue work",
-    "opensHere": "Bizora go open for this shop when you sign in.",
-    "openHere": "Always open Bizora for this shop",
+    "opensHere": "Bukzora go open for this shop when you sign in.",
+    "openHere": "Always open Bukzora for this shop",
     "syncRetrying": "{count, plural, one {# change never send. The last try no work: touch am to try again} other {# changes never send. The last try no work: touch am to try again}}",
     "sampleBusiness": "Sample business: dem make am for showing and training. The sales, customers and money no be real.",
     "help": "Help: ask Zora or tell us the problem"
@@ -156,7 +156,7 @@
     "findCustomerBody": "Find am by phone number or name when customer dey your front.",
     "findCustomerAction": "Find customers",
     "nothingYet": "Nothing to show yet",
-    "nothingYetBody": "Your work go show here as Bizora dey add am for your work.",
+    "nothingYetBody": "Your work go show here as Bukzora dey add am for your work.",
     "noLowStock": "Nothing dey finish.",
     "approvalCounts": "{count, plural, one {# stock count wey you go approve} other {# stock counts wey you go approve}}",
     "noSalesToday": "No sale yet today.",
@@ -268,7 +268,7 @@
     "lookupMore": "Na the first {count} we show. Type more of the name or number to find am quick.",
     "phoneEnds": "Phone wey end with {digits}",
     "limitedNote": "You fit see customer name and the end of the phone number. Ask manager if you need more.",
-    "savedOffline": "No network. The customer don save for this phone, Bizora go send am when network come back.",
+    "savedOffline": "No network. The customer don save for this phone, Bukzora go send am when network come back.",
     "creditAllowedWithLimit": "E fit buy for credit, up to {limit}.",
     "creditAllowedNoLimit": "E fit buy for credit, no limit.",
     "creditNotAllowed": "E no fit buy for credit.",
@@ -354,7 +354,7 @@
     "badAmount": "Put the money wey you collect.",
     "failed": "E no work. Try am again.",
     "paid": "Payment {number} of {amount} don record.",
-    "paidOffline": "No network, so the payment of {amount} don save for this phone. Bizora go send am when network come back.",
+    "paidOffline": "No network, so the payment of {amount} don save for this phone. Bukzora go send am when network come back.",
     "salesTitle": "Sales wey dem never pay",
     "nothingOwed": "Nobody dey owe anything.",
     "due": "e go due {date}",
@@ -388,23 +388,23 @@
     "whatHint": "If you want, like: bread and drinks.",
     "enterAmount": "Put the money.",
     "recorded": "{number}: {amount} {method} don record.",
-    "savedOffline": "No network, so {amount} {method} don save for this phone as {number}. Bizora go send am when network come back."
+    "savedOffline": "No network, so {amount} {method} don save for this phone as {number}. Bukzora go send am when network come back."
   },
   "suspended": {
-    "ownerTitle": "Bizora don suspend this business",
-    "ownerBody": "Reason: {reason}. You no fit record anything new for now. You fit still see and download all your records. Talk to Bizora support make dem settle am.",
+    "ownerTitle": "Bukzora don suspend this business",
+    "ownerBody": "Reason: {reason}. You no fit record anything new for now. You fit still see and download all your records. Talk to Bukzora support make dem settle am.",
     "download": "Download your records",
     "staffTitle": "This business don pause",
-    "staffBody": "Bizora don suspend this business, so nobody fit record anything for now. Work wey save for this phone go dey, and e go send if dem open the business back. Ask the owner.",
+    "staffBody": "Bukzora don suspend this business, so nobody fit record anything for now. Work wey save for this phone go dey, and e go send if dem open the business back. Ask the owner.",
     "reason": {
       "fraud": "dem suspect fraud",
       "security": "security problem",
-      "abuse": "wrong use of Bizora",
+      "abuse": "wrong use of Bukzora",
       "terms": "e break the Terms of use",
       "ownership": "quarrel over who get the business",
       "regulatory": "wetin law talk",
       "payment_dispute": "quarrel over payment",
-      "other": "ask Bizora support"
+      "other": "ask Bukzora support"
     }
   },
   "typing": {
@@ -484,7 +484,7 @@
     "tooMuch": "E pay pass by",
     "saving": "E dey save…",
     "failed": "The sale no fit save. Try am again.",
-    "savedOffline": "No network, so the sale don save for this phone as {number}. Bizora go send am and give am receipt number when network come back.",
+    "savedOffline": "No network, so the sale don save for this phone as {number}. Bukzora go send am and give am receipt number when network come back.",
     "noLines": "Add at least one goods.",
     "badQuantity": "Check how many {name}.",
     "noPrice": "{name} no get price. Ask manager make e put price.",
@@ -689,7 +689,7 @@
         "retry": "Try the download again",
         "lowMemory": "This phone fit no get enough memory to run voice well. To type the sale for words go work the same way."
       },
-      "serverChoice": "Or use Bizora AI now (e need network, e go count for today reads):",
+      "serverChoice": "Or use Bukzora AI now (e need network, e go count for today reads):",
       "typeInstead": "Type the sale for words instead",
       "typeLabel": "Talk the sale for words",
       "readIt": "Read am",
@@ -755,13 +755,13 @@
       },
       "errors": {
         "noRoom": "This phone no get space for voice without network ({size} needed). Clear some space and try am again.",
-        "notPublished": "Voice without network never dey for this server. Use Bizora AI or type the sale.",
+        "notPublished": "Voice without network never dey for this server. Use Bukzora AI or type the sale.",
         "unsupported": "The browser for this phone no fit run voice without network.",
         "downloadFailed": "The download stop. Check your network and try am again; e go continue where e fit.",
         "offlineDownload": "No network. Connect to download voice without network.",
-        "microphone": "Bizora no fit use the microphone. Allow microphone for this site for your browser, then try am again.",
-        "transcribe": "Bizora no fit write down wetin you talk. Try am again, or type the sale.",
-        "nothingHeard": "Bizora no hear anything. Hold the phone near, talk louder small, and touch the microphone again."
+        "microphone": "Bukzora no fit use the microphone. Allow microphone for this site for your browser, then try am again.",
+        "transcribe": "Bukzora no fit write down wetin you talk. Try am again, or type the sale.",
+        "nothingHeard": "Bukzora no hear anything. Hold the phone near, talk louder small, and touch the microphone again."
       },
       "savedVoice": "Dem record am with voice.",
       "heard": "Wetin we hear: “{words}”",
@@ -772,7 +772,7 @@
     },
     "waiting": {
       "title": "{count, plural, one {# sale} other {# sales}} dey this phone, e never confirm",
-      "lead": "These ones save for this phone and e go send when network dey. Dem go count only when Bizora confirm dem.",
+      "lead": "These ones save for this phone and e go send when network dey. Dem go count only when Bukzora confirm dem.",
       "byVoice": "with voice",
       "pending": "Dey wait to send",
       "needsReview": "E need check",
@@ -1040,7 +1040,7 @@
   },
   "money": {
     "lead": "Cash for each shop, wetin you spend, profit, and your bank.",
-    "bankLead": "Upload statement and Bizora go match each transfer to sale or customer wey dey owe you.",
+    "bankLead": "Upload statement and Bukzora go match each transfer to sale or customer wey dey owe you.",
     "toCheck": "{count, plural, one {# line} other {# lines}} to check, {amount} in all.",
     "openInbox": "Check bank lines",
     "upload": "Upload statement",
@@ -1269,34 +1269,34 @@
       "work_locked_offline": "{name} record work without network when dem lock the shop. We keep am; check am for the activity log.",
       "work_after_hours_offline": "{name} record work without network outside opening hours. We keep am; check am for the activity log.",
       "serial_conflict": "Sale wey dem do without network use serial number wey dem don sell before: {summary} We keep the sale without am.",
-      "business_suspended": "Bizora don suspend this business. You fit still see and download the records. Talk to Bizora support.",
-      "business_reinstated": "Bizora don remove the suspension. The business fit record sales again.",
-      "online_taken_down": "Bizora support don comot your storefront from online: {summary} Fix am, then talk to Bizora support.",
-      "online_restored": "Bizora support don put your storefront back. You fit go online again.",
+      "business_suspended": "Bukzora don suspend this business. You fit still see and download the records. Talk to Bukzora support.",
+      "business_reinstated": "Bukzora don remove the suspension. The business fit record sales again.",
+      "online_taken_down": "Bukzora support don comot your storefront from online: {summary} Fix am, then talk to Bukzora support.",
+      "online_restored": "Bukzora support don put your storefront back. You fit go online again.",
       "online_enquiry": "New question from your storefront: {summary}.",
-      "support_reply": "Bizora support reply about {number}: {summary}",
-      "plan_offer": "Bizora don send offer for your plan request {reference}: {plan}. Accept the terms and see how to pay.",
+      "support_reply": "Bukzora support reply about {number}: {summary}",
+      "plan_offer": "Bukzora don send offer for your plan request {reference}: {plan}. Accept the terms and see how to pay.",
       "plan_started": "Your {plan} plan dey on until {endsOn}.",
-      "plan_ending": "Your {plan} plan go end {when}, on {endsOn}. Ask Bizora to renew am for Settings › Plan.",
+      "plan_ending": "Your {plan} plan go end {when}, on {endsOn}. Ask Bukzora to renew am for Settings › Plan.",
       "plan_ended": "Your {plan} plan don end. Your business dey on Free until you renew am.",
-      "online_order": "New order from your Bizora Online page: {summary}.",
-      "plan_sent_back": "Bizora no fit confirm your payment for {reference}: {reason}",
-      "plan_payment_recorded": "Bizora don record your payment of {amount} for {reference}. Your plan go on soon.",
-      "bizora_message": "Bizora send you message: {summary}"
+      "online_order": "New order from your Bukzora Online page: {summary}.",
+      "plan_sent_back": "Bukzora no fit confirm your payment for {reference}: {reason}",
+      "plan_payment_recorded": "Bukzora don record your payment of {amount} for {reference}. Your plan go on soon.",
+      "bizora_message": "Bukzora send you message: {summary}"
     },
-    "alertFallback": "Something need you. Open Bizora to see am.",
+    "alertFallback": "Something need you. Open Bukzora to see am.",
     "alerts": {
       "title": {
         "off": "Get alerts for this phone",
         "on": "Alerts dey on for this phone",
         "blocked": "Alerts don block for this phone",
-        "install-first": "Add Bizora to your Home Screen to get alerts"
+        "install-first": "Add Bukzora to your Home Screen to get alerts"
       },
       "body": {
-        "off": "Your phone go tell you the time wey dem pay for sale, customer send question or something need you, even when Bizora close.",
+        "off": "Your phone go tell you the time wey dem pay for sale, customer send question or something need you, even when Bukzora close.",
         "on": "You go get alert for everything for this list. People wey dey near your phone fit see alerts for the lock screen; your phone settings fit hide dem.",
-        "blocked": "Your browser don block alerts from Bizora. Allow notifications for this site for your browser settings, then come back here.",
-        "install-first": "For iPhone and iPad, alerts dey work only from Home Screen. Touch Share, then Add to Home Screen, open Bizora from there and come back here."
+        "blocked": "Your browser don block alerts from Bukzora. Allow notifications for this site for your browser settings, then come back here.",
+        "install-first": "For iPhone and iPad, alerts dey work only from Home Screen. Touch Share, then Add to Home Screen, open Bukzora from there and come back here."
       },
       "turnOn": "Turn on alerts",
       "turnOff": "Turn off alerts"
@@ -1318,7 +1318,7 @@
     "inviteLink": "Invite link: {url}",
     "inviteFailed": "E no send the invitation. Try am again.",
     "actionFailed": "E no change the invitation. Try am again.",
-    "appearanceLead": "Pick how Bizora go look and the language. The look dey save for this phone only.",
+    "appearanceLead": "Pick how Bukzora go look and the language. The look dey save for this phone only.",
     "otherCurrencies": "Collect other currencies",
     "staffFeatures": "Show things for staff",
     "modules": "Wetin go show for menu",
@@ -1343,8 +1343,8 @@
     "deskNeedsStaff": "The sales desk way need 3 staff: sales person, cashier and store keeper. Your {plan} plan allow {limit}. Business plan allow more.",
     "phoneCheck": "Check the phone number: e no correct for that country.",
     "worksIn": "Na only {shop} e dey work.",
-    "opensIn": "Bizora go open for",
-    "opensInLabel": "Which shop Bizora go open for {name}",
+    "opensIn": "Bukzora go open for",
+    "opensInLabel": "Which shop Bukzora go open for {name}",
     "allShopsOption": "All the shops",
     "defaultShopSaved": "E don save. E go open for that shop next time dem sign in.",
     "defaultShopFailed": "E no save. Try am again.",
@@ -1380,7 +1380,7 @@
       "cpu": "processor",
       "evicted": "Your phone don remove offline voice to free space. Download am again when network dey.",
       "missing": "E never set. Na one download of about {size}; use Wi-Fi if you fit. If you pick the other model later, e go replace this one.",
-      "free": "Space wey remain for Bizora for this phone: about {size}.",
+      "free": "Space wey remain for Bukzora for this phone: about {size}.",
       "downloading": "E dey download: {percent}%",
       "download": "Download offline voice",
       "remove": "Remove offline voice",
@@ -1406,9 +1406,9 @@
       "both": "The two"
     },
     "salesItemsHint": {
-      "products": "Staff go pick from your goods. Bizora go check and count the stock.",
-      "typed": "Staff go type the item and the price. Bizora go remember am so dem fit pick am next time. E no go count stock.",
-      "both": "Pick from your goods, or type item wey no dey your list. Bizora go remember items wey dem type; na only goods for your list dey count stock."
+      "products": "Staff go pick from your goods. Bukzora go check and count the stock.",
+      "typed": "Staff go type the item and the price. Bukzora go remember am so dem fit pick am next time. E no go count stock.",
+      "both": "Pick from your goods, or type item wey no dey your list. Bukzora go remember items wey dem type; na only goods for your list dey count stock."
     },
     "rememberItems": "Remember items wey we type",
     "rememberItemsHint": "Next sale fit suggest dem, for every phone.",
@@ -1426,7 +1426,7 @@
       "turnOffFailed": "E no turn off that unit. Try am again."
     },
     "savedItems": {
-      "title": "Typed items wey Bizora remember",
+      "title": "Typed items wey Bukzora remember",
       "lead": "Dem go show for list next time you sell the item. Remove the one wey spelling no correct or wey you no dey sell again; e go come back if you sell am again.",
       "empty": "Nothing dey here yet. Items wey dem type for sale go show here.",
       "detail": "Last sell for {price} per {unit} · dem don sell am {count, plural, one {once} other {# times}}",
@@ -1490,17 +1490,17 @@
     "changeNote": "Dem go sign out, and see the new work and shop when dem sign in again.",
     "saving": "E dey save…",
     "changed": "{name} don change.",
-    "opensIn": "Bizora go open for",
-    "opensInLabel": "Which shop Bizora go open for {name}",
-    "opensInSaved": "E don save where Bizora go open for {name}.",
-    "shopHint": "Pick one shop, or All shops. If you no change am, Bizora go use the first shop.",
-    "inviteLead": "For staff wey go use Bizora for their own phone. Dem go pick their own password.",
+    "opensIn": "Bukzora go open for",
+    "opensInLabel": "Which shop Bukzora go open for {name}",
+    "opensInSaved": "E don save where Bukzora go open for {name}.",
+    "shopHint": "Pick one shop, or All shops. If you no change am, Bukzora go use the first shop.",
+    "inviteLead": "For staff wey go use Bukzora for their own phone. Dem go pick their own password.",
     "inviteBy": "How you wan send the invitation",
     "emailLabel": "Their email",
     "inviteRole": "Their work",
     "inviteShop": "Their shop",
     "whatsAppLabel": "Their WhatsApp number",
-    "whatsAppHint": "Bizora go open your WhatsApp with the invitation ready to send. Dem go put their email when dem open am. Number from another country fit work: start am with + and the country code.",
+    "whatsAppHint": "Bukzora go open your WhatsApp with the invitation ready to send. Dem go put their email when dem open am. Number from another country fit work: start am with + and the country code.",
     "makeWhatsAppInvite": "Make WhatsApp invitation",
     "openWhatsApp": "Open WhatsApp to send am",
     "invitedEmail": "Invitation don go by email.",
@@ -1547,7 +1547,7 @@
     "noPageBody": "Ask the shop owner or manager if you need am."
   },
   "reports": {
-    "lead": "How the business dey do, from the same books wey the rest of Bizora dey use.",
+    "lead": "How the business dey do, from the same books wey the rest of Bukzora dey use.",
     "tabsLabel": "Pick report",
     "tabs": {
       "owns": "Wetin you get and wetin you owe",
@@ -1612,7 +1612,7 @@
       "worth": "Wetin be your own",
       "worthHint": "Wetin the business get, minus wetin e owe.",
       "balanced": "The two sides match: everything for the books dey counted once.",
-      "notBalanced": "The two sides no match. Tell Bizora support from the Help screen.",
+      "notBalanced": "The two sides no match. Tell Bukzora support from the Help screen.",
       "lines": {
         "cash": "Cash for the shops",
         "onTheWay": "POS and transfers wey dey come",
@@ -1694,19 +1694,19 @@
       "offlineLine": "Customers no fit see your storefront. Your link dey show only your business details.",
       "googleHint": "Off: na only people wey get your link go find am. On: Google fit list am, usually in few days.",
       "noHandle": "Pick your link name first, for Settings, under Your brand.",
-      "takenDownLine": "Bizora support don comot your storefront from online: {reason}",
-      "takenDownHelp": "Fix am, then contact Bizora support make dem put am back.",
+      "takenDownLine": "Bukzora support don comot your storefront from online: {reason}",
+      "takenDownHelp": "Fix am, then contact Bukzora support make dem put am back.",
       "otherBusiness": "Another business for your company dey online for this link. Na only one fit dey online at a time.",
-      "suspended": "Bizora don suspend this business, so the storefront dey hidden.",
+      "suspended": "Bukzora don suspend this business, so the storefront dey hidden.",
       "published": "Your storefront dey online.",
       "unpublished": "Your storefront don go offline.",
       "googleOn": "Google fit list your storefront now.",
-      "googleOff": "Bizora no dey show your storefront to Google again.",
+      "googleOff": "Bukzora no dey show your storefront to Google again.",
       "pricesHint": "Off: every item go show Ask for price. You fit still hide price or Ask for price for single items.",
       "pricesOn": "Prices dey show for your storefront.",
       "pricesOff": "Customers go see Ask for price now.",
       "posterHint": "Page with big QR code to your storefront, for your wall or counter. Receipts and invoices dey carry your link and QR code while you dey online.",
-      "notOnPlan": "Bizora Online dey for paid plans. Your shop go stay offline until Bizora switch on paid plan for you."
+      "notOnPlan": "Bukzora Online dey for paid plans. Your shop go stay offline until Bukzora switch on paid plan for you."
     },
     "details": {
       "headline": "One line for customers",
@@ -1771,7 +1771,7 @@
       "generic": "E no work. Check your network and try am again."
     },
     "home": {
-      "lead": "Up to {max} photos of your shop, your goods or your people. Dem go dey slide for top of your welcome page. If you no add any, Bizora go use your item photos.",
+      "lead": "Up to {max} photos of your shop, your goods or your people. Dem go dey slide for top of your welcome page. If you no add any, Bukzora go use your item photos.",
       "adding": "E dey add…",
       "first": "Show am first",
       "isFirst": "E dey show first",
@@ -1785,7 +1785,7 @@
   },
   "onlineOrders": {
     "empty": {
-      "open": "No open order. When customers send their list from your Bizora Online page, e go show here with the number.",
+      "open": "No open order. When customers send their list from your Bukzora Online page, e go show here with the number.",
       "sold": "No sale from orders yet.",
       "closed": "No closed order."
     },
@@ -1828,14 +1828,14 @@
     "failed": "E no work. Check your network and try am again.",
     "noAccess": "Na only the owner, managers and people wey the owner pick fit see orders and questions.",
     "pageTitle": "Orders and questions",
-    "pageLead": "Orders and messages wey customers send from your Bizora Online page. E go dey for 12 months.",
+    "pageLead": "Orders and messages wey customers send from your Bukzora Online page. E go dey for 12 months.",
     "kinds": {
       "enquiries": "Questions"
     }
   },
   "planPanel": {
     "ends": "E go end on {date}. {days, plural, one {# day remain} other {# days remain}}.",
-    "freeTimeEnds": "Free time from Bizora go end on {date}. {days, plural, one {# day remain} other {# days remain}}.",
+    "freeTimeEnds": "Free time from Bukzora go end on {date}. {days, plural, one {# day remain} other {# days remain}}.",
     "noEnd": "E no get end date.",
     "allows": "Wetin your plan allow",
     "perDay": "{count} a day",
@@ -1852,9 +1852,9 @@
     },
     "freeTime": "free time",
     "endedEarly": "e end early",
-    "payments": "Payments wey Bizora record",
+    "payments": "Payments wey Bukzora record",
     "next": "Next: {plan} from {date}.",
-    "ended": "Your {plan} plan don end on {date}. Ask Bizora make dem renew am to switch the features back on.",
+    "ended": "Your {plan} plan don end on {date}. Ask Bukzora make dem renew am to switch the features back on.",
     "shows": {
       "productPhotos": "Photos for one goods",
       "homePhotos": "Photos for your welcome page",
@@ -1863,48 +1863,48 @@
   },
   "planRequest": {
     "askTitle": "You need more?",
-    "askLead": "Ask Bizora for bigger plan or make dem renew your own. Pick the plan and how long, and you go see the price. Bizora go answer here with the offer and how to pay.",
+    "askLead": "Ask Bukzora for bigger plan or make dem renew your own. Pick the plan and how long, and you go see the price. Bukzora go answer here with the offer and how to pay.",
     "whichPlan": "Which plan?",
     "allows": "{shops} shops · {staff} staff · {phones} shop phones · {reads} photo reads a day",
     "howLong": "For how long?",
-    "note": "Anything wey Bizora suppose know? (if you want)",
+    "note": "Anything wey Bukzora suppose know? (if you want)",
     "noteHint": "Like: second shop for January, or 3 more staff.",
     "cancel": "No be now",
-    "asked": "E don go. Bizora go answer here.",
+    "asked": "E don go. Bukzora go answer here.",
     "yourRequest": "Your request {reference}",
     "status": {
-      "open": "Dey wait for Bizora offer",
-      "offered": "Bizora don send offer",
-      "paid_claimed": "Bizora dey check your payment",
+      "open": "Dey wait for Bukzora offer",
+      "offered": "Bukzora don send offer",
+      "paid_claimed": "Bukzora dey check your payment",
       "payment_recorded": "Payment don record"
     },
-    "waiting": "Bizora go send the offer here, and for your phone if alerts dey on.",
+    "waiting": "Bukzora go send the offer here, and for your phone if alerts dey on.",
     "offerValid": "This offer go hold until {date}.",
     "offerEnded": "This offer don end on {date}.",
     "howToPay": "How to pay",
-    "noBank": "Bizora go send you the account to pay into.",
-    "checking": "Bizora dey check your payment. Your plan go on once Bizora see the money.",
+    "noBank": "Bukzora go send you the account to pay into.",
+    "checking": "Bukzora dey check your payment. Your plan go on once Bukzora see the money.",
     "cancelRequest": "Cancel this request",
     "cancelled": "Request don cancel.",
     "failed": "E no go. Try am again.",
     "offline": "No network. Try am again when network come.",
-    "noPlans": "Bizora never set their prices. Tell Bizora support wetin you need.",
-    "sentBack": "Bizora never fit confirm your payment:",
+    "noPlans": "Bukzora never set their prices. Tell Bukzora support wetin you need.",
+    "sentBack": "Bukzora never fit confirm your payment:",
     "askNewOffer": "Ask for new offer",
-    "newOfferAsked": "You don ask. Bizora go send new offer here.",
+    "newOfferAsked": "You don ask. Bukzora go send new offer here.",
     "youSent": "You send {amount} by {method}, you pay on {date}.",
-    "recorded": "Bizora don record your payment. Your plan go on soon, and we go tell you.",
+    "recorded": "Bukzora don record your payment. Your plan go on soon, and we go tell you.",
     "terms": {
       "title": "Before you pay",
-      "lead": "Read Bizora payment conditions and refund policy. Accept dem to see where to pay.",
-      "agree": "I don read and I accept Bizora payment conditions and refund policy.",
+      "lead": "Read Bukzora payment conditions and refund policy. Accept dem to see where to pay.",
+      "agree": "I don read and I accept Bukzora payment conditions and refund policy.",
       "accept": "Accept and see where to pay",
       "accepted": "You don accept. You fit pay now.",
       "acceptedOn": "{name} accept the payment conditions and refund policy, {when}."
     },
     "pay": {
-      "title": "Tell Bizora wetin you pay",
-      "lead": "After you pay, send Bizora the amount and photo or PDF of the receipt. Bizora go check am and switch on your plan.",
+      "title": "Tell Bukzora wetin you pay",
+      "lead": "After you pay, send Bukzora the amount and photo or PDF of the receipt. Bukzora go check am and switch on your plan.",
       "amount": "How much you pay",
       "method": "How you pay",
       "paidOn": "Day wey you pay",
@@ -1913,8 +1913,8 @@
       "evidenceHint": "Screenshot of the transfer, or the bank PDF receipt.",
       "chosen": "You pick: {name}",
       "fileTooBig": "That PDF pass 2 MB. Send screenshot of am instead.",
-      "fileUnreadable": "Bizora no fit read that file. Use photo or PDF.",
-      "sent": "E don go. Bizora go check am and switch on your plan."
+      "fileUnreadable": "Bukzora no fit read that file. Use photo or PDF.",
+      "sent": "E don go. Bukzora go check am and switch on your plan."
     }
   },
   "planBanner": {
@@ -1923,7 +1923,7 @@
     "renew": "Renew am for Settings › Plan"
   },
   "help": {
-    "lead": "Ask Zora how to do anything for Bizora. If Zora no fit help, tell Bizora support wetin no work, or wetin go make Bizora better for you.",
+    "lead": "Ask Zora how to do anything for Bukzora. If Zora no fit help, tell Bukzora support wetin no work, or wetin go make Bukzora better for you.",
     "kindLabel": "Wetin e be about?",
     "kind": {
       "problem": "Something no dey work",
@@ -1935,28 +1935,28 @@
     },
     "messageHint": {
       "problem": "Wetin you dey do, wetin you expect, and wetin happen instead. Up to 1,000 letters.",
-      "idea": "Wetin you want Bizora to do, and how e go help your business. Up to 1,000 letters."
+      "idea": "Wetin you want Bukzora to do, and how e go help your business. Up to 1,000 letters."
     },
     "pictureAdded": "Screenshot don enter",
-    "pictureFailed": "Bizora no fit read that picture. Try another one.",
-    "whatWeSee": "With your report, Bizora support go see your name, your business and shop, the screen wey you come from, and whether this phone get network with sales wey dey wait to send. Screenshot fit show your records: only add one if you dey okay make support see am.",
-    "sent": "E don go. Bizora support go reply here.",
+    "pictureFailed": "Bukzora no fit read that picture. Try another one.",
+    "whatWeSee": "With your report, Bukzora support go see your name, your business and shop, the screen wey you come from, and whether this phone get network with sales wey dey wait to send. Screenshot fit show your records: only add one if you dey okay make support see am.",
+    "sent": "E don go. Bukzora support go reply here.",
     "failed": "E no go. Try am again.",
     "offline": "E no go: e be like say network no dey. Try am again when you connect.",
     "mine": "Your reports",
     "noneTitle": "No report yet",
-    "noneLead": "Anything wey you send go show here, with Bizora replies.",
+    "noneLead": "Anything wey you send go show here, with Bukzora replies.",
     "status": {
       "open": "Dem don receive am",
       "waiting": "E dey wait for you",
       "solved": "E don solve"
     },
     "withCode": "The code of the last error wey you see ({code}) go follow your report, so support fit see wetin no work.",
-    "guidesLead": "Every guide for Bizora website: read am, share am with your staff, or print the whole manual."
+    "guidesLead": "Every guide for Bukzora website: read am, share am with your staff, or print the whole manual."
   },
   "zora": {
-    "hello": "Hi {name}. Na me be Zora. Ask me how to do anything for Bizora, and I go show you the steps for {business}.",
-    "helloNoName": "Na me be Zora. Ask me how to do anything for Bizora, and I go show you the steps.",
+    "hello": "Hi {name}. Na me be Zora. Ask me how to do anything for Bukzora, and I go show you the steps for {business}.",
+    "helloNoName": "Na me be Zora. Ask me how to do anything for Bukzora, and I go show you the steps.",
     "yourBusiness": "your business",
     "label": "Your question for Zora",
     "placeholder": "Like: how I go record sale for credit?",
@@ -1967,20 +1967,20 @@
     "others": "Other answers wey fit help:",
     "helped": "E help you?",
     "thanks": "Thank you.",
-    "sorry": "Sorry say e no help. Try ask am another way, or tell Bizora support.",
+    "sorry": "Sorry say e no help. Try ask am another way, or tell Bukzora support.",
     "notSure": "I no too sure say I understand. You mean one of these?",
-    "noAnswer": "I no find answer to that for Bizora help. Try other words, or tell Bizora support.",
+    "noAnswer": "I no find answer to that for Bukzora help. Try other words, or tell Bukzora support.",
     "notYourRole": "Your work no fit do this one. Ask person wey fit: {roles}.",
     "loadFailed": "Zora no load. Check your network and open Help again.",
-    "privacy": "Zora dey answer from Bizora help, for your phone. Your questions dey go Bizora, without your records, so dem fit make help better; dem go delete dem after 180 days.",
+    "privacy": "Zora dey answer from Bukzora help, for your phone. Your questions dey go Bukzora, without your records, so dem fit make help better; dem go delete dem after 180 days.",
     "inShort": "In short:",
     "fullGuide": "Read the full guide",
     "allGuides": "See all the guides"
   },
   "supportActivity": {
-    "lead": "Every time Bizora staff look your records or do something for your business, with their email and the reason wey dem give.",
-    "terms": "Why Bizora staff fit see your business",
-    "none": "Bizora staff never look or change anything for your business.",
+    "lead": "Every time Bukzora staff look your records or do something for your business, with their email and the reason wey dem give.",
+    "terms": "Why Bukzora staff fit see your business",
+    "none": "Bukzora staff never look or change anything for your business.",
     "actions": {
       "support_view_opened": "Open the support view",
       "support_viewed": "Look",
@@ -1989,7 +1989,7 @@
       "device_stopped": "Stop one shop phone",
       "person_signed_out_everywhere": "Sign person out for everywhere",
       "business_limits_changed": "Change your limits",
-      "business_feature_changed": "Switch part of Bizora on or off for your business"
+      "business_feature_changed": "Switch part of Bukzora on or off for your business"
     },
     "pages": {
       "debtors": "customers wey dey owe",
@@ -2107,7 +2107,7 @@
     "takePayment": "Collect payment",
     "paymentSaved": "{amount} don record.",
     "finishTitle": "Finish the job",
-    "finishLead": "When you finish, Bizora go bill the customer for everything for up. Deposits go comot; the rest na wetin dem owe for this job.",
+    "finishLead": "When you finish, Bukzora go bill the customer for everything for up. Deposits go comot; the rest na wetin dem owe for this job.",
     "finished": "Job don finish and dem don bill am.",
     "finish": "Finish and bill",
     "cancelWhy": "Why you wan cancel this job?",
@@ -2162,7 +2162,7 @@
     },
     "modeHint": {
       "mixed": "Sales of today go reduce stock and add to the money. Old sales go stay as records only, because your stock and cash now don already include dem.",
-      "full": "Every sale go reduce stock and add to the money. Only for sales of the last 7 days wey never dey Bizora.",
+      "full": "Every sale go reduce stock and add to the money. Only for sales of the last 7 days wey never dey Bukzora.",
       "history": "Dem go stay as records for reports. Stock and money no go change."
     },
     "capturedTitle": "{count, plural, one {# row} other {# rows}} come from your photo or voice note.",
@@ -2254,7 +2254,7 @@
       "expired": "E don expire"
     },
     "countWhere": "Where you dey count?",
-    "countSavedOffline": "E don save for this phone. E go send when network come back, and Bizora go compare am with the stock wey dey when you count.",
+    "countSavedOffline": "E don save for this phone. E go send when network come back, and Bukzora go compare am with the stock wey dey when you count.",
     "waitingToSend": "Dey wait to send"
   },
   "pricing": {
@@ -2359,7 +2359,7 @@
     "noDescription": "No description",
     "matched": "E don finish: {amount} dey your books now.",
     "undone": "E don undo. The line don go back to To check.",
-    "auto": "Bizora match am for you",
+    "auto": "Bukzora match am for you",
     "confidence": {
       "exact": "sure",
       "likely": "e fit be",
@@ -2406,8 +2406,8 @@
     "reason": "Why you keep am aside?",
     "always": "Always do this for lines like this",
     "pattern": "When the description get",
-    "patternHint": "Next time line get these words, Bizora go do this for you.",
-    "rulesTitle": "Things wey Bizora dey do for you",
+    "patternHint": "Next time line get these words, Bukzora go do this for you.",
+    "rulesTitle": "Things wey Bukzora dey do for you",
     "rulesLead": "E come from \"Always do this\". Delete one to stop am.",
     "ruleText": "\"{pattern}\" → {action}",
     "ruleUsed": "{count, plural, one {dem use am once} other {dem use am # times}}",
@@ -2442,14 +2442,14 @@
     "paidFrom_owner": "The owner own money",
     "paySave": "Record payment",
     "paid": "Payment don record.",
-    "opening": "Wetin you owe before Bizora",
+    "opening": "Wetin you owe before Bukzora",
     "openingLead": "Money wey you owe this supplier before you start to record stock here.",
     "openingAmount": "How much you owe",
     "openingSave": "Add wetin you owe",
     "openingAdded": "E don add to wetin you owe.",
     "noHistory": "Nothing yet.",
     "kind_purchase": "Goods wey you buy for credit",
-    "kind_opening": "Wetin you owe before Bizora",
+    "kind_opening": "Wetin you owe before Bukzora",
     "kind_payment": "You don pay",
     "paidDeliveries": "You pay when e come",
     "cancelled": "E don cancel.",
@@ -2523,11 +2523,11 @@
     "byStaff": "By person",
     "byStaffHint": "Wetin each person sell, before any returns.",
     "download": "Download am as spreadsheet (CSV)",
-    "online": "From Bizora Online orders: {count, plural, one {# sale} other {# sales}}, {amount}."
+    "online": "From Bukzora Online orders: {count, plural, one {# sale} other {# sales}}, {amount}."
   },
   "reorder": {
     "title": "When to buy more",
-    "lead": "Bizora go put this goods for To buy when e reach the reorder point, with how much go fill am back.",
+    "lead": "Bukzora go put this goods for To buy when e reach the reorder point, with how much go fill am back.",
     "reorderPointHint": "Buy more when e reach this. Na the same as the low-stock level.",
     "minimumHint": "If you want. If e go below this, e dey urgent.",
     "target": "Fill am reach ({unit})",
@@ -2585,12 +2585,12 @@
     "moreChoicesPlaceholder": "More choices, separate dem with comma",
     "choicesAdded": "Choices don enter {name}.",
     "maker": {
-      "lead": "Tick the choices. Bizora go make one {name} for each mix, each with its own stock and price. The ones wey don dey before go remain as dem be.",
+      "lead": "Tick the choices. Bukzora go make one {name} for each mix, each with its own stock and price. The ones wey don dey before go remain as dem be.",
       "price": "Price for each new variant",
       "priceHint": "If you want. You fit change each one after.",
       "badPrice": "Put the price, like 8,500.",
-      "check": "See wetin Bizora go make",
-      "willMake": "{count, plural, one {Bizora go make # variant:} other {Bizora go make # variants:}}",
+      "check": "See wetin Bukzora go make",
+      "willMake": "{count, plural, one {Bukzora go make # variant:} other {Bukzora go make # variants:}}",
       "nothingNew": "All of dem don dey before.",
       "alreadyThere": "{count, plural, one {# don dey before and e go remain as e be.} other {# don dey before and dem go remain as dem be.}}",
       "made": "{count, plural, one {# variant don make.} other {# variants don make.}}",
@@ -2599,7 +2599,7 @@
   },
   "serials": {
     "keep": "Keep serial number or IMEI for each one",
-    "keepHint": "For phones, laptops, generators and anything wey dem dey sell with its own number. Bizora go record each one when e come and when you sell am, and nobody fit sell the same number two times.",
+    "keepHint": "For phones, laptops, generators and anything wey dem dey sell with its own number. Bukzora go record each one when e come and when you sell am, and nobody fit sell the same number two times.",
     "receiveHint": "One for each, one per line. Scan or type dem. If you want.",
     "title": "{count, plural, =0 {No serial number here} one {# dey here by serial number} other {# dey here by serial number}}",
     "none": "Record serial numbers when stock come, or for the sale.",
@@ -2637,9 +2637,9 @@
   },
   "batches": {
     "keep": "Keep batches and expiry dates",
-    "keepHint": "For medicine, food, cosmetics and anything wey get use-by date. Bizora go keep each delivery with its batch number and expiry date, and sales go take the one wey go expire first.",
+    "keepHint": "For medicine, food, cosmetics and anything wey get use-by date. Bukzora go keep each delivery with its batch number and expiry date, and sales go take the one wey go expire first.",
     "batchNumberHint": "As e dey for the pack. If you want.",
-    "expiryDateHint": "If you want. Bizora go warn you before e pass.",
+    "expiryDateHint": "If you want. Bukzora go warn you before e pass.",
     "manufacturedDate": "Date dem make am",
     "title": "Batches here",
     "lead": "The one wey go expire first dey first. Sales dey take from the batch wey go expire first.",
@@ -2698,8 +2698,8 @@
     "remaining": "{count, plural, one {# read remain today} other {# reads remain today}}",
     "noteLabel": "Anything to add? (if you want, like “this one na yesterday”)",
     "reading": "E dey read… e fit take up to one minute.",
-    "failed": "Bizora no fit read am. Try clearer photo, or type the rows.",
-    "nothingRead": "Bizora no read any row. Try clearer photo wey near well, for good light.",
+    "failed": "Bukzora no fit read am. Try clearer photo, or type the rows.",
+    "nothingRead": "Bukzora no read any row. Try clearer photo wey near well, for good light.",
     "offline": "To read photos and voice notes, you need network.",
     "tooManyFiles": "Pick only {max} photos at a time.",
     "noRecording": "This browser no fit record voice notes. Use photo instead.",
@@ -2741,7 +2741,7 @@
     "hint": "Point the back camera to the barcode. E go read am by itself.",
     "typeInstead": "Type the code instead",
     "notSupported": "The browser for this phone no fit read barcodes. Type the code instead.",
-    "cameraRefused": "Bizora no get permission to use camera. Allow am for the browser settings, or type the code.",
+    "cameraRefused": "Bukzora no get permission to use camera. Allow am for the browser settings, or type the code.",
     "cameraFailed": "The camera no start. Type the code instead."
   },
   "shop": {

@@ -14,7 +14,7 @@ asks:
   - which role should I give my staff
 related: [staff-invite-staff, sales-desk-cashier-storekeeper]
 ---
-Each person in Bizora has one job (role). It decides what they see and do. Bizora keeps some jobs apart on purpose, so no single person can take money and hide it.
+Each person in Bukzora has one job (role). It decides what they see and do. Bukzora keeps some jobs apart on purpose, so no single person can take money and hide it.
 
 | Role | What they do |
 |---|---|

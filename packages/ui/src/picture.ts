@@ -105,13 +105,13 @@ export async function fitPicture(file: Blob, options: FitOptions): Promise<Fitte
   }
 }
 
-/** Sizes used across Bizora. Each stays under what the server takes for that picture. */
+/** Sizes used across Bukzora. Each stays under what the server takes for that picture. */
 export const PICTURE_FITS = {
   /** Product and online welcome photos: the server takes 600 KB and 1,600 pixels a side. */
   photo: { maxSide: 1280, maxBytes: 560 * 1024 },
-  /** Screenshots sent to Bizora support: tall phone screens stay readable. The server takes 600 KB. */
+  /** Screenshots sent to Bukzora support: tall phone screens stay readable. The server takes 600 KB. */
   screenshot: { maxSide: 1600, maxBytes: 560 * 1024 },
-  /** Photos and scans read by Bizora AI: text stays readable at 2,000 pixels. */
+  /** Photos and scans read by Bukzora AI: text stays readable at 2,000 pixels. */
   capture: { maxSide: 2000, maxBytes: 2.5 * 1024 * 1024, minSide: 1000 },
   /** Proof of a plan payment, in the admin portal: the server takes 1 MB. */
   proof: { maxSide: 2000, maxBytes: 900 * 1024, minSide: 800 },

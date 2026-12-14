@@ -26,7 +26,7 @@ export class CostJobController {
   }
 }
 
-/** What running Bizora costs (ADR-093). Global, so any part of the API can count what it does. */
+/** What running Bukzora costs (ADR-093). Global, so any part of the API can count what it does. */
 @Global()
 @Module({
   controllers: [CostJobController],

@@ -14,7 +14,7 @@ asks:
   - stock in
 related: [stock-suppliers, stock-add-products, stock-ai-photos-and-voice, stock-batches-serials-and-expiry]
 ---
-When goods arrive, record them so your stock goes up. Record what they cost and how you paid, and Bizora keeps your profit and supplier balances right.
+When goods arrive, record them so your stock goes up. Record what they cost and how you paid, and Bukzora keeps your profit and supplier balances right.
 
 ## Record a delivery
 

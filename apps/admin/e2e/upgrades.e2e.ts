@@ -1,7 +1,7 @@
 import { expect, request as apiRequest, test, type Page } from "@playwright/test";
 
-// ADR-097: an owner asks for a plan at the price shown; Bizora makes the offer as asked; the owner accepts the terms
-// and sends what they paid with a photo; Bizora records it and reviews the upgrade before switching the plan on.
+// ADR-097: an owner asks for a plan at the price shown; Bukzora makes the offer as asked; the owner accepts the terms
+// and sends what they paid with a photo; Bukzora records it and reviews the upgrade before switching the plan on.
 
 const API = "http://localhost:3021";
 const password = "LocalOnly!Passw0rd";
@@ -15,21 +15,21 @@ async function signInWithGoogle(page: Page, email: string) {
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
-test("Bizora makes the offer, records the payment and reviews the upgrade, changing nothing the owner sent", async ({ page }) => {
+test("Bukzora makes the offer, records the payment and reviews the upgrade, changing nothing the owner sent", async ({ page }) => {
   const stamp = Date.now();
   const shopName = `Chika Phones ${stamp}`;
   await signInWithGoogle(page, "lead@bizora.test");
   await expect(page.getByText("Signed in as lead@bizora.test")).toBeVisible();
 
-  // Bizora's prices and bank details, set the way staff do.
+  // Bukzora's prices and bank details, set the way staff do.
   const admin = { "x-bizora-admin": "1" };
   const priced = await page.request.put("/api/admin/v1/plans/pro/prices", { headers: admin, data: { currency: "NGN", prices: [{ months: 6, priceMinor: "12000000" }], reason: "Prices for the upgrade test" } });
   expect(priced.status()).toBe(200);
   await page.getByRole("link", { name: "Upgrades" }).click();
   await page.getByTestId("edit-bizora-details").click();
-  const details = page.getByRole("dialog", { name: "Change Bizora’s details" });
+  const details = page.getByRole("dialog", { name: "Change Bukzora’s details" });
   await details.getByLabel("Bank", { exact: true }).fill("GTBank");
-  await details.getByLabel("Account name").fill("Bizora Technologies Ltd");
+  await details.getByLabel("Account name").fill("Bukzora Technologies Ltd");
   await details.getByLabel("Account number").fill("0123456789");
   await details.getByLabel("Why are you doing this?").fill("Our billing account");
   await details.getByRole("button", { name: "Confirm" }).click();
@@ -88,7 +88,7 @@ test("Bizora makes the offer, records the payment and reviews the upgrade, chang
   });
   expect(paid.status()).toBe(200);
 
-  // Bizora sees the evidence and how they paid, and records it as sent.
+  // Bukzora sees the evidence and how they paid, and records it as sent.
   await page.reload();
   await expect(page.getByTestId("upgrade-evidence")).toContainText("Bank transfer");
   await expect(page.getByTestId("upgrade-evidence")).toContainText("GTB-77120");
@@ -102,7 +102,7 @@ test("Bizora makes the offer, records the payment and reviews the upgrade, chang
   await expect(record.getByTestId("record-summary")).toContainText("Bank transfer");
   await expect(record.locator("input:not([type=checkbox]), textarea, select")).toHaveCount(0);
   await expect(record.getByRole("button", { name: "Record payment" })).toBeDisabled();
-  await record.getByText("I have seen this money in Bizora's account.").click();
+  await record.getByText("I have seen this money in Bukzora's account.").click();
   await record.getByRole("button", { name: "Record payment" }).click();
   await expect(page.getByTestId("upgrade-payment")).toContainText("Recorded by");
   // A super admin may do both steps; the page says so.
@@ -125,7 +125,7 @@ test("Bizora makes the offer, records the payment and reviews the upgrade, chang
   // …then record again and confirm, which switches the plan on.
   await page.getByTestId("record-payment").click();
   const again = page.getByRole("dialog", { name: "Record this payment" });
-  await again.getByText("I have seen this money in Bizora's account.").click();
+  await again.getByText("I have seen this money in Bukzora's account.").click();
   await again.getByRole("button", { name: "Record payment" }).click();
   await page.getByTestId("upgrade-plan").click();
   review = page.getByRole("dialog", { name: `Review ${reference} before switching the plan on` });

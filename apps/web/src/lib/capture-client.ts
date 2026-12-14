@@ -35,7 +35,7 @@ export async function photoToUpload(file: File): Promise<{ contentType: "image/j
   return pictureUpload(file, PICTURE_FITS.photo);
 }
 
-/** A screenshot for Bizora support: tall phone screens stay readable at 1600 pixels, under 560 KB. */
+/** A screenshot for Bukzora support: tall phone screens stay readable at 1600 pixels, under 560 KB. */
 export async function screenshotToUpload(file: File): Promise<{ contentType: "image/jpeg"; dataBase64: string } | null> {
   return pictureUpload(file, PICTURE_FITS.screenshot);
 }

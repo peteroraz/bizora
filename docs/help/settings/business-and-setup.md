@@ -1,7 +1,7 @@
 ---
 id: settings-business-and-setup
-title: Business details and how Bizora is set up
-short: "Settings holds your business details and how Bizora works for you: what you sell, your shops, receipts and more. Most of it is for the owner."
+title: Business details and how Bukzora is set up
+short: "Settings holds your business details and how Bukzora works for you: what you sell, your shops, receipts and more. Most of it is for the owner."
 module: settings
 roles: [OWNER, ADMINISTRATOR]
 screens: [/app/settings]
@@ -11,14 +11,14 @@ asks:
   - switch on jobs
   - hide parts of the menu I don't use
   - change language or dark mode
-  - use bizora in pidgin
+  - use bukzora in pidgin
   - change the app to pidgin
   - download all my records
   - backup my data
   - return policy days
 related: [sales-what-staff-can-sell, sales-desk-cashier-storekeeper, settings-shops, jobs-record-a-job]
 ---
-**Settings** holds how your business works in Bizora. Most of it is for the owner and administrators.
+**Settings** holds how your business works in Bukzora. Most of it is for the owner and administrators.
 
 ## Business and shop details
 
@@ -44,6 +44,6 @@ related: [sales-what-staff-can-sell, sales-desk-cashier-storekeeper, settings-sh
 
 ## Good to know
 
-- **Changing the type of business** changes the words and screens Bizora shows. Your records stay.
+- **Changing the type of business** changes the words and screens Bukzora shows. Your records stay.
 - **Languages:** choose **English (Nigeria)** or **Pidgin (test)** under **Look**. Pidgin covers the app's screens and is being checked with traders. Receipts, your online page, messages to customers, Zora's answers and the guides stay in English. Money, numbers and dates look the same in both. Hausa, Igbo and Yoruba come once they are written and tested with speakers.
 - **Downloading records** leaves out passwords, PINs and pictures.

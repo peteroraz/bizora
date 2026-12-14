@@ -1,4 +1,4 @@
-# Bizora in Pidgin: word list and style (draft for the owner's review, 11 Dec 2026)
+# Bukzora in Pidgin: word list and style (draft for the owner's review, 11 Dec 2026)
 
 Language code `pcm` (Nigerian Pidgin). The app shows it as **Pidgin (test)** in Settings until the owner and 2–3 traders have reviewed it. Any phrase not yet translated shows in English.
 
@@ -17,25 +17,25 @@ Language code `pcm` (Nigerian Pidgin). The app shows it as **Pidgin (test)** in 
 
 ## Stays in English
 
-- **Names:** Bizora, Zora, Bizora Online, WhatsApp, Google, Paystack, plan names, product and shop names.
+- **Names:** Bukzora, Zora, Bukzora Online, WhatsApp, Google, Paystack, plan names, product and shop names.
 - **Words traders use as they are:** POS, PIN, CSV, PDF, Excel, QR code, email, link, app, OTP, transfer, receipt, invoice.
 - **What customers see:**
   - receipts, invoices and statements;
   - WhatsApp messages sent to customers;
   - emails;
-  - the business's Bizora Online page.
+  - the business's Bukzora Online page.
 - **Legal text:** Terms, Privacy, the refund policy.
-- **Bizora's public website and guides,** for now.
-- **The Admin portal,** which is for Bizora staff.
-- **Column names of spreadsheets** you bring in or download (products, sales, goods that came, bank statements, stock lists). Bizora reads files by those English names, and the empty templates carry them.
+- **Bukzora's public website and guides,** for now.
+- **The Admin portal,** which is for Bukzora staff.
+- **Column names of spreadsheets** you bring in or download (products, sales, goods that came, bank statements, stock lists). Bukzora reads files by those English names, and the empty templates carry them.
 - **Unit names** (bag, carton, mudu, kg…) and **job names** (Owner, Manager, Cashier…). Units are printed on receipts.
-- **WhatsApp messages Bizora writes for you to send** to customers and suppliers, and what is sent to Bizora support with a report.
+- **WhatsApp messages Bukzora writes for you to send** to customers and suppliers, and what is sent to Bukzora support with a report.
 - **Zora's answers and the suggested questions,** which come from the English help articles.
 
 ## What is translated
 
 - **First pass (11 Dec, #126):** sign-in, setup, the menu, Home, sales, stock, customers, debtors, money, notifications.
-- **Second pass (12 Dec):** Settings, Staff and shop phones, Reports and the sales report, Bizora Online with its orders and questions, plans and upgrading, Help and Zora's screen, jobs, imports, price lists, deliveries with charges, bank lines, suppliers, opening hours and locks, transfers and counts, reorder, attributes, serial numbers, batches and expiry, categories, photo and voice reading, barcode scanning.
+- **Second pass (12 Dec):** Settings, Staff and shop phones, Reports and the sales report, Bukzora Online with its orders and questions, plans and upgrading, Help and Zora's screen, jobs, imports, price lists, deliveries with charges, bank lines, suppliers, opening hours and locks, transfers and counts, reorder, attributes, serial numbers, batches and expiry, categories, photo and voice reading, barcode scanning.
 
 ## Word list
 
@@ -77,7 +77,7 @@ Language code `pcm` (Nigerian Pidgin). The app shows it as **Pidgin (test)** in 
 | choose / pick | pick | "Pick one" |
 | optional | (if you want) | "Note (if you want)" |
 | required | you must fill am | — |
-| no network / offline | no network | "No network. Bizora go send am when network come back." |
+| no network / offline | no network | "No network. Bukzora go send am when network come back." |
 | waiting to sync | dey wait to send | "4 changes dey wait to send" |
 | saving / saved | e dey save / e don save | — |
 | sending / sent | e dey send / e don send | — |

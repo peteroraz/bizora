@@ -79,7 +79,7 @@ describe("Zora's search (ADR-096)", () => {
   });
 });
 
-describe("Zora on Bizora's own articles (ADR-096)", () => {
+describe("Zora on Bukzora's own articles (ADR-096)", () => {
   let index: HelpIndex;
   beforeAll(async () => {
     const { articles } = await loadArticles(join(import.meta.dirname, "../../../docs/help"));
@@ -118,7 +118,7 @@ describe("Zora on Bizora's own articles (ADR-096)", () => {
     expect(score.sureWrong).toBeLessThanOrEqual(0.1);
   });
 
-  it("is never sure about questions Bizora's help does not cover", () => {
+  it("is never sure about questions Bukzora's help does not cover", () => {
     for (const question of OFF_TOPIC_QUESTIONS) expect(searchHelp(index, question)[0]?.confidence ?? "unsure").not.toBe("sure");
   });
 

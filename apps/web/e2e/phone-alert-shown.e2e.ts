@@ -19,7 +19,7 @@ test("worded like the notifications list, opening the right screen", async ({ pa
       texts: {
         kind: { paid: "{number} is paid ({name}). Goods can be given out." },
         someone: "Someone",
-        fallback: "Open Bizora.",
+        fallback: "Open Bukzora.",
       },
     });
   });

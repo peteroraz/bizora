@@ -17,11 +17,11 @@ import { AdminAuditService } from "./admin-audit.service.js";
 
 type Actor = { staffId: string; staffEmail: string; ip: string | null };
 const OPEN = ["open", "offered", "paid_claimed", "payment_recorded"] as const;
-/** Waiting on Bizora first: payments to check, upgrades to review, new requests, then offers sent. */
+/** Waiting on Bukzora first: payments to check, upgrades to review, new requests, then offers sent. */
 const ORDER = sql`CASE ${planRequests.status} WHEN 'paid_claimed' THEN 0 WHEN 'payment_recorded' THEN 1 WHEN 'open' THEN 2 WHEN 'offered' THEN 3 ELSE 4 END`;
 
 /**
- * Upgrade requests and offers in the Admin portal (ADR-088), and Bizora's own details for receipts and payment.
+ * Upgrade requests and offers in the Admin portal (ADR-088), and Bukzora's own details for receipts and payment.
  * Finance and super admins answer; every step is in the Staff log; owners are told in the app, on their phone and by email.
  */
 @Injectable()
@@ -163,7 +163,7 @@ export class AdminPlanRequestsService {
       .select({ id: memberships.id })
       .from(memberships)
       .where(and(eq(memberships.tenantId, tenantId), eq(memberships.role, "OWNER"), eq(memberships.status, "ACTIVE")));
-    await this.notifications.notify(tx, tenantId, owners.map((row) => row.id), { kind, saleId: null, actorName: "Bizora", data });
+    await this.notifications.notify(tx, tenantId, owners.map((row) => row.id), { kind, saleId: null, actorName: "Bukzora", data });
   }
 
   /** Email never blocks the step: the owner also sees it in the app and on their phone. */

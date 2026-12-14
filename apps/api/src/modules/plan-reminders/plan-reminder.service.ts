@@ -31,20 +31,20 @@ export function reminderText(plan: string, endsOn: string, daysLeft: number) {
   const date = dayText(endsOn);
   if (daysLeft < 0) {
     return {
-      subject: `Your Bizora ${plan} plan has ended`,
+      subject: `Your Bukzora ${plan} plan has ended`,
       title: `Your ${plan} plan ended on ${date}`,
       paragraphs: [
         "Your business is back on the Free plan. Your records, sales and customers are all still there.",
-        "Features and numbers that came with your plan are off until it is renewed. To renew, open Settings › Plan and tap Ask Bizora to upgrade.",
+        "Features and numbers that came with your plan are off until it is renewed. To renew, open Settings › Plan and tap Ask Bukzora to upgrade.",
       ],
     };
   }
   const when = whenText(daysLeft);
   return {
-    subject: daysLeft === 0 ? `Your Bizora ${plan} plan ends today` : `Your Bizora ${plan} plan ends ${when}`,
+    subject: daysLeft === 0 ? `Your Bukzora ${plan} plan ends today` : `Your Bukzora ${plan} plan ends ${when}`,
     title: `Your ${plan} plan ends ${when}, on ${date}`,
     paragraphs: [
-      "To keep everything your plan gives you, ask Bizora to renew it before then: open Settings › Plan and tap Ask Bizora to upgrade.",
+      "To keep everything your plan gives you, ask Bukzora to renew it before then: open Settings › Plan and tap Ask Bukzora to upgrade.",
       "If it ends, your business goes back to the Free plan. Your records stay safe.",
     ],
   };
@@ -67,7 +67,7 @@ export class PlanReminderService {
 
   async due(): Promise<Due[]> {
     // Today is the business's own day (its time zone), as for the plan in force (ADR-087). A plan followed by another
-    // one (renewed) gets no reminder. Ended early by Bizora: no reminder either (staff told the owner).
+    // one (renewed) gets no reminder. Ended early by Bukzora: no reminder either (staff told the owner).
     return rowsOf<Due>(
       await this.db.execute(sql`
         WITH day AS (
@@ -112,7 +112,7 @@ export class PlanReminderService {
         await this.notifications.notify(tx, item.tenant_id, owners.map((owner) => owner.id), {
           kind,
           saleId: null,
-          actorName: "Bizora",
+          actorName: "Bukzora",
           data: { plan: item.plan_name, endsOn: dayText(item.ends_on), days: String(Math.max(item.days_left, 0)), when: whenText(item.days_left) },
         });
         return true;

@@ -50,9 +50,9 @@ test("an owner switches to Pidgin (test); the main screens speak Pidgin and mone
     // Second pass (ADR-101): Staff, Settings, Reports, Online, Help.
     { path: "/app/staff", name: "staff", lead: true, says: "Add shop staff wey go sign in with PIN for your shop phone or tablet. Dem no need email." },
     { path: "/app/settings", name: "settings", lead: true, says: "Your business, shops, staff, and how you sign in." },
-    { path: "/app/reports", name: "reports", lead: true, says: "How the business dey do, from the same books wey the rest of Bizora dey use." },
+    { path: "/app/reports", name: "reports", lead: true, says: "How the business dey do, from the same books wey the rest of Bukzora dey use." },
     { path: "/app/online", name: "online", lead: true, says: "Show your items for your own page. Customers go see prices and wetin dey stock, then message you for WhatsApp." },
-    { path: "/app/help", name: "help", lead: true, says: "Ask Zora how to do anything for Bizora. If Zora no fit help, tell Bizora support wetin no work, or wetin go make Bizora better for you." },
+    { path: "/app/help", name: "help", lead: true, says: "Ask Zora how to do anything for Bukzora. If Zora no fit help, tell Bukzora support wetin no work, or wetin go make Bukzora better for you." },
   ];
   for (const screen of screens) {
     await page.goto(screen.path);

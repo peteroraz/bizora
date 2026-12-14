@@ -1,6 +1,6 @@
 # Pilot deployment runbook
 
-Pilot readiness, item 22. How to take Bizora from `main` to a controlled pilot with a few Nigerian businesses, and how to run it day to day.
+Pilot readiness, item 22. How to take Bukzora from `main` to a controlled pilot with a few Nigerian businesses, and how to run it day to day.
 
 Run the steps in order. Each step says how you know it worked. Write what you saw, with the date and your name, in the step's **evidence** place. `scripts/pilot-readiness-check.ts` reads those places.
 
@@ -94,7 +94,7 @@ From staging, with a mailbox you can read on a phone (Gmail and a Nigerian provi
 2. **Forgot password**: the reset message arrives; the link works once and not twice. After the reset, **password changed** arrives.
 3. Invite a staff member: the **invitation** arrives, and its link opens the invitation.
 4. Email a receipt from a sale (Sale › Email receipt): it arrives, and the link opens the receipt.
-5. Open a support view in the Admin portal: the owner gets **Bizora support opened your records**.
+5. Open a support view in the Admin portal: the owner gets **Bukzora support opened your records**.
 
 **Worked when:** all five arrive within 2 minutes, not in spam, and the Resend dashboard shows them delivered.
 
@@ -167,7 +167,7 @@ Never run `--write`, `perf-baseline.ts` or the sample business script against pr
 1. The owner signs up on their own phone, accepting the Terms of use. Help them through the setup checklist on the home screen: products, shop address, first customer, staff, first sale.
 2. In the Admin portal, open the business and check **Switches for this business**:
    - **Say a sale** stays on only if the owner wants to try it. It is experimental; tell them to check every number.
-   - **Bizora AI photo reads** sends photos to Google Cloud. Switch it off if the owner does not want that.
+   - **Bukzora AI photo reads** sends photos to Google Cloud. Switch it off if the owner does not want that.
    - **Support view** stays on so that support can help. The owner sees every look.
 3. Show the owner **Settings › Download your records**, and agree how often they keep a copy.
 
@@ -203,7 +203,7 @@ pnpm --filter @bizora/api sample remove --yes                        # removes e
 - **A feature misbehaves for one business.** Switch it off for that business (step 11) with the reason. The owner sees it.
 - **A bad deploy.** Roll back the Cloud Run revision (`docs/deployment.md`, Rollback). Migrations are forward-only.
 - **Damaged data.** `docs/runbooks/restore.md`, "When something has gone wrong". Stop writes first.
-- **A trader's phone holds unsent sales.** The badge shows how many. Tapping it sends them now. A refused sale is named on the screen with the reason and is kept until someone deals with it. Nothing on the phone is deleted by Bizora.
+- **A trader's phone holds unsent sales.** The badge shows how many. Tapping it sends them now. A refused sale is named on the screen with the reason and is kept until someone deals with it. Nothing on the phone is deleted by Bukzora.
 
 ## 14. Ending the pilot, or a business leaving it
 
@@ -225,20 +225,20 @@ pnpm --filter @bizora/api sample remove --yes                        # removes e
    - the business name;
    - what they were doing;
    - a screenshot.
-2. **If the screen shows a support code** ("tell Bizora support this code: 13dc939a"), send the code. It finds the exact request in the logs (step 12, Errors).
+2. **If the screen shows a support code** ("tell Bukzora support this code: 13dc939a"), send the code. It finds the exact request in the logs (step 12, Errors).
 3. **For sales stuck on the phone:** the sync badge shows how many are waiting. Ask them **not to clear the browser or uninstall the app** until support has looked. Work that was never sent cannot be recovered.
 
 **How fast:**
 
 | Priority | Examples | First answer | Fixed or worked around |
 | --- | --- | --- | --- |
-| **P1** | The business cannot sell; sales or money are wrong; Bizora is down; another business's data is visible | 30 minutes in support hours; 2 hours outside them | Same day: a workaround (switch the feature off, roll back) within 4 hours |
+| **P1** | The business cannot sell; sales or money are wrong; Bukzora is down; another business's data is visible | 30 minutes in support hours; 2 hours outside them | Same day: a workaround (switch the feature off, roll back) within 4 hours |
 | **P2** | One feature does not work and there is a way around it (sell by typing instead of voice; count again) | 4 hours in support hours | 2 working days |
 | **P3** | A question, a wording problem, a request | 1 working day | Planned with the next release, or answered |
 
 **Steps for first line:**
 1. Find the business in the Admin portal and look at **Last 7 days**: refusals, voice problems, last sync.
-2. If you need to see their records, open a **support view** with the reason. The owner is emailed, and sees it in Settings › Bizora support.
+2. If you need to see their records, open a **support view** with the reason. The owner is emailed, and sees it in Settings › Bukzora support.
 3. If it is a known problem with a switch (voice, photo reads), **switch it off for that business** with the reason (step 13).
 4. For anything that is P1, or that needs a code or data change, **hand it to the engineer on call** with:
    - the business ID;

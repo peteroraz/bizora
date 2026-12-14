@@ -10,7 +10,7 @@ import { when } from "@/lib/format";
 type Inbox = { unread: number; items: { id: string; kind: string; title: string; body: string; link: string; read: boolean; at: string }[] };
 
 /**
- * What Bizora staff are told (ADR-097): new upgrade requests and payments to check. Each carries the whole story;
+ * What Bukzora staff are told (ADR-097): new upgrade requests and payments to check. Each carries the whole story;
  * tapping it marks it read and opens its page. Checked when the portal opens and every minute after.
  */
 export function AdminInbox() {

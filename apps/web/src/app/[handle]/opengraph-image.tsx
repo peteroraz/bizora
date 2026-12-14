@@ -9,7 +9,7 @@ export const contentType = "image/png";
 
 /**
  * The picture WhatsApp and other apps show when a business's link is shared (ADR-024): its logo, name and colour,
- * with Bizora small. Used by the business page and, by inheritance, its receipt and statement links.
+ * with Bukzora small. Used by the business page and, by inheritance, its receipt and statement links.
  * It never shows amounts, customers or anything from the receipt itself.
  */
 export default async function BusinessCard({ params }: { params: Promise<{ handle: string }> }) {
@@ -18,7 +18,7 @@ export default async function BusinessCard({ params }: { params: Promise<{ handl
   const logo = profile?.hasLogo ? await loadLogoDataUrl(handle) : null;
   const t = await getTranslations("profile");
   const color = profile?.color ?? themeColor;
-  const name = profile?.name ?? "Bizora";
+  const name = profile?.name ?? "Bukzora";
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: c.background, fontFamily: "sans-serif" }}>

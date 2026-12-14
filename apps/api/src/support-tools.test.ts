@@ -17,7 +17,7 @@ import { auth, customer, product, shop, staff, type Shop } from "./test-support.
 
 const ADMIN = "http://admin.bizora.test";
 
-describe("ADR-086: tools for Bizora support", () => {
+describe("ADR-086: tools for Bukzora support", () => {
   let app: INestApplication;
   let client: PGlite;
   let http: Parameters<typeof request>[0];

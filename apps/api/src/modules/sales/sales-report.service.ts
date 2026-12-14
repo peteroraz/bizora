@@ -96,7 +96,7 @@ export class SalesReportService {
       topItems: top,
       byShop,
       byStaff,
-      /** ADR-092: sales made from orders on the business's Bizora Online page. */
+      /** ADR-092: sales made from orders on the business's Bukzora Online page. */
       online,
     };
   }
@@ -117,7 +117,7 @@ export class SalesReportService {
     rows.push(["Number of sales", String(report.salesCount)]);
     rows.push(["Average sale", money(report.averageSaleMinor)]);
     rows.push(["Still owed from these sales", money(report.stillOwedMinor)]);
-    rows.push(["From Bizora Online orders", money(report.online.totalMinor), `${report.online.count} sales`]);
+    rows.push(["From Bukzora Online orders", money(report.online.totalMinor), `${report.online.count} sales`]);
     for (const payment of report.payments) rows.push([`Paid by ${payment.method}`, money(payment.amountMinor)]);
     rows.push([]);
     rows.push(["Top items", "Unit", "Sold in", `Total (${report.currency})`]);
@@ -209,7 +209,7 @@ export class SalesReportService {
 
   // The sales themselves -------------------------------------------------------------------------------------------
 
-  /** Sales that count: completed or waiting for the store, not cancelled, not history from before Bizora. */
+  /** Sales that count: completed or waiting for the store, not cancelled, not history from before Bukzora. */
   private salesWhere(scope: Scope, from: string, to: string) {
     return sql`s.tenant_id = ${scope.tenantId} AND s.business_id = ${scope.businessId}
       AND s.status IN ('completed', 'awaiting_release') AND s.voided_at IS NULL AND s.history_only = false

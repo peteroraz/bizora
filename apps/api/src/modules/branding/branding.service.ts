@@ -190,7 +190,7 @@ export class BrandingService {
     return this.view(tenant);
   }
 
-  /** Whether a link name can be used: free, well formed and not kept for Bizora. */
+  /** Whether a link name can be used: free, well formed and not kept for Bukzora. */
   async handleAvailable(tenant: TenantContext, raw: string) {
     const parsed = handleSchema.safeParse(raw);
     if (!parsed.success) return { handle: raw, available: false, reason: parsed.error.issues[0]?.message ?? "Not a valid name." };
@@ -207,7 +207,7 @@ export class BrandingService {
       .select({ id: organizations.id, name: organizations.name, handle: organizations.handle, about: organizations.about, phone: organizations.phoneE164, color: organizations.primaryColor, addressId: organizations.addressId, logo: organizationLogos.tenantId })
       .from(organizations)
       .leftJoin(organizationLogos, eq(organizationLogos.tenantId, organizations.id))
-      // A business Bizora has suspended has no public page while suspended (ADR-071 addendum). Its customers'
+      // A business Bukzora has suspended has no public page while suspended (ADR-071 addendum). Its customers'
       // receipts and statements still open: they are the customer's records.
       .where(and(eq(organizations.handle, parsed.data), eq(organizations.bizoraHold, "none")))
       .limit(1);

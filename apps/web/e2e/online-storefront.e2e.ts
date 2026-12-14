@@ -48,7 +48,7 @@ test("ADR-078: the owner puts items online, and a customer sees prices and stock
 
   // Reached from the side menu, not only by its address.
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.getByRole("link", { name: "Bizora Online" }).click();
+  await page.getByRole("link", { name: "Bukzora Online" }).click();
   await expect(page).toHaveURL(/\/app\/online$/);
   await expect(page.getByTestId("online-screen")).toBeVisible();
   await page.setViewportSize({ width: 360, height: 780 });

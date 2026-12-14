@@ -70,7 +70,7 @@ export const PRODUCT_IMPORT_COLUMNS = {
   packUnit: ["pack unit", "pack", "pack type"],
   packSize: ["pack size", "units per pack", "per pack"],
   packPrice: ["pack price", "price per pack"],
-  // Inventory phase 6 (ADR-065). A product file Bizora exports can be read back in.
+  // Inventory phase 6 (ADR-065). A product file Bukzora exports can be read back in.
   sku: ["sku", "stock code", "item code", "product code"],
   gtin: ["gtin", "ean-13", "gtin-13"],
   brand: ["brand", "make", "manufacturer"],

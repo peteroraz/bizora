@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
 /**
- * The line every storefront ends with (ADR-079): how to get a page like this. It opens Bizora's sign-up, marked as
+ * The line every storefront ends with (ADR-079): how to get a page like this. It opens Bukzora's sign-up, marked as
  * coming from a storefront. Plain text and a link: no tracking.
  */
 export async function StorefrontFooter() {

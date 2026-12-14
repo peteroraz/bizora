@@ -36,7 +36,7 @@ async function signInWithGoogle(page: Page, email: string) {
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
-test("Bizora staff price a plan, record a payment, switch the plan on and end it", async ({ page }) => {
+test("Bukzora staff price a plan, record a payment, switch the plan on and end it", async ({ page }) => {
   const stamp = Date.now();
   const shopName = `Mama Chi Provisions ${stamp}`;
   const api = await apiRequest.newContext({ baseURL: API });
@@ -68,7 +68,7 @@ test("Bizora staff price a plan, record a payment, switch the plan on and end it
   const record = page.getByRole("dialog", { name: "Record a payment" });
   await record.getByLabel("Amount (naira)").fill("15,000");
   await record.getByLabel("Bank or POS reference").fill("GTB 778812");
-  await record.getByLabel("Why are you doing this?").fill("Transfer seen in the Bizora account");
+  await record.getByLabel("Why are you doing this?").fill("Transfer seen in the Bukzora account");
   // A full-size phone photo of the transfer slip is shrunk to fit (ADR-091).
   await record.getByLabel("Proof of payment").setInputFiles(await phonePhoto(page));
   const sent = page.waitForResponse((response) => /\/payments$/.test(response.url()) && response.request().method() === "POST");

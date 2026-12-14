@@ -59,7 +59,7 @@ export class OnlineHomePhotoService {
       await tx.select({ id: businesses.id }).from(businesses).where(and(eq(businesses.tenantId, tenant.tenantId), eq(businesses.id, business.id))).for("update");
       const existing = await homePhotoList(tx, tenant.tenantId, business.id);
       if (existing.length >= limits.homePhotos && limits.homePhotos < ONLINE_HOME_PHOTO_MAX) {
-        // ADR-103: the plan allows fewer welcome photos than Bizora can keep.
+        // ADR-103: the plan allows fewer welcome photos than Bukzora can keep.
         throw new ApiError("PLAN_LIMIT", `Your ${limits.plan} plan allows ${limits.homePhotos} welcome-page photos. Remove one, or upgrade to add up to ${ONLINE_HOME_PHOTO_MAX}.`, 402, [
           { field: "max_home_photos", message: `${existing.length}/${limits.homePhotos}` },
         ]);

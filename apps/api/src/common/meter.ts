@@ -5,7 +5,7 @@ import type { CostActivity } from "@bizora/contracts";
  * Measuring what each business uses (ADR-093). A request runs inside a meter scope; once the tenant guard knows the
  * business, it writes it into the scope, so an email, a PDF, a phone alert or an AI read made anywhere during that
  * request is counted for that business without passing it along. Work outside a request (jobs) names its business,
- * or counts as Bizora's own.
+ * or counts as Bukzora's own.
  */
 export type MeterScope = { tenantId: string | null };
 export type Usage = {

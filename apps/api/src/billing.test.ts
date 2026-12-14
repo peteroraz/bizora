@@ -119,7 +119,7 @@ describe("ADR-087: plans, payments and subscriptions", () => {
     expect(online.body.data.online).toMatchObject({ live: false, planIncludesOnline: false });
     await request(http).put("/api/v1/online/settings").set(auth(owner.token)).send({ published: false }).expect(200);
     const publish = await request(http).put("/api/v1/online/settings").set(auth(owner.token)).send({ published: true }).expect(402);
-    expect(publish.body.error).toMatchObject({ code: "PLAN_FEATURE", message: expect.stringContaining("Bizora Online is part of paid plans") });
+    expect(publish.body.error).toMatchObject({ code: "PLAN_FEATURE", message: expect.stringContaining("Bukzora Online is part of paid plans") });
     expect((await request(http).get("/api/v1/captures/status").set(auth(owner.token)).expect(200)).body.data.enabled).toBe(false);
     expect((await request(http).get(`/api/v1/sales/${saleId}`).set(auth(owner.token)).expect(200)).body.data.sale.whatsApp.allowed).toBe(false);
     // Selling is never blocked by a plan.

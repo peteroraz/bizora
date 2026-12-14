@@ -28,7 +28,7 @@ function validation(issues: { path: (string | number)[]; message: string }[]) {
   return new ApiError("VALIDATION_FAILED", "Check the details.", 400, fieldErrors);
 }
 
-/** Super admins keep the allow-list of Bizora staff (ADR-037). There is always at least one super admin. */
+/** Super admins keep the allow-list of Bukzora staff (ADR-037). There is always at least one super admin. */
 @Injectable()
 export class AdminStaffService {
   constructor(

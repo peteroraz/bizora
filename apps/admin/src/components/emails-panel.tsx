@@ -10,7 +10,7 @@ import { when } from "@/lib/format";
 type Email = { id: string; kind: string; subject: string; status: "sent" | "failed" | "logged"; canCheck: boolean; at: string };
 const tone = { sent: "success", failed: "danger", logged: "neutral" } as const;
 
-/** Emails Bizora sent this person, and whether each arrived (ADR-086). Never their content. */
+/** Emails Bukzora sent this person, and whether each arrived (ADR-086). Never their content. */
 export function EmailsPanel({ userId }: { userId: string }) {
   const t = useTranslations("emails");
   const [items, setItems] = useState<Email[] | null>(null);

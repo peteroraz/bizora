@@ -224,7 +224,7 @@ describe("ADR-045: running the pilot", () => {
       expect(all).not.toContain("Okoro");
     });
 
-    it("show Bizora staff counts per business, and a support view of what went wrong", async () => {
+    it("show Bukzora staff counts per business, and a support view of what went wrong", async () => {
       const overview = await request(http).get("/api/admin/v1/pilot/measures?days=7").set("cookie", watcher).expect(200);
       const kano = overview.body.data.businesses.find((row: { id: string }) => row.id === a.tenantId);
       expect(kano).toMatchObject({ name: "Kano Corner Shop", sample: false, sales: 1, customers: 2, salesValue: [{ currency: "NGN", totalMinor: "15000000" }] });

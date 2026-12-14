@@ -20,7 +20,7 @@ function reasonForOwner(row: { action: string; reason: string | null; metadata: 
   return typeof row.metadata?.reasonCode === "string" ? row.metadata.reasonCode : null;
 }
 
-/** What Bizora staff looked at or did in this business (ADR-039), for the owner to see. */
+/** What Bukzora staff looked at or did in this business (ADR-039), for the owner to see. */
 @Controller("api/v1/support-activity")
 @UseGuards(TenantGuard, PermissionGuard)
 export class SupportActivityController {

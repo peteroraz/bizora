@@ -125,7 +125,7 @@ export class ShopDeviceService {
     return this.present(await this.requireInScope(tenant, id));
   }
 
-  /** Bizora support stops a lost or stolen shop phone (ADR-037). Same effect as the owner stopping it. */
+  /** Bukzora support stops a lost or stolen shop phone (ADR-037). Same effect as the owner stopping it. */
   async stopForSupport(id: string, actor: SupportActor) {
     if (!uuidSchema.safeParse(id).success) throw new ApiError("NOT_FOUND", "Device was not found.", 404);
     const [device] = await this.db.select().from(shopDevices).where(eq(shopDevices.id, id)).limit(1);

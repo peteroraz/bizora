@@ -4,11 +4,11 @@ import en from "../../messages/en.json";
 import pcm from "../../messages/pcm.json";
 
 /**
- * Bizora's Pidgin (ADR-101, docs/i18n/pidgin.md). Every phrase must keep the English one's {placeholders}, plurals and
+ * Bukzora's Pidgin (ADR-101, docs/i18n/pidgin.md). Every phrase must keep the English one's {placeholders}, plurals and
  * tags, or a screen would show a wrong name or number. What customers or the law read stays English.
  */
 
-/** Parts of the app that stay English: what customers see, legal text, Bizora's public pages and guides. */
+/** Parts of the app that stay English: what customers see, legal text, Bukzora's public pages and guides. */
 const ENGLISH_ONLY = ["brand", "footer", "public", "legal", "publicShop", "receipt", "statement", "terms", "storefront", "share", "guide"];
 
 /** Every phrase as [dotted key, text]. Lists (only in the English-only legal pages) count as one phrase per item. */

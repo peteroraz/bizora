@@ -204,7 +204,7 @@ export default function VoiceSale({ products, currency, owner, canChangePrice, c
     onClose();
   }
 
-  /** Words heard by Bizora AI on the server, read here the same way as words heard on the phone. */
+  /** Words heard by Bukzora AI on the server, read here the same way as words heard on the phone. */
   function fromServer(result: CaptureResult) {
     read(result.transcript ?? "");
   }

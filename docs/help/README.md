@@ -1,6 +1,6 @@
-# Bizora help articles
+# Bukzora help articles
 
-These articles are what Zora, Bizora's assistant, knows about using Bizora (ADR-095, ADR-096). Zora finds the answer by matching the question's words against each article's title, `asks` lines and text, so good `asks` lines, in the words traders really use, matter as much as the steps. They are also Bizora's public guides at `/guide` and the user manual at `/guide/manual` (ADR-099). Write them for traders: plain words, the exact names of buttons and screens, and short steps.
+These articles are what Zora, Bukzora's assistant, knows about using Bukzora (ADR-095, ADR-096). Zora finds the answer by matching the question's words against each article's title, `asks` lines and text, so good `asks` lines, in the words traders really use, matter as much as the steps. They are also Bukzora's public guides at `/guide` and the user manual at `/guide/manual` (ADR-099). Write them for traders: plain words, the exact names of buttons and screens, and short steps.
 
 ## When to change them
 
@@ -49,4 +49,4 @@ Rules:
 - **Bold** the exact words on a button, tab or field, so they match the screen.
 - Say who can do it when a role matters ("Only the owner or an administrator can…").
 - Give no figures or prices that change. Link to the screen instead.
-- Don't promise features that are not built. Say plainly what Bizora does not do yet, when people often ask for it.
+- Don't promise features that are not built. Say plainly what Bukzora does not do yet, when people often ask for it.

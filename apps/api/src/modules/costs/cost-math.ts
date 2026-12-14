@@ -59,7 +59,7 @@ export function costNanos(row: Measured, rates: Rates, day: string) {
 /** Nanodollars to micros (millionths of a dollar), rounded to the nearest. */
 export const nanosToMicros = (nanos: bigint) => (nanos + 500n) / 1000n;
 
-/** The day in Lagos, where Bizora's staff work, as YYYY-MM-DD. */
+/** The day in Lagos, where Bukzora's staff work, as YYYY-MM-DD. */
 export function costDay(at: Date, timeZone = "Africa/Lagos") {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
 }

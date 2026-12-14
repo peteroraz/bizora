@@ -34,7 +34,7 @@ describe("email provider", () => {
         keys.push((init.headers as Record<string, string>)["idempotency-key"]!);
         return new Response("{}", { status: 200 });
       });
-    const adapter = new ResendEmailAdapter("re_key", "Bizora <no-reply@bizora.app>", logger, async () => undefined, post as never);
+    const adapter = new ResendEmailAdapter("re_key", "Bukzora <no-reply@bizora.app>", logger, async () => undefined, post as never);
     await adapter.send(message);
     expect(post).toHaveBeenCalledTimes(3);
     expect(new Set(keys).size).toBe(1);
@@ -48,7 +48,7 @@ describe("email provider", () => {
   it("does not retry a message the provider refuses, and reports the failure", async () => {
     const { logger } = fakeLogger();
     const post = vi.fn(async () => new Response("bad", { status: 422 }));
-    const adapter = new ResendEmailAdapter("re_key", "Bizora <no-reply@bizora.app>", logger, async () => undefined, post as never);
+    const adapter = new ResendEmailAdapter("re_key", "Bukzora <no-reply@bizora.app>", logger, async () => undefined, post as never);
     await expect(adapter.send(message)).rejects.toThrow("Email could not be sent.");
     expect(post).toHaveBeenCalledTimes(1);
   });
@@ -56,7 +56,7 @@ describe("email provider", () => {
   it("gives up after three tries", async () => {
     const { logger } = fakeLogger();
     const post = vi.fn(async () => new Response("busy", { status: 429 }));
-    const adapter = new ResendEmailAdapter("re_key", "Bizora <no-reply@bizora.app>", logger, async () => undefined, post as never);
+    const adapter = new ResendEmailAdapter("re_key", "Bukzora <no-reply@bizora.app>", logger, async () => undefined, post as never);
     await expect(adapter.send(message)).rejects.toThrow();
     expect(post).toHaveBeenCalledTimes(3);
   });
@@ -74,8 +74,8 @@ describe("production settings", () => {
   const base = { NODE_ENV: "production", DATABASE_URL: "postgres://u:p@h:5432/d", JWT_SECRET: "x".repeat(40), WEB_ORIGIN: "https://bizora.app" };
   it("refuses to start without a real email provider, or with invitation tokens returned by the API", () => {
     expect(() => loadEnv({ ...base, EMAIL_PROVIDER: "console" })).toThrow(/EMAIL_PROVIDER/);
-    expect(() => loadEnv({ ...base, EMAIL_PROVIDER: "resend", EMAIL_API_KEY: "re_x", EMAIL_FROM: "Bizora <no-reply@bizora.app>", INVITE_TOKEN_EXPOSE: "true" })).toThrow(/INVITE_TOKEN_EXPOSE/);
-    expect(loadEnv({ ...base, EMAIL_PROVIDER: "resend", EMAIL_API_KEY: "re_x", EMAIL_FROM: "Bizora <no-reply@bizora.app>" }).INVITE_TOKEN_EXPOSE).toBe(false);
+    expect(() => loadEnv({ ...base, EMAIL_PROVIDER: "resend", EMAIL_API_KEY: "re_x", EMAIL_FROM: "Bukzora <no-reply@bizora.app>", INVITE_TOKEN_EXPOSE: "true" })).toThrow(/INVITE_TOKEN_EXPOSE/);
+    expect(loadEnv({ ...base, EMAIL_PROVIDER: "resend", EMAIL_API_KEY: "re_x", EMAIL_FROM: "Bukzora <no-reply@bizora.app>" }).INVITE_TOKEN_EXPOSE).toBe(false);
   });
 });
 

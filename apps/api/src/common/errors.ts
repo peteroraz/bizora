@@ -43,13 +43,13 @@ export function plainMessage(status: number, message: string) {
 }
 
 function unexpectedMessage(reference?: string) {
-  return `Something went wrong on our side. Try again in a moment.${reference ? ` If it keeps happening, tell Bizora support this code: ${reference.slice(0, 8)}.` : ""}`;
+  return `Something went wrong on our side. Try again in a moment.${reference ? ` If it keeps happening, tell Bukzora support this code: ${reference.slice(0, 8)}.` : ""}`;
 }
 
 /** A missing book account is a fault on our side. Traders never see account codes or JSON. */
 export function booksCouldNotSave(correlationId: string | null | undefined) {
   const reference = (correlationId && correlationId.trim().length > 0 ? correlationId : "unknown").slice(0, 8);
-  return `Bizora could not save this to your books. Try again, and if it keeps happening, contact support with this code: ${reference}.`;
+  return `Bukzora could not save this to your books. Try again, and if it keeps happening, contact support with this code: ${reference}.`;
 }
 
 const BOOKS_ACCOUNT_CODES = new Set(["LEDGER_ACCOUNT_NOT_FOUND", "LEDGER_ACCOUNT_AMBIGUOUS"]);

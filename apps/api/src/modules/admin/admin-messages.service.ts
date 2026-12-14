@@ -18,8 +18,8 @@ const ROLES_FOR: Record<BusinessMessageAudience, string[] | null> = {
 };
 
 /**
- * Bizora support sends a business a message in the app (ADR-102): to its owners, owners and managers, or everyone
- * who works there. It shows in their notifications and as a phone alert, from "Bizora". Only people who can still
+ * Bukzora support sends a business a message in the app (ADR-102): to its owners, owners and managers, or everyone
+ * who works there. It shows in their notifications and as a phone alert, from "Bukzora". Only people who can still
  * sign in get it. Both logs keep who sent what, to whom.
  */
 @Injectable()
@@ -46,7 +46,7 @@ export class AdminMessagesService {
       if (roles) filters.push(inArray(memberships.role, roles));
       const recipients = await tx.select({ id: memberships.id }).from(memberships).where(and(...filters));
       if (recipients.length === 0) throw new ApiError("NO_RECIPIENTS", "Nobody in this business would get this message.", 409);
-      await this.notifications.notify(tx, tenantId, recipients.map((row) => row.id), { kind: "bizora.message", saleId: null, actorName: "Bizora", data: { summary: text } });
+      await this.notifications.notify(tx, tenantId, recipients.map((row) => row.id), { kind: "bizora.message", saleId: null, actorName: "Bukzora", data: { summary: text } });
       await this.audit.record(
         { ...supportAuditFields({ ...actor, reason: text }), tenantId, action: "bizora.message_sent", entityType: "organization", entityId: tenantId, metadata: { staffEmail: actor.staffEmail, audience, recipients: recipients.length, text } },
         tx,

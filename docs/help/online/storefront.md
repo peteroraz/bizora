@@ -1,7 +1,7 @@
 ---
 id: online-storefront
-title: Your shop online (Bizora Online)
-short: "Bizora Online gives your business its own web page with your items and prices. Open Bizora Online, turn on Show my storefront online, add items, and share the link."
+title: Your shop online (Bukzora Online)
+short: "Bukzora Online gives your business its own web page with your items and prices. Open Bukzora Online, turn on Show my storefront online, add items, and share the link."
 module: online
 roles: [OWNER, ADMINISTRATOR]
 screens: [/app/online, /[handle], /[handle]/shop, /[handle]/p/[slug], /[handle]/poster]
@@ -17,12 +17,12 @@ asks:
   - not shown on your plan
 related: [online-orders-and-enquiries, settings-your-brand, settings-plan-and-upgrades]
 ---
-Bizora Online gives your business its own page. Customers see your items, prices and what is in stock, then message you on WhatsApp or send an order. Costs and stock numbers are never shown.
+Bukzora Online gives your business its own page. Customers see your items, prices and what is in stock, then message you on WhatsApp or send an order. Costs and stock numbers are never shown.
 
 ## Set it up
 
-1. In **Settings › Your brand**, choose your **Link name**, for example bizora.app/ada-stores.
-2. Open **Bizora Online**. Under **Storefront details**, add:
+1. In **Settings › Your brand**, choose your **Link name**, for example ada-stores. Your page is then at your Bukzora web address followed by /ada-stores.
+2. Open **Bukzora Online**. Under **Storefront details**, add:
    - **One line for customers**;
    - **WhatsApp number for orders**;
    - **Opening hours**.
@@ -54,5 +54,5 @@ Tap an item to change:
   - **Add all** on Free adds only as many items as there is room for.
 - **Show prices** off shows **Ask for price** on every item.
 - **Show my storefront on Google** lets Google list it, usually within a few days. Off, only people with your link find it.
-- **Bizora Online is part of paid plans.** See **Settings › Plan**.
-- **"Taken down":** Bizora support took it offline and says why. Fix it, then contact support.
+- **Bukzora Online is part of paid plans.** See **Settings › Plan**.
+- **"Taken down":** Bukzora support took it offline and says why. Fix it, then contact support.

@@ -18,7 +18,7 @@ async function main() {
   // Cloud Run stops an instance with SIGTERM: measured usage still waiting is written first (ADR-093).
   app.enableShutdownHooks();
   await app.listen(env.API_PORT, "0.0.0.0");
-  logger.info({ port: env.API_PORT }, "Bizora API listening");
+  logger.info({ port: env.API_PORT }, "Bukzora API listening");
 }
 
 main().catch((error: unknown) => {

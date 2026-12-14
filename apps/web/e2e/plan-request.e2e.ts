@@ -23,11 +23,11 @@ test("an owner sees the price for the plan and length they pick before asking", 
   await page.getByTestId("plan-lengths").getByRole("radio", { name: /3 months/ }).check();
   await expect(page.getByTestId("plan-lengths")).toContainText("₦45,000");
   await expect(page.getByTestId("plan-price")).toContainText("Growth, 3 months: ₦45,000");
-  await page.getByLabel("Anything Bizora should know? (optional)").fill("A second shop at Computer Village from January.");
+  await page.getByLabel("Anything Bukzora should know? (optional)").fill("A second shop at Computer Village from January.");
   const sent = page.waitForResponse((response) => response.url().endsWith("/api/v1/plan/request") && response.request().method() === "POST");
   await page.getByTestId("send-plan-request").click();
   expect((await sent).status()).toBe(201);
-  await expect(page.getByTestId("plan-request-status")).toHaveText("Waiting for Bizora's offer");
+  await expect(page.getByTestId("plan-request-status")).toHaveText("Waiting for Bukzora's offer");
   await expect(page.getByTestId("plan-request")).toContainText(/Your request R-\d+/);
   await expect(page.getByTestId("plan-request")).toContainText("Growth, 3 months, at ₦45,000");
 

@@ -20,7 +20,7 @@ asks:
   - how my business dey do this year
 related: [money-profit, sales-sales-report, debtors-collect-what-you-are-owed, stock-suppliers]
 ---
-**Reports** puts your business's figures together, from the same books as the rest of Bizora. Use them to see how you are doing, or to show a bank, a partner or your accountant.
+**Reports** puts your business's figures together, from the same books as the rest of Bukzora. Use them to see how you are doing, or to show a bank, a partner or your accountant.
 
 ## The reports
 

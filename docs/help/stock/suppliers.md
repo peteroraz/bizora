@@ -9,7 +9,7 @@ asks:
   - how much do I owe my suppliers
   - pay a supplier
   - add a supplier
-  - I owed my supplier before I started using bizora
+  - I owed my supplier before I started using bukzora
   - supplier payment is late
 related: [stock-record-a-delivery, stock-damaged-missing-found, money-move-money]
 ---
@@ -29,9 +29,9 @@ Open **Suppliers**, tap **Add a supplier**, enter the name and optional phone an
    - **The owner's own money**.
 4. Tap **Record payment**.
 
-## Money owed before Bizora
+## Money owed before Bukzora
 
-On the supplier's page, under **Already owed before Bizora**, enter the **Amount owed** and optionally a **Pay by** date. Tap **Add what was owed**.
+On the supplier's page, under **Already owed before Bukzora**, enter the **Amount owed** and optionally a **Pay by** date. Tap **Add what was owed**.
 
 ## Good to know
 

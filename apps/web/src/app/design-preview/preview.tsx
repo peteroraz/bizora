@@ -46,7 +46,7 @@ export function DesignPreview() {
           Design direction
         </h1>
         <p style={{ maxWidth: 760, margin: "12px 0 0", fontSize: 16, lineHeight: "24px", color: studio.muted }}>
-          Three palettes for a calm, professional Bizora. Light and dark are both first-class. Compare
+          Three palettes for a calm, professional Bukzora. Light and dark are both first-class. Compare
           A, B, and C. Type, spacing, radius, and shadow are shared. This route returns 404 when
           NODE_ENV is production.
         </p>

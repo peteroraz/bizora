@@ -228,7 +228,7 @@ describe("ADR-093: what each business uses, Google's bill, and the costs pages",
     expect(Number(BigInt(day.totals.totalMicros) - sum)).toBeLessThanOrEqual(lines.length);
     const adaLine = lines.find((line) => line.tenantId === ada.tenantId);
     expect(adaLine).toMatchObject({ name: "Ada Fabrics", aiReads: "1" });
-    expect(lines.find((line) => line.tenantId === null)?.name).toBe("Bizora itself (sign-in, admin, jobs)");
+    expect(lines.find((line) => line.tenantId === null)?.name).toBe("Bukzora itself (sign-in, admin, jobs)");
     expect(day.activities.some((line: { activity: string; detail: string }) => line.activity === "ai_read" && line.detail === "products")).toBe(true);
 
     // One business, by activity.

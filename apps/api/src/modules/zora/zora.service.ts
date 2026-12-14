@@ -11,7 +11,7 @@ import { DB } from "../../tokens.js";
 /**
  * Questions asked of Zora (ADR-096). Basic Zora answers in the app from the help articles; the app records each
  * question with the article it answered with and how sure it was, and later whether it helped. A person can only
- * mark their own questions. Bizora staff see them in the Admin portal to find what help is missing.
+ * mark their own questions. Bukzora staff see them in the Admin portal to find what help is missing.
  */
 @Injectable()
 export class ZoraService {
@@ -52,7 +52,7 @@ export class ZoraService {
     return { id, helpful };
   }
 
-  /** For Bizora staff: what was asked in the last days, and what Zora could not answer or did not help with. */
+  /** For Bukzora staff: what was asked in the last days, and what Zora could not answer or did not help with. */
   async report(days: number) {
     const since = sql`now() - make_interval(days => ${days})`;
     const [totals] = await this.db

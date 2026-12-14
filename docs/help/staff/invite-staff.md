@@ -19,7 +19,7 @@ asks:
   - my staff did not get the invitation
 related: [staff-shop-phones, staff-roles, settings-shops]
 ---
-Staff can work in Bizora in two ways:
+Staff can work in Bukzora in two ways:
 - **On their own phone,** with their own email and password. Invite them.
 - **On the shop's phone,** with a PIN and no email. See "Shop phones and PINs".
 
@@ -35,7 +35,7 @@ Invitations not yet accepted show under **Waiting to join**. You can **Send agai
 
 ## Change someone's job or shop
 
-Next to their name, tap **Change**. Choose the new job or shop and tap **Save**. They are signed out, and see the change when they sign in again. **Bizora opens in** sets which shop they start in.
+Next to their name, tap **Change**. Choose the new job or shop and tap **Save**. They are signed out, and see the change when they sign in again. **Bukzora opens in** sets which shop they start in.
 
 ## Suspend or remove someone
 

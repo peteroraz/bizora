@@ -29,7 +29,7 @@ export class TenantGuard implements CanActivate {
       throw new ApiError("UNAUTHENTICATED", "Membership is no longer valid.", 401);
     }
 
-    // Bizora suspended this business (ADR-071): the owner may still read and download; nothing may change, from any
+    // Bukzora suspended this business (ADR-071): the owner may still read and download; nothing may change, from any
     // session, device or queued offline work. Refused sync leaves the work waiting on the phone, so nothing is lost.
     const hold = await this.tenants.organizationHold(membership.tenantId);
     if (hold.hold === "suspended") assertAllowedWhileSuspended(request, membership.role);
@@ -97,7 +97,7 @@ export class TenantGuard implements CanActivate {
 }
 
 const SUSPENDED_READS_FOR_ANYONE = new Set(["/api/v1/auth/me", "/api/v1/support/reports"]);
-/** Anyone may still tell Bizora support about a problem (ADR-085); it records nothing in the business. */
+/** Anyone may still tell Bukzora support about a problem (ADR-085); it records nothing in the business. */
 const SUSPENDED_WRITES_FOR_ANYONE = new Set(["/api/v1/support/reports"]);
 
 /**
@@ -113,8 +113,8 @@ export function assertAllowedWhileSuspended(request: { method: string; originalU
   throw new ApiError(
     "BUSINESS_SUSPENDED",
     role === "OWNER"
-      ? "Bizora has suspended this business. You can still see and download its records. Contact Bizora support to sort it out."
-      : "Bizora has suspended this business, so nothing can be recorded for now. Work saved on this phone is kept. Ask the owner.",
+      ? "Bukzora has suspended this business. You can still see and download its records. Contact Bukzora support to sort it out."
+      : "Bukzora has suspended this business, so nothing can be recorded for now. Work saved on this phone is kept. Ask the owner.",
     403,
   );
 }

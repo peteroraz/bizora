@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle"), description: t("metaDescription") };
 }
 
-/** Every Bizora guide, by part of the app, open to anyone (ADR-099). */
+/** Every Bukzora guide, by part of the app, open to anyone (ADR-099). */
 export default async function GuidesPage() {
   const t = await getTranslations("guide");
   const groups = guidesByGroup();
