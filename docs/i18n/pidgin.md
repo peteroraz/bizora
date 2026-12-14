@@ -27,6 +27,15 @@ Language code `pcm` (Nigerian Pidgin). The app shows it as **Pidgin (test)** in 
 - **Legal text:** Terms, Privacy, the refund policy.
 - **Bizora's public website and guides,** for now.
 - **The Admin portal,** which is for Bizora staff.
+- **Column names of spreadsheets** you bring in or download (products, sales, goods that came, bank statements, stock lists). Bizora reads files by those English names, and the empty templates carry them.
+- **Unit names** (bag, carton, mudu, kg…) and **job names** (Owner, Manager, Cashier…). Units are printed on receipts.
+- **WhatsApp messages Bizora writes for you to send** to customers and suppliers, and what is sent to Bizora support with a report.
+- **Zora's answers and the suggested questions,** which come from the English help articles.
+
+## What is translated
+
+- **First pass (11 Dec, #126):** sign-in, setup, the menu, Home, sales, stock, customers, debtors, money, notifications.
+- **Second pass (12 Dec):** Settings, Staff and shop phones, Reports and the sales report, Bizora Online with its orders and questions, plans and upgrading, Help and Zora's screen, jobs, imports, price lists, deliveries with charges, bank lines, suppliers, opening hours and locks, transfers and counts, reorder, attributes, serial numbers, batches and expiry, categories, photo and voice reading, barcode scanning.
 
 ## Word list
 
