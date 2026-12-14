@@ -31,5 +31,5 @@ The sales report shows your revenue for a week, month or year. It matches **Mone
 
 ## Good to know
 
-- Sales from your Bukora Online page are counted, and shown on their own line.
+- Sales from your Bukzora Online page are counted, and shown on their own line.
 - For profit after costs and expenses, see **Money › Profit**.

@@ -29,7 +29,7 @@ export default async function BusinessReceiptPage({ params }: Params) {
   if (!receipt) notFound();
   // The address must name the business the receipt belongs to; an old or wrong name moves to the right one.
   if (receipt.handle && receipt.handle !== handle) redirect(`/${receipt.handle}/r/${token}`);
-  // ADR-081: while the business is on Bukora Online, the receipt points to its goods and services.
+  // ADR-081: while the business is on Bukzora Online, the receipt points to its goods and services.
   const storefront = receipt.handle ? await loadStorefront(receipt.handle) : null;
   if (!storefront) return <ReceiptView token={token} receipt={receipt} />;
   const t = await getTranslations("storefront");

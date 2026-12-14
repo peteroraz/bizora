@@ -1,5 +1,5 @@
 // Offline voice benchmark (ADR-041). Compares speech models on Nigerian English and on spoken sales, so the model
-// Bukora ships is chosen on evidence. Runs in CI (.github/workflows/voice-benchmark.yml), never on phones.
+// Bukzora ships is chosen on evidence. Runs in CI (.github/workflows/voice-benchmark.yml), never on phones.
 //
 //   node scripts/voice-benchmark.mjs <nigerian-dir> <sales-dir>
 //

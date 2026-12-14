@@ -1,7 +1,7 @@
 ---
 id: money-bank-statements
 title: Match your bank statement
-short: "In Money, tap Upload a statement. Bukora matches each payment that came in to a sale or a customer who owes you, and you check the rest."
+short: "In Money, tap Upload a statement. Bukzora matches each payment that came in to a sale or a customer who owes you, and you check the rest."
 module: money
 roles: [OWNER, ADMINISTRATOR, ACCOUNTANT]
 screens: [/app/money/bank, /app/money/bank/upload]
@@ -14,17 +14,17 @@ asks:
   - reconcile bank
 related: [money-check-transfers, debtors-collect-what-you-are-owed, money-move-money]
 ---
-Upload a bank statement and Bukora matches each payment that came in to a sale or to a customer who owes you. You check the rest.
+Upload a bank statement and Bukzora matches each payment that came in to a sale or to a customer who owes you. You check the rest.
 
 ## Upload a statement
 
 1. Open **Money** and tap **Upload a statement**.
-2. Choose the statement file from your bank, or snap it with Bukora AI.
+2. Choose the statement file from your bank, or snap it with Bukzora AI.
 
 ## Check bank lines
 
 1. Open **Money › Check bank lines**. **To check** lists money that came into your bank.
-2. For each line, tap the right match. Bukora marks how sure it is: **sure**, **likely** or **maybe**. Or say what it is under **What is this money?**:
+2. For each line, tap the right match. Bukzora marks how sure it is: **sure**, **likely** or **maybe**. Or say what it is under **What is this money?**:
    - **A customer paying what they owe**;
    - **A customer paying ahead**;
    - **Sales not recorded yet**;
@@ -37,4 +37,4 @@ Upload a bank statement and Bukora matches each payment that came in to a sale o
 ## Good to know
 
 - **"Matched for you"** lines were matched automatically. Check them in **Done**.
-- **One bank account** in Bukora covers all your banks for now.
+- **One bank account** in Bukzora covers all your banks for now.

@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 /**
- * Support inbox (ADR-085). Traders report a problem or an idea from the app; it reaches Bukora's Admin portal as a
- * case, with what the app knows about where they were. Bukora staff keep notes, tag businesses and can reply.
+ * Support inbox (ADR-085). Traders report a problem or an idea from the app; it reaches Bukzora's Admin portal as a
+ * case, with what the app knows about where they were. Bukzora staff keep notes, tag businesses and can reply.
  */
 export const SUPPORT_REPORT_KINDS = ["problem", "idea"] as const;
 export type SupportReportKind = (typeof SUPPORT_REPORT_KINDS)[number];
@@ -47,7 +47,7 @@ export const caseUpdateSchema = z
   .object({ status: z.enum(CASE_STATUSES).optional(), ownerStaffId: z.string().uuid().nullable().optional() })
   .strict()
   .refine((value) => value.status !== undefined || value.ownerStaffId !== undefined, "Nothing to change.");
-/** A note is for Bukora staff only; a reply also goes to the person who reported it. */
+/** A note is for Bukzora staff only; a reply also goes to the person who reported it. */
 export const caseNoteSchema = z.object({ body, toTrader: z.boolean().default(false) }).strict();
 export const businessNoteSchema = z.object({ body }).strict();
 export const businessTagSchema = z

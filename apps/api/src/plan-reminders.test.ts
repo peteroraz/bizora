@@ -121,7 +121,7 @@ describe("ADR-089: reminders before a plan ends, Ending soon and the payments re
     expect(emails.rows[0]?.n).toBe(4);
   });
 
-  it("tells the owner the day after a plan ended, and shows it for 14 days; not when Bukora ended it early", async () => {
+  it("tells the owner the day after a plan ended, and shows it for 14 days; not when Bukzora ended it early", async () => {
     await lastDayIn(plans.ended!, -1);
     await request(http).post(`/api/admin/v1/businesses/${shops.stopped.tenantId}/subscriptions/${plans.stopped}/end`).set(as(money)).send({ reason: "Owner asked to stop" }).expect(200);
     const result = await run();
@@ -136,8 +136,8 @@ describe("ADR-089: reminders before a plan ends, Ending soon and the payments re
   });
 
   it("says plainly what happens, by email", () => {
-    expect(reminderText("Growth", "2027-01-04", 3)).toMatchObject({ subject: "Your Bukora Growth plan ends in 3 days", title: "Your Growth plan ends in 3 days, on 4 Jan 2027" });
-    expect(reminderText("Growth", "2027-01-04", 0).subject).toBe("Your Bukora Growth plan ends today");
+    expect(reminderText("Growth", "2027-01-04", 3)).toMatchObject({ subject: "Your Bukzora Growth plan ends in 3 days", title: "Your Growth plan ends in 3 days, on 4 Jan 2027" });
+    expect(reminderText("Growth", "2027-01-04", 0).subject).toBe("Your Bukzora Growth plan ends today");
     expect(reminderText("Growth", "2027-01-04", -1).paragraphs[0]).toContain("back on the Free plan");
   });
 

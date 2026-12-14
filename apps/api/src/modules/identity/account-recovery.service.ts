@@ -37,11 +37,11 @@ export class AccountRecoveryService {
       const link = `${publicWebOrigin(this.env)}/verify-email?token=${encodeURIComponent(token)}`;
       const rendered = renderEmail({
         title: "Verify your email",
-        paragraphs: ["Confirm this address so Bukora can reach you about your workspace. You can keep using Bukora before you confirm."],
+        paragraphs: ["Confirm this address so Bukzora can reach you about your workspace. You can keep using Bukzora before you confirm."],
         actionLabel: "Verify email",
         actionUrl: link,
       });
-      await this.email.send({ to: address, subject: "Verify your Bukora email", kind: "verify_email", ...rendered });
+      await this.email.send({ to: address, subject: "Verify your Bukzora email", kind: "verify_email", ...rendered });
     } catch (error) {
       this.logger.error({ userId, err: error }, "verification email was not sent");
     }
@@ -86,7 +86,7 @@ export class AccountRecoveryService {
         actionLabel: "Choose a new password",
         actionUrl: link,
       });
-      await this.email.send({ to: user.email, subject: "Reset your Bukora password", kind: "password_reset", ...rendered });
+      await this.email.send({ to: user.email, subject: "Reset your Bukzora password", kind: "password_reset", ...rendered });
     } catch (error) {
       this.logger.error({ userId: user.id, err: error }, "password reset email was not sent");
     }
@@ -128,7 +128,7 @@ export class AccountRecoveryService {
     if (!user?.email) return;
     try {
       const rendered = renderEmail({
-        title: "Your Bukora password was changed",
+        title: "Your Bukzora password was changed",
         paragraphs: [
           "Your password was just changed, and you were signed out on every phone and computer.",
           "If this was not you, choose a new password now with “Forgot password” on the sign-in page, and tell the business owner.",
@@ -136,7 +136,7 @@ export class AccountRecoveryService {
         actionLabel: "Sign in",
         actionUrl: `${publicWebOrigin(this.env)}/login`,
       });
-      await this.email.send({ to: user.email, subject: "Your Bukora password was changed", kind: "password_changed", correlationId, ...rendered });
+      await this.email.send({ to: user.email, subject: "Your Bukzora password was changed", kind: "password_changed", correlationId, ...rendered });
     } catch (error) {
       this.logger.error({ userId, err: error }, "password changed notice was not sent");
     }

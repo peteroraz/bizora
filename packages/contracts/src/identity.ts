@@ -325,5 +325,5 @@ export const closeShopSchema = z
   })
   .strict();
 
-/** The shop someone's Bukora opens in when they may work in more than one (ADR-032). Null clears it. */
+/** The shop someone's Bukzora opens in when they may work in more than one (ADR-032). Null clears it. */
 export const defaultShopSchema = z.object({ branchId: z.string().uuid().nullable() }).strict();

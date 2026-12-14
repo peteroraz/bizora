@@ -20,7 +20,7 @@ type Access = { advanced: boolean; wholeBusiness: boolean; seeCost: boolean; see
 
 /**
  * Financial reports (ADR-100): profit and loss on every plan; what the business owns and owes, money in and out, how
- * long people have owed, and stock value on paid plans. All from the same books as the rest of Bukora.
+ * long people have owed, and stock value on paid plans. All from the same books as the rest of Bukzora.
  */
 function Reports() {
   const t = useTranslations("reports");

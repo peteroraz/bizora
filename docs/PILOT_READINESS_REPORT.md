@@ -1,4 +1,4 @@
-# Bukora pilot readiness report
+# Bukzora pilot readiness report
 
 **24 Nov 2026.** Everything on `main` up to #57, and the open pull requests #58–#72.
 
@@ -7,7 +7,7 @@ Related documents:
 - `docs/PILOT_READINESS_CHECKLIST.md`: the gates, with their tests;
 - `docs/PILOT_DEPLOYMENT_RUNBOOK.md`: how each gate is checked on staging.
 
-This is a pilot with a few businesses. It is **not** production general availability. Bukora holds no security or data protection certification.
+This is a pilot with a few businesses. It is **not** production general availability. Bukzora holds no security or data protection certification.
 
 ## 1. Executive summary
 
@@ -193,7 +193,7 @@ This is a pilot with a few businesses. It is **not** production general availabi
 
 - **Payment gateways** (card or online payments). Payments are recorded as cash, transfer or POS. The switch is locked off in the API and the database.
 - **AI agents.** Nothing acts on anyone's behalf. Photo reads and voice only fill drafts that a person checks.
-- **Advanced accounting** (financial statements, tax returns). The switch is locked off. Terms section 13 says Bukora is not accounting or tax advice.
+- **Advanced accounting** (financial statements, tax returns). The switch is locked off. Terms section 13 says Bukzora is not accounting or tax advice.
 - **Plans, billing and limits.** Every business is on the Free plan (2 shops, 1 staff besides the owner, 1 shop phone, 5 reads a shop a day; ADR-084). Support raises numbers per business in the Admin portal. No paid plans or billing yet.
 - **Languages other than English**, including voice in Pidgin, Hausa, Yoruba and Igbo.
 - **Tax calculations.** Tax fields are stored only.
@@ -230,7 +230,7 @@ People must do these on staging, then on each pilot business's phones. Automated
 10. **Money:** a POS cash-out, an expense, a cash count. Check the day's profit and the books.
 11. **Reports:** the sales report for this week, month and year; download its CSV.
 12. **Product file:** download products, change a price in a spreadsheet, and bring the file back in.
-13. **Support:** open a support view from the Admin portal. The owner sees it in Settings › Bukora support and gets an email.
+13. **Support:** open a support view from the Admin portal. The owner sees it in Settings › Bukzora support and gets an email.
 14. **Records:** the owner downloads all records from Settings.
 15. **Phones:** repeat 3 to 6 on three real Android phones, including one with 2 GB of memory or less. Record the results in `PILOT_MOBILE_TEST_MATRIX.md`.
 
@@ -252,7 +252,7 @@ People must do these on staging, then on each pilot business's phones. Automated
 - **Change this report's verdict to READY only after every blocker is cleared and logged.** Then tag `v0.9.0-pilot` (runbook step 10). Never call it production or generally available.
 
 **Do not say,** in the app, on the website, in emails or to traders:
-- that Bukora is production-ready, generally available or launched;
+- that Bukzora is production-ready, generally available or launched;
 - that it holds any certification it does not have (ISO 27001, SOC 2, NDPC registration, or anything else);
 - that voice understands Pidgin, Hausa, Yoruba or Igbo;
 - that backups have been restored, or what the recovery time is, before the drill;

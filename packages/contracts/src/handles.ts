@@ -1,14 +1,14 @@
 import { z } from "zod";
 
 /**
- * A business's link name (ADR-024): …/ada-stores on Bukora's web address, …/ada-stores/r/… for its receipts.
+ * A business's link name (ADR-024): …/ada-stores on Bukzora's web address, …/ada-stores/r/… for its receipts.
  * Lowercase letters, numbers and single dashes, 3–40 characters, not starting or ending with a dash.
  */
 export const HANDLE_PATTERN = /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){2,39}$/;
 
-/** First path parts Bukora uses or may use itself; no business may take them. */
+/** First path parts Bukzora uses or may use itself; no business may take them. */
 export const RESERVED_HANDLES = new Set([
-  "about", "account", "admin", "api", "app", "apps", "assets", "auth", "billing", "blog", "bizora", "bukora", "business", "careers",
+  "about", "account", "admin", "api", "app", "apps", "assets", "auth", "billing", "blog", "bizora", "bukzora", "business", "careers",
   "contact", "dashboard", "docs", "download", "favicon", "features", "guide", "guides", "health", "help", "home", "icon", "invite", "invoice",
   "invoices", "join", "legal", "login", "logout", "manifest", "news", "offline", "pay", "payment", "payments", "press",
   "pricing", "privacy", "providers", "r", "ready", "receipt", "receipts", "register", "reset", "robots", "s", "screens", "security",
@@ -17,7 +17,7 @@ export const RESERVED_HANDLES = new Set([
 ]);
 
 export function isReservedHandle(handle: string) {
-  return RESERVED_HANDLES.has(handle) || handle.startsWith("_") || handle.startsWith("api-") || handle.startsWith("bizora-") || handle.startsWith("bukora-");
+  return RESERVED_HANDLES.has(handle) || handle.startsWith("_") || handle.startsWith("api-") || handle.startsWith("bizora-") || handle.startsWith("bukzora-");
 }
 
 /** A first suggestion from a business name: "Ada's Stores & Co." → "adas-stores-co". */
@@ -40,7 +40,7 @@ export const handleSchema = z
   .trim()
   .toLowerCase()
   .regex(HANDLE_PATTERN, "Use 3 to 40 letters, numbers or dashes, like ada-stores.")
-  .refine((value) => !isReservedHandle(value), "That name is kept for Bukora. Try another.");
+  .refine((value) => !isReservedHandle(value), "That name is kept for Bukzora. Try another.");
 
 export const updatePublicProfileSchema = z.object({
   handle: handleSchema.optional(),

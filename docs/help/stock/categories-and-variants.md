@@ -27,7 +27,7 @@ Both are optional. Tap **Stop using** to hide one, or **Use again** to bring it 
 
 1. Open **Stock › Attributes**. Add what sets your products apart, such as **Colour**, **Size** or **Storage**. List the choices with commas: "Red, Black, Navy blue".
 2. Open the product's page and choose **Make variants**.
-3. Tick the choices you want. Bukora makes one variant for each combination, each with its own stock and price.
+3. Tick the choices you want. Bukzora makes one variant for each combination, each with its own stock and price.
 4. Optionally set a **Price for each new variant**. Tap **See what will be made**, then **Make variants**.
 
 ## Good to know

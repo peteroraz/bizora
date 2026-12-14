@@ -52,7 +52,7 @@ export function bucketsEnding(period: CostPeriod, day: Day) {
 type Fixed = { id: string; name: string; provider: "google" | "other"; monthly_micros: string; starts_on: string; ends_on: string | null; note: string | null };
 
 /**
- * What running Bukora cost (ADR-093), for Bukora staff. For each day:
+ * What running Bukzora cost (ADR-093), for Bukzora staff. For each day:
  * - Google: its own bill where it was brought in; else the Google fixed costs entered by staff plus measured activity;
  * - other services: the fixed monthly costs entered by staff, a day's share of each month;
  * - measured: each business's activity at the rates of that day.
@@ -125,7 +125,7 @@ export class CostReportService {
       }
       return { start: bucket.start, end: bucket.end, measuredMicros: measured.toString(), sharedMicros: shared.toString(), totalMicros: (measured + shared).toString() };
     });
-    return { tenantId, name: named?.name ?? "Bukora itself", period, ending, start: chosen.start, end: chosen.end, totals: series[series.length - 1], series, activities: await this.activities(chosen.start, chosen.end, tenantId) };
+    return { tenantId, name: named?.name ?? "Bukzora itself", period, ending, start: chosen.start, end: chosen.end, totals: series[series.length - 1], series, activities: await this.activities(chosen.start, chosen.end, tenantId) };
   }
 
   /** Per day: Google (bill, or estimate), other services, and measured, all in micros. */
@@ -217,7 +217,7 @@ export class CostReportService {
       const share = total > 0n ? (maxZero(shared) * measured) / total : 0n;
       return {
         tenantId: row.tenant_id === NO_TENANT ? null : (row.tenant_id as string),
-        name: row.tenant_id === NO_TENANT ? "Bukora itself (sign-in, admin, jobs)" : (row.name ?? "Removed business"),
+        name: row.tenant_id === NO_TENANT ? "Bukzora itself (sign-in, admin, jobs)" : (row.name ?? "Removed business"),
         aiReads: row.ai_reads ?? "0",
         requests: row.requests ?? "0",
         emails: row.emails ?? "0",

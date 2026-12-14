@@ -22,7 +22,7 @@ export function TermsCheckbox({ checked, onChange, id = "accept-terms" }: { chec
       </label>
       <p className="pl-8 text-xs text-muted">
         {t("accessNote")}{" "}
-        <a href="/terms#bukora-access" target="_blank" rel="noopener" className="text-primary underline underline-offset-2">
+        <a href="/terms#bukzora-access" target="_blank" rel="noopener" className="text-primary underline underline-offset-2">
           {t("accessLink")}
         </a>
       </p>

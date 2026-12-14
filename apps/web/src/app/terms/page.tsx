@@ -4,7 +4,7 @@ import { PublicFooter } from "../../components/public-footer";
 
 type Section = { id: string; title: string; paragraphs: string[] };
 
-/** The Terms of use every owner accepts (ADR-039). Section 5 covers when Bukora staff can see a business. */
+/** The Terms of use every owner accepts (ADR-039). Section 5 covers when Bukzora staff can see a business. */
 export default async function TermsPage() {
   const t = await getTranslations("legal");
   const sections = t.raw("termsSections") as Section[];

@@ -1,7 +1,7 @@
 ---
 id: settings-plan-and-upgrades
 title: Your plan and upgrading
-short: "Settings › Plan shows your plan. To upgrade, tap Ask Bukora to upgrade, choose the plan and how long, and you see the price. Pay after accepting the terms."
+short: "Settings › Plan shows your plan. To upgrade, tap Ask Bukzora to upgrade, choose the plan and how long, and you see the price. Pay after accepting the terms."
 module: settings
 roles: [OWNER, ADMINISTRATOR]
 screens: [/app/settings]
@@ -9,25 +9,25 @@ asks:
   - what is on my plan
   - what is on the free plan
   - how do I upgrade
-  - how much does bukora cost
+  - how much does bukzora cost
   - I need more staff or shops
   - my plan has ended
-  - how do I pay for bukora
+  - how do I pay for bukzora
   - I paid, when will my plan start
   - how do I send proof of payment
   - what is the refund policy
   - can I get my money back
-  - bukora sent back my payment
+  - bukzora sent back my payment
 related: [online-storefront, staff-invite-staff, settings-shops]
 ---
-**Settings › Plan** shows your plan, when it ends, and what it allows. To get a bigger plan or renew, ask Bukora from the same screen. You see the price before you ask.
+**Settings › Plan** shows your plan, when it ends, and what it allows. To get a bigger plan or renew, ask Bukzora from the same screen. You see the price before you ask.
 
 ## See your plan
 
 **Your plan** shows:
 - the plan and its end date;
 - **What your plan allows**: shops, staff, shop phones, photo and voice reads a day, photos a product, welcome page photos, and items online at a time;
-- whether Bukora Online and WhatsApp sending are included.
+- whether Bukzora Online and WhatsApp sending are included.
 
 **Selling, stock, debtors, offline sales, voice sales and phone alerts work on every plan.**
 
@@ -35,28 +35,28 @@ related: [online-storefront, staff-invite-staff, settings-shops]
 
 ## Ask to upgrade or renew
 
-1. Under **Need more?**, tap **Ask Bukora to upgrade**.
+1. Under **Need more?**, tap **Ask Bukzora to upgrade**.
 2. Choose the plan. Each plan shows its lowest price.
 3. Under **For how long?**, choose the length. Each length shows its price, and the total shows under it.
-4. Add anything Bukora should know, for example "a second shop in January". Tap **Send to Bukora**.
+4. Add anything Bukzora should know, for example "a second shop in January". Tap **Send to Bukzora**.
 
-The price you saw is the price Bukora offers. It does not change after you ask.
+The price you saw is the price Bukzora offers. It does not change after you ask.
 
 ## Accept the terms and pay
 
-1. Bukora sends the offer on the same screen, and on your phone if alerts are on. **The offer holds for 7 days.**
+1. Bukzora sends the offer on the same screen, and on your phone if alerts are on. **The offer holds for 7 days.**
 2. Under **Before you pay**, read the **Payment conditions** and the **Refund policy**. Tick the box and tap **Accept and see where to pay**.
-3. Bukora's bank account and the request number to put in the transfer now show. Pay.
-4. Under **Tell Bukora what you paid**, enter the **Amount paid**, **How you paid**, the **Day you paid** and the **Bank or POS reference**.
-5. Add a **Photo or PDF of the payment**: a screenshot of the transfer or the bank's PDF receipt. Tap **Send to Bukora**.
+3. Bukzora's bank account and the request number to put in the transfer now show. Pay.
+4. Under **Tell Bukzora what you paid**, enter the **Amount paid**, **How you paid**, the **Day you paid** and the **Bank or POS reference**.
+5. Add a **Photo or PDF of the payment**: a screenshot of the transfer or the bank's PDF receipt. Tap **Send to Bukzora**.
 
-Bukora checks the money has arrived, records it, and switches your plan on. You are told at each step.
+Bukzora checks the money has arrived, records it, and switches your plan on. You are told at each step.
 
 ## Good to know
 
-- **If Bukora sends your payment back,** the reason shows on the screen. Fix it and send it again.
+- **If Bukzora sends your payment back,** the reason shows on the screen. Fix it and send it again.
 - **If the offer ends before you pay,** tap **Ask for a new offer**.
 - **You can cancel** a request until you have sent a payment.
 - **A new plan starts** today, or the day after your current plan ends.
-- **Plan history** and **Payments Bukora recorded** are on the same screen, with receipts.
+- **Plan history** and **Payments Bukzora recorded** are on the same screen, with receipts.
 - **When a plan ends,** the business goes back to Free. Your records stay.

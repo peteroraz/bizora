@@ -9,7 +9,7 @@ export const primaryNav = [
   { id: "suppliers", href: "/app/suppliers", icon: "suppliers", enabled: true },
   { id: "money", href: "/app/money", icon: "money", enabled: true },
   { id: "staff", href: "/app/staff", icon: "staff", enabled: true },
-  // Bukora Online (ADR-078): the business's storefront.
+  // Bukzora Online (ADR-078): the business's storefront.
   { id: "online", href: "/app/online", icon: "online", enabled: true },
   // ADR-080: storefront enquiries.
   { id: "enquiries", href: "/app/enquiries", icon: "enquiries", enabled: true },

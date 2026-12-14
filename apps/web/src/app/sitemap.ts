@@ -3,7 +3,7 @@ import { GUIDES } from "../lib/guides";
 import { loadSitemapEntries, siteOrigin } from "../lib/storefront";
 
 /**
- * Bukora's public guides (ADR-099), and storefronts whose owners turned on "Show my storefront on Google", with their
+ * Bukzora's public guides (ADR-099), and storefronts whose owners turned on "Show my storefront on Google", with their
  * items (ADR-078). Nothing else.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

@@ -43,7 +43,7 @@ function shopStatus(branch: { closedAt: Date | null; lockedAt: Date | null }) {
 }
 
 /**
- * What Bukora staff can look up about a business or a person (ADR-037): account details, sign-in details and usage.
+ * What Bukzora staff can look up about a business or a person (ADR-037): account details, sign-in details and usage.
  * Sales, money and customers are not here; looking at those needs the owner's consent (Admin portal part 2).
  */
 @Injectable()
@@ -254,7 +254,7 @@ export class AdminDirectoryService {
     };
   }
 
-  /** How much the business uses Bukora (ADR-039): counts only, never amounts. */
+  /** How much the business uses Bukzora (ADR-039): counts only, never amounts. */
   private async counts(tenantId: string) {
     const since = new Date(Date.now() - 30 * 86_400_000);
     const [[sold], [items], [people]] = await Promise.all([
@@ -363,7 +363,7 @@ function toIso(value: Date | string | null | undefined) {
 type ContactUse = { what: "business" | "company" | "shop" | "online" | "person"; name: string | null; role?: string };
 
 /**
- * Every phone number a business gave Bukora, once each, with what it is for (ADR-102): the business, each company and
+ * Every phone number a business gave Bukzora, once each, with what it is for (ADR-102): the business, each company and
  * shop, the WhatsApp number of its online page, and the people who work there. Support calls or chats from here.
  */
 function phoneContacts(entries: (ContactUse & { phoneE164: string | null })[]) {

@@ -1,27 +1,27 @@
-# Bukora
+# Bukzora
 
 A multi-tenant business platform for small traders of any kind, anywhere:
 - **Selling:** quick sales at the counter and offline, held sales, amount-only sales, a sales desk → cashier → store keeper flow, returns and swaps, and receipts and invoices sent on WhatsApp.
 - **Customers and money:** customers and what they owe, with statements and reminders; suppliers; jobs for service businesses; expenses and cash per shop; revenue, money collected and profit only when it can be trusted (ADR-075, ADR-076).
 - **Stock:** packs and units, variants, batches and expiry, serial numbers and IMEIs, reorder rules, transfers, and camera scanning.
 - **Capture:** reading photos and voice notes into rows, and saying a sale offline on the phone.
-- **Bukora Online** (ADR-078–ADR-081): a storefront at the business's own link, with WhatsApp orders, enquiries, a QR poster, and a QR code on receipts.
+- **Bukzora Online** (ADR-078–ADR-081): a storefront at the business's own link, with WhatsApp orders, enquiries, a QR poster, and a QR code on receipts.
 - **Staff:** roles, staff and shop phones with PINs in one place (ADR-077), and phone alerts (ADR-083).
 - **Under every record:** double-entry books.
-- **Admin portal for Bukora's own staff:**
+- **Admin portal for Bukzora's own staff:**
   - find businesses and people;
   - a support inbox, fed by Help in the app (ADR-085);
   - support codes, a timeline per business, Needs attention, and emails sent (ADR-086);
   - suspensions, limits and pilot measures;
   - plans and payments recorded by hand (ADR-084, ADR-087).
 
-**Status: pre-pilot.** Bukora is being made ready for a controlled pilot with a few Nigerian businesses. It is not generally available and holds no security or data protection certification.
+**Status: pre-pilot.** Bukzora is being made ready for a controlled pilot with a few Nigerian businesses. It is not generally available and holds no security or data protection certification.
 - Where each part stands: `docs/PILOT_READINESS_STATUS.md`.
 - The verdict: `docs/PILOT_READINESS_REPORT.md`.
 - How to deploy and run the pilot: `docs/PILOT_DEPLOYMENT_RUNBOOK.md`.
 
 **Not built:**
-- card or online payment gateways (plans are paid by transfer and switched on by Bukora staff);
+- card or online payment gateways (plans are paid by transfer and switched on by Bukzora staff);
 - payment on the storefront (customers order on WhatsApp);
 - automatic WhatsApp messages (sending is by tap);
 - AI agents ("Ask Zora");
@@ -46,7 +46,7 @@ pnpm dev
 
 - Web: http://localhost:3000
 - API health: http://localhost:3001/health
-- Admin portal (Bukora staff, ADR-037): `pnpm --filter @bizora/admin dev`, then http://localhost:3002. It needs `ADMIN_WEB_ORIGIN=http://localhost:3002`, Google sign-in settings and `ADMIN_BOOTSTRAP_EMAILS` on the API.
+- Admin portal (Bukzora staff, ADR-037): `pnpm --filter @bizora/admin dev`, then http://localhost:3002. It needs `ADMIN_WEB_ORIGIN=http://localhost:3002`, Google sign-in settings and `ADMIN_BOOTSTRAP_EMAILS` on the API.
 - Seeded users (local only): `alice@tenant-a.test` / `bob@tenant-b.test` with password `LocalOnly!Passw0rd`
 
 Invite tokens are omitted from API responses unless `INVITE_TOKEN_EXPOSE=true` (local/dev only).
@@ -97,5 +97,5 @@ Set `TRUST_PROXY=true` in production. The API trusts `TRUST_PROXY_HOPS` hops (de
   - Plans end on their date by themselves.
   - Reminders before a plan ends, and upgrade requests from the app, are still to come.
   - The homepage shows the Free numbers: change `apps/web/messages/en.json` (`public.plans.free`) when Free changes.
-- **Phone alerts** go out on the next request after a change, since Cloud Run gives no CPU between requests (ADR-083). On iPhone they need Bukora added to the home screen.
+- **Phone alerts** go out on the next request after a change, since Cloud Run gives no CPU between requests (ADR-083). On iPhone they need Bukzora added to the home screen.
 - More limits, by area: `docs/deployment.md`, Known limitations.

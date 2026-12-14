@@ -19,7 +19,7 @@ const ListingEditor = lazy(() => import("./listing-editor"));
 const ItemPicker = lazy(() => import("./item-picker"));
 
 /**
- * The owner's Bukora Online screen (ADR-078): the switch, the link and how to share it, the items customers see and
+ * The owner's Bukzora Online screen (ADR-078): the switch, the link and how to share it, the items customers see and
  * how each shows, and the storefront's own details.
  */
 export function OnlineScreen() {

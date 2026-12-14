@@ -1,6 +1,6 @@
 # Record first, organise later
 
-A shop can record a sale by typing what it sold. Bukora remembers the item, suggests it next time, and the owner can turn it into a proper product when they want. Decision: ADR-049. The earlier typed-item behaviour is ADR-041.
+A shop can record a sale by typing what it sold. Bukzora remembers the item, suggests it next time, and the owner can turn it into a proper product when they want. Decision: ADR-049. The earlier typed-item behaviour is ADR-041.
 
 ## How it feels
 

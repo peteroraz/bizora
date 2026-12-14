@@ -65,7 +65,7 @@ export class AdminBillingReportsService {
     };
   }
 
-  /** Money Bukora received, month by month (the day paid), and each payment in those months. Void payments are listed, not counted. */
+  /** Money Bukzora received, month by month (the day paid), and each payment in those months. Void payments are listed, not counted. */
   async payments(from: string | undefined, to: string | undefined) {
     const range = this.range(from, to);
     const [months, items] = await Promise.all([

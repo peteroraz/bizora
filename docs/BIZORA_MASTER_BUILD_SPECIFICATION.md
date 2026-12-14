@@ -1,4 +1,4 @@
-# Bukora Master Build Specification v1.0
+# Bukzora Master Build Specification v1.0
 
 This repository follows the confidential Master Build Specification v1.0 (November 2026) provided as `Bizora_Master_Build_Specification_v1.0.pdf`.
 

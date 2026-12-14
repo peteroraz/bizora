@@ -1,6 +1,6 @@
 import { expect, request as apiRequest, test, type Page } from "@playwright/test";
 
-// What people ask Zora (ADR-096): Bukora staff see the questions Zora could not answer, to write the missing help.
+// What people ask Zora (ADR-096): Bukzora staff see the questions Zora could not answer, to write the missing help.
 
 const API = "http://localhost:3021";
 const password = "LocalOnly!Passw0rd";
@@ -12,7 +12,7 @@ async function signInWithGoogle(page: Page, email: string) {
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
-test("Bukora staff see what Zora could not answer", async ({ page }) => {
+test("Bukzora staff see what Zora could not answer", async ({ page }) => {
   const stamp = Date.now();
   const api = await apiRequest.newContext({ baseURL: API });
   const registered = await api.post("/api/v1/auth/register", {

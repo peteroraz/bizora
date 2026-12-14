@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 /**
- * ADR-104: Bizora is now called Bukora. The old name must not come back anywhere people read it. Internal names
+ * ADR-104: Bizora is now called Bukzora. The old name must not come back anywhere people read it. Internal names
  * (cookies, storage keys, packages, notification kinds, infrastructure) keep "bizora" and are not checked here.
  */
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
@@ -26,7 +26,7 @@ function strings(value: unknown, at: string, out: [string, string][]) {
 
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
 
-describe("ADR-104: the Bukora name", () => {
+describe("ADR-104: the Bukzora name", () => {
   it("is used in every screen text of the app and the Admin portal", () => {
     const found = [...files("apps/web/messages", (f) => f.endsWith(".json")), ...files("apps/admin/messages", (f) => f.endsWith(".json"))]
       .flatMap((file) => strings(JSON.parse(read(file)), "", []).filter(([, text]) => OLD.test(text)).map(([key]) => `${file}: ${key}`));
@@ -39,7 +39,7 @@ describe("ADR-104: the Bukora name", () => {
   });
 
   it("is what the phone shows for the installed app and the offline page", () => {
-    expect(JSON.parse(read("apps/web/public/manifest.webmanifest"))).toMatchObject({ name: "Bukora", short_name: "Bukora" });
+    expect(JSON.parse(read("apps/web/public/manifest.webmanifest"))).toMatchObject({ name: "Bukzora", short_name: "Bukzora" });
     expect(read("apps/web/public/sw.js")).not.toMatch(OLD_IN_CODE);
   });
 

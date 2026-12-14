@@ -12,7 +12,7 @@ async function signInWithGoogle(page: Page, email: string) {
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
-test("Bukora staff suspend a business with a reason, the business can only read, and staff reinstate it", async ({ page }) => {
+test("Bukzora staff suspend a business with a reason, the business can only read, and staff reinstate it", async ({ page }) => {
   const stamp = Date.now();
   const shopName = `Harbour Phones ${stamp}`;
   const api = await apiRequest.newContext({ baseURL: API });

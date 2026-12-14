@@ -12,7 +12,7 @@ import { type CostOverview, lagosToday, usd, whole } from "@/lib/costs";
 import { day, size } from "@/lib/format";
 
 /**
- * What running Bukora costs (ADR-093): the day, week, month or year chosen, the ones before it, Google's bill, other
+ * What running Bukzora costs (ADR-093): the day, week, month or year chosen, the ones before it, Google's bill, other
  * services, and each business's share. Super admins, finance and operations.
  */
 export default function CostsPage() {

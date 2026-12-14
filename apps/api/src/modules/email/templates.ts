@@ -19,7 +19,7 @@ export function renderEmail(input: {
 <html>
   <body style="margin:0;background:${canvas};color:${ink};font-family:Segoe UI,Noto Sans,sans-serif">
     <div style="max-width:560px;margin:0 auto;padding:32px 16px">
-      <p style="margin:0 0 16px;font-size:20px;font-weight:700;color:${primary}">Bukora</p>
+      <p style="margin:0 0 16px;font-size:20px;font-weight:700;color:${primary}">Bukzora</p>
       <div style="background:${card};border-radius:12px;padding:24px">
         <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3">${escapeHtml(input.title)}</h1>
         ${input.paragraphs.map((paragraph) => `<p style="margin:0 0 12px;line-height:1.5">${escapeHtml(paragraph)}</p>`).join("")}
@@ -30,7 +30,7 @@ export function renderEmail(input: {
   </body>
 </html>`;
   const text = [
-    "Bukora",
+    "Bukzora",
     "",
     input.title,
     "",

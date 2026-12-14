@@ -12,7 +12,7 @@ import { when } from "@/lib/format";
 type Version = { version: number; paymentConditions: string; refundPolicy: string; reason: string; by: string | null; at: string };
 
 /**
- * Bukora's payment conditions and refund policy for plans (ADR-097). Owners accept a version before they pay.
+ * Bukzora's payment conditions and refund policy for plans (ADR-097). Owners accept a version before they pay.
  * A change is a new version, with a reason; offers already sent keep the version they were sent with.
  */
 export default function UpgradeTermsPage() {

@@ -1,6 +1,6 @@
 ---
-id: getting-started-words-bukora-uses
-title: Words Bukora uses, explained
+id: getting-started-words-bukzora-uses
+title: Words Bukzora uses, explained
 short: "Revenue is what you sold. Money collected is what you actually received. Profit is what is left after what the goods cost you and your running costs."
 module: home
 roles: all
@@ -20,7 +20,7 @@ asks:
 related: [money-profit, getting-started-home, debtors-collect-what-you-are-owed]
 broad: true
 ---
-Bukora uses everyday business words. Here is what each one means in the app.
+Bukzora uses everyday business words. Here is what each one means in the app.
 
 ## Money
 
@@ -29,7 +29,7 @@ Bukora uses everyday business words. Here is what each one means in the app.
 - **Profit:** revenue, less what the goods cost you and your running costs. If that is below zero, it shows as **Loss**.
 - **Running costs:** your expenses, such as rent, transport, fuel and salaries.
 - **Made on goods sold:** revenue less what those goods cost you, before running costs.
-- **Cash at hand:** the cash Bukora works out should be in the drawer.
+- **Cash at hand:** the cash Bukzora works out should be in the drawer.
 - **POS cash-out:** a customer pays on your POS and you give them cash. Only your fee is profit.
 
 ## People who owe, and people you owe
@@ -38,13 +38,13 @@ Bukora uses everyday business words. Here is what each one means in the app.
 - **Credit:** letting a customer take goods now and pay later.
 - **Credit limit:** the most a customer may owe you at one time.
 - **Overdue:** money that should have been paid by now.
-- **Suppliers:** people you buy from. Bukora shows what you owe each one.
+- **Suppliers:** people you buy from. Bukzora shows what you owe each one.
 
 ## Stock
 
 - **Stock:** the goods you have, shop by shop.
 - **Stock value:** what your goods cost you, added up.
-- **Stock count:** counting what is really on the shelf, so Bukora matches it.
+- **Stock count:** counting what is really on the shelf, so Bukzora matches it.
 - **Stock in:** goods that arrived, from a supplier or anywhere else.
 - **To buy:** products running low that you should buy again.
 - **Price list:** other prices for some customers, such as Wholesale.
@@ -61,4 +61,4 @@ Bukora uses everyday business words. Here is what each one means in the app.
 - **Warehouse:** a shop that only keeps stock and does not sell.
 - **Job (role):** what a person does, such as Cashier or Manager. It decides what they see and can do.
 - **Shop phone and PIN:** a phone shared in the shop, where staff sign in with their name and a PIN.
-- **Plan:** what your Bukora subscription allows, such as how many shops and staff.
+- **Plan:** what your Bukzora subscription allows, such as how many shops and staff.

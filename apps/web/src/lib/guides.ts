@@ -2,7 +2,7 @@ import bundle from "@bizora/help/articles.json";
 import type { HelpEntry } from "@bizora/help/search";
 
 /**
- * Bukora's help articles as public guides (ADR-099): the same text Zora answers from, bundled at build time, so the
+ * Bukzora's help articles as public guides (ADR-099): the same text Zora answers from, bundled at build time, so the
  * website, the user manual and Zora never disagree. Nothing here is about any one business.
  */
 export const GUIDES: HelpEntry[] = (bundle as { articles: HelpEntry[] }).articles;

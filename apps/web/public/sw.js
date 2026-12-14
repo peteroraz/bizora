@@ -1,5 +1,5 @@
 /*
- * Bukora service worker (ADR-015).
+ * Bukzora service worker (ADR-015).
  * - Built files (/_next/static, icons) are cached the first time they load; their names change with every release.
  * - A few core screens are kept so the app opens with no network: network first, the saved copy only when offline.
  *   Any other screen opened with no network shows a short "no network" page.
@@ -19,7 +19,7 @@ const ALERT_TEXTS = "/__bizora/alert-texts";
 // The sales list opens offline too, to show sales waiting to sync (ADR-040).
 const OFFLINE_PAGES = ["/app", "/app/sales", "/app/sales/new", "/app/stock", "/app/customers/new", "/shop"];
 
-const OFFLINE_HTML = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bukora</title><body style="font-family:system-ui,sans-serif;padding:2rem;max-width:28rem;margin:auto"><h1 style="font-size:1.25rem">No network</h1><p>This screen has not been saved on this phone yet. Open it once while online, then it will work offline.</p><p><a href="/app/sales/new">Try the sales screen</a></p></body></html>`;
+const OFFLINE_HTML = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bukzora</title><body style="font-family:system-ui,sans-serif;padding:2rem;max-width:28rem;margin:auto"><h1 style="font-size:1.25rem">No network</h1><p>This screen has not been saved on this phone yet. Open it once while online, then it will work offline.</p><p><a href="/app/sales/new">Try the sales screen</a></p></body></html>`;
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -164,7 +164,7 @@ self.addEventListener("push", (event) => {
       const template = texts.kind && typeof alert.key === "string" ? texts.kind[alert.key] : null;
       const body = template ? template.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? "")) : texts.fallback || "";
       // Every push must show something: browsers stop delivering to sites that push silently.
-      await self.registration.showNotification(alert.business || "Bukora", {
+      await self.registration.showNotification(alert.business || "Bukzora", {
         body,
         tag: alert.id,
         icon: "/icon-192.png",

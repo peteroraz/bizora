@@ -13,7 +13,7 @@ function png(width: number, height: number) {
   return Buffer.concat([header, Buffer.from(`pixels ${width}x${height} ${Math.random()}`)]).toString("base64");
 }
 
-describe("ADR-079: Bukora Online welcome page, prices switch and Add all", () => {
+describe("ADR-079: Bukzora Online welcome page, prices switch and Add all", () => {
   let h: Harness;
   let owner: Shop;
   let other: Shop;

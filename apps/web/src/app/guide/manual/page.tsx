@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("manualTitle"), description: t("manualLead") };
 }
 
-/** The Bukora user manual (ADR-099): every guide on one page, with contents, to read, print or save as a PDF. */
+/** The Bukzora user manual (ADR-099): every guide on one page, with contents, to read, print or save as a PDF. */
 export default async function ManualPage() {
   const t = await getTranslations("guide");
   const groups = guidesByGroup();

@@ -160,7 +160,7 @@ export class InvitationService {
     return { id: updated.id, status: updated.status };
   }
 
-  /** Bukora support sends a pending invitation again with a fresh link (ADR-037). */
+  /** Bukzora support sends a pending invitation again with a fresh link (ADR-037). */
   async resendForSupport(invitationId: string, actor: SupportActor) {
     const [byWhatsApp] = await this.db.select({ id: invitations.id }).from(invitations).where(and(eq(invitations.id, invitationId), isNull(invitations.email))).limit(1);
     if (byWhatsApp) throw new ApiError("INVITATION_BY_WHATSAPP", "This invitation was sent by WhatsApp. The owner sends it again from Staff.", 409);
@@ -270,7 +270,7 @@ export class InvitationService {
           throw new ApiError("USE_GOOGLE", "That email signs in with Google. Use Continue with Google on this page.", 400, [{ field: "email", message: "Use Continue with Google." }]);
         }
         if (!payload.password || !(await verifyPassword(user.passwordHash, payload.password))) {
-          throw new ApiError("EXISTING_ACCOUNT", "That email already has a Bukora account. Enter its password to join.", 400, [{ field: "password", message: "Enter the password for that account." }]);
+          throw new ApiError("EXISTING_ACCOUNT", "That email already has a Bukzora account. Enter its password to join.", 400, [{ field: "password", message: "Enter the password for that account." }]);
         }
       }
       if (!user) {
@@ -494,13 +494,13 @@ export class InvitationService {
   private async deliverInvitation(email: string, token: string) {
     const link = `${publicWebOrigin(this.env)}/invite?token=${encodeURIComponent(token)}`;
     const rendered = renderEmail({
-      title: "You're invited to a Bukora workspace",
+      title: "You're invited to a Bukzora workspace",
       paragraphs: ["Use the link to join. It expires in 7 days and works once."],
       actionLabel: "Accept invitation",
       actionUrl: link,
     });
     try {
-      await this.email.send({ to: email, subject: "Join a Bukora workspace", kind: "invitation", ...rendered });
+      await this.email.send({ to: email, subject: "Join a Bukzora workspace", kind: "invitation", ...rendered });
     } catch (error) {
       this.logger.error({ email, err: error }, "invitation email was not sent");
     }
@@ -515,7 +515,7 @@ export class InvitationService {
     const link = `${publicWebOrigin(this.env)}/invite?token=${encodeURIComponent(token)}`;
     const whatsApp = invitation.phoneE164
       ? {
-          href: `https://wa.me/${invitation.phoneE164.replace(/\D/g, "")}?text=${encodeURIComponent(`You're invited to work with us on Bukora. Open this link to set up your sign-in. It works once and expires in 7 days: ${link}`)}`,
+          href: `https://wa.me/${invitation.phoneE164.replace(/\D/g, "")}?text=${encodeURIComponent(`You're invited to work with us on Bukzora. Open this link to set up your sign-in. It works once and expires in 7 days: ${link}`)}`,
         }
       : undefined;
     return {

@@ -1,6 +1,6 @@
 {
   "shell": {
-    "portal": "Bukora Admin",
+    "portal": "Bukzora Admin",
     "environment": "{environment} — test data, not real shops",
     "nav": {
       "find": "Find",
@@ -18,11 +18,11 @@
     "signOut": "Sign out",
     "signedInAs": "Signed in as {email}",
     "loading": "Checking who you are…",
-    "unreachable": "The portal cannot reach Bukora right now. Try again in a minute.",
+    "unreachable": "The portal cannot reach Bukzora right now. Try again in a minute.",
     "retry": "Try again"
   },
   "signIn": {
-    "title": "Bukora staff only",
+    "title": "Bukzora staff only",
     "lead": "Sign in with the Google account your team lead added to the staff list.",
     "google": "Sign in with Google",
     "errors": {
@@ -80,7 +80,7 @@
     "invitations": "Waiting invitations",
     "devices": "Shop phones",
     "usage": "Usage",
-    "history": "Bukora support history",
+    "history": "Bukzora support history",
     "none": "None",
     "columns": {
       "name": "Name",
@@ -153,7 +153,7 @@
     "openSupportView": "Open support view",
     "continueSupportView": "Continue support view (closes {time})",
     "features": "Switches for this business",
-    "featuresLead": "Switch a part of Bukora off for this business only, for example during the pilot. The owner sees every change and its reason.",
+    "featuresLead": "Switch a part of Bukzora off for this business only, for example during the pilot. The owner sees every change and its reason.",
     "featureColumns": {
       "what": "What",
       "state": "Now",
@@ -161,7 +161,7 @@
     },
     "featureNames": {
       "offline_voice": "Say a sale (on the phone)",
-      "photo_reads": "Bukora AI reads photos and voice notes",
+      "photo_reads": "Bukzora AI reads photos and voice notes",
       "support_view": "Support view",
       "advanced_accounting": "Advanced accounting",
       "payment_gateways": "Card and online payments"
@@ -169,7 +169,7 @@
     "featureHints": {
       "offline_voice": "Experimental. The phone turns speech into a sale for the trader to check. A phone that already downloaded voice keeps the files until it is removed in Settings.",
       "photo_reads": "Photos and voice notes are sent to Google Cloud and come back as drafts to check.",
-      "support_view": "Bukora support may open a read-only view of this business's records, with a reason.",
+      "support_view": "Bukzora support may open a read-only view of this business's records, with a reason.",
       "advanced_accounting": "Not built. Off for every business.",
       "payment_gateways": "Not built. Off for every business; payments are recorded as cash, transfer or POS."
     },
@@ -262,7 +262,7 @@
     }
   },
   "staff": {
-    "title": "Bukora staff",
+    "title": "Bukzora staff",
     "lead": "Only these Google accounts can sign in. Every change is kept in the staff log.",
     "add": "Add someone",
     "email": "Google email",
@@ -295,7 +295,7 @@
   },
   "audit": {
     "title": "Staff log",
-    "lead": "What Bukora staff did and looked at, newest first. Nothing here can be changed.",
+    "lead": "What Bukzora staff did and looked at, newest first. Nothing here can be changed.",
     "more": "Show older",
     "empty": "Nothing yet.",
     "actions": {
@@ -386,18 +386,18 @@
     "ownerSeesNotReady": "The owner sees \"Profit not ready\": costs, expense confirmations or records to check are missing for the day.",
     "profitParts": "Revenue {sales} · cost of goods {cost} · running costs {expenses} · POS fees {fees}",
     "notFromSales": "Not from sales (not profit): {amount}",
-    "bizoraSupport": "Bukora support",
+    "bizoraSupport": "Bukzora support",
     "system": "System",
     "totalStock": "{count, plural, one {# product} other {# products}}, worth {value} at selling price",
     "totalOwed": "{count, plural, one {# customer owes} other {# customers owe}} {amount}"
   },
   "measures": {
     "title": "Pilot measures",
-    "lead": "How each business is using Bukora. Counts only: no customer names, no amounts per sale, nothing anyone typed or said.",
+    "lead": "How each business is using Bukzora. Counts only: no customer names, no amounts per sale, nothing anyone typed or said.",
     "period": "Period",
     "days": "Last {count} days",
     "tiles": {
-      "active": "Businesses using Bukora",
+      "active": "Businesses using Bukzora",
       "activeValue": "{active} of {total}",
       "sales": "Sales",
       "offline": "Sales made offline",
@@ -457,7 +457,7 @@
   "lifecycle": {
     "title": "Suspension",
     "active": "Working normally",
-    "activeLine": "Bukora has not suspended this business.",
+    "activeLine": "Bukzora has not suspended this business.",
     "suspended": "Suspended",
     "suspendedLine": "For {reason}, since {since}, by {by}. Review by {review}.",
     "suspend": "Suspend business",
@@ -471,7 +471,7 @@
     "category": "Reason",
     "categoryHint": "The owner sees this.",
     "caseRef": "Case reference",
-    "caseRefHint": "Optional. Bukora staff only.",
+    "caseRefHint": "Optional. Bukzora staff only.",
     "caseLine": "Case {ref}",
     "eventSuspended": "Suspended: {reason}",
     "eventReinstated": "Reinstated",
@@ -484,7 +484,7 @@
     "reasons": {
       "fraud": "Suspected fraud",
       "security": "Security problem",
-      "abuse": "Misuse of Bukora",
+      "abuse": "Misuse of Bukzora",
       "terms": "Breach of the Terms of use",
       "ownership": "Ownership dispute",
       "regulatory": "Legal requirement",
@@ -493,7 +493,7 @@
     }
   },
   "storefront": {
-    "title": "Bukora Online",
+    "title": "Bukzora Online",
     "live": "Online",
     "offline": "Offline",
     "none": "Not set up",
@@ -540,7 +540,7 @@
       "solved": "Solved"
     },
     "fromReport": "{count, plural, one {Reported from the app} other {# reports from the app}}",
-    "fromStaff": "Opened by Bukora",
+    "fromStaff": "Opened by Bukzora",
     "hasScreenshot": "Has a screenshot",
     "nobody": "Nobody yet",
     "back": "Back to the inbox",
@@ -568,7 +568,7 @@
     "noNotes": "No notes yet.",
     "notedBy": "Note by {name}, {when}",
     "repliedBy": "Reply to the trader by {name}, {when}",
-    "noteLabel": "Note for Bukora staff",
+    "noteLabel": "Note for Bukzora staff",
     "replyLabel": "Reply to the trader",
     "toTrader": "Send this to the trader as a reply (they see it in the app)",
     "toTraderNone": "Replies need a report from the app; contact this business directly",
@@ -595,7 +595,7 @@
   "timeline": {
     "title": "Timeline",
     "more": "Show {count} older",
-    "bizora": "Bukora: {what}",
+    "bizora": "Bukzora: {what}",
     "kinds": {
       "signed_up": "Signed up",
       "first_product": "First product added",
@@ -605,7 +605,7 @@
       "server_errors": "{count, plural, one {An error on our side} other {# errors on our side}} (last code {detail})",
       "email_failed": "An email could not be sent ({detail})",
       "case_reported": "Reported a problem to support: {detail}",
-      "case_opened": "Bukora opened a support case: {detail}",
+      "case_opened": "Bukzora opened a support case: {detail}",
       "case_solved": "Support case solved: {detail}"
     },
     "account": {
@@ -670,7 +670,7 @@
     "owner": "Owner: {name}.",
     "lastActive": "Last active {when}.",
     "neverActive": "Not active yet.",
-    "message": "Hello {owner}, this is Bukora support. We noticed {business} may need a hand. How is it going?",
+    "message": "Hello {owner}, this is Bukzora support. We noticed {business} may need a hand. How is it going?",
     "reasons": {
       "errors": "{count} errors on our side this week",
       "sync_refused": "{count} offline changes refused this week",
@@ -699,7 +699,7 @@
     "numbers": "{shops} shops · {staff} staff · {phones} shop phones · {reads} reads a day",
     "features": {
       "ai": "Photo and voice reads",
-      "online": "Bukora Online",
+      "online": "Bukzora Online",
       "whatsapp_automation": "Sending on WhatsApp"
     },
     "noFeatures": "None",
@@ -728,7 +728,7 @@
       "open": "Change",
       "title": "Change {name}",
       "description": "Businesses already on this plan keep what they paid for until their period ends.",
-      "freeDescription": "Applies at once to every business on Free. Switch paid features off here when Bukora starts charging.",
+      "freeDescription": "Applies at once to every business on Free. Switch paid features off here when Bukzora starts charging.",
       "done": "Plan saved"
     },
     "prices": {
@@ -766,7 +766,7 @@
     "record": {
       "open": "Record a payment",
       "title": "Record a payment",
-      "description": "What the business paid Bukora. Attach the transfer slip or POS receipt if you have it. The reason is kept as a note.",
+      "description": "What the business paid Bukzora. Attach the transfer slip or POS receipt if you have it. The reason is kept as a note.",
       "amount": "Amount (naira)",
       "method": "How they paid",
       "paidOn": "Paid on",
@@ -860,11 +860,11 @@
       "done": "Request closed"
     },
     "details": {
-      "title": "Bukora’s details",
+      "title": "Bukzora’s details",
       "lead": "Printed on payment receipts, and shown to owners with an offer so they know where to pay.",
       "summary": "Owners pay into {name}, {bank}, {account}.",
-      "missing": "No bank account yet: owners will be told Bukora will send it.",
-      "edit": "Change Bukora’s details",
+      "missing": "No bank account yet: owners will be told Bukzora will send it.",
+      "edit": "Change Bukzora’s details",
       "done": "Details saved",
       "fields": {
         "companyName": "Company name",
@@ -889,7 +889,7 @@
       "lead": "Shown with every offer. Owners must accept them before they see where to pay. A change makes a new version: offers already sent keep theirs, and each owner's acceptance records the version. Have changes reviewed by a lawyer before taking real payments.",
       "current": "Version {version}, in use",
       "by": "By {name}, {when}: {reason}",
-      "bizora": "Bukora",
+      "bizora": "Bukzora",
       "conditions": "Payment conditions",
       "refund": "Refund policy",
       "change": "Write a new version",
@@ -925,9 +925,9 @@
       "cannotRecordShort": "This is less than the offer, so it cannot be recorded. Send it back, saying what is missing.",
       "next": {
         "title": "What happens next",
-        "open": "Check the request and the business, then make the offer. The owner gets it with Bukora's bank details, payment conditions and refund policy.",
+        "open": "Check the request and the business, then make the offer. The owner gets it with Bukzora's bank details, payment conditions and refund policy.",
         "offered": "Waiting for the owner to accept the terms, pay, and send what they paid.",
-        "paid_claimed": "Check the evidence against Bukora's bank account. If the money is there, record the payment. If not, send it back with the reason.",
+        "paid_claimed": "Check the evidence against Bukzora's bank account. If the money is there, record the payment. If not, send it back with the reason.",
         "payment_recorded": "Review the whole request, then switch the plan on or reject it.",
         "done": "The plan is switched on. Nothing more to do.",
         "closed": "Closed. Nothing more to do.",
@@ -947,13 +947,13 @@
       "record": {
         "open": "Record payment",
         "title": "Record this payment",
-        "description": "Recorded exactly as the owner sent it. Check the evidence and Bukora's bank account first.",
+        "description": "Recorded exactly as the owner sent it. Check the evidence and Bukzora's bank account first.",
         "amount": "Amount paid",
         "offer": "Offer",
         "method": "How they paid",
         "paidOn": "Day paid",
         "reference": "Reference",
-        "seen": "I have seen this money in Bukora's account.",
+        "seen": "I have seen this money in Bukzora's account.",
         "confirm": "Record payment",
         "done": "Payment recorded"
       },
@@ -994,7 +994,7 @@
         "planUntil": "{plan} until {date}",
         "size": "Using",
         "usage": "{shops} shops · {staff} staff · {devices} shop phones",
-        "since": "On Bukora since",
+        "since": "On Bukzora since",
         "everything": "See everything on this business"
       },
       "offerCard": {
@@ -1055,7 +1055,7 @@
   },
   "payments": {
     "title": "Payments",
-    "lead": "Plans ending soon, plans that just ended, and the money Bukora received. Owners get reminders 7, 3 and 1 days before their plan ends, on the last day, and the day after.",
+    "lead": "Plans ending soon, plans that just ended, and the money Bukzora received. Owners get reminders 7, 3 and 1 days before their plan ends, on the last day, and the day after.",
     "endingTitle": "Ending in the next 14 days",
     "endingLead": "Not renewed yet. A call or a WhatsApp message now keeps them.",
     "endingEmpty": "No plans ending in the next 14 days.",
@@ -1093,7 +1093,7 @@
     "failed": "Could not load the payments."
   },
   "costs": {
-    "title": "What Bukora costs",
+    "title": "What Bukzora costs",
     "lead": "Google's bill, other services, and what each business uses. Measured activity is priced at the rates in Prices and fixed costs; everything not measured is shared between businesses by how much each used.",
     "settingsLink": "Prices and fixed costs",
     "periodLabel": "Show by",
@@ -1208,7 +1208,7 @@
   },
   "zora": {
     "title": "What people ask Zora",
-    "lead": "Questions traders asked Zora, Bukora's assistant, and how sure its answers were. Write or improve help in docs/help for the questions it could not answer or that did not help. Questions are kept 180 days.",
+    "lead": "Questions traders asked Zora, Bukzora's assistant, and how sure its answers were. Write or improve help in docs/help for the questions it could not answer or that did not help. Questions are kept 180 days.",
     "period": "Show",
     "lastDays": "Last {days} days",
     "failed": "The questions could not be loaded. Try again.",
@@ -1249,17 +1249,17 @@
       "business": "The business ({name})",
       "company": "Company: {name}",
       "shop": "Shop: {name}",
-      "online": "WhatsApp on their Bukora Online page",
+      "online": "WhatsApp on their Bukzora Online page",
       "person": "{name} ({role})"
     },
     "whatsApp": "WhatsApp",
     "whatsAppLabel": "Chat with {phone} on WhatsApp",
-    "whatsAppGreeting": "Hello, this is Bukora support, about {business}. ",
+    "whatsAppGreeting": "Hello, this is Bukzora support, about {business}. ",
     "call": "Call",
     "callLabel": "Call {phone}",
     "sendMessage": "Send a message in the app",
     "messageTitle": "Send a message in the app",
-    "messageLead": "It shows in their notifications and as a phone alert, from Bukora. They cannot reply to it: tell them how to reach you if you need an answer.",
+    "messageLead": "It shows in their notifications and as a phone alert, from Bukzora. They cannot reply to it: tell them how to reach you if you need an answer.",
     "audience": "Who gets it",
     "audiences": {
       "owners": "The owners",
@@ -1269,7 +1269,7 @@
     "message": "Message",
     "messageHint": "Plain words. {left} characters left.",
     "preview": "They will see",
-    "previewText": "Message from Bukora: {text}",
+    "previewText": "Message from Bukzora: {text}",
     "cancel": "Cancel",
     "send": "Send",
     "sending": "Sending…",

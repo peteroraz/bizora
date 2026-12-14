@@ -24,7 +24,7 @@ const WINDOW_DAYS = 3;
 const OPEN_SALES = ["awaiting_release", "completed"];
 
 /**
- * Bank statements and the reconciliation inbox (ADR-020). Bukora reads statement lines of money in and records what
+ * Bank statements and the reconciliation inbox (ADR-020). Bukzora reads statement lines of money in and records what
  * they were; it never moves money. Every match posts or links in one transaction and can be undone.
  */
 @Injectable()

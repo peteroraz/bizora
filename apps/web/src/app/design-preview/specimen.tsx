@@ -114,7 +114,7 @@ export function PaletteSpecimen({ mode, idPrefix }: { mode: PaletteMode; idPrefi
           }}
         >
           <div style={{ padding: "6px 10px 10px", fontSize: 14, lineHeight: "20px", fontWeight: 600 }}>
-            Bukora
+            Bukzora
           </div>
           <NavItem label="Home" icon={<HomeIcon />} mode={mode} />
           <NavItem label="Settings" icon={<SettingsIcon />} mode={mode} active />

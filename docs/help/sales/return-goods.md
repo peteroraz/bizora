@@ -1,7 +1,7 @@
 ---
 id: sales-return-goods
 title: Returns: take goods back or swap them
-short: "Open the sale the goods came from and tap Return goods. Choose what is coming back. Bukora takes the money off what the customer owes first, then gives back the rest."
+short: "Open the sale the goods came from and tap Return goods. Choose what is coming back. Bukzora takes the money off what the customer owes first, then gives back the rest."
 module: sales
 roles: [OWNER, ADMINISTRATOR, MANAGER]
 screens: [/app/sales/[id]]
@@ -14,7 +14,7 @@ asks:
   - how many days can customers return goods
 related: [sales-receipts-and-sales-list, sales-record-a-sale, stock-damaged-missing-found]
 ---
-Take goods back on the sale they came from, item by item. Bukora works out the money: it comes off what the customer owes first, then the rest goes back to them.
+Take goods back on the sale they came from, item by item. Bukzora works out the money: it comes off what the customer owes first, then the rest goes back to them.
 
 ## Steps
 

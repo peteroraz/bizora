@@ -1,7 +1,7 @@
 import { useLocale } from "next-intl";
 
 /**
- * The locale for money, numbers and dates (ADR-101). Bukora's Pidgin keeps them exactly as English (Nigeria) writes
+ * The locale for money, numbers and dates (ADR-101). Bukzora's Pidgin keeps them exactly as English (Nigeria) writes
  * them: Unicode's Pidgin dates ("Disẹ́mba", "Fraí") are not what traders read. Words still follow the chosen language.
  */
 export function formatLocale(locale: string) {

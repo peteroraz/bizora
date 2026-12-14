@@ -26,7 +26,7 @@ describe("Free plan (ADR-084)", () => {
   it("allows 2 shops, 1 staff besides the owner and 1 shop phone, and says how to get more", async () => {
     await request(h.http).post("/api/v1/branches").set(auth(owner.token)).send({ name: "Second", businessId: owner.businessId }).expect(201);
     const third = await request(h.http).post("/api/v1/branches").set(auth(owner.token)).send({ name: "Third", businessId: owner.businessId }).expect(402);
-    expect(third.body.error).toMatchObject({ code: "PLAN_LIMIT", message: "Your plan allows 2 shop(s). To add another, ask Bukora support to raise your plan." });
+    expect(third.body.error).toMatchObject({ code: "PLAN_LIMIT", message: "Your plan allows 2 shop(s). To add another, ask Bukzora support to raise your plan." });
 
     await staff(h.http, owner, "cashier@free.test", "CASHIER");
     const second = await request(h.http).post("/api/v1/invitations").set(auth(owner.token)).send({ email: "two@free.test", role: "CASHIER", businessId: owner.businessId, branchId: owner.branchId }).expect(402);
@@ -42,7 +42,7 @@ describe("Free plan (ADR-084)", () => {
     expect(status.body.data.limit).toBe(5);
   });
 
-  it("lets Bukora raise one business above the plan", async () => {
+  it("lets Bukzora raise one business above the plan", async () => {
     await h.client.query(`UPDATE organization_plans SET limit_overrides = '{"max_staff": 3}'::jsonb WHERE tenant_id = $1`, [owner.tenantId]);
     await request(h.http).post("/api/v1/invitations").set(auth(owner.token)).send({ email: "two@free.test", role: "CASHIER", businessId: owner.businessId, branchId: owner.branchId }).expect(201);
   });

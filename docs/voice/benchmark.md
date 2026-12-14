@@ -9,7 +9,7 @@ Run by `.github/workflows/voice-benchmark.yml` with `apps/web/scripts/voice-benc
 - **Conditions.** Each recording is tested as recorded and again with crowd noise mixed in: three other speakers at 5 dB (round 1) or 10 dB (round 2) below the speech.
 - **Scores.**
   - **Words wrong (WER):** numbers are counted as words, so "75,000" equals "seventy five thousand". It can exceed 100% when a model runs on.
-  - **Sales read right:** Bukora's parser reads the same items, quantities, prices, customer and payment from the model's words as from the true words.
+  - **Sales read right:** Bukzora's parser reads the same items, quantities, prices, customer and payment from the model's words as from the true words.
   - **Speed:** seconds per second of audio on a GitHub runner's processor (Node, 4 cores). A phone is slower; compare models with each other.
 
 ## Round 1 (22 Nov 2026, crowd at 5 dB)
@@ -39,7 +39,7 @@ Run by `.github/workflows/voice-benchmark.yml` with `apps/web/scripts/voice-benc
 
 ## Round 3 (23 Nov 2026): what ships, scored on the sale read
 
-Adds **Pidgin-influenced sentences** (6 sentences in two voices) and **fast (175 wpm) and slow (105 wpm) speech** (6 sentences each): 24 recordings. Crowd noise is at 10 dB. Beyond words wrong, each recording is scored on the **sale Bukora reads from it**, against the sale read from the true words:
+Adds **Pidgin-influenced sentences** (6 sentences in two voices) and **fast (175 wpm) and slow (105 wpm) speech** (6 sentences each): 24 recordings. Crowd noise is at 10 dB. Beyond words wrong, each recording is scored on the **sale Bukzora reads from it**, against the sale read from the true words:
 
 - **Quantity / money / product right:** every line's quantity; prices, total and amount paid; product words.
 - **Failed:** nothing usable was read, or the review has to ask (no price, no quantity, unclear amount). The trader is asked to correct it, which is the safe outcome.

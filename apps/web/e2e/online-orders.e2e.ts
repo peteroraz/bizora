@@ -46,7 +46,7 @@ test("a storefront order with a number becomes a sale, goes to the cashier and t
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/app$/);
   await page.goto("/app/notifications");
-  await page.getByRole("link", { name: /New order from your Bukora Online page: W-1001, Emeka Obi: 2 Rice 50kg/ }).click();
+  await page.getByRole("link", { name: /New order from your Bukzora Online page: W-1001, Emeka Obi: 2 Rice 50kg/ }).click();
   await expect(page).toHaveURL(/\/app\/enquiries\?tab=orders$/);
   const order = page.getByTestId("online-order");
   await expect(order).toContainText("W-1001 · Emeka Obi");
@@ -61,7 +61,7 @@ test("a storefront order with a number becomes a sale, goes to the cashier and t
   await expect(page.getByLabel("How many")).toHaveValue("2");
   await page.getByLabel("How many").fill("1");
   await expect(page.getByText("Finishing the sale held for W-1001 Emeka Obi.")).toBeVisible();
-  await expect(page.getByLabel("Note", { exact: true })).toHaveValue("Bukora Online order W-1001");
+  await expect(page.getByLabel("Note", { exact: true })).toHaveValue("Bukzora Online order W-1001");
   await page.getByRole("button", { name: "Transfer" }).click();
   await page.getByRole("button", { name: "Send to cashier" }).click();
   await expect(page.getByRole("heading", { name: "INV-000001" })).toBeVisible();
@@ -77,5 +77,5 @@ test("a storefront order with a number becomes a sale, goes to the cashier and t
   expect((await (await request.get(`/api/v1/products/${rice}`, { headers })).json()).data.product.stock.quantity).toBe("19000");
 
   await page.goto("/app/sales/report");
-  await expect(page.getByTestId("report-online")).toHaveText("From Bukora Online orders: 1 sale, ₦75,000.00.");
+  await expect(page.getByTestId("report-online")).toHaveText("From Bukzora Online orders: 1 sale, ₦75,000.00.");
 });

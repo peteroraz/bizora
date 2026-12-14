@@ -1,4 +1,4 @@
-/** Every permission in Bukora. Roles get them through role_permissions (see access.ts). */
+/** Every permission in Bukzora. Roles get them through role_permissions (see access.ts). */
 export const Permission = {
   TENANT_READ: "tenant.read",
   TENANT_MANAGE: "tenant.manage",
@@ -77,7 +77,7 @@ export const Permission = {
   REPORTS_STOCK_READ: "reports.stock.read",
   REPORTS_PROFIT_READ: "reports.profit.read",
   AUDIT_READ: "audit.read",
-  /** Bukora Online (ADR-078): turn the storefront on, choose what shows and how. */
+  /** Bukzora Online (ADR-078): turn the storefront on, choose what shows and how. */
   ONLINE_MANAGE: "online.manage",
 } as const;
 

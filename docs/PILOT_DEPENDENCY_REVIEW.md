@@ -35,7 +35,7 @@ Pilot readiness, item 27. Reviewed on 23 Nov 2026 against `main` (lockfile `pnpm
 | GHSA-82fw-gwwq-j7x9 | vitest, @vitest/mocker below 4.1.11 | moderate | test runner | **Fixed** 2 Dec 2026: vitest 4.1.12. |
 | GHSA-qxg6-89mg-rqv8 | @vitest/mocker below 4.1.12 | moderate | test runner | **Fixed**: same upgrade. |
 | GHSA-g3hv-75wg-m249 and the later minimatch.escape advisory | minimatch below 11.0.8 | moderate | `typescript-eslint` (lint) | **Fixed**: typescript-eslint 8.74.0 brings minimatch 11.0.10. |
-| cross-spawn command injection on Windows | cross-spawn 7.0.x | critical (Windows only) | `eslint` | **Fixed**: `cross-spawn` held at 7.1.0 or later in `pnpm.overrides` until eslint requires it. Never ran in a deployed service; Bukora's servers are Linux. |
+| cross-spawn command injection on Windows | cross-spawn 7.0.x | critical (Windows only) | `eslint` | **Fixed**: `cross-spawn` held at 7.1.0 or later in `pnpm.overrides` until eslint requires it. Never ran in a deployed service; Bukzora's servers are Linux. |
 
 Vitest 4 no longer skips `dist/` or brings Node's type definitions along, so the packages that build to `dist/` run `vitest run --dir src`, and `@bizora/contracts` lists `@types/node` itself. The API tests still run one file at a time in one worker (`maxWorkers: 1` replaces `poolOptions.forks.singleFork`).
 

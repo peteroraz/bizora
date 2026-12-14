@@ -1,13 +1,13 @@
 /**
- * Compares Gemini models on your own photos, scans and voice notes (ADR-094), with Bukora's real instructions.
+ * Compares Gemini models on your own photos, scans and voice notes (ADR-094), with Bukzora's real instructions.
  *
  *   pnpm --filter @bizora/api ai:compare --dir ~/ai-samples --project bizora-staging
  *
- * The folder holds one folder per kind of read, named as Bukora names it (stock_in, sales, cart, products, statement,
+ * The folder holds one folder per kind of read, named as Bukzora names it (stock_in, sales, cart, products, statement,
  * stock_count, stock_change, stock_move, job). In each, a file is one sample, or a folder of files is one sample with
  * several pages. A sample may have the right answer beside it: delivery.jpg with delivery.expected.json, or
  * expected.json inside a folder, as {"rows": [{"product": "Peak Milk", "quantity": "12"}]}. products.txt (one name a
- * line) gives the AI your product names, as Bukora does. See docs/runbooks/ai-models.md.
+ * line) gives the AI your product names, as Bukzora does. See docs/runbooks/ai-models.md.
  */
 import { readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { basename, extname, join, resolve } from "node:path";
@@ -105,7 +105,7 @@ async function main() {
   for (const sample of samples) {
     const files = [];
     for (const path of sample.files) {
-      if ((await stat(path)).size > CAPTURE_MAX_FILE_BYTES) throw new Error(`${path} is over 8 MB, more than Bukora sends. Use a smaller copy.`);
+      if ((await stat(path)).size > CAPTURE_MAX_FILE_BYTES) throw new Error(`${path} is over 8 MB, more than Bukzora sends. Use a smaller copy.`);
       files.push({ mimeType: MIME[extname(path).toLowerCase()] ?? "application/octet-stream", data: (await readFile(path)).toString("base64") });
     }
     const fields = CAPTURE_FIELDS[sample.target];

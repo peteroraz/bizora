@@ -21,7 +21,7 @@ const rows = (data: Record<string, unknown> | undefined, key = "items") => ((dat
 
 /**
  * The support view (ADR-039): a business's records, read-only, while the staff member's one-hour view is open.
- * Every tab opened is logged for Bukora and shown to the owner.
+ * Every tab opened is logged for Bukzora and shown to the owner.
  */
 export default function SupportViewPage() {
   const t = useTranslations("records");

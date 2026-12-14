@@ -91,7 +91,7 @@ export const organizations = pgTable(
     traderProfile: jsonb("trader_profile"),
     /** A sample business for demonstrations (migration 0039, ADR-045): marked everywhere, removable with a script. */
     isSample: boolean("is_sample").notNull().default(false),
-    /** Bukora's hold (migration 0054, ADR-071): none or suspended, the category of reason and since when. Details are in business_lifecycle_events. */
+    /** Bukzora's hold (migration 0054, ADR-071): none or suspended, the category of reason and since when. Details are in business_lifecycle_events. */
     bizoraHold: varchar("bizora_hold", { length: 12 }).$type<"none" | "suspended">().notNull().default("none"),
     holdReasonCode: varchar("hold_reason_code", { length: 24 }),
     holdSince: timestamp("hold_since", { withTimezone: true }),
@@ -257,7 +257,7 @@ export const memberships = pgTable(
     role: varchar("role", { length: 32 }).notNull(),
     businessId: uuid("business_id"),
     branchId: uuid("branch_id"),
-    /** The shop Bukora opens in for someone who may work in more than one (ADR-032). */
+    /** The shop Bukzora opens in for someone who may work in more than one (ADR-032). */
     defaultBranchId: uuid("default_branch_id"),
     status: varchar("status", { length: 24 }).notNull().default("ACTIVE"),
     phoneE164: varchar("phone_e164", { length: 20 }),
@@ -1219,7 +1219,7 @@ export const sales = pgTable(
     externalRef: varchar("external_ref", { length: 64 }),
     status: varchar("status", { length: 20 }).notNull().default("completed"),
     historyOnly: boolean("history_only").notNull().default(false),
-    /** ADR-092: the online order this sale was made from (Bukora Online). */
+    /** ADR-092: the online order this sale was made from (Bukzora Online). */
     onlineOrderId: uuid("online_order_id"),
     source: varchar("source", { length: 10 }).notNull().default("pos"),
     currencyCode: char("currency_code", { length: 3 }).notNull(),
@@ -1637,7 +1637,7 @@ export const expenseConfirmations = pgTable(
   (table) => [index("expense_confirmations_lookup_idx").on(table.tenantId, table.businessId, table.periodStart, table.periodEnd)],
 );
 
-/** Bukora Online storefront settings, one row per business (migration 0057, ADR-078). */
+/** Bukzora Online storefront settings, one row per business (migration 0057, ADR-078). */
 export const onlineSettings = pgTable(
   "online_settings",
   {
@@ -1661,7 +1661,7 @@ export const onlineSettings = pgTable(
   (table) => [primaryKey({ columns: [table.tenantId, table.businessId] })],
 );
 
-/** One item shown on a Bukora Online storefront: a product or service, or a remembered typed item (ADR-078). */
+/** One item shown on a Bukzora Online storefront: a product or service, or a remembered typed item (ADR-078). */
 /** Up to 6 welcome-page photos per storefront (ADR-079). */
 export const onlineHomePhotos = pgTable(
   "online_home_photos",
@@ -2422,7 +2422,7 @@ export const jobLines = pgTable(
   (table) => [uniqueIndex("job_lines_line_key").on(table.jobId, table.lineNo)],
 );
 
-/** Bukora staff who use the Admin portal (ADR-037); not business users. */
+/** Bukzora staff who use the Admin portal (ADR-037); not business users. */
 export const adminStaff = pgTable("admin_staff", {
   id: uuid("id").primaryKey(),
   email: varchar("email", { length: 320 }).notNull(),
@@ -2462,7 +2462,7 @@ export const adminAudit = pgTable("admin_audit", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-/** A support case (ADR-085): opened by a trader's report or by Bukora staff. */
+/** A support case (ADR-085): opened by a trader's report or by Bukzora staff. */
 export const supportCases = pgTable("support_cases", {
   id: uuid("id").primaryKey(),
   // A short number for people (C-1042); the database gives it.
@@ -2500,7 +2500,7 @@ export const supportReports = pgTable("support_reports", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-/** Notes by Bukora staff on a case or a business; a reply also reaches the trader (ADR-085). */
+/** Notes by Bukzora staff on a case or a business; a reply also reaches the trader (ADR-085). */
 export const supportNotes = pgTable("support_notes", {
   id: uuid("id").primaryKey(),
   tenantId: uuid("tenant_id").notNull(),
@@ -2546,7 +2546,7 @@ export const emailDeliveries = pgTable("email_deliveries", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-/** Money a business paid Bukora, recorded by Bukora staff (ADR-087). Never edited; voided with a reason. */
+/** Money a business paid Bukzora, recorded by Bukzora staff (ADR-087). Never edited; voided with a reason. */
 export const billingPayments = pgTable("billing_payments", {
   id: uuid("id").primaryKey(),
   number: bigint("number", { mode: "number" }).notNull().default(sql`nextval('billing_payments_number_seq')`),
@@ -2621,7 +2621,7 @@ export const planRequests = pgTable("plan_requests", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-/** Bukora's answer to a request: plan, length, price, valid until (ADR-088). The newest offer counts. */
+/** Bukzora's answer to a request: plan, length, price, valid until (ADR-088). The newest offer counts. */
 export const planOffers = pgTable("plan_offers", {
   id: uuid("id").primaryKey(),
   requestId: uuid("request_id").notNull(),
@@ -2640,10 +2640,10 @@ export const planOffers = pgTable("plan_offers", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-/** Bukora's own details for receipts and for owners to pay into (ADR-088). One row, id 1. */
+/** Bukzora's own details for receipts and for owners to pay into (ADR-088). One row, id 1. */
 export const billingSettings = pgTable("billing_settings", {
   id: smallint("id").primaryKey().default(1),
-  companyName: varchar("company_name", { length: 160 }).notNull().default("Bukora"),
+  companyName: varchar("company_name", { length: 160 }).notNull().default("Bukzora"),
   companyAddress: varchar("company_address", { length: 300 }),
   companyContact: varchar("company_contact", { length: 200 }),
   bankName: varchar("bank_name", { length: 120 }),
@@ -2677,7 +2677,7 @@ export const termsAcceptances = pgTable("terms_acceptances", {
   acceptedAt: timestamp("accepted_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-/** A support view of one business opened by a Bukora staff member, for a set time (ADR-039). */
+/** A support view of one business opened by a Bukzora staff member, for a set time (ADR-039). */
 export const adminSupportViews = pgTable("admin_support_views", {
   id: uuid("id").primaryKey(),
   staffId: uuid("staff_id").notNull(),
@@ -2688,7 +2688,7 @@ export const adminSupportViews = pgTable("admin_support_views", {
   closedAt: timestamp("closed_at", { withTimezone: true }),
 });
 
-// ADR-093: what running Bukora costs. Bukora staff only.
+// ADR-093: what running Bukzora costs. Bukzora staff only.
 export const costUsageDaily = pgTable(
   "cost_usage_daily",
   {
@@ -2759,7 +2759,7 @@ export const zoraQuestions = pgTable("zora_questions", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-/** ADR-097: Bukora's payment conditions and refund policy for plans; each change a new version. */
+/** ADR-097: Bukzora's payment conditions and refund policy for plans; each change a new version. */
 export const billingTerms = pgTable("billing_terms", {
   version: integer("version").primaryKey(),
   paymentConditions: text("payment_conditions").notNull(),
@@ -2804,7 +2804,7 @@ export const planRequestEvents = pgTable("plan_request_events", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-/** ADR-097: what Bukora staff are told in the Admin portal. */
+/** ADR-097: what Bukzora staff are told in the Admin portal. */
 export const adminNotifications = pgTable("admin_notifications", {
   id: uuid("id").primaryKey(),
   staffId: uuid("staff_id").notNull(),

@@ -53,7 +53,7 @@
     "failed": "That link don expire or dem don use am before. Ask for new one."
   },
   "invite": {
-    "emailHint": "Na this email you go take sign in. If you dey use Bukora before, put that email and the password.",
+    "emailHint": "Na this email you go take sign in. If you dey use Bukzora before, put that email and the password.",
     "title": "Join business",
     "submit": "Accept the invitation",
     "pending": "E dey join…",
@@ -65,7 +65,7 @@
     "pending": "E dey check…",
     "done": "Your email don confirm.",
     "failed": "That link don expire or dem don use am before. Send new one from Settings.",
-    "continue": "Continue go Bukora"
+    "continue": "Continue go Bukzora"
   },
   "password": {
     "mismatch": "The two passwords no be the same.",
@@ -102,7 +102,7 @@
     "currentSuffix": " · na here you dey",
     "switchFailed": "We no fit change business. Try am again.",
     "comingSoon": "{label}, e dey come soon",
-    "verify": "Confirm your email so your account go safe well. You fit still dey use Bukora for now.",
+    "verify": "Confirm your email so your account go safe well. You fit still dey use Bukzora for now.",
     "resend": "Send the email again",
     "resendOk": "Confirmation email don go.",
     "resendFailed": "We no fit send the confirmation email.",
@@ -114,8 +114,8 @@
     "hideForNow": "Hide am for one week",
     "lockSoon": "This screen go lock in 30 seconds. Touch anywhere to continue work.",
     "keepWorking": "Continue work",
-    "opensHere": "Bukora go open for this shop when you sign in.",
-    "openHere": "Always open Bukora for this shop",
+    "opensHere": "Bukzora go open for this shop when you sign in.",
+    "openHere": "Always open Bukzora for this shop",
     "syncRetrying": "{count, plural, one {# change never send. The last try no work: touch am to try again} other {# changes never send. The last try no work: touch am to try again}}",
     "sampleBusiness": "Sample business: dem make am for showing and training. The sales, customers and money no be real.",
     "help": "Help: ask Zora or tell us the problem"
@@ -156,7 +156,7 @@
     "findCustomerBody": "Find am by phone number or name when customer dey your front.",
     "findCustomerAction": "Find customers",
     "nothingYet": "Nothing to show yet",
-    "nothingYetBody": "Your work go show here as Bukora dey add am for your work.",
+    "nothingYetBody": "Your work go show here as Bukzora dey add am for your work.",
     "noLowStock": "Nothing dey finish.",
     "approvalCounts": "{count, plural, one {# stock count wey you go approve} other {# stock counts wey you go approve}}",
     "noSalesToday": "No sale yet today.",
@@ -268,7 +268,7 @@
     "lookupMore": "Na the first {count} we show. Type more of the name or number to find am quick.",
     "phoneEnds": "Phone wey end with {digits}",
     "limitedNote": "You fit see customer name and the end of the phone number. Ask manager if you need more.",
-    "savedOffline": "No network. The customer don save for this phone, Bukora go send am when network come back.",
+    "savedOffline": "No network. The customer don save for this phone, Bukzora go send am when network come back.",
     "creditAllowedWithLimit": "E fit buy for credit, up to {limit}.",
     "creditAllowedNoLimit": "E fit buy for credit, no limit.",
     "creditNotAllowed": "E no fit buy for credit.",
@@ -354,7 +354,7 @@
     "badAmount": "Put the money wey you collect.",
     "failed": "E no work. Try am again.",
     "paid": "Payment {number} of {amount} don record.",
-    "paidOffline": "No network, so the payment of {amount} don save for this phone. Bukora go send am when network come back.",
+    "paidOffline": "No network, so the payment of {amount} don save for this phone. Bukzora go send am when network come back.",
     "salesTitle": "Sales wey dem never pay",
     "nothingOwed": "Nobody dey owe anything.",
     "due": "e go due {date}",
@@ -388,23 +388,23 @@
     "whatHint": "If you want, like: bread and drinks.",
     "enterAmount": "Put the money.",
     "recorded": "{number}: {amount} {method} don record.",
-    "savedOffline": "No network, so {amount} {method} don save for this phone as {number}. Bukora go send am when network come back."
+    "savedOffline": "No network, so {amount} {method} don save for this phone as {number}. Bukzora go send am when network come back."
   },
   "suspended": {
-    "ownerTitle": "Bukora don suspend this business",
-    "ownerBody": "Reason: {reason}. You no fit record anything new for now. You fit still see and download all your records. Talk to Bukora support make dem settle am.",
+    "ownerTitle": "Bukzora don suspend this business",
+    "ownerBody": "Reason: {reason}. You no fit record anything new for now. You fit still see and download all your records. Talk to Bukzora support make dem settle am.",
     "download": "Download your records",
     "staffTitle": "This business don pause",
-    "staffBody": "Bukora don suspend this business, so nobody fit record anything for now. Work wey save for this phone go dey, and e go send if dem open the business back. Ask the owner.",
+    "staffBody": "Bukzora don suspend this business, so nobody fit record anything for now. Work wey save for this phone go dey, and e go send if dem open the business back. Ask the owner.",
     "reason": {
       "fraud": "dem suspect fraud",
       "security": "security problem",
-      "abuse": "wrong use of Bukora",
+      "abuse": "wrong use of Bukzora",
       "terms": "e break the Terms of use",
       "ownership": "quarrel over who get the business",
       "regulatory": "wetin law talk",
       "payment_dispute": "quarrel over payment",
-      "other": "ask Bukora support"
+      "other": "ask Bukzora support"
     }
   },
   "typing": {
@@ -484,7 +484,7 @@
     "tooMuch": "E pay pass by",
     "saving": "E dey save…",
     "failed": "The sale no fit save. Try am again.",
-    "savedOffline": "No network, so the sale don save for this phone as {number}. Bukora go send am and give am receipt number when network come back.",
+    "savedOffline": "No network, so the sale don save for this phone as {number}. Bukzora go send am and give am receipt number when network come back.",
     "noLines": "Add at least one goods.",
     "badQuantity": "Check how many {name}.",
     "noPrice": "{name} no get price. Ask manager make e put price.",
@@ -689,7 +689,7 @@
         "retry": "Try the download again",
         "lowMemory": "This phone fit no get enough memory to run voice well. To type the sale for words go work the same way."
       },
-      "serverChoice": "Or use Bukora AI now (e need network, e go count for today reads):",
+      "serverChoice": "Or use Bukzora AI now (e need network, e go count for today reads):",
       "typeInstead": "Type the sale for words instead",
       "typeLabel": "Talk the sale for words",
       "readIt": "Read am",
@@ -755,13 +755,13 @@
       },
       "errors": {
         "noRoom": "This phone no get space for voice without network ({size} needed). Clear some space and try am again.",
-        "notPublished": "Voice without network never dey for this server. Use Bukora AI or type the sale.",
+        "notPublished": "Voice without network never dey for this server. Use Bukzora AI or type the sale.",
         "unsupported": "The browser for this phone no fit run voice without network.",
         "downloadFailed": "The download stop. Check your network and try am again; e go continue where e fit.",
         "offlineDownload": "No network. Connect to download voice without network.",
-        "microphone": "Bukora no fit use the microphone. Allow microphone for this site for your browser, then try am again.",
-        "transcribe": "Bukora no fit write down wetin you talk. Try am again, or type the sale.",
-        "nothingHeard": "Bukora no hear anything. Hold the phone near, talk louder small, and touch the microphone again."
+        "microphone": "Bukzora no fit use the microphone. Allow microphone for this site for your browser, then try am again.",
+        "transcribe": "Bukzora no fit write down wetin you talk. Try am again, or type the sale.",
+        "nothingHeard": "Bukzora no hear anything. Hold the phone near, talk louder small, and touch the microphone again."
       },
       "savedVoice": "Dem record am with voice.",
       "heard": "Wetin we hear: “{words}”",
@@ -772,7 +772,7 @@
     },
     "waiting": {
       "title": "{count, plural, one {# sale} other {# sales}} dey this phone, e never confirm",
-      "lead": "These ones save for this phone and e go send when network dey. Dem go count only when Bukora confirm dem.",
+      "lead": "These ones save for this phone and e go send when network dey. Dem go count only when Bukzora confirm dem.",
       "byVoice": "with voice",
       "pending": "Dey wait to send",
       "needsReview": "E need check",
@@ -1040,7 +1040,7 @@
   },
   "money": {
     "lead": "Cash for each shop, wetin you spend, profit, and your bank.",
-    "bankLead": "Upload statement and Bukora go match each transfer to sale or customer wey dey owe you.",
+    "bankLead": "Upload statement and Bukzora go match each transfer to sale or customer wey dey owe you.",
     "toCheck": "{count, plural, one {# line} other {# lines}} to check, {amount} in all.",
     "openInbox": "Check bank lines",
     "upload": "Upload statement",
@@ -1269,34 +1269,34 @@
       "work_locked_offline": "{name} record work without network when dem lock the shop. We keep am; check am for the activity log.",
       "work_after_hours_offline": "{name} record work without network outside opening hours. We keep am; check am for the activity log.",
       "serial_conflict": "Sale wey dem do without network use serial number wey dem don sell before: {summary} We keep the sale without am.",
-      "business_suspended": "Bukora don suspend this business. You fit still see and download the records. Talk to Bukora support.",
-      "business_reinstated": "Bukora don remove the suspension. The business fit record sales again.",
-      "online_taken_down": "Bukora support don comot your storefront from online: {summary} Fix am, then talk to Bukora support.",
-      "online_restored": "Bukora support don put your storefront back. You fit go online again.",
+      "business_suspended": "Bukzora don suspend this business. You fit still see and download the records. Talk to Bukzora support.",
+      "business_reinstated": "Bukzora don remove the suspension. The business fit record sales again.",
+      "online_taken_down": "Bukzora support don comot your storefront from online: {summary} Fix am, then talk to Bukzora support.",
+      "online_restored": "Bukzora support don put your storefront back. You fit go online again.",
       "online_enquiry": "New question from your storefront: {summary}.",
-      "support_reply": "Bukora support reply about {number}: {summary}",
-      "plan_offer": "Bukora don send offer for your plan request {reference}: {plan}. Accept the terms and see how to pay.",
+      "support_reply": "Bukzora support reply about {number}: {summary}",
+      "plan_offer": "Bukzora don send offer for your plan request {reference}: {plan}. Accept the terms and see how to pay.",
       "plan_started": "Your {plan} plan dey on until {endsOn}.",
-      "plan_ending": "Your {plan} plan go end {when}, on {endsOn}. Ask Bukora to renew am for Settings › Plan.",
+      "plan_ending": "Your {plan} plan go end {when}, on {endsOn}. Ask Bukzora to renew am for Settings › Plan.",
       "plan_ended": "Your {plan} plan don end. Your business dey on Free until you renew am.",
-      "online_order": "New order from your Bukora Online page: {summary}.",
-      "plan_sent_back": "Bukora no fit confirm your payment for {reference}: {reason}",
-      "plan_payment_recorded": "Bukora don record your payment of {amount} for {reference}. Your plan go on soon.",
-      "bizora_message": "Bukora send you message: {summary}"
+      "online_order": "New order from your Bukzora Online page: {summary}.",
+      "plan_sent_back": "Bukzora no fit confirm your payment for {reference}: {reason}",
+      "plan_payment_recorded": "Bukzora don record your payment of {amount} for {reference}. Your plan go on soon.",
+      "bizora_message": "Bukzora send you message: {summary}"
     },
-    "alertFallback": "Something need you. Open Bukora to see am.",
+    "alertFallback": "Something need you. Open Bukzora to see am.",
     "alerts": {
       "title": {
         "off": "Get alerts for this phone",
         "on": "Alerts dey on for this phone",
         "blocked": "Alerts don block for this phone",
-        "install-first": "Add Bukora to your Home Screen to get alerts"
+        "install-first": "Add Bukzora to your Home Screen to get alerts"
       },
       "body": {
-        "off": "Your phone go tell you the time wey dem pay for sale, customer send question or something need you, even when Bukora close.",
+        "off": "Your phone go tell you the time wey dem pay for sale, customer send question or something need you, even when Bukzora close.",
         "on": "You go get alert for everything for this list. People wey dey near your phone fit see alerts for the lock screen; your phone settings fit hide dem.",
-        "blocked": "Your browser don block alerts from Bukora. Allow notifications for this site for your browser settings, then come back here.",
-        "install-first": "For iPhone and iPad, alerts dey work only from Home Screen. Touch Share, then Add to Home Screen, open Bukora from there and come back here."
+        "blocked": "Your browser don block alerts from Bukzora. Allow notifications for this site for your browser settings, then come back here.",
+        "install-first": "For iPhone and iPad, alerts dey work only from Home Screen. Touch Share, then Add to Home Screen, open Bukzora from there and come back here."
       },
       "turnOn": "Turn on alerts",
       "turnOff": "Turn off alerts"

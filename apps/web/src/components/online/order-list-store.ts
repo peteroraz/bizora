@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 
 /**
  * A customer's order list on one storefront (ADR-079): items and quantities, kept on their own phone only
- * (browser storage, per storefront), sent to the business as one WhatsApp message. Nothing reaches Bukora.
+ * (browser storage, per storefront), sent to the business as one WhatsApp message. Nothing reaches Bukzora.
  */
 export type ListLine = { slug: string; name: string; priceMinor: string | null; unit: string | null; quantity: number };
 

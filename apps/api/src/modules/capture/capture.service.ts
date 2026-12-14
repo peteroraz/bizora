@@ -91,7 +91,7 @@ export class CaptureService {
     }
     if (!this.model || limit === 0) throw new ApiError("AI_OFF", "Reading photos and voice notes is not switched on for this organization.", 503);
     await this.features.assertOn(tenant.tenantId, "photo_reads");
-    await this.entitlements.assertFeature(tenant.tenantId, "ai", "Reading photos and voice notes is part of paid plans. Ask Bukora to upgrade your plan, or type the rows instead.");
+    await this.entitlements.assertFeature(tenant.tenantId, "ai", "Reading photos and voice notes is part of paid plans. Ask Bukzora to upgrade your plan, or type the rows instead.");
     const business = await requireBusiness(this.db, tenant);
     const today = localDate(new Date(), business.timezone);
     const shopId = await this.shopFor(tenant, business.id);

@@ -1,6 +1,6 @@
 /**
  * Made-up receipts for the homepage's printing receipt (ADR-025): five kinds of business, five countries, five
- * currencies. Amounts are minor units (cents, kobo, paise), the same way Bukora stores money.
+ * currencies. Amounts are minor units (cents, kobo, paise), the same way Bukzora stores money.
  */
 export type SampleReceipt = {
   business: string;

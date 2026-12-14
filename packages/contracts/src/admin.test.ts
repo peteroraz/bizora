@@ -13,7 +13,7 @@ describe("Admin portal roles (ADR-037)", () => {
     expect(adminAbilities(["auditor"])).toEqual(["businesses.read", "people.read", "audit.read", "plans.read", "billing.read", "upgrades.audit", "inbox.read"]);
     expect(adminCan(["finance"], "upgrades.audit")).toBe(false);
     expect(adminCan(["finance", "auditor"], "terms.manage")).toBe(false);
-    // What Bukora costs (ADR-093): super admins, finance and operations read; super admins and finance change prices.
+    // What Bukzora costs (ADR-093): super admins, finance and operations read; super admins and finance change prices.
     expect(adminCan(["operations"], "costs.read")).toBe(true);
     expect(adminCan(["operations"], "costs.manage")).toBe(false);
     expect(adminCan(["finance"], "costs.manage")).toBe(true);

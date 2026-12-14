@@ -204,7 +204,7 @@ function NewPlan({ onSaved }: { onSaved: () => Promise<void> }) {
   );
 }
 
-/** Plans Bukora sells (ADR-087): numbers, paid features and prices. Changes apply to new periods; paid periods keep what was sold. */
+/** Plans Bukzora sells (ADR-087): numbers, paid features and prices. Changes apply to new periods; paid periods keep what was sold. */
 export default function PlansPage() {
   const t = useTranslations("plans");
   const canManage = useCan("plans.manage");

@@ -17,7 +17,7 @@ function invalid(error: { issues: { path: PropertyKey[]; message: string }[] }):
 }
 
 /**
- * Bukora suspends and reinstates a business (ADR-071). Only `bizora_hold` changes: an owner's own choices are never
+ * Bukzora suspends and reinstates a business (ADR-071). Only `bizora_hold` changes: an owner's own choices are never
  * touched. The tenant guard enforces it on every request; this service changes it, logs it three ways (the lifecycle
  * events, the staff log, the business's own log) and tells the owner.
  */
@@ -30,7 +30,7 @@ export class AdminLifecycleService {
     @Inject(NotificationService) private readonly notifications: NotificationService,
   ) {}
 
-  /** The state and the full history, for the portal. Notes are shown to Bukora staff only. */
+  /** The state and the full history, for the portal. Notes are shown to Bukzora staff only. */
   async state(tenantId: string) {
     const [organization] = await this.db
       .select({ id: organizations.id, hold: organizations.bizoraHold, reasonCode: organizations.holdReasonCode, since: organizations.holdSince })
@@ -183,6 +183,6 @@ export class AdminLifecycleService {
       .select({ id: memberships.id })
       .from(memberships)
       .where(and(eq(memberships.tenantId, tenantId), eq(memberships.role, "OWNER"), eq(memberships.status, "ACTIVE")));
-    await this.notifications.notify(tx, tenantId, owners.map((row) => row.id), { kind, saleId: null, actorName: "Bukora", data });
+    await this.notifications.notify(tx, tenantId, owners.map((row) => row.id), { kind, saleId: null, actorName: "Bukzora", data });
   }
 }

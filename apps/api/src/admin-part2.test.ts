@@ -21,7 +21,7 @@ const ADMIN = "http://admin.bizora.test";
 
 type Pending = { challenge: string; nonce: string; email: string; verified: boolean; sub: string };
 
-describe("ADR-039: Terms of use, support view, limits per business, owner sees Bukora support", () => {
+describe("ADR-039: Terms of use, support view, limits per business, owner sees Bukzora support", () => {
   let app: INestApplication;
   let client: PGlite;
   let http: Parameters<typeof request>[0];
@@ -280,7 +280,7 @@ describe("ADR-039: Terms of use, support view, limits per business, owner sees B
     expect(mails[0]!.text).toContain("read-only");
   });
 
-  it("shows the owner what Bukora staff looked at and did, with who and why", async () => {
+  it("shows the owner what Bukzora staff looked at and did, with who and why", async () => {
     const seen = await request(http).get("/api/v1/support-activity").set(auth(owner.access)).expect(200);
     const items = seen.body.data.items as { staffEmail: string; action: string; reason: string | null; page: string | null }[];
     expect(items.find((item) => item.action === "support.view_opened" && item.staffEmail === "helper@bizora.test")?.reason).toBe("Owner says yesterday's cash is wrong");

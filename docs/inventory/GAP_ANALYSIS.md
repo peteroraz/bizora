@@ -4,7 +4,7 @@ Phase 1 of the inventory and catalog redesign brief. Read against `main` at `12f
 
 ## 1. What exists today
 
-Bukora already has a real inventory engine. It is the base to extend, not to replace.
+Bukzora already has a real inventory engine. It is the base to extend, not to replace.
 
 | Area | What is built | Where |
 | --- | --- | --- |

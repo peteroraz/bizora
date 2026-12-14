@@ -1,14 +1,14 @@
 import { z } from "zod";
 
 /**
- * What running Bukora costs (ADR-093), for Bukora staff only. Three sources:
+ * What running Bukzora costs (ADR-093), for Bukzora staff only. Three sources:
  * - Google's own daily bill, from its billing export to BigQuery, by service;
  * - other services paid monthly (GitHub, email, domains, registration), entered by staff;
- * - each business's activity, measured by Bukora as it happens and priced at the rates below.
+ * - each business's activity, measured by Bukzora as it happens and priced at the rates below.
  * Costs are in US dollars. Amounts are kept as whole millionths of a dollar ("micros") in strings.
  */
 
-/** What Bukora measures, per business and day. Every activity also has a detail, such as the screen or the AI target. */
+/** What Bukzora measures, per business and day. Every activity also has a detail, such as the screen or the AI target. */
 export const COST_ACTIVITIES = ["request", "ai_read", "email", "pdf", "push", "storage"] as const;
 export type CostActivity = (typeof COST_ACTIVITIES)[number];
 

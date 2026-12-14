@@ -175,7 +175,7 @@ export class AdminUpgradesService {
     };
   }
 
-  /** Bukora's offer: exactly the plan, length and price the owner asked for, valid 7 days, with the current terms. */
+  /** Bukzora's offer: exactly the plan, length and price the owner asked for, valid 7 days, with the current terms. */
   async offer(requestId: string, actor: UpgradeActor) {
     const request = await this.find(requestId);
     if (request.status !== "open") throw new ApiError("NOT_OPEN", "An offer can only be made for a new request.", 409);
@@ -185,9 +185,9 @@ export class AdminUpgradesService {
     const [plan] = await this.db.select().from(plans).where(eq(plans.code, request.planCode)).limit(1);
     if (!plan || plan.kind !== "paid" || plan.retired) throw new ApiError("PLAN_RETIRED", "This plan is no longer sold. Close the request with a reason; the owner can ask for another plan.", 409);
     const terms = await this.owners.terms();
-    if (!terms) throw new ApiError("NO_TERMS", "Bukora's payment conditions and refund policy are not set. A super admin sets them in Upgrades › Terms.", 409);
+    if (!terms) throw new ApiError("NO_TERMS", "Bukzora's payment conditions and refund policy are not set. A super admin sets them in Upgrades › Terms.", 409);
     const settings = await this.owners.settings();
-    if (!settings.bankName || !settings.accountNumber) throw new ApiError("NO_BANK", "Bukora's bank details are not set. Add them in Upgrades › Bukora's details first.", 409);
+    if (!settings.bankName || !settings.accountNumber) throw new ApiError("NO_BANK", "Bukzora's bank details are not set. Add them in Upgrades › Bukzora's details first.", 409);
     const today = await this.entitlements.today(request.tenantId);
     const validUntil = new Date(Date.parse(`${today}T00:00:00Z`) + PLAN_OFFER_DAYS * 86_400_000).toISOString().slice(0, 10);
     const offerId = newId();
@@ -216,11 +216,11 @@ export class AdminUpgradesService {
     });
     await this.log(actor, "billing.offer_sent", request, null, { offerId, plan: request.planCode, months: request.months, priceMinor: (request.priceMinor as bigint).toString(), validUntil, termsVersion: terms.version });
     await this.requests.emailOwners(request.tenantId, {
-      subject: `Your Bukora offer: ${request.planName}, ${lengthText(request.months as number)}`,
-      title: `Bukora's offer for request R-${request.number}`,
+      subject: `Your Bukzora offer: ${request.planName}, ${lengthText(request.months as number)}`,
+      title: `Bukzora's offer for request R-${request.number}`,
       paragraphs: [
         `${request.planName}, ${lengthText(request.months as number)}: ${money(request.priceMinor as bigint, request.currency)}. This offer is valid until ${dayText(validUntil)}.`,
-        "Open Settings › Plan in Bukora to read and accept the payment conditions and refund policy. You will then see where to pay, and can send Bukora what you paid.",
+        "Open Settings › Plan in Bukzora to read and accept the payment conditions and refund policy. You will then see where to pay, and can send Bukzora what you paid.",
       ],
     });
     return this.detail(request.id, actor);
@@ -239,14 +239,14 @@ export class AdminUpgradesService {
     });
     await this.log(actor, "billing.payment_sent_back", request, reason, { evidenceId: evidence.id });
     await this.requests.emailOwners(request.tenantId, {
-      subject: `Bukora needs more about your payment for R-${request.number}`,
+      subject: `Bukzora needs more about your payment for R-${request.number}`,
       title: `Your payment for R-${request.number}`,
-      paragraphs: [`Bukora could not confirm your payment yet: ${reason}`, "Open Settings › Plan in Bukora to send it again."],
+      paragraphs: [`Bukzora could not confirm your payment yet: ${reason}`, "Open Settings › Plan in Bukzora to send it again."],
     });
     return this.detail(request.id, actor);
   }
 
-  /** Records the payment exactly as the owner sent it, once staff have seen the money in Bukora's account. */
+  /** Records the payment exactly as the owner sent it, once staff have seen the money in Bukzora's account. */
   async record(requestId: string, raw: unknown, actor: UpgradeActor) {
     planRecordSchema.parse(raw ?? {});
     const request = await this.find(requestId);
@@ -332,7 +332,7 @@ export class AdminUpgradesService {
     return { data: Buffer.from(row.file), type: row.type };
   }
 
-  /** Bukora's payment conditions and refund policy, newest first. */
+  /** Bukzora's payment conditions and refund policy, newest first. */
   async terms() {
     const rows = await this.db.select({ terms: billingTerms, by: adminStaff.name }).from(billingTerms).leftJoin(adminStaff, eq(adminStaff.id, billingTerms.createdByStaffId)).orderBy(desc(billingTerms.version));
     return {

@@ -282,7 +282,7 @@ function LineHeader({ line, amount }: { line: Line; amount: string }) {
   );
 }
 
-/** The "Other…" panel: say what this money is when Bukora has no good guess. */
+/** The "Other…" panel: say what this money is when Bukzora has no good guess. */
 function Classify({ line, currency, busy, onSave }: { line: Line; currency: string; busy: boolean; onSave: (target: ReconcileTarget, rulePattern?: string) => void }) {
   const t = useTranslations("bank");
   const locale = useFormatLocale();

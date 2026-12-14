@@ -10,7 +10,7 @@ import { OnlineOrderService } from "./online-order.service.js";
 import { OnlinePublicService } from "./online-public.service.js";
 import { OnlineService } from "./online.service.js";
 
-/** The owner's Bukora Online screen (ADR-078). */
+/** The owner's Bukzora Online screen (ADR-078). */
 @Controller("api/v1/online")
 @UseGuards(TenantGuard, PermissionGuard)
 export class OnlineController {

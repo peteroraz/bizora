@@ -18,7 +18,7 @@ import type { AdminStaffMember } from "./admin-session.service.js";
 const reasonSchema = z.object({ reason: z.string().trim().min(3, "Say why.").max(300) });
 
 /**
- * What running Bukora costs (ADR-093): totals by day, week, month or year, Google's bill, other services, and each
+ * What running Bukzora costs (ADR-093): totals by day, week, month or year, Google's bill, other services, and each
  * business's activity. Super admins, finance and operations read; super admins and finance change the prices and
  * the fixed costs, each change in the staff log.
  */

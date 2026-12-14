@@ -1,20 +1,20 @@
 ---
 id: stock-ai-photos-and-voice
-title: Bukora AI: snap or say instead of typing
-short: "Instead of typing, snap a price list, delivery note or sales book, or send a voice note. Bukora AI turns it into rows for you to check before saving."
+title: Bukzora AI: snap or say instead of typing
+short: "Instead of typing, snap a price list, delivery note or sales book, or send a voice note. Bukzora AI turns it into rows for you to check before saving."
 module: stock
 roles: [OWNER, ADMINISTRATOR, MANAGER, SALES, CASHIER, INVENTORY]
 screens: [/app/stock/import]
 asks:
   - how does the photo reading work
-  - bukora AI did not read my photo well
+  - bukzora AI did not read my photo well
   - no reads left today
   - how many AI reads do I have
   - can I send a whatsapp voice note
   - does AI work in pidgin or yoruba
 related: [stock-import-products, stock-record-a-delivery, sales-import-past-sales, stock-say-or-snap-stock, sales-say-a-sale]
 ---
-Bukora AI reads photos, scans and voice notes into rows for you to check. You can use it for:
+Bukzora AI reads photos, scans and voice notes into rows for you to check. You can use it for:
 - price lists;
 - delivery notes and invoices;
 - sales books and count sheets;

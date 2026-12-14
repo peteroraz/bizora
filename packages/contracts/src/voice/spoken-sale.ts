@@ -17,7 +17,7 @@ export type SpokenPayment = {
 export type SpokenLine = {
   /** The product as said: "rice", "Dangote cement". */
   productText: string;
-  /** The unit as said, and as a unit code when it is one Bukora knows ("bags" → bag). */
+  /** The unit as said, and as a unit code when it is one Bukzora knows ("bags" → bag). */
   unitText: string | null;
   unit: string | null;
   /** Thousandths of the unit said (5 bags → 5000n). Null when no quantity was said. */

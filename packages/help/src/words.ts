@@ -5,11 +5,11 @@
 
 /** Phrases first, longest first, so "log in" is read before "log". Nigerian Pidgin and everyday ways of saying things. */
 const PHRASES: [RegExp, string][] = [
-  // Bukora itself (and its old name, Bizora): the name is otherwise left out as a word that is in every question.
-  [/\bhow much (?:is|does|for) (?:bukora|bizora)\b|\b(?:bukora|bizora) (?:cost|price|fee)s?\b|\bpay for (?:bukora|bizora)\b|\bprice of (?:bukora|bizora)\b/g, "plan price"],
-  [/\b(?:from|at) (?:bukora|bizora)\b|\b(?:bukora|bizora) (?:staff|support|team|people|workers?)\b/g, "support"],
+  // Bukzora itself (and its old name, Bizora): the name is otherwise left out as a word that is in every question.
+  [/\bhow much (?:is|does|for) (?:bukzora|bizora)\b|\b(?:bukzora|bizora) (?:cost|price|fee)s?\b|\bpay for (?:bukzora|bizora)\b|\bprice of (?:bukzora|bizora)\b/g, "plan price"],
+  [/\b(?:from|at) (?:bukzora|bizora)\b|\b(?:bukzora|bizora) (?:staff|support|team|people|workers?)\b/g, "support"],
   [/\bhome ?screen\b/g, "homescreen"],
-  [/\b(?:add|install|put|download)(?: (?:bukora|bizora))?(?: on| to| in)?(?: my| the)? (?:phone|homescreen)\b/g, "install homescreen"],
+  [/\b(?:add|install|put|download)(?: (?:bukzora|bizora))?(?: on| to| in)?(?: my| the)? (?:phone|homescreen)\b/g, "install homescreen"],
   [/\bopen (?:an |a |new )?account\b|\bcreate (?:an |a |new )?account\b|\bnew account\b/g, "register"],
   [/\b(?:confirm|verify|verification|confirmation)(?: my| the)? (?:email|account|address)\b|\b(?:email|mail) to confirm\b/g, "confirm email"],
   [/\b(?:delete|remove|erase|cancel) (?:a |the |this |that |my )?(?:sale|sales|receipt)\b/g, "cancel sale"],
@@ -67,7 +67,7 @@ const STOP = new Set(
     "can could will would shall should may might must it its this that these those with and or but if so as by from up " +
     "about into out over please abeg pls plz you your yours we our us they them their there here some any all just also " +
     "want need get got have has had dey na una sef wey o oh abi shey ehn una dem am don make let now still very too then " +
-    "than which whose way thing things something anything someone one bukora bizora app"
+    "than which whose way thing things something anything someone one bukzora bizora app"
   ).split(" "),
 );
 

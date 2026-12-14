@@ -31,7 +31,7 @@ function pageFrom(value: string | null) {
 }
 
 /**
- * Help (ADR-085): tell Bukora support about a problem or an idea, with an optional screenshot. The app adds where
+ * Help (ADR-085): tell Bukzora support about a problem or an idea, with an optional screenshot. The app adds where
  * the person was, whether the phone is online and how much is waiting to send. Below, their own reports and replies.
  */
 function HelpScreen() {
@@ -108,7 +108,7 @@ function HelpScreen() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <PageHeader title={t("title")} description={t("lead")} />
-      {/* ADR-099: every guide, and the whole user manual, on Bukora's website. */}
+      {/* ADR-099: every guide, and the whole user manual, on Bukzora's website. */}
       <a href="/guide" target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 rounded-card border border-border p-4 hover:bg-secondary" data-testid="help-guides">
         <span>
           <span className="block font-semibold">{t("guidesTitle")}</span>

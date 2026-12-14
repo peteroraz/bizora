@@ -16,7 +16,7 @@ import { auth, product, shop, staff, type Shop } from "./test-support.js";
 const ADMIN = "http://admin.bizora.test";
 const NOTE = "Card chargebacks reported by three customers; checking receipts";
 
-describe("ADR-071: Bukora suspends and reinstates a business", () => {
+describe("ADR-071: Bukzora suspends and reinstates a business", () => {
   let app: INestApplication;
   let client: PGlite;
   let http: Parameters<typeof request>[0];

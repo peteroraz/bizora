@@ -729,7 +729,7 @@ export class IdentityService {
   private async defaultSelectedScope(workspace: WorkspaceOption, options: { useDefaultShop?: boolean } = {}) {
     let businessId = workspace.businessId;
     let branchId = workspace.branchId;
-    // The shop this person's Bukora opens in, when they may work in more than one (ADR-032).
+    // The shop this person's Bukzora opens in, when they may work in more than one (ADR-032).
     if (!branchId && options.useDefaultShop) {
       const membership = await this.tenants.findMembershipById(workspace.membershipId);
       const preferred = membership?.defaultBranchId ? await this.tenants.findBranch(workspace.organizationId, membership.defaultBranchId) : null;

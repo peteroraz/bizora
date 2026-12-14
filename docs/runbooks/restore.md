@@ -1,6 +1,6 @@
 # Restoring the database
 
-Bukora's books live in one Cloud SQL Postgres instance, `bizora-pg` (ADR-005).
+Bukzora's books live in one Cloud SQL Postgres instance, `bizora-pg` (ADR-005).
 
 ## Backups
 
@@ -23,7 +23,7 @@ These are the settings in Terraform. Check them in Google Cloud and write a line
 
 Do not promise either figure to a business until a drill has measured them.
 
-**The records export is not a backup.** An owner's records export (Settings › Download your records, ADR-045) is a copy for the owner, not a way to restore Bukora.
+**The records export is not a backup.** An owner's records export (Settings › Download your records, ADR-045) is a copy for the owner, not a way to restore Bukzora.
 
 ## When something has gone wrong
 

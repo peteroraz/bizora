@@ -19,7 +19,7 @@ type Storefront = {
 };
 
 /**
- * The business's Bukora Online storefront (ADR-078). Support takes it offline when it breaks the rules, with a
+ * The business's Bukzora Online storefront (ADR-078). Support takes it offline when it breaks the rules, with a
  * reason the owner sees; the business keeps selling. Only support can put it back.
  */
 export function StorefrontPanel({ tenantId }: { tenantId: string }) {

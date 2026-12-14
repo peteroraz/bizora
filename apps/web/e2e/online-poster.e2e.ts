@@ -23,7 +23,7 @@ test("ADR-081: a shop poster with a QR code, and receipts that lead back to the 
 
   expect((await request.put("/api/v1/online/settings", { headers, data: { published: true, whatsappE164: "+2348031234567", hoursText: "Mon to Sat, 8am to 7pm" } })).ok()).toBeTruthy();
 
-  // The owner finds the poster on the Bukora Online screen.
+  // The owner finds the poster on the Bukzora Online screen.
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);

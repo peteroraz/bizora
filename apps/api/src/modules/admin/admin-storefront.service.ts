@@ -12,7 +12,7 @@ import { AdminAuditService } from "./admin-audit.service.js";
 import type { AdminStaffMember } from "./admin-session.service.js";
 
 /**
- * Bukora support takes a storefront offline when it breaks the rules, or puts it back (ADR-078). Only the
+ * Bukzora support takes a storefront offline when it breaks the rules, or puts it back (ADR-078). Only the
  * storefront changes: the business keeps selling. The owner is told why; both logs keep who and why.
  */
 @Injectable()
@@ -83,6 +83,6 @@ export class AdminStorefrontService {
       .from(memberships)
       .where(and(eq(memberships.tenantId, tenantId), eq(memberships.role, "OWNER"), eq(memberships.status, "ACTIVE")));
     // The owner sees the reason: it tells them what to fix.
-    await this.notifications.notify(tx, tenantId, owners.map((row) => row.id), { kind, saleId: null, actorName: "Bukora", data: { summary: reason } });
+    await this.notifications.notify(tx, tenantId, owners.map((row) => row.id), { kind, saleId: null, actorName: "Bukzora", data: { summary: reason } });
   }
 }

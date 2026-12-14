@@ -8,14 +8,14 @@ screens: [/app/stock/counts]
 asks:
   - how do I do stock taking
   - month end stock count
-  - my stock in bukora is different from the shelf
+  - my stock in bukzora is different from the shelf
   - approve a stock count
   - reject a count
   - count stock without network
   - approve the count my staff did
 related: [stock-say-or-snap-stock, stock-damaged-missing-found, stock-product-page]
 ---
-Count what is on the shelf so Bukora matches it. A manager or owner approves any difference before the stock changes.
+Count what is on the shelf so Bukzora matches it. A manager or owner approves any difference before the stock changes.
 
 ## Count many products
 

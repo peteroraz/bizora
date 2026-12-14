@@ -106,7 +106,7 @@ describe("Help articles (ADR-095)", () => {
   });
 });
 
-describe("Bukora's own help articles (ADR-095)", () => {
+describe("Bukzora's own help articles (ADR-095)", () => {
   it("are all valid, link to real articles and screens, and explain every app screen", async () => {
     const root = join(import.meta.dirname, "../../..");
     const { articles, problems } = await loadArticles(join(root, "docs/help"));

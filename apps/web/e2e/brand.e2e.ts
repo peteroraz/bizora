@@ -23,7 +23,7 @@ function png(width: number, height: number) {
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk("IHDR", header), chunk("IDAT", deflateSync(Buffer.concat(Array.from({ length: height }, () => row)))), chunk("IEND", Buffer.alloc(0))]);
 }
 
-test("the owner adds a logo, colour and messages, and receipts carry them with the Bukora line", async ({ page, request }) => {
+test("the owner adds a logo, colour and messages, and receipts carry them with the Bukzora line", async ({ page, request }) => {
   test.setTimeout(120_000);
   const suffix = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
   const email = `brand.${suffix}@bizora.test`;

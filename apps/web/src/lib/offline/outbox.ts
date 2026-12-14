@@ -44,7 +44,7 @@ const MAX_DELAY_MS = 10 * 60_000;
 type Listener = () => void;
 const listeners = new Set<Listener>();
 
-// Other tabs of Bukora on this phone hear about changes too, so a sale synced in one tab is not shown as waiting
+// Other tabs of Bukzora on this phone hear about changes too, so a sale synced in one tab is not shown as waiting
 // in another (ADR-044).
 const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("bizora-outbox") : null;
 channel?.addEventListener("message", () => {

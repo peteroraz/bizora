@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 /**
  * A business's own page (ADR-024): who they are and how to reach them. Every receipt and statement links here.
- * When the business is on Bukora Online, the same address shows its storefront's welcome page instead (ADR-078,
+ * When the business is on Bukzora Online, the same address shows its storefront's welcome page instead (ADR-078,
  * ADR-079); the goods and services are at /<handle>/shop.
  */
 export default async function BusinessProfilePage({ params }: Params) {

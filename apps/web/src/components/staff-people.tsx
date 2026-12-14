@@ -143,7 +143,7 @@ export function PeopleList({
             {canChange(person) ? <StatusActions person={person} onChanged={onChanged} /> : null}
           </div>
           {person.kind === "person" && !person.branchId && branches.length > 1 && can(access, Permission.USERS_MANAGE) ? (
-            // The shop Bukora opens in for someone who works in all shops (ADR-032).
+            // The shop Bukzora opens in for someone who works in all shops (ADR-032).
             <label className="flex flex-wrap items-center gap-2 text-sm text-muted">
               {t("opensIn")}
               <Select

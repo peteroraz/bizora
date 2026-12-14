@@ -1,6 +1,6 @@
 import { expect, request as apiRequest, test, type Page } from "@playwright/test";
 
-// What Bukora costs (ADR-093): each business's measured activity, Bukora staff's view of it, and fixed costs.
+// What Bukzora costs (ADR-093): each business's measured activity, Bukzora staff's view of it, and fixed costs.
 
 const API = "http://localhost:3021";
 const password = "LocalOnly!Passw0rd";
@@ -12,7 +12,7 @@ async function signInWithGoogle(page: Page, email: string) {
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
-test("Bukora staff see what each business uses and add a fixed monthly cost", async ({ page }) => {
+test("Bukzora staff see what each business uses and add a fixed monthly cost", async ({ page }) => {
   const stamp = Date.now();
   const shopName = `Ada Phones ${stamp}`;
   const api = await apiRequest.newContext({ baseURL: API });
@@ -27,7 +27,7 @@ test("Bukora staff see what each business uses and add a fixed monthly cost", as
 
   await signInWithGoogle(page, "lead@bizora.test");
   await page.getByRole("link", { name: "Costs" }).click();
-  await expect(page.getByRole("heading", { name: "What Bukora costs" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What Bukzora costs" })).toBeVisible();
   await expect(page.getByTestId("cost-totals")).toContainText("Total");
   await expect(page.getByTestId("cost-bars")).toBeVisible();
 

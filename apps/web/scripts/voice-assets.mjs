@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Offline voice assets (ADR-040), served from Bukora's own address so no third party is called at run time.
+// Offline voice assets (ADR-040), served from Bukzora's own address so no third party is called at run time.
 //
 //   node scripts/voice-assets.mjs runtime          copy the ONNX Runtime WebAssembly files into public/voice/ort/<version>/
 //   node scripts/voice-assets.mjs models [--allow-unlocked]

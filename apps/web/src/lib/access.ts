@@ -26,7 +26,7 @@ export type Access = {
   currency?: string;
   /** The business's time zone, for showing when things happened. */
   timezone?: string;
-  /** Saying a sale on the phone (ADR-040); Bukora operations can switch it off for a business (ADR-045). */
+  /** Saying a sale on the phone (ADR-040); Bukzora operations can switch it off for a business (ADR-045). */
   offlineVoice?: boolean;
   /** For Zora (ADR-096): the person's name, the business's name and kind, and the parts of the menu it uses. */
   personName?: string;
@@ -145,7 +145,7 @@ export function visibleSettingsTabs(
     switch (tab) {
       case "organization":
       case "plan":
-        // The plan, its end date and what Bukora recorded as paid (ADR-087).
+        // The plan, its end date and what Bukzora recorded as paid (ADR-087).
         return can(access, Permission.ORG_SETTINGS_MANAGE);
       case "brand":
         return can(access, Permission.BRANDING_MANAGE);
@@ -167,7 +167,7 @@ export function visibleSettingsTabs(
         // PIN staff have no email, password or Google sign-in to manage.
         return !access.staffSession;
       case "support":
-        // What Bukora staff looked at or did (ADR-039): for whoever reads the business's activity.
+        // What Bukzora staff looked at or did (ADR-039): for whoever reads the business's activity.
         return can(access, Permission.AUDIT_READ) && !access.staffSession;
     }
   });

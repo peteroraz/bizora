@@ -139,7 +139,7 @@ function QuickSaleScreen() {
   const listOk = sellsProducts(access.salesItems);
   // Say the sale (ADR-033): the voice panel loads only when opened.
   const [voice, setVoice] = useState(false);
-  // Bukora operations can switch voice off for a business in the pilot (ADR-045).
+  // Bukzora operations can switch voice off for a business in the pilot (ADR-045).
   const voiceOn = access.offlineVoice !== false;
   // A sale confirmed on the voice screen is saved once its fields are in place (ADR-040).
   const [autoSave, setAutoSave] = useState(false);

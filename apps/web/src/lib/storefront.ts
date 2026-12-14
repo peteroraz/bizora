@@ -1,7 +1,7 @@
 import type { PublicOnlineItem, PublicStorefront } from "@bizora/contracts";
 import { headers } from "next/headers";
 
-/** A business's Bukora Online storefront (ADR-078), loaded on the server by its link name. */
+/** A business's Bukzora Online storefront (ADR-078), loaded on the server by its link name. */
 const origin = process.env.API_ORIGIN ?? "http://localhost:3001";
 const HANDLE = /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){2,39}$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

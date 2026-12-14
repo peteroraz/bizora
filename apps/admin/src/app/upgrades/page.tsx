@@ -39,7 +39,7 @@ const STATUS_TONE: Record<Status, "warning" | "info" | "success" | "neutral" | "
   cancelled: "neutral",
 };
 
-function BukoraDetails() {
+function BukzoraDetails() {
   const t = useTranslations("upgrades.details");
   const canManage = useCan("billing.manage");
   const [saved, setSaved] = useState<Settings | null>(null);
@@ -101,7 +101,7 @@ function BukoraDetails() {
 }
 
 /**
- * Upgrade requests from businesses (ADR-088, ADR-097): what waits on Bukora first. Each opens its own page, where
+ * Upgrade requests from businesses (ADR-088, ADR-097): what waits on Bukzora first. Each opens its own page, where
  * staff make the offer, check the payment, and review the upgrade; nothing the business asked for is changed here.
  */
 export default function UpgradesPage() {
@@ -165,7 +165,7 @@ export default function UpgradesPage() {
         </ul>
       )}
 
-      <BukoraDetails />
+      <BukzoraDetails />
       <Card className="space-y-2">
         <h2 className="text-lg font-semibold">{t("termsCard.title")}</h2>
         <p className="text-sm text-muted">{t("termsCard.lead")}</p>

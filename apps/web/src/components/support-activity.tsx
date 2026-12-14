@@ -9,7 +9,7 @@ import { api } from "../lib/api";
 
 type Item = { id: string; at: string; staffEmail: string; action: string; reason: string | null; page: string | null };
 
-/** What Bukora staff looked at or did in this business, with who and why (ADR-039, Terms of use section 5). */
+/** What Bukzora staff looked at or did in this business, with who and why (ADR-039, Terms of use section 5). */
 export function SupportActivity() {
   const t = useTranslations("supportActivity");
   const locale = useFormatLocale();
@@ -32,7 +32,7 @@ export function SupportActivity() {
     <Card className="space-y-3" data-testid="support-activity">
       <p className="text-sm text-muted">
         {t("lead")}{" "}
-        <a href="/terms#bukora-access" target="_blank" rel="noopener" className="text-primary underline underline-offset-2">
+        <a href="/terms#bukzora-access" target="_blank" rel="noopener" className="text-primary underline underline-offset-2">
           {t("terms")}
         </a>
       </p>
