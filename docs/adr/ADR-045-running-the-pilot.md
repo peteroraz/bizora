@@ -95,6 +95,13 @@ Accepted on 23 Nov 2026, as part of the pre-pilot readiness sprint (items 14, 17
   - first offline sale.
 
   The page shows how many businesses ever reached each step, and every business's dates. Totals count every business; the list shows the 500 newest.
+- **Call today (added 15 Dec 2026).** Each business gets a stage: no product yet, products but no sale, selling, or gone quiet. It is worked out from the first-step dates and the last time anyone used Bukzora (`pilot-calls.ts`).
+  - A business is listed under **Call today** when:
+    - it has no product a day after signing up;
+    - its first product is 2 days old with no sale;
+    - nobody has used it for 3 days.
+  - Longest wait first, at most 100. Sample businesses are never listed.
+  - Staff open the business to call or message it (ADR-102). Dates only: nothing anyone typed is used.
 - **Admin portal, business page: Last 7 days panel.**
   - Sync refusals by code, and voice problems.
   - Open sessions and shop phones signed in.

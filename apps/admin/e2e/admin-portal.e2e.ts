@@ -113,9 +113,12 @@ test("Bukzora staff sign in with Google, find a business and help it, and every 
   await page.getByRole("link", { name: "Pilot measures" }).click();
   await expect(page.getByTestId("measures-totals")).toBeVisible();
   await expect(page.getByTestId("measures-first-steps")).toContainText("Made a sale");
-  await expect(page.getByRole("link", { name: shopName })).toBeVisible();
+  // Who to call today: this shop signed up just now, so it is not stuck yet.
+  await expect(page.getByTestId("measures-calls")).toContainText("Call today");
+  await expect(page.getByTestId("measures-calls").getByRole("link", { name: shopName })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: shopName }).first()).toBeVisible();
   await expect(page.getByText("Akosua Mensah")).toHaveCount(0);
-  await page.getByRole("link", { name: shopName }).click();
+  await page.getByRole("link", { name: shopName }).first().click();
 
   // Super admins keep the staff list.
   await page.getByRole("link", { name: "Staff", exact: true }).click();

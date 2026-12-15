@@ -21,12 +21,16 @@ type Business = {
   debtPayments: number;
   customers: number;
   events: Record<string, number>;
+  stage: Stage;
 };
+type Stage = "setup" | "products" | "selling" | "quiet";
+type Call = { id: string; name: string; stage: Stage; lastActive: string | null; reason: "noProduct" | "noSale" | "quiet"; since: string; days: number };
 type Measures = {
   days: number;
   firstSteps: Record<(typeof STEPS)[number], number>;
   totals: { registeredInPeriod: number; businesses: number; activeBusinesses: number; sales: number; offlineSales: number; syncRejected: number; voiceConfirmed: number; voiceShown: number; voiceDownloadsFailed: number };
   businesses: Business[];
+  calls: Call[];
 };
 
 const PERIODS = [7, 14, 30, 90];
@@ -91,6 +95,38 @@ export default function MeasuresPage() {
               </div>
             ))}
           </dl>
+          <section className="space-y-2" aria-labelledby="call-today" data-testid="measures-calls">
+            <h2 id="call-today" className="text-lg font-semibold">
+              {t("calls.title")}
+            </h2>
+            <p className="text-sm text-muted">{t("calls.lead")}</p>
+            {data.calls.length === 0 ? (
+              <p className="text-sm">{t("calls.none")}</p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("columns.business")}</TableHead>
+                    <TableHead>{t("calls.why")}</TableHead>
+                    <TableHead>{t("columns.lastActive")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {data.calls.map((call) => (
+                    <TableRow key={call.id} data-testid={`call-${call.id}`}>
+                      <TableCell>
+                        <Link href={`/businesses/${call.id}`} className="font-medium underline-offset-2 hover:underline">
+                          {call.name}
+                        </Link>
+                      </TableCell>
+                      <TableCell className="text-sm">{t(`calls.reason.${call.reason}`, { days: call.days })}</TableCell>
+                      <TableCell className="text-sm">{call.lastActive ? when(call.lastActive) : t("never")}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </section>
           <section className="space-y-2" aria-labelledby="first-steps">
             <h2 id="first-steps" className="text-lg font-semibold">
               {t("firstSteps.title")}
@@ -110,6 +146,7 @@ export default function MeasuresPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>{t("columns.business")}</TableHead>
+                <TableHead>{t("columns.stage")}</TableHead>
                 <TableHead>{t("columns.lastActive")}</TableHead>
                 <TableHead className="text-right">{t("columns.people")}</TableHead>
                 <TableHead className="text-right">{t("columns.sales")}</TableHead>
@@ -129,6 +166,7 @@ export default function MeasuresPage() {
                     </Link>{" "}
                     {row.sample ? <Badge tone="info">{t("sample")}</Badge> : null}
                   </TableCell>
+                  <TableCell className="text-sm">{t(`stage.${row.stage}`)}</TableCell>
                   <TableCell className="text-sm">{row.lastActive ? when(row.lastActive) : t("never")}</TableCell>
                   <TableCell className="text-right tabular-nums">{row.peopleActive}</TableCell>
                   <TableCell className="text-right tabular-nums">{row.sales}</TableCell>

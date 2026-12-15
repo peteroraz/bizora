@@ -417,7 +417,8 @@
       "credit": "On credit",
       "voided": "Cancelled",
       "refused": "Refused",
-      "voice": "Voice confirmed"
+      "voice": "Voice confirmed",
+      "stage": "Stage"
     },
     "voiceCell": "{confirmed} / {shown}",
     "sample": "Sample",
@@ -433,6 +434,23 @@
       "creditSale": "Sold on credit",
       "debtPayment": "Took a debt payment",
       "offlineSale": "Made a sale offline"
+    },
+    "stage": {
+      "setup": "No product yet",
+      "products": "Products, no sale yet",
+      "selling": "Selling",
+      "quiet": "Gone quiet"
+    },
+    "calls": {
+      "title": "Call today",
+      "lead": "Businesses that may need a call or a WhatsApp message: no product a day after signing up, products but no sale after 2 days, or nobody using Bukzora for 3 days. Open a business to call or message them. Longest wait first.",
+      "none": "Nobody needs a call today.",
+      "why": "Why",
+      "reason": {
+        "noProduct": "No product yet, {days, plural, one {# day} other {# days}} after signing up",
+        "noSale": "Products added {days, plural, one {# day} other {# days}} ago, no sale yet",
+        "quiet": "Nobody has used Bukzora for {days, plural, one {# day} other {# days}}"
+      }
     }
   },
   "health": {
