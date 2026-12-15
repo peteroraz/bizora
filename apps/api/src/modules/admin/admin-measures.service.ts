@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
 import type { AppDatabase } from "../../db/database.js";
 import { DB } from "../../tokens.js";
+import { pilotStage } from "./pilot-calls.js";
 
 type Row = Record<string, unknown>;
 const rowsOf = (result: unknown) => (Array.isArray(result) ? result : ((result as { rows?: unknown[] }).rows ?? [])) as Row[];
@@ -103,7 +104,9 @@ export class AdminMeasuresService {
         events: counted,
       };
     });
-    const real = rows.filter((row) => !row.sample);
+    const now = new Date();
+    const staged = rows.map((row) => ({ ...row, ...pilotStage(row, now) }));
+    const real = staged.filter((row) => !row.sample);
     const reached = (step: keyof (typeof rows)[number]["firstSteps"]) => real.filter((row) => row.firstSteps[step] !== null).length;
     const sinceTime = since.getTime();
     return {
@@ -131,8 +134,14 @@ export class AdminMeasuresService {
         debtPayment: reached("debtPayment"),
         offlineSale: reached("offlineSale"),
       },
+      /** Who to call today: stuck before a first product or sale, or quiet for days. Longest wait first. */
+      calls: real
+        .filter((row) => row.call !== null)
+        .sort((a, b) => (b.call?.days ?? 0) - (a.call?.days ?? 0))
+        .slice(0, 100)
+        .map((row) => ({ id: row.id, name: row.name, stage: row.stage, lastActive: row.lastActive, ...row.call! })),
       // Totals count every business; the list shows the 500 newest.
-      businesses: rows.slice(0, 500),
+      businesses: staged.slice(0, 500),
     };
   }
 

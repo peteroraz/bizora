@@ -234,6 +234,9 @@ describe("ADR-045: running the pilot", () => {
       expect(kano.firstSteps).toMatchObject({ registered: expect.any(String), product: expect.any(String), stock: expect.any(String), sale: expect.any(String), creditSale: null, debtPayment: null });
       expect(overview.body.data.firstSteps).toMatchObject({ registered: 2, product: 1, sale: 1, creditSale: 0 });
       expect(overview.body.data.totals.registeredInPeriod).toBe(2);
+      // Who to call today: Kano is selling; both signed up just now, so nobody is stuck yet.
+      expect(kano).toMatchObject({ stage: "selling", call: null });
+      expect(overview.body.data.calls).toEqual([]);
       expect(JSON.stringify(overview.body.data)).not.toMatch(/HYPERLINK|Okoro|0803/);
 
       const health = await request(http).get(`/api/admin/v1/businesses/${a.tenantId}/health`).set("cookie", watcher).expect(200);
