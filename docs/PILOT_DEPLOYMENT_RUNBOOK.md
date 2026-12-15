@@ -155,7 +155,7 @@ Follow `docs/PILOT_MOBILE_TEST_MATRIX.md` on at least 3 phones that pilot trader
 Production is deployed by publishing a GitHub release, and needs a reviewer's approval.
 
 1. Steps 1 to 9 must pass on staging, with their evidence written.
-2. In `infra/terraform/envs/production`, check `invite_token_expose = false`, the email key secret and `alert_emails`. Then plan and apply.
+2. In `infra/terraform/envs/production`, check `invite_token_expose = false`, the email key secret, and `alert_emails` in `private.auto.tfvars` (not in git; see docs/deployment.md, "Private settings"). Then plan and apply.
 3. Run `scripts/pilot-readiness-check.ts --url https://PRODUCTION` **without `--write`**.
 4. Tag `v0.9.0-pilot` **only if** every gate in `docs/PILOT_READINESS_CHECKLIST.md` passes. Publish the release and approve the deploy.
 5. Repeat step 4 (hops) and step 5 (backups, with point-in-time recovery) on production.
