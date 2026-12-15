@@ -73,3 +73,50 @@ describe("the support code of the last error (ADR-086)", () => {
     expect(lastErrorCode()).toBeNull();
   });
 });
+
+describe("ADR-105: a slow or missing network", () => {
+  beforeEach(() => {
+    vi.resetModules();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("gives up after the time limit as if there were no network, so work can be kept on the phone", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("window", { location: { href: "http://localhost/app", pathname: "/app", search: "" }, localStorage: { getItem: () => null } });
+    vi.stubGlobal("navigator", {});
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_path: string, init: RequestInit) => new Promise((_, reject) => init.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError"))))),
+    );
+    const { api, WRITE_WAIT_MS } = await import("./api");
+    const { isNetworkFailure } = await import("./offline/sync");
+    const sending = api("/api/v1/sales", { method: "POST", body: "{}" }).catch((error: unknown) => error);
+    await vi.advanceTimersByTimeAsync(WRITE_WAIT_MS);
+    const error = await sending;
+    expect(error).toBeInstanceOf(TypeError);
+    expect(isNetworkFailure(error)).toBe(true);
+  });
+
+  it("tells the screen when an answer is the phone's saved copy, and when it is fresh again", async () => {
+    const heard: (string | null)[] = [];
+    vi.stubGlobal("window", {
+      location: { href: "http://localhost/app", pathname: "/app", search: "" },
+      localStorage: { getItem: () => null },
+      dispatchEvent: (event: CustomEvent<{ savedAt: string | null }>) => heard.push(event.detail.savedAt),
+    });
+    vi.stubGlobal("navigator", {});
+    vi.stubGlobal("CustomEvent", class<T> { constructor(public type: string, public init: { detail: T }) {} get detail() { return this.init.detail; } });
+    const answers = [
+      new Response("{}", { headers: { "x-bukzora-saved-at": "2026-12-15T09:00:00.000Z" } }),
+      new Response("{}"),
+    ];
+    vi.stubGlobal("fetch", vi.fn(async () => answers.shift()));
+    const { api } = await import("./api");
+    await api("/api/v1/debtors");
+    await api("/api/v1/debtors");
+    expect(heard).toEqual(["2026-12-15T09:00:00.000Z", null]);
+  });
+});

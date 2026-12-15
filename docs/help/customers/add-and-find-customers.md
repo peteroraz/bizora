@@ -42,4 +42,5 @@ Open **Customers** and type a name or phone number in **Search**.
 ## Good to know
 
 - **"This phone is already saved":** that customer exists. Tap **Open the saved customer**.
-- **No network:** a new customer is saved on the phone and sent later. Changing a customer needs the network.
+- **No network:** a new customer is saved on the phone and sent later. They can be picked for a sale on this phone straight away. Changing a customer needs the network.
+- **The customer list and a customer's page open with no network** if they were opened on this phone before. They show what the phone saved last, with a note saying when.

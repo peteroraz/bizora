@@ -42,7 +42,7 @@ export class SyncService {
           scope,
           requestHash(scope, operation.payload),
           async () => {
-            if (!handler.anyOf.some((code) => tenant.permissions.includes(code))) {
+            if (!handler.anyOf.some((code) => tenant.permissions.includes(code)) || !(handler.allOf ?? []).every((code) => tenant.permissions.includes(code))) {
               throw new ApiError("FORBIDDEN", "You do not have permission to perform this action.", 403);
             }
             // Work done offline belongs to the shop it was done in, even if the person has since switched shop.

@@ -68,10 +68,45 @@ function goToSignIn() {
   window.location.href = `/login?reason=session&returnTo=${encodeURIComponent(here)}`;
 }
 
-function send(path: string, init: RequestInit) {
+/**
+ * How long to wait for an answer before treating the network as gone (ADR-105). Reads that the phone has a saved copy
+ * of get one from the service worker after a few seconds; work that can wait on the phone is then kept there.
+ */
+export const READ_WAIT_MS = 20_000;
+export const WRITE_WAIT_MS = 45_000;
+/** A sale or payment carries its own ID, so sending it again never records it twice: the phone keeps it sooner. */
+export const SAFE_WRITE_WAIT_MS = 15_000;
+
+async function send(path: string, init: RequestInit, waitMs?: number) {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has("content-type")) headers.set("content-type", "application/json");
-  return fetch(path, { ...init, headers, credentials: "include" });
+  const stop = new AbortController();
+  const own = init.signal;
+  if (own) {
+    if (own.aborted) stop.abort();
+    else own.addEventListener("abort", () => stop.abort(), { once: true });
+  }
+  const write = Boolean(init.method && init.method.toUpperCase() !== "GET");
+  const timer = setTimeout(() => stop.abort(), waitMs ?? (write ? WRITE_WAIT_MS : READ_WAIT_MS));
+  try {
+    return await fetch(path, { ...init, headers, credentials: "include", signal: stop.signal });
+  } catch (error) {
+    // Too slow: the same as no network, so callers keep the work on the phone (isNetworkFailure).
+    if (stop.signal.aborted && !own?.aborted) throw new TypeError("The network took too long to answer.");
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Header the service worker puts on an answer it gave from the phone's saved copy (ADR-105). */
+export const SAVED_AT_HEADER = "x-bukzora-saved-at";
+export const ANSWER_EVENT = "bukzora:answer";
+
+/** Tells the screen whether this answer is fresh or a saved copy, for the "no network" note. */
+function announce(response: Response) {
+  if (typeof window === "undefined" || typeof window.dispatchEvent !== "function") return;
+  window.dispatchEvent(new CustomEvent(ANSWER_EVENT, { detail: { savedAt: response.headers.get(SAVED_AT_HEADER) } }));
 }
 
 /**
@@ -79,15 +114,21 @@ function send(path: string, init: RequestInit) {
  * Only when renewal fails (signed out elsewhere, a week without use, device removed) does the page go to sign-in;
  * `background` calls such as sync never move the page, the next thing the person does will.
  */
-export async function api(path: string, init: RequestInit = {}, options: { background?: boolean } = {}) {
+export async function api(
+  path: string,
+  init: RequestInit = {},
+  /** `waitMs`: a shorter wait for work that is safe to keep on the phone and send again (it carries its own ID). */
+  options: { background?: boolean; waitMs?: number } = {},
+) {
   // A plain GET the page's HTML already started (ADR-072). If it failed, ask as usual.
   const early = !init.method && !init.body && !init.headers ? takeEarly(path) : null;
-  const response = (early ? await early.catch(() => null) : null) ?? (await send(path, init));
+  const response = (early ? await early.catch(() => null) : null) ?? (await send(path, init, options.waitMs));
+  if (!options.background) announce(response);
   if (!response.ok && !options.background) rememberError(response);
   if (typeof window === "undefined" || path.startsWith(REFRESH_PATH) || !(await signedOut(response))) return response;
   const outcome = await renewSession();
   if (outcome === "renewed") {
-    const retried = await send(path, init);
+    const retried = await send(path, init, options.waitMs);
     if (!(await signedOut(retried))) return retried;
   }
   if (outcome !== "offline" && !options.background) goToSignIn();

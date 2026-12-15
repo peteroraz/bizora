@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatCurrency } from "../i18n/format";
-import { api } from "../lib/api";
+import { api, SAFE_WRITE_WAIT_MS } from "../lib/api";
 import { enqueue, type OutboxOwner } from "../lib/offline/outbox";
 import { isNetworkFailure } from "../lib/offline/sync";
 import { nextProvisionalNumber } from "../lib/provisional";
@@ -61,7 +61,7 @@ export default function AmountSale({ owner, currency, onClose }: { owner: Outbox
     };
     setPending(true);
     try {
-      const response = await api("/api/v1/sales", { method: "POST", headers: { [IDEMPOTENCY_HEADER]: id }, body: JSON.stringify(body) });
+      const response = await api("/api/v1/sales", { method: "POST", headers: { [IDEMPOTENCY_HEADER]: id }, body: JSON.stringify(body) }, { waitMs: SAFE_WRITE_WAIT_MS });
       const payload = await response.json().catch(() => null);
       if (!response.ok) {
         setError(payload?.error?.message ?? ts("failed"));

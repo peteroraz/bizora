@@ -113,6 +113,9 @@
     "switchPlaceLabel": "Change business or shop (now {place})",
     "hideForNow": "Hide am for one week",
     "lockSoon": "This screen go lock in 30 seconds. Touch anywhere to continue work.",
+    "lockWaitsForNetwork": "Network no dey: this screen go lock when network come back. Press Lock if you wan leave the phone.",
+    "savedCopy": "Network no dey answer. Na wetin this phone save for {time} you dey see. Wetin you record now go stay for phone, e go send when network come back.",
+    "finishingSignOut": "E dey finish sign out…",
     "keepWorking": "Continue work",
     "opensHere": "Bukzora go open for this shop when you sign in.",
     "openHere": "Always open Bukzora for this shop",
@@ -2311,6 +2314,8 @@
       "badCharge": "Put each charge as amount, like 4,000.",
       "needSupplier": "Pick the supplier wey you owe for the goods.",
       "saved": "Goods wey come don save: goods {goods}, charges {charges}.",
+      "savedOffline": "Network no dey: the goods wey come don save for this phone (goods {goods}, charges {charges}), e go send when network come back.",
+      "waitingSummary": "Goods wey come: {count, plural, one {# product} other {# products}}",
       "failed": "E no save. Check your network and try am again.",
       "save": "Save goods wey come",
       "saving": "E dey save…"
@@ -2759,6 +2764,9 @@
     "suspendedTitle": "This phone don lock",
     "suspendedBody": "Wrong PIN too many times. Ask the owner make dem allow this phone again for Staff.",
     "ownerSignIn": "Owner or manager? Sign in",
-    "pinEntered": "{count} of up to 6 numbers don enter"
+    "pinEntered": "{count} of up to 6 numbers don enter",
+    "offlineTitle": "Network no dey",
+    "offlineBody": "Staff go sign in with their PIN when network come back. Sales and other work wey dey this phone go stay, e go send that time.",
+    "tryAgain": "Try again"
   }
 }

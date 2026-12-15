@@ -39,5 +39,7 @@ Staff without an email can sign in on the shop's own phone or tablet. They tap t
 - **Shop mode signs the owner out on that phone.** Sign in again as the owner to turn it off with **Turn off Shop mode on this device**.
   - Wait until no changes are waiting to sync before you turn it off.
 - **The phone locks after a few minutes of no use.** Staff tap their name to carry on.
+  - With no network it waits for the network before locking by itself, so the shop can keep selling. **Lock** always works.
+  - Staff can sign in with their PIN only when there is a network. See **Working with no network** in Help.
 - **A staff member on leave:** tap **Suspend** next to their name. Tap **Switch back on** when they return.
 - **A staff member who has left:** tap **Remove**. They come off every shop phone; their sales stay.

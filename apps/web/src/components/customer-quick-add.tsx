@@ -8,6 +8,7 @@ import { useAccess, usePlace } from "../lib/access-context";
 import { api } from "../lib/api";
 import { enqueue } from "../lib/offline/outbox";
 import { isNetworkFailure } from "../lib/offline/sync";
+import { addSavedCustomer } from "../lib/offline/customers";
 import type { PickedCustomer } from "./customer-picker";
 import { checkTypedPhone, PhoneInput } from "./phone-input";
 import { NameInput } from "./typing";
@@ -58,6 +59,7 @@ export default function CustomerQuickAdd({
       const payload = await response.json().catch(() => null);
       if (response.ok) {
         const customer = payload.data.customer;
+        if (access.owner) await addSavedCustomer(access.owner, { id: customer.id, name: customer.name, creditAllowed: customer.credit?.allowed === true });
         onAdded({ id: customer.id, name: customer.name, credit: customer.credit });
         return;
       }
@@ -71,6 +73,7 @@ export default function CustomerQuickAdd({
       if (isNetworkFailure(failure) && access.owner) {
         // No network: the customer is saved on the phone and sent before the sale that uses them.
         await enqueue(access.owner, "customer.create", body);
+        await addSavedCustomer(access.owner, { id: customerId, name: body.name, creditAllowed: false });
         onAdded({ id: customerId, name: body.name, credit: { allowed: false, limitMinor: null } });
       } else {
         setMessage(t("newCustomerFailed"));

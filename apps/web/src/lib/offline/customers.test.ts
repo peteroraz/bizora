@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const api = vi.fn();
 vi.mock("../api", () => ({ api: (...args: unknown[]) => api(...args) }));
 
-const { clearSavedLists, readCustomerDirectory, refreshCustomerDirectory } = await import("./customers");
+const { addSavedCustomer, clearSavedLists, readCustomerDirectory, refreshCustomerDirectory, refreshCustomerDirectoryIfOld } = await import("./customers");
 const { enqueue, items } = await import("./outbox");
 
 const cashier = { tenantId: "t1", membershipId: "m-cashier" };
@@ -40,5 +40,27 @@ describe("customer names saved for offline voice", () => {
     const waiting = await items(owner, "sale.create");
     expect(waiting).toHaveLength(1);
     expect(waiting[0]?.meta?.source).toBe("voice");
+  });
+
+  it("ADR-105: a customer added on this phone is on the saved list at once, and the list is refreshed hourly", async () => {
+    const shopper = { tenantId: "t2", membershipId: "m-owner" };
+    // Nothing saved yet: nothing to add to; the first download brings them.
+    await addSavedCustomer(shopper, { id: "c9", name: "Nkechi Ade", creditAllowed: false });
+    expect(await readCustomerDirectory(shopper)).toBeNull();
+    api.mockResolvedValueOnce(reply({ items: [{ id: "c1", name: "Emeka Obi", creditAllowed: true }], truncated: false, scope: "all" }));
+    await refreshCustomerDirectory(shopper);
+    await addSavedCustomer(shopper, { id: "c9", name: "Nkechi Ade", creditAllowed: false });
+    await addSavedCustomer(shopper, { id: "c9", name: "Nkechi Ade", creditAllowed: false });
+    expect((await readCustomerDirectory(shopper))?.items.map((item) => item.name)).toEqual(["Emeka Obi", "Nkechi Ade"]);
+    // Within the hour the saved list is used; after it, downloaded again.
+    api.mockReset();
+    await refreshCustomerDirectoryIfOld(shopper);
+    expect(api).not.toHaveBeenCalled();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.now() + 61 * 60_000);
+    api.mockResolvedValueOnce(reply({ items: [], truncated: false, scope: "all" }));
+    await refreshCustomerDirectoryIfOld(shopper);
+    vi.useRealTimers();
+    expect(api).toHaveBeenCalledTimes(1);
   });
 });

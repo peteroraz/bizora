@@ -14,6 +14,8 @@ import { AmountInput, QuantityInput } from "../../../../components/typing";
 import { formatCurrency } from "../../../../i18n/format";
 import { useAccess, usePlace } from "../../../../lib/access-context";
 import { api } from "../../../../lib/api";
+import { enqueue } from "../../../../lib/offline/outbox";
+import { isNetworkFailure } from "../../../../lib/offline/sync";
 import { problemOf } from "../../../../lib/money-client";
 
 type Line = { key: string; product: FoundProduct; unit: string; quantity: string; cost: string };
@@ -96,32 +98,49 @@ function DeliveryChargesScreen() {
       return;
     }
     const id = uuidv7();
+    const body = {
+      id,
+      ...(access.branchId ? { branchId: access.branchId } : {}),
+      ...(supplierId ? { supplierId } : {}),
+      paidFrom,
+      ...(paidFromShop ? { paidFromBranchId: paidFromShop } : {}),
+      lines: lines.map((line, index) => ({ productId: line.product.id, quantity: line.quantity.trim(), unit: line.unit, totalCostMinor: (goods[index] ?? 0n).toString() })),
+      charges: charges
+        .map((charge, index) => ({ kind: charge.kind, paidFrom: charge.paidFrom, amountMinor: (chargeAmounts[index] ?? 0n).toString() }))
+        .filter((charge) => charge.amountMinor !== "0"),
+    };
+    const done = (text: string) => {
+      setNotice(text);
+      setLines([]);
+      setCharges([{ key: uuidv7(), kind: "transport", amount: "", paidFrom: "cash" }]);
+    };
     setPending(true);
     try {
-      const response = await api("/api/v1/stock/receipts", {
-        method: "POST",
-        headers: { [IDEMPOTENCY_HEADER]: id },
-        body: JSON.stringify({
-          id,
-          ...(access.branchId ? { branchId: access.branchId } : {}),
-          ...(supplierId ? { supplierId } : {}),
-          paidFrom,
-          ...(paidFromShop ? { paidFromBranchId: paidFromShop } : {}),
-          lines: lines.map((line, index) => ({ productId: line.product.id, quantity: line.quantity.trim(), unit: line.unit, totalCostMinor: (goods[index] ?? 0n).toString() })),
-          charges: charges
-            .map((charge, index) => ({ kind: charge.kind, paidFrom: charge.paidFrom, amountMinor: (chargeAmounts[index] ?? 0n).toString() }))
-            .filter((charge) => charge.amountMinor !== "0"),
-        }),
-      });
+      if (typeof navigator !== "undefined" && navigator.onLine === false) throw new TypeError("offline");
+      const response = await api("/api/v1/stock/receipts", { method: "POST", headers: { [IDEMPOTENCY_HEADER]: id }, body: JSON.stringify(body) });
       if (!response.ok) {
         setError(await problemOf(response, t("failed")));
         return;
       }
-      setNotice(t("saved", { goods: money(goodsTotal), charges: money(chargesTotal) }));
-      setLines([]);
-      setCharges([{ key: uuidv7(), kind: "transport", amount: "", paidFrom: "cash" }]);
-    } catch {
-      setError(t("failed"));
+      done(t("saved", { goods: money(goodsTotal), charges: money(chargesTotal) }));
+    } catch (failure) {
+      if (!isNetworkFailure(failure) || !access.owner) {
+        setError(t("failed"));
+        return;
+      }
+      // No network: kept on this phone and sent when the network is back (ADR-105). The delivery's ID keeps a
+      // resend from recording it twice.
+      await enqueue(access.owner, "stock.receipt", body, {
+        meta: {
+          summary: t("waitingSummary", { count: lines.length }),
+          totalMinor: (goodsTotal + chargesTotal).toString(),
+          currency: place.currency,
+          customerName: null,
+          source: "counter",
+          number: null,
+        },
+      });
+      done(t("savedOffline", { goods: money(goodsTotal), charges: money(chargesTotal) }));
     } finally {
       setPending(false);
     }

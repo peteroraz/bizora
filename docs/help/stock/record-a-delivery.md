@@ -48,3 +48,4 @@ The charges are shared over the goods by value, so each product's cost and profi
 - **Goods bought on credit** show under **Suppliers** as what you owe.
 - **Batches and serial numbers:** for products that keep them, enter the batch number and expiry date, or the serial numbers.
 - **No network:** stock in from a product's page is saved on the phone and sent later.
+- **No network, Delivery with charges:** the delivery and its charges are saved on the phone and sent once when the network is back. Find products by name or barcode among those saved on the phone. The delivery is dated when it reaches Bukzora.

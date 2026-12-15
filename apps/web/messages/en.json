@@ -596,6 +596,9 @@
     "switchPlaceLabel": "Change business or shop (now {place})",
     "hideForNow": "Hide for a week",
     "lockSoon": "This screen locks in 30 seconds. Tap anywhere to keep working.",
+    "lockWaitsForNetwork": "No network: this screen locks when the network is back. Press Lock if you are leaving the phone.",
+    "savedCopy": "The network is not answering. You are seeing what this phone saved at {time}. What you record now is kept on the phone and sent when the network is back.",
+    "finishingSignOut": "Finishing signing out…",
     "keepWorking": "Keep working",
     "opensHere": "Bukzora opens in this shop when you sign in.",
     "openHere": "Always open Bukzora in this shop",
@@ -1214,7 +1217,10 @@
     "suspendedTitle": "This device is locked",
     "suspendedBody": "There were too many wrong PINs. Ask the owner to allow this device again in Staff.",
     "ownerSignIn": "Owner or manager? Sign in",
-    "pinEntered": "{count} of up to 6 digits entered"
+    "pinEntered": "{count} of up to 6 digits entered",
+    "offlineTitle": "No network",
+    "offlineBody": "Staff sign in with their PIN when the network is back. Sales and other work saved on this phone are kept and sent then.",
+    "tryAgain": "Try again"
   },
   "access": {
     "noPageTitle": "This page is not for your role",
@@ -3246,6 +3252,8 @@
       "badCharge": "Enter each charge as an amount, like 4,000.",
       "needSupplier": "Choose the supplier you owe for the goods.",
       "saved": "Delivery saved: goods {goods}, charges {charges}.",
+      "savedOffline": "No network: the delivery is saved on this phone (goods {goods}, charges {charges}) and sent when the network is back.",
+      "waitingSummary": "Delivery of {count, plural, one {# product} other {# products}}",
       "failed": "That did not save. Check your connection and try again.",
       "save": "Save delivery",
       "saving": "Saving…"
