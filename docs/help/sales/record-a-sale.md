@@ -46,4 +46,5 @@ For a quick sale with no items, tap **Just the amount**. Type what it came to an
 - **Changing the price:** only an owner or manager can sell below the list price. Tap **Change price** if your role allows it.
 - **Customer prices:** if the customer has their own price list (for example wholesale), Bukzora uses it and shows **Selling at … prices for this customer**.
 - **No network:** the sale is saved on the phone with an offline number. It gets its receipt number when the network is back.
+- **Weak network:** a sale that gets no answer within about 15 seconds is saved on the phone the same way. It is never recorded twice.
 - **Selling something not in your products:** that depends on **What staff can sell** in Settings.

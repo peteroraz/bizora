@@ -38,5 +38,6 @@ On the customer's debtor page, under **Remind them**:
 - **Cancel this payment** (with a reason) undoes a payment recorded by mistake.
 - **A transfer the customer said they sent** waits for the owner to check the bank. If it never came, it goes back on what they owe.
 - **Reminders on WhatsApp** are part of paid plans. The statement PDF and link work on every plan.
-- **No network:** a payment is saved on the phone and sent later. The debtors list needs the network to load.
+- **No network:** a payment is saved on the phone and sent later. So is a payment that gets no answer within about 15 seconds on a weak network. It is never recorded twice.
+- **The debtors list and a debtor's page open with no network** if they were opened on this phone before. The amounts are what the phone saved last, and a note at the top says when.
 - **Accounts and auditors** can see debtors but can't record payments.
