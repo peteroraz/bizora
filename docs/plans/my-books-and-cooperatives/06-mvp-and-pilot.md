@@ -42,7 +42,7 @@
 
 | | My Books pilot | Cooperatives pilot |
 |---|---|---|
-| Who | 20–30 people, starting with owners and staff of the businesses already in the business pilot, plus their contacts | 3–5 real groups: one weekly adashe, one daily collector, one cooperative or workplace thrift |
+| Who | 20–30 people, starting with owners and staff of the businesses already in the business pilot, plus their contacts | **At least 2 real groups** (owner's decision): one **weekly adashe** (rotating, 10–20 members) and one **daily collector** (alajo savings, 20–50 traders). Both are found through the traders in the business pilot. A third (cooperative or workplace thrift) only if one is ready |
 | How long | 4 weeks | 8 weeks (two monthly cycles) |
 | How switched on | Per person in Admin (F3) | Per group owner in Admin; group plan free during the pilot |
 | Support | Help articles, Zora, and Call today in Admin extended to the new products | A set-up call with each organiser; a visit or call to each collector in week 1 |
@@ -85,12 +85,14 @@
 | Shared parts slow down business work | Business pilot suffers | Additive changes only; business e2e must stay green; business fixes first |
 | Scope creep | Plan slips | Phase 5 list holds new ideas until pilot evidence |
 
-## 6.5 Open questions for the owner
+## 6.5 Owner's answers (16 Dec 2026)
 
-1. **Single-officer groups:** many small adashe have one organiser who collects and checks. Allow "verified by the same person, marked as not checked by a second person" (recommended), or always require a second officer? If allowed, the reporter ≠ verifier rule in documents 1, 3 and 5 becomes "unless the group has a single officer", and the record shows it.
-2. **Member names:** should members see other members' names and payout order by default? (Recommended: on for rotating groups, off for savings groups.)
-3. **Group plan prices:** how many member bands, and what annual price for each? These are set in Admin, but the first figures are needed for the pilot offer.
-4. **Daily AI limits for the free My Books plan:** 20 receipt scans and 20 voice records a day (recommended), or another figure?
-5. **Lawyer:** who reviews, and when? Recommended before the Cooperatives pilot, and again before Phase 4.
-6. **Pilot groups:** which groups and people should be invited first?
-7. **Pidgin:** should group kinds keep local names (ajo, esusu, adashe, alajo) with plain meanings beside them (recommended), or use plain names only?
+| Question | Answer |
+|---|---|
+| Group prices | **By number of members, controlled from the Admin portal**: member bands, each with a yearly price |
+| Free My Books AI limits | **20 receipt scans and 20 voice records a day** to start; **editable in the Admin portal** |
+| Pilot groups | **At least two**, chosen by the team: a weekly adashe and a daily collector (section 6.2) |
+| Single-organiser groups | *Waiting for the owner* |
+| Member names visible to members | Recommendation taken: on for rotating groups, off for savings groups; each group can change it |
+| Lawyer review | Recommendation taken: before the Cooperatives pilot, and again before loans |
+| Local group names in Pidgin | Recommendation taken: ajo, esusu, adashe, alajo, each with its plain meaning beside it |

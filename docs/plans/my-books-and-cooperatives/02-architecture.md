@@ -343,6 +343,7 @@ flowchart TB
 
 - `plans.product`: `business` (default for all existing plans), `my_books` or `cooperatives`.
 - `plan_prices`: used as is. Cooperatives plans use `months = 12` for the annual price.
+- **Member bands:** each Cooperatives plan is a member band, with its `members` limit as the top of the band. The owner adds, edits and prices bands in Admin. A group's suggested plan is the smallest band that fits its member count.
 - Entitlements are worked out for one of three subscribers:
   - a **tenant** (unchanged);
   - a **user**, for My Books, via `user_plans`;

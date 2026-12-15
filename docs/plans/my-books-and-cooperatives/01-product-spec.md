@@ -364,11 +364,16 @@ Every report downloads as **CSV (opens in Excel)** and as a **printable page (PD
 | | My Books | Cooperatives |
 |---|---|---|
 | Who pays | Nobody, for now | The group (its owner pays); members never pay Bukzora |
-| Price | Free plan now; the owner can add paid plans later | **Annual price per plan, set by the owner in the Admin portal** (e.g. by member count) |
+| Price | Free plan now; the owner can add paid plans later | **Annual price by number of members, set by the owner in the Admin portal.** Each plan is a member band (for example up to 20, 21–50, 51–100, over 100) with its yearly price |
 | Limits on the plan | Books; records per day; records per book per day; receipt scans per day; voice records per day; confirmation links per month; people per shared book; storage | Members; collectors; receipt scans per day; statement links per month; storage |
 | How it is paid | n/a now | The existing upgrade flow: offer, the group's terms, payment evidence, two-person approval by Bukzora staff |
 
-Even while free, the My Books plan has limits on receipt scans and voice records, because each one costs Bukzora money. These are set generously at first, for example 20 a day each.
+Even while free, the My Books plan has limits on receipt scans and voice records, because each one costs Bukzora money. They start at **20 receipt scans and 20 voice records a day** (owner's decision, 16 Dec). The owner changes them in the Admin portal, with no code change.
+
+**Group size and plan:**
+- A group's plan is the smallest member band that fits its members.
+- Adding a member past the band's limit asks the owner to move to the next band.
+- Members already added are never removed.
 
 - **Bundles:** later, the owner can choose to include a My Books plan or a small group with business plans.
 - **A lapsed group plan:**
@@ -396,8 +401,8 @@ No money is ever counted in two places: links connect records, they never duplic
 ## 1.7 Admin portal (Bukzora staff)
 
 **Plans:**
-- My Books plans (limits);
-- Cooperatives plans (limits and annual price);
+- My Books plans: every limit editable, including receipt scans and voice records per day;
+- Cooperatives plans: member bands, each with its limits and yearly price;
 - which plan is the default for new books and groups.
 
 **Feature switch:** turn My Books and Cooperatives on for chosen accounts during the pilot. They are hidden for everyone else until launch.
