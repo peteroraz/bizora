@@ -78,7 +78,7 @@
 | Risk | Effect | Response |
 |---|---|---|
 | Receipt reading is wrong on some bank layouts | People save wrong amounts | Fields not sure are marked; nothing is guessed; test set grows with real (consented) failures |
-| Organisers find verify-after-report too slow | They skip Bukzora | One-tap verify list; an option for an organiser who is the only officer to verify their own reports, clearly marked "not checked by a second person" |
+| Organisers find verify-after-report too slow, or run the group alone | They skip Bukzora | One-tap verify list; set-up helps the organiser name a trusted member as treasurer, who can verify from a phone in seconds |
 | Members without phones or WhatsApp | They can't see statements | Treasurer prints statements |
 | Cost of AI reads | Free plan becomes costly | Daily limits; Costs page; the owner can change limits without code |
 | Legal points | Launch delayed | Lawyer review runs during Phase 1–2, before any public launch |
@@ -92,7 +92,7 @@
 | Group prices | **By number of members, controlled from the Admin portal**: member bands, each with a yearly price |
 | Free My Books AI limits | **20 receipt scans and 20 voice records a day** to start; **editable in the Admin portal** |
 | Pilot groups | **At least two**, chosen by the team: a weekly adashe and a daily collector (section 6.2) |
-| Single-organiser groups | *Waiting for the owner* |
+| Single-organiser groups | **Every group needs at least two officers.** A group can't record contributions until it has an owner plus a treasurer or chairman; nobody ever checks their own entries |
 | Member names visible to members | Recommendation taken: on for rotating groups, off for savings groups; each group can change it |
 | Lawyer review | Recommendation taken: before the Cooperatives pilot, and again before loans |
 | Local group names in Pidgin | Recommendation taken: ajo, esusu, adashe, alajo, each with its plain meaning beside it |

@@ -224,6 +224,7 @@ Groups run their contributions with clear records:
 | **Member** | See their own records; ask for withdrawal or exit |
 
 - **Enforcement:** permissions are checked by the server, never only on screen.
+- **At least two officers (owner's decision, 16 Dec):** a group must have an owner plus a treasurer or chairman before it can record contributions. Set-up asks for the second officer and makes an invite link to send on WhatsApp; they sign in (password or Google) to accept, because checking money needs an account.
 - **Two-person rule:** owners can add a second approver for payouts, withdrawals and corrections. The person who asked can never be the one who approves. The same applies to "reported by" and "verified by" on a collection.
 
 ### Record Contribution (collections)
