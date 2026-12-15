@@ -15,11 +15,13 @@ email_from                = "Bukzora <no-reply@mail.baseportals.app>"
 google_oauth_client_id    = "811307087654-7u9v5uvc4kq239bnvbco70pdckacertk.apps.googleusercontent.com"
 ai_provider               = "vertex"
 
-# Who is emailed when staging is down or failing (ADR-036). Add your address, then apply.
+# Who is emailed when staging is down or failing (ADR-036). Leave this empty: this repository is public, so people's
+# email addresses go in private.auto.tfvars next to this file instead. Git never sees that file (.gitignore has
+# *.auto.tfvars) and Terraform reads it after this one, so its values win. See docs/deployment.md, "Private settings".
 alert_emails = []
 
-# The Admin portal (ADR-037). Put the owner's Google account in admin_bootstrap_emails, then apply; that account
-# becomes the first super admin on its first sign-in and adds everyone else from the portal.
+# The Admin portal (ADR-037). The owner's Google account goes in admin_bootstrap_emails in private.auto.tfvars (as
+# above), then apply; that account becomes the first super admin on its first sign-in and adds everyone else.
 admin_custom_domain    = "admin-staging.baseportals.app"
 admin_bootstrap_emails = []
 # ADR-093: Google's daily bill, exported to BigQuery (turned on 8 Dec 2026). See docs/runbooks/costs.md.

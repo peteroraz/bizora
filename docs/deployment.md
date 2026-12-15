@@ -335,7 +335,7 @@ Auth and invitation-accept routes use `@nestjs/throttler` with its counts kept i
 
 - **Errors.** The API and web server log errors in Error Reporting's format, with the business affected. People's browsers report script errors to `/api/v1/telemetry/client-errors`.
 - **Content security policy.** Every page sends a nonce-based policy. Blocked content is reported to `/api/v1/telemetry/csp` and logged as a warning.
-- **Alerts.** `monitoring.tf` creates an uptime check on `/health`, plus alerts for downtime, server errors, logged errors and database disk. Set `alert_emails` in the environment's `terraform.tfvars` and apply, so someone is told. What to do for each alert: `docs/runbooks/incidents.md`.
+- **Alerts.** `monitoring.tf` creates an uptime check on `/health`, plus alerts for downtime, server errors, logged errors and database disk. Set `alert_emails` in the environment's `private.auto.tfvars` (see "Private settings") and apply, so someone is told. What to do for each alert: `docs/runbooks/incidents.md`.
 - **Restores.** `docs/runbooks/restore.md` covers backups, a real restore, and the drill script `docs/runbooks/restore-drill.sh`.
 
 ## Custom domain
@@ -473,11 +473,26 @@ Apply after the Resend key version and the Google client-secret version exist. C
 `.github/workflows/ci.yml` runs `terraform fmt -check` and `terraform validate` for staging and production with `terraform init -backend=false`. It does not plan or apply. Pull requests also run `docker build` for the API and web Dockerfiles and do not push those images.
 
 
+## Private settings (email addresses)
+
+This repository is public, so people's email addresses never go in `terraform.tfvars`. Each environment folder can have a `private.auto.tfvars` file in Cloud Shell:
+- `.gitignore` already leaves out every `*.auto.tfvars` file, so it is never committed.
+- Terraform reads it after `terraform.tfvars`, so its values win.
+- `git pull` never touches it.
+
+```hcl
+# infra/terraform/envs/staging/private.auto.tfvars (not in git)
+alert_emails           = ["owner@example.com"]
+admin_bootstrap_emails = ["owner@example.com"]
+```
+
+Keep a copy somewhere safe. If Cloud Shell is reset or the repository is cloned again, put the file back before the next `terraform apply`. Otherwise that apply removes the alert emails and the Admin portal's first super admins. `terraform plan` shows this: check it before applying.
+
 ## Admin portal (ADR-037)
 
 `bizora-admin` is Bukzora's back office for its own staff. Terraform creates the service; the deploy skips it until it exists.
 
-1. In `envs/staging/terraform.tfvars`, put your Google account in `admin_bootstrap_emails`. Keep `admin_custom_domain = "admin-staging.baseportals.app"`.
+1. Put your Google account in `admin_bootstrap_emails` in `envs/staging/private.auto.tfvars` (see "Private settings" below), not in `terraform.tfvars`. Keep `admin_custom_domain = "admin-staging.baseportals.app"` in `terraform.tfvars`.
 2. Run `terraform apply` for staging.
 3. Run `terraform output admin_custom_domain_dns_records`. Create each record in Cloudflare as DNS only (grey cloud). The certificate follows within about 15 minutes to an hour.
 4. In Google Cloud Console, under APIs & Services, then Credentials, open the OAuth client that Bukzora already uses. Add this authorised redirect URI: `https://admin-staging.baseportals.app/api/admin/v1/auth/google/callback`.
