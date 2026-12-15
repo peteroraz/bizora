@@ -6,12 +6,12 @@ import { Delete } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { purgeOfflinePages } from "../../lib/offline/sw-client";
+import { finishSignOut, purgeOfflinePages, signOutPending } from "../../lib/offline/sw-client";
 import { setShopMode } from "../../lib/shop-mode";
 
 type StaffOption = { id: string; displayName: string; role: string; lockedUntil: string | null };
 type ShopInfo = { branchName: string | null; businessName: string | null; staff: StaffOption[] };
-type Status = "loading" | "ready" | "off" | "suspended";
+type Status = "loading" | "ready" | "off" | "suspended" | "offline";
 
 const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
 
@@ -29,7 +29,19 @@ export default function ShopModePage() {
   const [error, setError] = useState<string | null>(null);
 
   async function load() {
-    const response = await fetch("/api/v1/shop/device", { credentials: "include", cache: "no-store" });
+    // Locked with no network (ADR-105): the last sign-in is ended first, now that the network may be back.
+    if (signOutPending() && !(await finishSignOut())) {
+      setStatus("offline");
+      return;
+    }
+    let response: Response;
+    try {
+      response = await fetch("/api/v1/shop/device", { credentials: "include", cache: "no-store" });
+    } catch {
+      // No network: signing in with a PIN needs it. Say so instead of loading forever, and try again when it is back.
+      setStatus("offline");
+      return;
+    }
     if (response.status === 423) {
       setShopMode(true);
       setStatus("suspended");
@@ -49,6 +61,9 @@ export default function ShopModePage() {
     // A locked shop phone comes back here: forget the screens saved for whoever used it last.
     purgeOfflinePages();
     void load();
+    const again = () => void load();
+    window.addEventListener("online", again);
+    return () => window.removeEventListener("online", again);
   }, []);
 
   function press(digit: string) {
@@ -66,7 +81,12 @@ export default function ShopModePage() {
         credentials: "include",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ staffId: selected.id, pin }),
-      });
+      }).catch(() => null);
+      if (!response) {
+        setPin("");
+        setStatus("offline");
+        return;
+      }
       if (response.ok) {
         window.location.assign("/app");
         return;
@@ -99,6 +119,17 @@ export default function ShopModePage() {
     return (
       <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-4" aria-busy="true">
         <p className="text-lg font-medium text-muted">{common("loading")}</p>
+      </main>
+    );
+  }
+
+  if (status === "offline") {
+    return (
+      <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-4 px-4" data-testid="shop-offline">
+        <EmptyState title={t("offlineTitle")} description={t("offlineBody")} />
+        <Button variant="secondary" onClick={() => void load()}>
+          {t("tryAgain")}
+        </Button>
       </main>
     );
   }

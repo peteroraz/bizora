@@ -12,7 +12,7 @@ import { useStockText, useUnitName } from "../../../../components/stock-quantity
 import { formatCurrency } from "../../../../i18n/format";
 import { can } from "../../../../lib/access";
 import { useAccess, usePlace } from "../../../../lib/access-context";
-import { api } from "../../../../lib/api";
+import { api, SAFE_WRITE_WAIT_MS } from "../../../../lib/api";
 import { type CachedProduct, readCatalog } from "../../../../lib/offline/catalog";
 import { enqueue } from "../../../../lib/offline/outbox";
 import { warmOfflineCopy } from "../../../../lib/offline/sw-client";
@@ -457,7 +457,7 @@ function QuickSaleScreen() {
     };
     setPending(true);
     try {
-      const response = await api("/api/v1/sales", { method: "POST", headers: { [IDEMPOTENCY_HEADER]: id }, body: JSON.stringify(body) });
+      const response = await api("/api/v1/sales", { method: "POST", headers: { [IDEMPOTENCY_HEADER]: id }, body: JSON.stringify(body) }, { waitMs: SAFE_WRITE_WAIT_MS });
       const payload = await response.json().catch(() => null);
       if (response.ok) {
         if (recentStore) rememberRecent(recentStore, lines.map((line) => line.product.id));

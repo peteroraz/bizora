@@ -78,8 +78,21 @@ export async function clearSavedLists() {
   }
 }
 
-/** Refreshes the saved names only when they are older than `maxAgeMs`, to spare data on slow networks (ADR-044). */
-export async function refreshCustomerDirectoryIfOld(owner: OutboxOwner, maxAgeMs = 6 * 3_600_000) {
+/**
+ * A customer added on this phone, with or without a network, goes on the saved list at once, so a sale on credit
+ * can find them with no network (ADR-105). The next download replaces the list with the server's.
+ */
+export async function addSavedCustomer(owner: OutboxOwner, customer: DirectoryCustomer) {
+  const saved = await read(keyOf(owner)).catch(() => null);
+  if (!saved || saved.items.some((item) => item.id === customer.id)) return;
+  await write({ ...saved, items: [...saved.items, customer] }).catch(() => undefined);
+}
+
+/**
+ * Refreshes the saved names only when they are older than `maxAgeMs`, to spare data on slow networks (ADR-044).
+ * An hour since ADR-105: names added on another phone reach this one within the hour.
+ */
+export async function refreshCustomerDirectoryIfOld(owner: OutboxOwner, maxAgeMs = 3_600_000) {
   const saved = await readCustomerDirectory(owner);
   if (saved && Date.now() - Date.parse(saved.syncedAt) < maxAgeMs) return saved;
   return refreshCustomerDirectory(owner);

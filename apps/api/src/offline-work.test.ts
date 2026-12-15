@@ -137,6 +137,30 @@ describe("ADR-064: stock work done with no network", () => {
     expect(Number(stored!.days)).toBeGreaterThan(6.9);
     expect(Number(stored!.days)).toBeLessThan(7.01);
   });
+
+  it("ADR-105: records a delivery made offline once, with the same permissions as online", async () => {
+    // Quantities are kept in thousandths: 5 bags is 5000.
+    const before = BigInt(await onHand(riceId));
+    const receiptId = uuidv7();
+    const operationId = uuidv7();
+    const delivery = { id: receiptId, paidFrom: "credit", lines: [{ productId: riceId, quantity: "5", unit: "bag", totalCostMinor: "35000000" }], charges: [{ kind: "transport", paidFrom: "cash", amountMinor: "500000" }] };
+    const [first] = await push(owner, [{ id: operationId, type: "stock.receipt", payload: delivery }]);
+    expect(first?.status).toBe("applied");
+    expect(BigInt(await onHand(riceId))).toBe(before + 5000n);
+    // Sent again (the phone never heard back), as the same operation or a new one with the same delivery: once only.
+    const [again] = await push(owner, [{ id: operationId, type: "stock.receipt", payload: delivery }]);
+    expect(again?.status).toBe("duplicate");
+    const [resent] = await push(owner, [{ type: "stock.receipt", payload: delivery }]);
+    expect(resent?.status).toBe("applied");
+    expect(BigInt(await onHand(riceId))).toBe(before + 5000n);
+    const receipt = (await request(http).get(`/api/v1/stock/receipts/${receiptId}`).set(auth(owner)).expect(200)).body.data;
+    expect(JSON.stringify(receipt)).toContain(receiptId);
+    // A store keeper may take stock in but not buy (purchases.manage), as online: refused, never applied.
+    const [keeperTry] = await push(keeper, [{ type: "stock.receipt", payload: { ...delivery, id: uuidv7() } }]);
+    expect(keeperTry?.status).toBe("rejected");
+    expect(keeperTry?.error?.code).toBe("FORBIDDEN");
+    expect(BigInt(await onHand(riceId))).toBe(before + 5000n);
+  });
 });
 
 async function invite(

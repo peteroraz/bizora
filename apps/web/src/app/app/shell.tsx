@@ -34,14 +34,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { useTranslations } from "next-intl";
+import { useFormatLocale } from "../../i18n/format-locale";
 import { LazySheet } from "../../components/lazy-sheet";
 import { NotificationBell } from "../../components/notification-bell";
-import { api, beginSwitch } from "../../lib/api";
+import { ANSWER_EVENT, api, beginSwitch } from "../../lib/api";
 import type { AccountMenuProps } from "./account-menu";
 import { setShopMode } from "../../lib/shop-mode";
 import { navAllowed } from "../../lib/access";
 import { AccessProvider } from "../../lib/access-context";
-import { signOutEverywhere } from "../../lib/offline/sw-client";
+import { finishSignOut, signOutEverywhere, signOutPending, warmPages } from "../../lib/offline/sw-client";
+import { offlineScreens } from "../../lib/offline/screens";
 import { useAlertTexts } from "../../lib/push-texts";
 import { bottomItemsFor, primaryNav, type NavId } from "../../lib/nav";
 import { rememberVerifyBannerHidden, VERIFY_BANNER_HIDE_SECONDS } from "../../lib/verify-banner";
@@ -114,6 +116,7 @@ function isActive(href: string, pathname: string) {
 
 export function AppShell({ profile, children, banner }: { profile: ShellProfile; children: React.ReactNode; banner?: React.ReactNode }) {
   const t = useTranslations("shell");
+  const formatLocaleName = useFormatLocale();
   const nav = useTranslations("nav");
   const roles = useTranslations("roles");
   const pathname = usePathname();
@@ -284,9 +287,73 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
   const canSwitchPlace = !staffMode && (profile.businesses.length > 1 || (visibleBranches.length > 1 && !profile.membership?.branchId));
 
   async function logout() {
-    await signOutEverywhere();
+    // Works with no network: the phone locks at once and the server is told when the network is back (ADR-105).
+    await signOutEverywhere({ locked: staffMode });
     window.location.assign(staffMode ? "/shop" : "/login");
   }
+
+  // Signed out or locked with no network: the sign-in that opened this screen is finished now, before anything else.
+  const [ending, setEnding] = useState(false);
+  useEffect(() => {
+    if (!signOutPending()) return;
+    setEnding(true);
+    const finish = () => void finishSignOut().then((done) => (done ? window.location.assign(staffMode ? "/shop" : "/login") : undefined));
+    finish();
+    window.addEventListener("online", finish);
+    return () => window.removeEventListener("online", finish);
+  }, [staffMode]);
+
+  // Screens kept for use with no network (ADR-105): the main ones once per app open, and each screen opened, because a
+  // screen reached by tapping is never saved by itself. Copies made for another person, business or shop go first.
+  const savedFor = `${tenantId ?? ""}:${membershipId ?? ""}:${currentBranchId ?? ""}`;
+  const itemIds = items.map((item) => item.id).join(",");
+  useEffect(() => {
+    if (signOutPending() || onboarding) return;
+    let purge = false;
+    try {
+      purge = window.localStorage.getItem(SAVED_FOR) !== savedFor;
+      window.localStorage.setItem(SAVED_FOR, savedFor);
+    } catch {
+      purge = true;
+    }
+    const send = () => {
+      if (!navigator.serviceWorker?.controller) return;
+      navigator.serviceWorker.controller.postMessage({ type: "warm", purge, pages: offlineScreens(itemIds.split(","), access.permissions) });
+      purge = false;
+    };
+    if (document.readyState === "complete") window.setTimeout(send, 1_500);
+    else window.addEventListener("load", () => window.setTimeout(send, 1_500), { once: true });
+  }, [savedFor, itemIds]);
+  useEffect(() => {
+    if (signOutPending() || onboarding) return;
+    const timer = window.setTimeout(() => warmPages([pathname]), 2_000);
+    return () => window.clearTimeout(timer);
+  }, [pathname]);
+
+  // Customer names on the phone, for credit sales with no network: refreshed at most hourly (ADR-105).
+  const findsCustomers = access.permissions.includes(Permission.CUSTOMERS_READ) || access.permissions.includes(Permission.CUSTOMERS_LOOKUP);
+  useEffect(() => {
+    const owner = access.owner;
+    if (!owner || !findsCustomers || signOutPending()) return;
+    const refresh = () =>
+      void import("../../lib/offline/customers")
+        .then((names) => names.refreshCustomerDirectoryIfOld(owner))
+        .catch(() => undefined);
+    const timer = navigator.onLine === false ? 0 : window.setTimeout(refresh, 3_000);
+    window.addEventListener("online", refresh);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("online", refresh);
+    };
+  }, [tenantId, membershipId, findsCustomers]);
+
+  // With no network, or a slow one, screens show what the phone saved last; this says so, and when it was saved.
+  const [savedAt, setSavedAt] = useState<string | null>(null);
+  useEffect(() => {
+    const onAnswer = (event: Event) => setSavedAt((event as CustomEvent<{ savedAt: string | null }>).detail?.savedAt ?? null);
+    window.addEventListener(ANSWER_EVENT, onAnswer);
+    return () => window.removeEventListener(ANSWER_EVENT, onAnswer);
+  }, []);
 
   // Phone alerts already on (ADR-083): tell the server which business this phone is in now, and give the service
   // worker this release's wording. Loaded only on phones that allowed alerts.
@@ -299,27 +366,44 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
 
   // Shop mode: lock back to the staff list after a few minutes without a tap, key press or scroll. A warning
   // shows first, so someone reading a long list or waiting for a customer can keep the screen with one tap.
-  const [lockWarning, setLockWarning] = useState(false);
+  // With no network the screen waits to lock until the network is back (ADR-105): signing in with a PIN needs the
+  // network, so locking then would stop the shop selling until it returns. The Lock button always locks.
+  const [lockWarning, setLockWarning] = useState<false | "soon" | "network">(false);
   useEffect(() => {
     if (!staffMode) return;
     setShopMode(true);
     const lockAfter = PIN_LOCKOUT.autoLockMinutesDefault * 60_000;
     let warnTimer = 0;
     let lockTimer = 0;
+    let waiting = false;
+    const lockWhenOnline = () => {
+      if (waiting) void logout();
+    };
+    const lock = () => {
+      if (navigator.onLine === false) {
+        waiting = true;
+        setLockWarning("network");
+        return;
+      }
+      void logout();
+    };
     const reset = () => {
+      waiting = false;
       window.clearTimeout(warnTimer);
       window.clearTimeout(lockTimer);
       setLockWarning(false);
-      warnTimer = window.setTimeout(() => setLockWarning(true), lockAfter - AUTO_LOCK_WARNING_MS);
-      lockTimer = window.setTimeout(() => void logout(), lockAfter);
+      warnTimer = window.setTimeout(() => setLockWarning(navigator.onLine === false ? "network" : "soon"), lockAfter - AUTO_LOCK_WARNING_MS);
+      lockTimer = window.setTimeout(lock, lockAfter);
     };
     reset();
+    window.addEventListener("online", lockWhenOnline);
     // Capture phase: scrolling inside a list or a sheet never reaches the window otherwise.
     const events = ["pointerdown", "keydown", "touchstart", "scroll", "wheel", "input"] as const;
     events.forEach((name) => document.addEventListener(name, reset, { capture: true, passive: true }));
     return () => {
       window.clearTimeout(warnTimer);
       window.clearTimeout(lockTimer);
+      window.removeEventListener("online", lockWhenOnline);
       events.forEach((name) => document.removeEventListener(name, reset, { capture: true }));
     };
   }, [staffMode]);
@@ -518,9 +602,14 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
           <span ref={syncSlot} className="contents" />
         </header>
         {SyncStatus ? <SyncStatus owner={access.owner ?? null} isSample={profile.organization?.isSample === true} buttonHost={syncSlot.current} /> : null}
+        {savedAt ? (
+          <p className="border-b border-info bg-info-bg px-4 py-2 text-sm text-info" role="note" aria-live="polite" data-testid="saved-copy">
+            {t("savedCopy", { time: savedTime(savedAt, formatLocaleName, access.timezone) })}
+          </p>
+        ) : null}
         {lockWarning ? (
           <div className="flex flex-wrap items-center gap-3 border-b border-warning bg-warning-bg px-4 py-3 text-sm text-warning" role="alert" data-testid="lock-warning">
-            <p className="flex-1 font-medium">{t("lockSoon")}</p>
+            <p className="flex-1 font-medium">{lockWarning === "network" ? t("lockWaitsForNetwork") : t("lockSoon")}</p>
             {/* Any tap already keeps the screen; the button says so. */}
             <Button variant="secondary" onClick={() => setLockWarning(false)}>
               {t("keepWorking")}
@@ -535,7 +624,13 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
           </Suspense>
         ) : null}
         <main className="px-4 py-6 pb-24 md:px-8 md:pb-6">
-          {suspended && !ownerView ? null : <AccessProvider value={access}>{children}</AccessProvider>}
+          {ending ? (
+            <p className="text-sm text-muted" role="status">
+              {t("finishingSignOut")}
+            </p>
+          ) : suspended && !ownerView ? null : (
+            <AccessProvider value={access}>{children}</AccessProvider>
+          )}
         </main>
         <nav
           className="fixed inset-x-0 bottom-0 z-30 grid border-t border-border bg-card md:hidden print:hidden"
@@ -641,4 +736,17 @@ function PlaceText({ organization, place }: { organization: string; place: strin
       {place ? <span className="block truncate text-xs text-muted">{place}</span> : null}
     </span>
   );
+}
+
+/** Which screen this phone's saved copies were made for: another person, business or shop means new copies. */
+const SAVED_FOR = "bizora.saved-for";
+
+/** The time a saved copy was made, as people read it: today only the time, otherwise the day too. */
+function savedTime(iso: string, locale: string, timeZone?: string) {
+  const when = new Date(iso);
+  if (Number.isNaN(when.getTime())) return "";
+  const zone = timeZone ? { timeZone } : {};
+  const day = (date: Date) => new Intl.DateTimeFormat("en-CA", { ...zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+  const today = day(new Date()) === day(when);
+  return new Intl.DateTimeFormat(locale, today ? { ...zone, hour: "numeric", minute: "2-digit" } : { ...zone, day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(when);
 }

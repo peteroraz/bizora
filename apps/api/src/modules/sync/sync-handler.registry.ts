@@ -7,6 +7,8 @@ export type SyncHandler = {
   type: SyncOperationType;
   /** The person must hold at least one of these, checked for every operation. */
   anyOf: PermissionCode[];
+  /** And all of these, when the same work online needs more than one (a delivery: stock in and buying, ADR-105). */
+  allOf?: PermissionCode[];
   handle(tenant: TenantContext, operation: SyncOperation): Promise<unknown>;
 };
 

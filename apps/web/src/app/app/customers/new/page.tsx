@@ -14,6 +14,7 @@ import { checkTypedPhone, PhoneInput } from "../../../../components/phone-input"
 import { api } from "../../../../lib/api";
 import { enqueue } from "../../../../lib/offline/outbox";
 import { isNetworkFailure } from "../../../../lib/offline/sync";
+import { addSavedCustomer } from "../../../../lib/offline/customers";
 import { addressPayload, hasPlace } from "../../../../lib/address-client";
 import { emptyAddress, loadCountries, loadSubdivisions, type CountryOption, type SubdivisionOption } from "../../../../lib/reference";
 
@@ -113,6 +114,8 @@ function NewCustomerPageScreen() {
       }
       // No network: keep it on this phone and send it later.
       await enqueue(owner, "customer.create", body);
+      // On the phone's saved list at once, so a sale on credit can find them with no network (ADR-105).
+      await addSavedCustomer(owner, { id: body.id, name: body.name, creditAllowed: Boolean(body.creditAllowed) });
       reset();
       setSavedOffline(true);
       setPending(false);
@@ -120,6 +123,7 @@ function NewCustomerPageScreen() {
     }
     const payload = await response.json().catch(() => null);
     if (response.ok) {
+      if (owner) await addSavedCustomer(owner, { id: payload.data.customer.id, name: payload.data.customer.name, creditAllowed: payload.data.customer.credit?.allowed === true });
       window.location.href = `/app/customers/${payload.data.customer.id}`;
       return;
     }

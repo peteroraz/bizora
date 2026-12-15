@@ -14,7 +14,7 @@ import { SendPdf } from "../../../../components/send-pdf";
 import { formatCurrency, formatDay, formatPhone, formatWhen } from "../../../../i18n/format";
 import { can } from "../../../../lib/access";
 import { useAccess, usePlace } from "../../../../lib/access-context";
-import { api } from "../../../../lib/api";
+import { api, SAFE_WRITE_WAIT_MS } from "../../../../lib/api";
 import { enqueue } from "../../../../lib/offline/outbox";
 import { isNetworkFailure } from "../../../../lib/offline/sync";
 import { BackLink } from "../../../../components/action-link";
@@ -87,7 +87,7 @@ function AccountScreen() {
     const body = { id, amountMinor: minor.toString(), method, ...(reference.trim() ? { reference: reference.trim() } : {}), ...(saleId ? { saleId } : {}) };
     setPending(true);
     try {
-      const response = await api(`/api/v1/debtors/${customerId}/payments`, { method: "POST", headers: { [IDEMPOTENCY_HEADER]: id }, body: JSON.stringify(body) });
+      const response = await api(`/api/v1/debtors/${customerId}/payments`, { method: "POST", headers: { [IDEMPOTENCY_HEADER]: id }, body: JSON.stringify(body) }, { waitMs: SAFE_WRITE_WAIT_MS });
       const payload = await response.json().catch(() => null);
       if (!response.ok) {
         setError(payload?.error?.message ?? t("failed"));
