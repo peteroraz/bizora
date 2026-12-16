@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { uuidv7 } from "@bizora/contracts";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { SpacesService } from "./modules/spaces/spaces.service.js";
 import { auth, boot, customer, product, shop, staff, type Harness, type Shop } from "./test-support.js";
 
 /**
@@ -29,6 +30,9 @@ function idFor(path: string, param: string): string {
   if (param === "page") return "sales";
   if (param === "lineId") return has("jobs") ? ids.jobLine! : randomUUID();
   if (param === "photoId" || param === "entryId") return randomUUID();
+  if (param === "spaceId") return ids.space!;
+  if (param === "memberId" && has("spaces")) return ids.spaceMember!;
+  if (param === "inviteId") return ids.spaceInvite!;
   if (param === "customerId") return ids.customer!;
   if (param === "priceId") return ids.price!;
   if (param === "productId") return ids.product!;
@@ -142,6 +146,16 @@ async function fingerprint(tenantId: string) {
     );
     prints[table] = `${result.rows[0]!.rows}:${result.rows[0]!.print ?? ""}`;
   }
+  // B's owner's personal book (ADR-107): spaces have no tenant, so they are fingerprinted by space.
+  if (ids.space) {
+    for (const [table, column] of [["spaces", "id"], ["space_members", "space_id"], ["space_invites", "space_id"]] as const) {
+      const result = await h.client.query<{ rows: string; print: string | null }>(
+        `SELECT count(*)::text AS rows, md5(string_agg(t::text, '|' ORDER BY t::text)) AS print FROM "${table}" t WHERE t.${column} = $1`,
+        [ids.space],
+      );
+      prints[table] = `${result.rows[0]!.rows}:${result.rows[0]!.print ?? ""}`;
+    }
+  }
   return prints;
 }
 
@@ -160,6 +174,15 @@ const ACCOUNT_ONLY_ALLOWED: Record<string, number[]> = {
   // Invitations are read and accepted by their token, which this probe does not have.
   "POST /api/v1/invitations/peek": [400, 404],
   "POST /api/v1/invitations/accept": [400, 404],
+  // Books and groups (ADR-107) are for people, with or without a business: their own list answers, B's book does not.
+  "GET /api/v1/spaces": [200],
+  "GET /api/v1/spaces/:spaceId/members": [404],
+  "POST /api/v1/spaces/:spaceId/invites": [404],
+  "POST /api/v1/spaces/:spaceId/invites/:inviteId/revoke": [404],
+  "PATCH /api/v1/spaces/:spaceId/members/:memberId": [404],
+  "POST /api/v1/spaces/:spaceId/members/:memberId/remove": [404],
+  "POST /api/v1/space-invites/peek": [400, 404],
+  "POST /api/v1/space-invites/accept": [400, 404],
 };
 
 async function routes() {
@@ -259,8 +282,13 @@ describe("tenant isolation matrix (ADR-043)", () => {
     ids.planPayment = (
       await h.client.query<{ id: string }>("INSERT INTO billing_payments (id, tenant_id, amount_minor, method, paid_on, reference, recorded_by_staff_id) VALUES ($1, $2, 1500000, 'transfer', CURRENT_DATE, 'Bravotenant transfer', $3) RETURNING id", [randomUUID(), b.tenantId, recorder])
     ).rows[0]!.id;
+    // B's owner also keeps a personal book (ADR-107), with an invite waiting.
+    ids.space = (await h.app.get(SpacesService).create({ userId: b.userId, correlationId: "matrix" }, { kind: "book", name: "Bravotenant household", currency: "NGN", timeZone: "Africa/Lagos" })).id;
+    ids.spaceMember = (await request(h.http).get(`/api/v1/spaces/${ids.space}/members`).set(auth(bt)).expect(200)).body.data.members[0].id;
+    ids.spaceInvite = (await request(h.http).post(`/api/v1/spaces/${ids.space}/invites`).set(auth(bt)).send({ role: "viewer" }).expect(201)).body.data.invite.id;
     // A has its own records too, so lists are not empty for the wrong reason.
     await product(h.http, a.token, "Alpha beans", "4000000");
+    await h.app.get(SpacesService).create({ userId: a.userId, correlationId: "matrix" }, { kind: "book", name: "Alpha household", currency: "NGN", timeZone: "Africa/Lagos" });
     before = await fingerprint(b.tenantId);
   }, 120_000);
 

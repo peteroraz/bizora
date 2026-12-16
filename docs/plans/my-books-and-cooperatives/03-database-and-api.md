@@ -169,7 +169,8 @@ This is a design, not a migration. Each table arrives in a versioned migration i
 |---|---|
 | `POST /auth/register` | Gains `intent`; `organizationName` required only when `intent = business` |
 | `POST /auth/organization` (existing) | Unchanged: a person without a business adds one later |
-| `GET /me/spaces` | The switcher: businesses (from `GET /auth/workspaces`), books and groups, each with role |
+| `GET /auth/account` | The account, with its businesses (ADR-106) |
+| `GET /spaces` | The person's books and groups, each with role (ADR-107); with the businesses above, the switcher |
 | `POST /auth/select-context` (existing) | Unchanged business switch; switching to a book or group needs no new session |
 | `GET /me/plans` | My Books plan, limits and usage today |
 
@@ -179,8 +180,9 @@ This is a design, not a migration. Each table arrives in a versioned migration i
 |---|---|
 | `GET /spaces/:id/members` | List members (`space.members.read`) |
 | `POST /spaces/:id/invites` | Invite by email or link (`space.members.manage`) |
-| `POST /invites/:token/accept` | Accept, signed in |
-| `PATCH /spaces/:id/members/:memberId` | Change role or remove (`space.members.manage`; cannot remove the last owner) |
+| `POST /space-invites/peek`, `POST /space-invites/accept` | See what an invite is for; accept it signed in. The token goes in the body, not the URL (ADR-107) |
+| `POST /spaces/:id/invites/:inviteId/revoke` | Cancel an invite (`space.members.manage`) |
+| `PATCH /spaces/:id/members/:memberId`, `POST /spaces/:id/members/:memberId/remove` | Change role, or remove (`space.members.manage`; a space always keeps an owner) |
 | `POST /spaces/:id/evidence` | Upload a file (`book.record` or `coop.collect`); returns id and a duplicate warning |
 | `GET /spaces/:id/evidence/:evidenceId` | Stream the file (any member who can see the record) |
 | `POST /spaces/:id/evidence/:evidenceId/read` | Read a receipt (counts a scan) |

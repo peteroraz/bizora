@@ -42,3 +42,5 @@ These tables are reached by 48 services through one shared connection pool. RLS 
 
 - `GET /customers/:id/followups` answered 200 with an empty list for another business's customer. Nothing leaked, but it didn't check ownership. It now returns 404 (fixed, covered by the matrix).
 - Three probes stop at input validation before the ownership check: product photo upload, product edit and job line add. The row fingerprint shows they change nothing, and their services filter by tenant.
+
+**Later (ADR-107, 16 Dec 2026):** books and groups (spaces) have row-level security from their first table. The app works inside a space as a separate role that does not own the tables (`SET LOCAL ROLE bukzora_spaces` plus `app.space_id`), so the policies bind it everywhere. Business tables are unchanged. The same pattern is a candidate for them before general availability.

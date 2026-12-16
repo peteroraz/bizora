@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import type { OpeningHours } from "@bizora/contracts";
-import { bigint, boolean, char, check, customType, date, foreignKey, index, integer, jsonb, numeric, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { bigint, boolean, char, check, customType, date, foreignKey, index, integer, jsonb, numeric, pgTable, primaryKey, smallint, text, timestamp, unique, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -562,6 +562,8 @@ export const auditEvents = pgTable(
     entityId: uuid("entity_id"),
     correlationId: varchar("correlation_id", { length: 64 }).notNull(),
     metadataJson: text("metadata_json"),
+    /** The book or group it happened in (ADR-107). */
+    spaceId: uuid("space_id"),
     businessId: uuid("business_id"),
     branchId: uuid("branch_id"),
     actorType: varchar("actor_type", { length: 24 }).notNull().default("HUMAN"),
@@ -2818,3 +2820,52 @@ export const adminNotifications = pgTable("admin_notifications", {
   readAt: timestamp("read_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** A personal book or a group (ADR-107). Protected by row-level security as well as the space guard. */
+export const spaces = pgTable("spaces", {
+  id: uuid("id").primaryKey(),
+  kind: varchar("kind", { length: 8 }).$type<"book" | "group">().notNull(),
+  name: varchar("name", { length: 120 }).notNull(),
+  currency: char("currency", { length: 3 }).notNull(),
+  timeZone: varchar("time_zone", { length: 64 }).notNull(),
+  status: varchar("status", { length: 10 }).$type<"active" | "archived" | "closed">().notNull().default("active"),
+  ownerUserId: uuid("owner_user_id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A signed-in person's role in a space (ADR-107). */
+export const spaceMembers = pgTable(
+  "space_members",
+  {
+    id: uuid("id").primaryKey(),
+    spaceId: uuid("space_id").notNull(),
+    userId: uuid("user_id").notNull(),
+    role: varchar("role", { length: 24 }).notNull(),
+    status: varchar("status", { length: 10 }).$type<"active" | "removed">().notNull().default("active"),
+    invitedByUserId: uuid("invited_by_user_id"),
+    joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+    removedAt: timestamp("removed_at", { withTimezone: true }),
+    removedByUserId: uuid("removed_by_user_id"),
+  },
+  (table) => [unique("space_members_space_id_user_id_key").on(table.spaceId, table.userId), index("space_members_user_idx").on(table.userId, table.status)],
+);
+
+/** An invite link to a space; only the hash of its token is kept (ADR-107). */
+export const spaceInvites = pgTable(
+  "space_invites",
+  {
+    id: uuid("id").primaryKey(),
+    spaceId: uuid("space_id").notNull(),
+    role: varchar("role", { length: 24 }).notNull(),
+    email: varchar("email", { length: 320 }),
+    tokenHash: char("token_hash", { length: 64 }).notNull().unique(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdByUserId: uuid("created_by_user_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    acceptedByUserId: uuid("accepted_by_user_id"),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (table) => [index("space_invites_space_idx").on(table.spaceId, table.createdAt)],
+);
