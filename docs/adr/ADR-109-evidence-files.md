@@ -27,8 +27,8 @@ Putting it in the database would grow backups and slow restores for no benefit.
 
 ## Applying
 
-Terraform adds 4 things and changes 1:
-- **Adds:** the Cloud Storage API, the bucket, the bucket permission for the API, and an output.
+Terraform adds 3 things and changes 1, plus a new output:
+- **Adds:** the Cloud Storage API, the bucket, and the bucket permission for the API.
 - **Changes:** the API service, to set `EVIDENCE_BUCKET`.
 
 Nothing is destroyed. The steps are in `docs/deployment.md` under "Evidence bucket".

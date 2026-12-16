@@ -510,8 +510,8 @@ terraform plan
 ```
 
 **Check the plan before applying:**
-- It should say **4 to add, 1 to change, 0 to destroy.**
-- The additions are the Cloud Storage API, `bizora-staging-evidence`, the bucket permission for `bizora-api-run`, and the `evidence_bucket` output.
+- It should say **3 to add, 1 to change, 0 to destroy**, plus a new output.
+- The additions are the Cloud Storage API, `bizora-staging-evidence`, and the bucket permission for `bizora-api-run`. The new output is `evidence_bucket`.
 - The change is `bizora-api`, gaining the `EVIDENCE_BUCKET` setting.
 
 If the plan shows anything to destroy, stop and ask.
