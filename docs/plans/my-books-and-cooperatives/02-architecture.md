@@ -57,7 +57,7 @@ Read from the code on 15 Dec 2026 (main after #133).
 
 | Need | Reuse | Change needed |
 |---|---|---|
-| Accounts, passwords, Google, sessions, password reset | `identity` module as is, including the `preauth` session that Google sign-in already gives a person with no business | Add an **`account` session type** for people without a business (password and Google), and let password sign-up skip the business (F1) |
+| Accounts, passwords, Google, sessions, password reset | `identity` module as is, including the `preauth` session that Google sign-in already gives a person with no business | Use that same session as the **account session** for people without a business (password and Google alike), and let password sign-up skip the business (F1, ADR-106) |
 | Data isolation | The same rule: context from the server, a scope id on every row, blocking isolation tests | New guard for spaces (F2); extend the isolation matrix to space tables |
 | Roles and permissions | The pattern: permission codes, guard decorators, abilities checked server-side | New permission sets per space type |
 | Money types | `@bizora/money` (bigint, currency) | None |
@@ -107,7 +107,7 @@ Read from the code on 15 Dec 2026 (main after #133).
 
 | Change | Risk | Containment |
 |---|---|---|
-| Sign-in without a membership | Business screens reached without a workspace | `TenantGuard` unchanged: business routes still require an `access` session. The new `account` session (like today's `preauth`) reaches only account and space routes. Covered by the isolation matrix. |
+| Sign-in without a membership | Business screens reached without a workspace | `TenantGuard` unchanged: business routes still require an `access` session. The account session (today's `preauth`) reaches only account and space routes. Covered by the isolation matrix. |
 | Plans get a product | Business limits read the wrong plan | `product` defaults to `business` for every existing plan; `EntitlementService.plan(tenantId)` unchanged; new methods for users and groups |
 | Notifications and outbox owner change | Existing alerts or offline sales break | Additive columns, old shapes still accepted; existing tests and e2e must stay green |
 | New bucket and Terraform | Infra drift | Its own small PR; `terraform plan` shows only additions |
@@ -210,7 +210,7 @@ flowchart TB
 
 - **Space routes include the space id:** `/api/v1/spaces/:spaceId/...`, or `/books/:bookId`, `/groups/:groupId`.
 - **SpaceGuard checks, on every request:**
-  1. the session is valid: an `access` session (with a business) or an `account` session (without), but not a `preauth` session mid-selection and not a shop staff PIN session;
+  1. the session is valid: an `access` session (with a business) or the account session (`preauth`, without one), but not a shop staff PIN session;
   2. `space_members` has an **active** row for (that space, this user);
   3. the space is not closed;
   4. the role holds the permission the route needs.

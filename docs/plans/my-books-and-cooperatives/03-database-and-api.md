@@ -17,7 +17,7 @@ This is a design, not a migration. Each table arrives in a versioned migration i
 | Table | Key columns | Notes |
 |---|---|---|
 | `users` (existing) | + `signup_intent varchar(16) null` | `business`, `my_books` or `groups`; for onboarding only |
-| `sessions` (existing) | No column change: `tenant_id` and `membership_id` are already nullable (used by `preauth`). The token gains `typ: "account"` | Business sessions unchanged; `TenantGuard` still requires an `access` session |
+| `sessions` (existing) | No column change: `tenant_id` and `membership_id` are already nullable (used by `preauth`). The existing `preauth` session is the account session (ADR-106) | Business sessions unchanged; `TenantGuard` still requires an `access` session |
 | `spaces` | `id`, `kind` (`book`\|`group`), `name`, `currency`, `time_zone`, `status` (`active`\|`archived`\|`closed`), `owner_user_id`, `created_at` | One row per book or group |
 | `space_members` | `id`, `space_id`, `user_id`, `role`, `status` (`invited`\|`active`\|`removed`), `invited_by_user_id`, `joined_at`, `removed_at` | Unique (`space_id`, `user_id`). Roles per kind are in `packages/contracts` |
 | `space_invites` | `id`, `space_id`, `role`, `email` null, `token_hash`, `expires_at`, `accepted_by_user_id`, `revoked_at` | Accepting requires sign-in; one use |
