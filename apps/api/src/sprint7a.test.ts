@@ -152,6 +152,8 @@ describe("sprint 7a: typing that fits", () => {
       sellingValueMinor: String(10n * 45000n + (25000n * 25n) / 10n),
       withoutPrice: 1,
       costValueMinor: String(350000n + 50000n + 9000n),
+      // Every product in stock came in with its cost (ADR-110).
+      withoutCost: 0,
     });
     const searched = await request(http).get("/api/v1/products?q=milk").set(auth(lagos.token)).expect(200);
     expect(searched.body.data.totals).toMatchObject({ products: 1, inStock: 1, sellingValueMinor: "450000", costValueMinor: "350000" });

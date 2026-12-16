@@ -22,11 +22,12 @@ import { SerialService } from "./serial.service.js";
 import { ReorderService } from "./reorder.service.js";
 import { StockRequestService } from "./stock-request.service.js";
 import { StockService } from "./stock.service.js";
+import { StockCorrectionsService } from "./stock-corrections.service.js";
 
 @Module({
   imports: [TenantModule, IdempotencyModule, SyncModule, DocumentsModule, LedgerModule, NotificationsModule, EntitlementsModule],
   controllers: [InventoryController, CatalogController, StockOperationsController],
-  providers: [BatchService, ProductService, CatalogService, TransferService, CountSessionService, ProductPhotoService, StockService, StockRequestService, InventorySyncHandler, PermissionGuard, AttributeService, SerialService, ReorderService],
+  providers: [BatchService, ProductService, CatalogService, TransferService, CountSessionService, ProductPhotoService, StockService, StockRequestService, InventorySyncHandler, PermissionGuard, AttributeService, SerialService, ReorderService, StockCorrectionsService],
   exports: [StockService, ProductService, SerialService, CatalogService],
 })
 export class InventoryModule {}

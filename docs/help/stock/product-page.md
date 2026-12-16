@@ -14,7 +14,8 @@ asks:
   - remove a product
   - how many do I have in each shop
   - why does it say below zero
-related: [stock-add-products, stock-damaged-missing-found, stock-count-your-stock, stock-batches-serials-and-expiry]
+  - fix the stock value of a product
+related: [stock-add-products, stock-damaged-missing-found, stock-count-your-stock, stock-batches-serials-and-expiry, stock-fix-stock-values]
 ---
 Tap a product in **Stock** to open its page. It shows how many are in each shop, every change, and who made it.
 
@@ -23,7 +24,8 @@ Tap a product in **Stock** to open its page. It shows how many are in each shop,
 - **Stock in each shop**, and anything **on the way** between shops.
 - **History**: every sale, delivery, count, move and correction, with who did it and when.
 - **Changes**: price, cost and name changes, with the reason given.
-- **Photos**: up to 5, or 2 on the Free plan. Tap **Add photo**, and **Make this the main photo** for the one shown in lists. Photos added before a plan ended stay; your online page shows the first ones your plan allows.
+- **Correct the stock value** and **Reset this item** (owners and managers): see *Fix stock values, or start an item's stock afresh*.
+- **Photos**: up to 5, or 2 on the Free plan. Tap **Add photo**, and **Make this the main photo** for the one shown in lists. Photos added before a plan ended stay, and the count shows how many there are; your online page shows the first ones your plan allows.
 
 ## Change the price or details
 

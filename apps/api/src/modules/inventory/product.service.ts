@@ -122,6 +122,8 @@ export class ProductService {
         costValueMinor: sql<string>`coalesce(sum(case when ${products.trackStock} and coalesce(${stockBalances.quantity}, 0) > 0 then ${stockBalances.valueMinor} else 0 end), 0)::text`,
         sellingValueMinor: sql<string>`coalesce(round(sum(case when ${products.trackStock} then ${held}::numeric * coalesce(${products.priceMinor}, 0) else 0 end) / 1000), 0)::bigint::text`,
         withoutPrice: sql<number>`count(*) filter (where ${products.trackStock} and coalesce(${stockBalances.quantity}, 0) > 0 and ${products.priceMinor} is null)::int`,
+        // In stock but counted at nothing, or partly: no cost was given (ADR-110).
+        withoutCost: sql<number>`count(*) filter (where ${products.trackStock} and coalesce(${stockBalances.quantity}, 0) > 0 and (coalesce(${stockBalances.valueMinor}, 0) <= 0 or coalesce(${stockBalances.uncostedQuantity}, 0) > 0))::int`,
       })
       .from(products)
       .leftJoin(
@@ -135,7 +137,7 @@ export class ProductService {
       inStock: Number(row?.inStock ?? 0),
       sellingValueMinor: row?.sellingValueMinor ?? "0",
       withoutPrice: Number(row?.withoutPrice ?? 0),
-      ...(seeCost ? { costValueMinor: row?.costValueMinor ?? "0" } : {}),
+      ...(seeCost ? { costValueMinor: row?.costValueMinor ?? "0", withoutCost: Number(row?.withoutCost ?? 0) } : {}),
     };
   }
 
@@ -554,7 +556,7 @@ export class ProductService {
       quantity: quantity.toString(),
       belowZero: quantity < 0n,
       ...(product ? { low: product.trackStock && product.lowStockLevel !== null && quantity <= product.lowStockLevel } : {}),
-      ...(seeCost ? { valueMinor: (balance?.valueMinor ?? 0n).toString() } : {}),
+      ...(seeCost ? { valueMinor: (balance?.valueMinor ?? 0n).toString(), uncosted: (balance?.uncostedQuantity ?? 0n).toString() } : {}),
     };
   }
 
