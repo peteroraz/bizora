@@ -31,7 +31,7 @@
 
 | ID | Task | Depends on | Size | Deliverable | Acceptance and tests |
 |---|---|---|---|---|---|
-| MB1 | Books | F2, F3 | M | `books`, categories by type, people; create, rename, archive, delete-if-empty; My books home; help | Limit on number of books; currency fixed; e2e create and archive |
+| MB1 | Books | F2, F3 | M | `books`, categories by type, people; create, rename, archive, delete-if-empty; My books home; the sign-up choice and switcher for switched-on people; help | Limit on number of books; currency fixed; e2e create and archive |
 | MB2 | Records | MB1, F6 | L | `book_entries`; Money In, Money Out, Expense, lend, borrow, paid back; correct and move by reversal; history; offline outbox; help | Immutability trigger test; correction keeps both rows; totals exclude reversed pairs; move counted once; offline record syncs once after a retry; bigint everywhere |
 | MB3 | Upload Receipt and voice | MB2, F4 | M | Upload, read, check form with "Please check" marks, duplicate warning, Android share target, iPhone upload help; voice record | e2e with a fixture receipt and a mocked model; scan limit reached still allows typing; share target manifest test |
 | MB4 | Request Confirmation in My Books | MB2, F5 | S | Button on Money Out records; WhatsApp share; answer shown on the record; pending list | e2e: make link, answer it in another browser context, sender sees the answer and downloads the acknowledgement |
@@ -43,7 +43,7 @@
 
 | ID | Task | Depends on | Size | Deliverable | Acceptance and tests |
 |---|---|---|---|---|---|
-| CO1 | Groups and rules | F2, F3 | M | `coop_groups`, `coop_rule_versions`; set-up wizard by kind and label; profile | Rule validation tests; versions immutable |
+| CO1 | Groups and rules | F2, F3 | M | `coop_groups`, `coop_rule_versions`; set-up wizard by kind and label; profile; "run or join a group" in the sign-up choice | Rule validation tests; versions immutable |
 | CO2 | Members | CO1 | M | `coop_members`, private details, numbers, paste-a-list import, roles for officers | Member limit; officer roles; import refuses bad phones and reports them; recording a contribution is refused until the group has two active officers with accounts |
 | CO3 | Rounds and what is owed | CO2 | M | `coop_rounds`, `coop_obligations`; scheduled job; due list; arrears | Rounds made once per date (idempotent job); rule change applies from its date only; arrears worked out, never typed |
 | CO4 | Group ledger | CO1 | M | `coop_accounts`, journal tables, balance trigger, posting service | Trigger refuses unbalanced and edited entries; every posting rule in section 3.6 has a test |
