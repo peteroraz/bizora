@@ -52,3 +52,8 @@ output "billing_export_dataset" {
   description = "Choose this project and dataset when turning on billing export to BigQuery (ADR-093, docs/runbooks/costs.md)."
   value       = module.bizora.billing_export_dataset
 }
+
+output "evidence_bucket" {
+  description = "Private bucket for original receipts and other evidence (ADR-109)."
+  value       = module.bizora.evidence_bucket
+}

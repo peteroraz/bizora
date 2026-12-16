@@ -134,6 +134,11 @@ resource "google_cloud_run_v2_service" "api" {
         name  = "VERTEX_MODEL"
         value = var.vertex_model
       }
+      # Original receipts and other evidence for My Books and Cooperatives (ADR-109). Private; read through the API only.
+      env {
+        name  = "EVIDENCE_BUCKET"
+        value = google_storage_bucket.evidence.name
+      }
       dynamic "env" {
         for_each = var.vertex_thinking == "" ? [] : [var.vertex_thinking]
         content {

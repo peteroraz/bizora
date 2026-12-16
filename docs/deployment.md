@@ -497,3 +497,30 @@ Keep a copy somewhere safe. If Cloud Shell is reset or the repository is cloned 
 3. Run `terraform output admin_custom_domain_dns_records`. Create each record in Cloudflare as DNS only (grey cloud). The certificate follows within about 15 minutes to an hour.
 4. In Google Cloud Console, under APIs & Services, then Credentials, open the OAuth client that Bukzora already uses. Add this authorised redirect URI: `https://admin-staging.baseportals.app/api/admin/v1/auth/google/callback`.
 5. Merge or re-run the deploy, then open `https://admin-staging.baseportals.app` and sign in with Google. Your account becomes the first super admin. Add the rest of the team under Staff.
+
+## Evidence bucket (ADR-109, December 2026)
+
+A private bucket for original receipts and other evidence in My Books and Cooperatives. Apply it once per environment, from Cloud Shell:
+
+```bash
+cd ~/bizora && git pull
+cd infra/terraform/envs/staging
+terraform init
+terraform plan
+```
+
+**Check the plan before applying:**
+- It should say **3 to add, 1 to change, 0 to destroy**, plus a new output.
+- The additions are the Cloud Storage API, `bizora-staging-evidence`, and the bucket permission for `bizora-api-run`. The new output is `evidence_bucket`.
+- The change is `bizora-api`, gaining the `EVIDENCE_BUCKET` setting.
+
+If the plan shows anything to destroy, stop and ask.
+
+Then apply, and check the bucket:
+
+```bash
+terraform apply
+terraform output evidence_bucket
+```
+
+The output should be `bizora-staging-evidence`.
