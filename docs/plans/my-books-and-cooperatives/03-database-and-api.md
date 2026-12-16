@@ -27,11 +27,11 @@ This is a design, not a migration. Each table arrives in a versioned migration i
 
 | Table | Change |
 |---|---|
-| `plans` | + `product varchar(16) not null default 'business'` (`business`\|`my_books`\|`cooperatives`). Limits keys are documented per product |
-| `plan_prices` | Unchanged; Cooperatives plans use `months = 12` |
-| `user_plans` | **New:** `user_id`, `plan_code`, `limit_overrides`, `changed_by_staff_id` (My Books plan per person; default plan if no row) |
-| `subscriptions`, `plan_requests`, `plan_offers`, `billing_payments` | + `subscriber_type` (`tenant`\|`group`) and `space_id` null; `tenant_id` becomes nullable with a `CHECK` that exactly one of the two is set |
-| `space_usage_daily` | **New:** `space_id`, `user_id`, `day`, `counter`, `count`. Counters: `records`, `receipt_scans`, `voice_records`, `confirmation_links`, `statement_links`. Unique (`space_id`, `user_id`, `day`, `counter`) |
+| `space_plans` | **New (ADR-108):** `code`, `product` (`my_books`\|`cooperatives`), `name`, `description`, `kind` (`free`\|`paid`), `limits jsonb`, `is_default` (one per product at most; My Books only), `retired`. Apart from business `plans` |
+| `space_plan_prices` | **New:** `plan_code`, `months` (1 or 12), `currency`, `price_minor` |
+| `user_plans` | **New:** `user_id`, `plan_code`, `changed_by_staff_id` (My Books plan per person; default plan if no row) |
+| `usage_daily` | **New:** `scope` (`user`\|`space`), `scope_id`, `day`, `counter`, `count`; primary key on all but `count`. Counted and checked in one statement |
+| `subscriptions`, `plan_requests`, `plan_offers`, `billing_payments` | CO12: groups pay through the upgrade flow (design settled then) |
 
 **Limits keys:**
 - **My Books:**

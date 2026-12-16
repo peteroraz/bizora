@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { useCan } from "@/components/admin-shell";
 import { ReasonDialog } from "@/components/reason-dialog";
+import { SpacePlans } from "@/components/space-plans";
 import { adminApi } from "@/lib/admin-api";
 import { amount } from "@/lib/money";
 
@@ -288,6 +289,7 @@ export default function PlansPage() {
           </Table>
         </Card>
       )}
+      <SpacePlans />
     </div>
   );
 }

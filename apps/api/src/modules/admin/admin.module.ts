@@ -13,6 +13,9 @@ import { AdminCasesService } from "./admin-cases.service.js";
 import { AdminSupportToolsController } from "./admin-support-tools.controller.js";
 import { AdminSupportToolsService } from "./admin-support-tools.service.js";
 import { Module } from "@nestjs/common";
+import { SpacesModule } from "../spaces/spaces.module.js";
+import { AdminSpacePlansController } from "./admin-space-plans.controller.js";
+import { AdminSpacePlansService } from "./admin-space-plans.service.js";
 import { CustomersModule } from "../customers/customer.module.js";
 import { DebtorsModule } from "../debtors/debtors.module.js";
 import { EntitlementsModule } from "../entitlements/entitlements.module.js";
@@ -45,8 +48,8 @@ import { AdminStaffService } from "./admin-staff.service.js";
 
 /** The Admin portal's API (ADR-037), under /api/admin/v1, with its own sign-in, guard and audit log. */
 @Module({
-  imports: [BillingModule, NotificationsModule, IdentityModule, RbacModule, StaffModule, TenantModule, EntitlementsModule, SalesModule, InventoryModule, CustomersModule, DebtorsModule, MoneyModule, ZoraModule, StaffInboxModule],
-  controllers: [AdminCostsController, AdminZoraController, AdminBillingReportsController, AdminBillingController, AdminPlanRequestsController, AdminCasesController, AdminSupportToolsController, AdminAuthController, AdminController, AdminStaffController, AdminBusinessController, SupportActivityController],
-  providers: [AdminBillingReportsService, AdminBillingService, AdminPlanRequestsService, AdminUpgradesService, AdminCasesService, AdminSupportToolsService, AdminLifecycleService, AdminStorefrontService, AdminMessagesService, AdminMeasuresService, AdminAuditService, AdminSessionService, AdminDirectoryService, AdminStaffService, AdminRecordsService, AdminLimitsService, AdminGuard, PermissionGuard],
+  imports: [BillingModule, NotificationsModule, IdentityModule, RbacModule, StaffModule, TenantModule, EntitlementsModule, SalesModule, InventoryModule, CustomersModule, DebtorsModule, MoneyModule, ZoraModule, StaffInboxModule, SpacesModule],
+  controllers: [AdminCostsController, AdminZoraController, AdminBillingReportsController, AdminBillingController, AdminPlanRequestsController, AdminCasesController, AdminSupportToolsController, AdminAuthController, AdminController, AdminStaffController, AdminBusinessController, SupportActivityController, AdminSpacePlansController],
+  providers: [AdminBillingReportsService, AdminBillingService, AdminPlanRequestsService, AdminUpgradesService, AdminCasesService, AdminSupportToolsService, AdminLifecycleService, AdminStorefrontService, AdminMessagesService, AdminMeasuresService, AdminAuditService, AdminSessionService, AdminDirectoryService, AdminStaffService, AdminRecordsService, AdminLimitsService, AdminGuard, PermissionGuard, AdminSpacePlansService],
 })
 export class AdminModule {}

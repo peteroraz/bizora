@@ -74,3 +74,68 @@ export const spaceInviteTokenSchema = z.object({
 export const spaceMemberChangeSchema = z.object({
   role: z.string().min(1).max(24),
 });
+
+/** Products sold apart from business plans (ADR-108). */
+export const SPACE_PRODUCTS = ["my_books", "cooperatives"] as const;
+export type SpaceProduct = (typeof SPACE_PRODUCTS)[number];
+
+/** The numbers a plan sets, per product. 0 means none allowed. */
+export const SPACE_PLAN_LIMITS = {
+  my_books: [
+    "books",
+    "records_per_day",
+    "records_per_book_per_day",
+    "receipt_scans_per_day",
+    "voice_records_per_day",
+    "confirmation_links_per_month",
+    "people_per_shared_book",
+    "storage_mb",
+  ],
+  cooperatives: ["members", "collectors", "receipt_scans_per_day", "statement_links_per_month", "storage_mb"],
+} as const satisfies Record<SpaceProduct, readonly string[]>;
+export type MyBooksLimit = (typeof SPACE_PLAN_LIMITS.my_books)[number];
+export type CooperativesLimit = (typeof SPACE_PLAN_LIMITS.cooperatives)[number];
+
+/** How long a price is for: My Books can sell by the month or the year; groups pay by the year (owner, 15 Dec 2026). */
+export const SPACE_PLAN_MONTHS = { my_books: [1, 12], cooperatives: [12] } as const satisfies Record<SpaceProduct, readonly number[]>;
+
+const limitNumber = z.coerce.number().int().min(0).max(1_000_000);
+
+export function spacePlanLimitsSchema(product: SpaceProduct) {
+  const keys = SPACE_PLAN_LIMITS[product];
+  return z.object(Object.fromEntries(keys.map((key) => [key, limitNumber])) as Record<(typeof keys)[number], typeof limitNumber>).strict();
+}
+
+const reason = z.string().trim().min(3, "Say why, in a few words.").max(500);
+
+export const spacePlanCreateSchema = z.object({
+  code: z.string().regex(/^[a-z0-9_]{2,32}$/, "Use 2 to 32 small letters, numbers or _."),
+  product: z.enum(SPACE_PRODUCTS),
+  name: z.string().trim().min(1).max(80),
+  description: z.string().trim().max(300).optional(),
+  kind: z.enum(["free", "paid"]).default("paid"),
+  limits: z.record(z.string(), limitNumber),
+  reason,
+});
+
+export const spacePlanEditSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  description: z.string().trim().max(300).optional(),
+  limits: z.record(z.string(), limitNumber),
+  isDefault: z.boolean().optional(),
+  retired: z.boolean().optional(),
+  reason,
+});
+
+export const spacePlanPricesSchema = z.object({
+  currency: z.string().length(3).toUpperCase().default("NGN"),
+  prices: z.array(z.object({ months: z.coerce.number().int(), priceMinor: z.string().regex(/^[1-9][0-9]{0,15}$/, "Enter a price.") })).max(2),
+  reason,
+});
+
+/** The pilot switches for one person (ADR-108). Off unless staff turn them on. */
+export const USER_FEATURES = ["my_books", "cooperatives"] as const;
+export type UserFeature = (typeof USER_FEATURES)[number];
+
+export const userFeatureChangeSchema = z.object({ feature: z.enum(USER_FEATURES), enabled: z.boolean(), reason });
+export const userPlanChangeSchema = z.object({ planCode: z.string().regex(/^[a-z0-9_]{2,32}$/).nullable(), reason });

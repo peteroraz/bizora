@@ -2869,3 +2869,65 @@ export const spaceInvites = pgTable(
   },
   (table) => [index("space_invites_space_idx").on(table.spaceId, table.createdAt)],
 );
+
+/** Plans for My Books and Cooperatives (ADR-108), apart from business plans. */
+export const spacePlans = pgTable("space_plans", {
+  code: varchar("code", { length: 32 }).primaryKey(),
+  product: varchar("product", { length: 16 }).$type<"my_books" | "cooperatives">().notNull(),
+  name: varchar("name", { length: 80 }).notNull(),
+  description: varchar("description", { length: 300 }),
+  kind: varchar("kind", { length: 10 }).$type<"free" | "paid">().notNull().default("paid"),
+  limits: jsonb("limits").$type<Record<string, number>>().notNull(),
+  isDefault: boolean("is_default").notNull().default(false),
+  retired: boolean("retired").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A My Books or Cooperatives plan's price, in kobo, for 1 or 12 months (ADR-108). */
+export const spacePlanPrices = pgTable(
+  "space_plan_prices",
+  {
+    planCode: varchar("plan_code", { length: 32 }).notNull(),
+    months: smallint("months").notNull(),
+    currency: char("currency", { length: 3 }).notNull().default("NGN"),
+    priceMinor: bigint("price_minor", { mode: "bigint" }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.planCode, table.months, table.currency] })],
+);
+
+/** A person's My Books plan when staff chose one (ADR-108). No row: the default plan. */
+export const userPlans = pgTable("user_plans", {
+  userId: uuid("user_id").primaryKey(),
+  planCode: varchar("plan_code", { length: 32 }).notNull(),
+  changedByStaffId: uuid("changed_by_staff_id"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** The pilot switch for one person (ADR-108). No row: off. */
+export const userFeatures = pgTable(
+  "user_features",
+  {
+    userId: uuid("user_id").notNull(),
+    feature: varchar("feature", { length: 32 }).$type<"my_books" | "cooperatives">().notNull(),
+    enabled: boolean("enabled").notNull(),
+    reason: varchar("reason", { length: 500 }).notNull(),
+    changedByStaffId: uuid("changed_by_staff_id"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.feature] })],
+);
+
+/** How much of a daily limit is used, per person or per space (ADR-108). */
+export const usageDaily = pgTable(
+  "usage_daily",
+  {
+    scope: varchar("scope", { length: 8 }).$type<"user" | "space">().notNull(),
+    scopeId: uuid("scope_id").notNull(),
+    day: date("day", { mode: "string" }).notNull(),
+    counter: varchar("counter", { length: 40 }).notNull(),
+    count: integer("count").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.scope, table.scopeId, table.day, table.counter] })],
+);

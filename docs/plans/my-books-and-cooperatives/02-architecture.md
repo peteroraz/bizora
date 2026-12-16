@@ -341,15 +341,14 @@ flowchart TB
 
 ### Plans and entitlements
 
-- `plans.product`: `business` (default for all existing plans), `my_books` or `cooperatives`.
-- `plan_prices`: used as is. Cooperatives plans use `months = 12` for the annual price.
+- **Separate tables (ADR-108):** `space_plans` (product `my_books` or `cooperatives`) and `space_plan_prices`, apart from business `plans`. A book or group plan can never be offered to, or read for, a business, and no business code changed. My Books prices are for 1 or 12 months; Cooperatives prices for 12.
 - **Member bands:** each Cooperatives plan is a member band, with its `members` limit as the top of the band. The owner adds, edits and prices bands in Admin. A group's suggested plan is the smallest band that fits its member count.
 - Entitlements are worked out for one of three subscribers:
   - a **tenant** (unchanged);
-  - a **user**, for My Books, via `user_plans`;
+  - a **user**, for My Books, via `user_plans` (no row: the default My Books plan);
   - a **group**, via the group's subscription.
 - **Limits are counted and enforced in the API** with the existing error code (`PLAN_LIMIT`, 402). The screen says which limit was reached and when it resets.
-- **The upgrade flow** (request, offer, terms, evidence, two-person approval) gains a subscriber type, so groups pay the same way businesses do.
+- **The upgrade flow** (request, offer, terms, evidence, two-person approval) is extended for groups in CO12, so groups pay the same way businesses do.
 
 ### Feature switch for the pilot
 

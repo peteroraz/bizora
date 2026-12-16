@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useCan } from "@/components/admin-shell";
 import { ReasonDialog } from "@/components/reason-dialog";
 import { EmailsPanel } from "@/components/emails-panel";
+import { PersonSpaces } from "@/components/person-spaces";
 import { Section } from "@/components/section";
 import { AdminApiError, adminApi } from "@/lib/admin-api";
 import { day, when } from "@/lib/format";
@@ -130,6 +131,8 @@ export default function PersonPage() {
           </Table>
         )}
       </Section>
+
+      <PersonSpaces userId={id} />
 
       <Section title={t("invitations")}>
         {person.invitations.length === 0 ? (
