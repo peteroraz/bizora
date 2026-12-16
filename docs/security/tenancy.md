@@ -18,7 +18,7 @@ Country and base currency require business or organization authority, not a bran
 
 Login considers **ACTIVE** memberships only.
 
-- 0 → `NO_MEMBERSHIP`
+- 0 → an account session with no business (ADR-106), the same `preauth` session as below, and `needsOrganizationSetup`. Every business route refuses it (TenantGuard needs an `access` session); `GET /api/v1/auth/account` and `POST /api/v1/auth/organization` accept it. A person whose only membership is suspended still gets `ACCESS_SUSPENDED` (ADR-098).
 - 1 → session issued for that workspace
 - 2+ → preauth session and `needsWorkspaceSelection`. `/select-workspace` loads `GET /api/v1/auth/workspaces` (that caller's ACTIVE memberships only; a preauth or access session both work) and then calls `POST /api/v1/auth/select-context`
 

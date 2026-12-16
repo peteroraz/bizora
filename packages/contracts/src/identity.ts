@@ -88,7 +88,11 @@ export function success<T>(data: T, correlationId: string) {
   return { data, meta: { correlationId } };
 }
 
-export const registerRequestSchema = z.object({
+/** What a new person wants to do first (ADR-106). Only "business" makes a business; the others make an account only. */
+export const SIGNUP_INTENTS = ["business", "my_books", "groups"] as const;
+export type SignupIntent = (typeof SIGNUP_INTENTS)[number];
+
+const registerFields = z.object({
   email: z.string().email(),
   password: passwordSchema,
   displayName: z.string().min(1).max(120),
@@ -100,6 +104,18 @@ export const registerRequestSchema = z.object({
   /** The owner ticked "I agree to the Terms of use" (ADR-039). Without it the app asks before anything else. */
   acceptTerms: z.literal(true).optional(),
 });
+
+export const registerRequestSchema = registerFields
+  .extend({
+    organizationName: registerFields.shape.organizationName.optional(),
+    countryCode: registerFields.shape.countryCode.optional(),
+    intent: z.enum(SIGNUP_INTENTS).default("business"),
+  })
+  .superRefine((value, ctx) => {
+    if (value.intent !== "business") return;
+    if (!value.organizationName) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["organizationName"], message: "Enter your business name." });
+    if (!value.countryCode) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["countryCode"], message: "Choose your country." });
+  });
 
 /** The version of the Terms of use in force (ADR-039; the pilot section, ADR-068). Changing it asks every owner to accept again. */
 export const TERMS_VERSION = "2026-12-14";
@@ -144,7 +160,7 @@ export const verifyEmailSchema = z.object({
   token: z.string().min(16),
 });
 
-export const createOrganizationSchema = registerRequestSchema.pick({
+export const createOrganizationSchema = registerFields.pick({
   organizationName: true,
   countryCode: true,
   baseCurrencyCode: true,

@@ -148,6 +148,14 @@ export class IdentityController {
     return success({ ok: true }, req.correlationId ?? "unknown");
   }
 
+  /** The signed-in person's account, with or without a business (ADR-106). Business details stay on /me. */
+  @Get("account")
+  @UseGuards(SessionGuard)
+  async account(@Req() req: AuthedRequest) {
+    const identity = this.actor(req);
+    return success(await this.identity.account(identity.userId), req.correlationId ?? "auth");
+  }
+
   @Get("me")
   @UseGuards(TenantGuard)
   async me(@CurrentTenant() tenant: TenantContext) {

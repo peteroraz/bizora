@@ -24,3 +24,5 @@ Owners asked whether they can delete, remove or suspend a staff member added by 
 - No migration: `memberships.status` already holds free text; `REMOVED` is new.
 - A removed person's own Bizora account stays, for any other business they work for.
 - Suspended staff do not count towards the plan, as before for PIN staff.
+
+**Later (ADR-106, 16 Dec 2026):** someone removed from their only business who signs in with a password now reaches their own account, with no business in it, instead of an error. They still cannot reach the business that removed them. Suspended people are still told they are suspended.

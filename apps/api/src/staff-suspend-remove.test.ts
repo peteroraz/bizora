@@ -65,7 +65,10 @@ describe("suspend and remove staff", () => {
     expect(removed.body.data.member.status).toBe("REMOVED");
     expect((await people()).some((person) => person.membershipId === bayo)).toBe(false);
     expect((await request(harness.http).get("/api/v1/plan").set(auth(owner.token)).expect(200)).body.data.usage.max_staff).toBe(before - 1);
-    expect((await signIn("bayo@suspend.test").expect(403)).body.error.code).toBe("NO_MEMBERSHIP");
+    // They can still sign in to their own account (ADR-106), but it holds no business: theirs is closed to them.
+    const gone = (await signIn("bayo@suspend.test").expect(201)).body.data;
+    expect(gone).toMatchObject({ tenant: null, workspaces: [], needsOrganizationSetup: true });
+    await request(harness.http).get("/api/v1/auth/me").set(auth(gone.accessToken as string)).expect(401);
     // The membership row stays, so sales they made still name them.
     expect((await harness.client.query("SELECT status FROM memberships WHERE id = $1", [bayo])).rows).toEqual([{ status: "REMOVED" }]);
     expect(await audit("membership.removed", bayo)).toEqual([{ name: "Bayo", kind: "person", role: "SALES", from: "ACTIVE", to: "REMOVED", reason: "Left the business" }]);

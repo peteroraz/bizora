@@ -96,12 +96,12 @@ export class OauthService {
     if (transaction.intent === "invite") {
       if (!transaction.inviteToken) throw new ApiError("OAUTH_REJECTED", "Sign-in could not be completed.", 400);
       const user = await this.invitations.acceptWithProvider(transaction.inviteToken, profile, meta.correlationId);
-      const session = await this.identity.establishSession(user, meta, profile.provider, true);
-      return { session, location: session.needsWorkspaceSelection ? "/select-workspace" : "/app" };
+      const session = await this.identity.establishSession(user, meta, profile.provider);
+      return { session, location: session.needsOrganizationSetup ? "/setup" : session.needsWorkspaceSelection ? "/select-workspace" : "/app" };
     }
     try {
       const user = await this.identity.resolveOauthUser(profile, meta);
-      const session = await this.identity.establishSession(user, meta, profile.provider, true);
+      const session = await this.identity.establishSession(user, meta, profile.provider);
       if (session.needsOrganizationSetup) return { session, location: "/setup" };
       if (session.needsWorkspaceSelection) return { session, location: "/select-workspace" };
       return { session, location: transaction.returnTo };
