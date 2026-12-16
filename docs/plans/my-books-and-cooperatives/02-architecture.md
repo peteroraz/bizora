@@ -64,7 +64,7 @@ Read from the code on 15 Dec 2026 (main after #133).
 | Immutable records and reversals | The ADR-013 rule and its database triggers | Separate tables per domain with the same triggers |
 | Idempotency | `IDEMPOTENCY_HEADER`, `idempotency` module, ids made on the phone | Key scope gains spaces |
 | Offline outbox and sync | IndexedDB outbox, `sync/push`, handler registry | Owner becomes `{ kind, spaceId, userId }`; new operation types; space-aware sync endpoint |
-| AI reading | `CaptureModel` (Gemini Flash-Lite via Vertex), metering, validation of untrusted output | New target "transfer receipt" with per-field confidence; **storing the original** as evidence (new ADR, changes ADR-018 for receipts only) |
+| AI reading | `CaptureModel` (Gemini Flash-Lite via Vertex), metering, validation of untrusted output | A receipt reader on the same model and project, with its own prompt and per-field confidence (ADR-109); **storing the original** as evidence (new ADR, changes ADR-018 for receipts only) |
 | Voice | Spoken entry → form, existing models | New target "money record" |
 | Public links | Token links, WhatsApp share links, public pages | Store **hashes** of tokens; expiry, revoke, one answer; device evidence |
 | Notifications and phone alerts | `notifications`, push sender, alert texts | Recipient can be a **user in a space**, not only a membership in a tenant |
@@ -282,11 +282,11 @@ flowchart TB
 
 ### Document processing
 
-1. **Upload:** the file (JPEG, PNG, WebP, HEIC converted, or PDF; ≤ 10 MB; content type checked by its first bytes, not its name) goes to the API.
+1. **Upload:** the file (JPEG, PNG, WebP, HEIC as taken, or PDF; ≤ 10 MB; content type checked by its first bytes, not its name) goes to the API.
    - The API computes its SHA-256 and stores the original in the **evidence bucket** (private, uniform access, no public URLs, encrypted at rest by Google). The object name is `space/<spaceId>/<sha256>`.
    - An `evidence_files` row keeps type, size, hash, uploader and time.
    - The same file uploaded twice in a space is the same evidence, which drives the duplicate warning.
-2. **Extraction:** on request, and within the plan's daily scan limit, the API sends the file to the capture model with the target `transfer_receipt`.
+2. **Extraction:** on request, and within the plan's daily scan limit, the API sends the file to the receipt reader (Gemini Flash-Lite on Vertex, as AI capture; ADR-109).
    - The model's answer is untrusted, so it is validated:
      - amounts parse to minor units;
      - dates are real and not in the future;

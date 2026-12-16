@@ -2931,3 +2931,49 @@ export const usageDaily = pgTable(
   },
   (table) => [primaryKey({ columns: [table.scope, table.scopeId, table.day, table.counter] })],
 );
+
+/** An original evidence file in the private bucket (ADR-109). The same file twice in a space is one row. */
+export const evidenceFiles = pgTable(
+  "evidence_files",
+  {
+    id: uuid("id").primaryKey(),
+    spaceId: uuid("space_id").notNull(),
+    sha256: char("sha256", { length: 64 }).notNull(),
+    contentType: varchar("content_type", { length: 40 }).notNull(),
+    bytes: integer("bytes").notNull(),
+    originalName: varchar("original_name", { length: 200 }),
+    objectName: varchar("object_name", { length: 200 }).notNull(),
+    uploadedByUserId: uuid("uploaded_by_user_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (table) => [unique("evidence_files_space_id_sha256_key").on(table.spaceId, table.sha256)],
+);
+
+/** Which records an evidence file backs (ADR-109). */
+export const evidenceLinks = pgTable(
+  "evidence_links",
+  {
+    evidenceId: uuid("evidence_id").notNull(),
+    spaceId: uuid("space_id").notNull(),
+    entityType: varchar("entity_type", { length: 32 }).notNull(),
+    entityId: uuid("entity_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.evidenceId, table.entityType, table.entityId] })],
+);
+
+/** What was read from an evidence file, field by field with how sure (ADR-109). */
+export const evidenceExtractions = pgTable("evidence_extractions", {
+  id: uuid("id").primaryKey(),
+  spaceId: uuid("space_id").notNull(),
+  evidenceId: uuid("evidence_id").notNull(),
+  target: varchar("target", { length: 32 }).$type<"transfer_receipt">().notNull(),
+  model: varchar("model", { length: 80 }).notNull(),
+  fields: jsonb("fields").$type<Record<string, { value: string | null; confidence: string }>>().notNull(),
+  tokensIn: integer("tokens_in").notNull().default(0),
+  tokensOut: integer("tokens_out").notNull().default(0),
+  acceptedFields: jsonb("accepted_fields").$type<Record<string, string | null>>(),
+  createdByUserId: uuid("created_by_user_id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

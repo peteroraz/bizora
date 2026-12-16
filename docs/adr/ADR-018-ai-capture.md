@@ -80,3 +80,5 @@ Many traders keep records in exercise books, on supplier invoices and delivery n
 - Quality depends on photo quality. Warnings tell the person what was unclear. The model can still misread, which is why checking is required and the banner says so.
 - Limits are per organization, not per plan yet. Plan-based quotas come with billing.
 - Captures need the network. Offline capture (queueing a photo to read later) is future work.
+
+**Later (ADR-109, 16 Dec 2026):** receipts that people upload as evidence in My Books and Cooperatives are kept on purpose, unchanged, in a private bucket. Capture media in businesses, and voice, are still never stored.

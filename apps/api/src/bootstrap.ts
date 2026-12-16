@@ -1,7 +1,7 @@
 import { NestFactory } from "@nestjs/core";
 import { meter, requestArea, runInMeterScope } from "./common/meter.js";
 import cookieParser from "cookie-parser";
-import { json, urlencoded } from "express";
+import { json, raw, urlencoded } from "express";
 import type { AppEnv } from "@bizora/config/env";
 import type { Logger } from "pino";
 import { AppModule } from "./app.module.js";
@@ -30,6 +30,9 @@ export const PICTURE_PATHS = ["/api/v1/online/home-photos", "/api/v1/support/rep
 /** Room for a 600 KB picture in base64 (about 800 KB) and the rest of the request. */
 export const PICTURE_BODY_LIMIT = "1mb";
 export const CSP_REPORT_PATH = "/api/v1/telemetry/csp";
+/** Evidence uploads (ADR-109): the file itself is the body, up to 10 MB; the service gives the plain-words refusal. */
+export const EVIDENCE_UPLOAD_PATH = /^\/api\/v1\/spaces\/[^/]+\/evidence$/;
+export const EVIDENCE_BODY_LIMIT = "10.5mb";
 
 export async function createApp(env: AppEnv, db: AppDatabase, logger: Logger) {
   const app = await NestFactory.create(AppModule.register({ env, db, logger }), {
@@ -52,6 +55,7 @@ export async function createApp(env: AppEnv, db: AppDatabase, logger: Logger) {
   app.use(PRODUCT_PHOTO_PATH, json({ limit: PICTURE_BODY_LIMIT }));
   for (const path of PICTURE_PATHS) app.use(path, json({ limit: PICTURE_BODY_LIMIT }));
   app.use(BILLING_PAYMENT_PATH, json({ limit: BILLING_PAYMENT_BODY_LIMIT }));
+  app.use(EVIDENCE_UPLOAD_PATH, raw({ type: () => true, limit: EVIDENCE_BODY_LIMIT }));
   // Browsers send content security policy reports with their own content types (ADR-036).
   app.use(CSP_REPORT_PATH, json({ limit: "16kb", type: ["application/csp-report", "application/reports+json", "application/json"] }));
   app.use(json({ limit: DEFAULT_BODY_LIMIT }));
