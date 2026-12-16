@@ -116,10 +116,13 @@ export const users = pgTable(
     displayName: varchar("display_name", { length: 120 }).notNull(),
     emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
     kind: varchar("kind", { length: 16 }).notNull().default("person"),
+    /** What they wanted to do first when they signed up (ADR-106). Null for people who signed up before. */
+    signupIntent: varchar("signup_intent", { length: 16 }).$type<"business" | "my_books" | "groups">(),
     ...timestamps,
   },
   (table) => [
     check("users_kind_ck", sql`${table.kind} IN ('person', 'staff')`),
+    check("users_signup_intent_ck", sql`${table.signupIntent} IS NULL OR ${table.signupIntent} IN ('business', 'my_books', 'groups')`),
     check("users_person_email_ck", sql`${table.kind} = 'staff' OR ${table.email} IS NOT NULL`),
     check(
       "users_staff_no_credentials_ck",

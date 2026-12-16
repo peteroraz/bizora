@@ -149,6 +149,19 @@ function leaks(text: string) {
   return MARKERS.filter((marker) => text.includes(marker)).concat(Object.values(ids).filter((id) => text.includes(id)));
 }
 
+/** Routes that never use a business sign-in, so a sign-in without a business gets their own answer (ADR-106). */
+const ACCOUNT_ONLY_ALLOWED: Record<string, number[]> = {
+  // Open to anyone: reference lists, the address form and error reports from the browser.
+  "GET /api/v1/meta/address": [200],
+  "GET /api/v1/catalogs/country-packs": [200],
+  "GET /api/v1/catalogs/industry-packs": [200],
+  "POST /api/v1/telemetry/client-errors": [204],
+  "POST /api/v1/telemetry/csp": [204],
+  // Invitations are read and accepted by their token, which this probe does not have.
+  "POST /api/v1/invitations/peek": [400, 404],
+  "POST /api/v1/invitations/accept": [400, 404],
+};
+
 async function routes() {
   const instance = h.app.getHttpAdapter().getInstance() as { _router?: { stack: { route?: { path: string; methods: Record<string, boolean> } }[] }; router?: { stack: { route?: { path: string; methods: Record<string, boolean> } }[] } };
   return (instance._router ?? instance.router)!.stack
@@ -268,6 +281,24 @@ describe("tenant isolation matrix (ADR-043)", () => {
       const allowed = route.method === "get" ? (admin ? [401, 403, 404] : [403, 404]) : admin ? [400, 401, 403, 404, 409, 422] : [400, 403, 404, 409, 422];
       const leaked = leaks(JSON.stringify(response.body ?? "") + (response.text ?? ""));
       if (process.env.MATRIX_DEBUG) console.log("PROBE", response.status, route.method.toUpperCase(), route.path);
+      if (!allowed.includes(response.status) || leaked.length) failures.push(`${route.method.toUpperCase()} ${route.path} → ${response.status}${leaked.length ? ` leaked ${leaked.join(", ")}` : ""}`);
+    }
+    expect(failures).toEqual([]);
+  }, 120_000);
+
+  it("refuses every business route to a sign-in without a business (ADR-106), and leaks nothing", async () => {
+    const registered = await request(h.http)
+      .post("/api/v1/auth/register")
+      .send({ email: "account-only@matrix.test", password: "LocalOnly!Passw0rd", displayName: "Account only", intent: "my_books" })
+      .expect(201);
+    const token = registered.body.data.accessToken as string;
+    const failures: string[] = [];
+    for (const route of await routes()) {
+      const url = route.path.replace(/:([A-Za-z]+)/g, (_, param: string) => idFor(route.path, param));
+      const call = request(h.http)[route.method as "get" | "post" | "patch" | "put" | "delete"](url).set(auth(token)).set("idempotency-key", randomUUID());
+      const response = route.method === "get" || route.method === "delete" ? await call : await call.send(BODIES[`${route.method.toUpperCase()} ${route.path}`] ?? BODY);
+      const allowed = route.path.startsWith("/api/admin/") ? [401, 404] : ACCOUNT_ONLY_ALLOWED[`${route.method.toUpperCase()} ${route.path}`] ?? [401];
+      const leaked = leaks(JSON.stringify(response.body ?? "") + (response.text ?? ""));
       if (!allowed.includes(response.status) || leaked.length) failures.push(`${route.method.toUpperCase()} ${route.path} → ${response.status}${leaked.length ? ` leaked ${leaked.join(", ")}` : ""}`);
     }
     expect(failures).toEqual([]);

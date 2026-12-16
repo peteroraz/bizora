@@ -13,10 +13,11 @@ import {
   selectContextRequestSchema,
   type AuthWorkspace,
   type RegisterRequest,
+  type SignupIntent,
   type Role,
   type WorkspaceOption,
 } from "@bizora/contracts";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, notInArray } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
 import { uniqueHandle } from "../../common/handles.js";
 import { newId, slugify } from "../../common/ids.js";
@@ -45,6 +46,8 @@ export type AuthPayload = {
     membershipId: string;
     role: string;
   } | null;
+  /** Set when the person is signed in without a business (ADR-106): what they wanted to do first. */
+  signupIntent?: SignupIntent | null;
 };
 
 @Injectable()
@@ -66,8 +69,14 @@ export class IdentityService {
     if (existing) {
       throw new ApiError("EMAIL_IN_USE", "An account with this email already exists.", 409);
     }
+    if (payload.intent !== "business") return this.registerAccount(payload, meta);
+    const { organizationName, countryCode } = payload;
+    if (!organizationName || !countryCode) {
+      // The schema already requires both for a business; this keeps the types honest.
+      throw new ApiError("VALIDATION_FAILED", "Enter your business name and country.", 400);
+    }
 
-    const defaults = await this.countryDefaults(payload.countryCode);
+    const defaults = await this.countryDefaults(countryCode);
     const baseCurrencyCode = payload.baseCurrencyCode ?? defaults.baseCurrencyCode;
     const timezone = payload.timezone ?? defaults.timezone;
     const userId = newId();
@@ -76,7 +85,7 @@ export class IdentityService {
     const branchId = newId();
     const membershipId = newId();
     const passwordHash = await hashPassword(payload.password);
-    const slug = `${slugify(payload.organizationName) || "org"}-${tenantId.slice(0, 8)}`;
+    const slug = `${slugify(organizationName) || "org"}-${tenantId.slice(0, 8)}`;
 
     await this.db.transaction(async (tx) => {
       await tx.insert(users).values({
@@ -84,14 +93,15 @@ export class IdentityService {
         email: payload.email.toLowerCase(),
         passwordHash,
         displayName: payload.displayName,
+        signupIntent: "business",
         createdBy: userId,
         updatedBy: userId,
       });
       await tx.insert(organizations).values({
         id: tenantId,
-        name: payload.organizationName,
+        name: organizationName,
         slug,
-        handle: await uniqueHandle(tx, payload.organizationName, tenantId),
+        handle: await uniqueHandle(tx, organizationName, tenantId),
         createdBy: userId,
         updatedBy: userId,
       });
@@ -111,8 +121,8 @@ export class IdentityService {
       await tx.insert(businesses).values({
         id: businessId,
         tenantId,
-        name: payload.organizationName,
-        countryCode: payload.countryCode,
+        name: organizationName,
+        countryCode,
         baseCurrencyCode,
         timezone,
         industryCode: payload.industryCode ?? null,
@@ -168,6 +178,93 @@ export class IdentityService {
     return session;
   }
 
+  /**
+   * An account without a business, for My Books and Cooperatives (ADR-106). It signs in like any other account but
+   * holds no workspace, so every business route refuses it (TenantGuard needs a workspace session). The person can
+   * add a business later with POST /auth/organization.
+   */
+  private async registerAccount(payload: ReturnType<typeof registerRequestSchema.parse>, meta: AuthMeta): Promise<AuthPayload> {
+    const userId = newId();
+    const email = payload.email.toLowerCase();
+    const passwordHash = await hashPassword(payload.password);
+    await this.db.transaction(async (tx) => {
+      await tx.insert(users).values({
+        id: userId,
+        email,
+        passwordHash,
+        displayName: payload.displayName,
+        signupIntent: payload.intent,
+        createdBy: userId,
+        updatedBy: userId,
+      });
+      if (payload.acceptTerms === true) {
+        await tx.insert(termsAcceptances).values({
+          id: newId(),
+          userId,
+          tenantId: null,
+          version: TERMS_VERSION,
+          method: "sign_up",
+          ip: meta.ip ?? null,
+          userAgent: meta.userAgent?.slice(0, 512) ?? null,
+        });
+      }
+    });
+    await this.audit.record({
+      tenantId: null,
+      actorUserId: userId,
+      action: "identity.register_account",
+      entityType: "user",
+      entityId: userId,
+      correlationId: meta.correlationId,
+      metadata: { intent: payload.intent },
+      ip: meta.ip,
+      userAgent: meta.userAgent,
+    });
+    const tokens = await this.accountSession(userId, meta);
+    await this.recovery.sendVerification(userId, email);
+    return {
+      user: { id: userId, email, displayName: payload.displayName },
+      needsWorkspaceSelection: false,
+      needsOrganizationSetup: false,
+      workspaces: [],
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      tenant: null,
+      signupIntent: payload.intent,
+    };
+  }
+
+  /** A signed-in session with no workspace (ADR-106). Business routes refuse it; account routes accept it. */
+  private accountSession(userId: string, meta: AuthMeta) {
+    return this.sessions.issue({
+      userId,
+      tenantId: null,
+      membershipId: null,
+      businessId: null,
+      branchId: null,
+      typ: "preauth",
+      ip: meta.ip,
+      userAgent: meta.userAgent,
+    });
+  }
+
+  /** The signed-in person's account, with or without a business (ADR-106). */
+  async account(userId: string) {
+    const user = await this.findUserById(userId);
+    if (!user) throw new ApiError("UNAUTHENTICATED", "User was not found.", 401);
+    if (user.kind !== "person") throw new ApiError("FORBIDDEN", "Shop staff sign in on a shop phone only.", 403);
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        displayName: user.displayName,
+        emailVerifiedAt: user.emailVerifiedAt?.toISOString() ?? null,
+      },
+      signupIntent: user.signupIntent ?? null,
+      workspaces: await this.listWorkspaces(user.id),
+    };
+  }
+
   private async countryDefaults(code: string) {
     const country = await this.tenants.findCountry(code);
     if (!country) {
@@ -200,10 +297,9 @@ export class IdentityService {
   }
 
   async establishSession(
-    user: { id: string; email: string | null; displayName: string; kind?: string },
+    user: { id: string; email: string | null; displayName: string; kind?: string; signupIntent?: SignupIntent | null },
     meta: AuthMeta,
     method: "password" | "google",
-    allowSetup = false,
   ): Promise<AuthPayload> {
     // Shop staff (no email) only ever sign in with a PIN on an enrolled shop device.
     if (user.kind === "staff" || !user.email) {
@@ -211,29 +307,21 @@ export class IdentityService {
     }
     const workspaces = await this.listWorkspaces(user.id);
     if (workspaces.length === 0) {
-      // ADR-098: say so plainly when the only business they worked for suspended them.
+      // ADR-098: say so plainly when the only business they worked for suspended them. Any membership that is held
+      // (not active, not removed) counts, so only people removed from a business, or who never had one, get the
+      // account-only sign-in below (ADR-106).
       const [suspended] = await this.db
         .select({ id: memberships.id })
         .from(memberships)
-        .where(and(eq(memberships.userId, user.id), eq(memberships.status, "INACTIVE")))
+        .where(and(eq(memberships.userId, user.id), notInArray(memberships.status, ["ACTIVE", "REMOVED"])))
         .limit(1);
       if (suspended) {
         throw new ApiError("ACCESS_SUSPENDED", "Your access to this business is suspended. Ask the owner to switch you back on.", 403);
       }
-      if (!allowSetup) {
-        throw new ApiError("NO_MEMBERSHIP", "This user has no tenant membership.", 403);
-      }
+      // No business (ADR-106): signed in to their account only, with a password or Google alike. The app offers to
+      // set up a business; My Books and Cooperatives work from this session once they exist.
       await this.auditLogin(user.id, null, meta, method);
-      const tokens = await this.sessions.issue({
-        userId: user.id,
-        tenantId: null,
-        membershipId: null,
-        businessId: null,
-        branchId: null,
-        typ: "preauth",
-        ip: meta.ip,
-        userAgent: meta.userAgent,
-      });
+      const tokens = await this.accountSession(user.id, meta);
       return {
         user: { id: user.id, email: user.email, displayName: user.displayName },
         needsWorkspaceSelection: false,
@@ -242,6 +330,7 @@ export class IdentityService {
         accessToken: tokens.accessToken,
         refreshToken: tokens.refreshToken,
         tenant: null,
+        signupIntent: user.signupIntent ?? null,
       };
     }
 
