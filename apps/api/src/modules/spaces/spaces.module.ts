@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { IdentityModule } from "../identity/identity.module.js";
 import { TenantModule } from "../tenant/tenant.module.js";
 import { SpaceDb } from "./space-db.js";
+import { SpaceEntitlementsService } from "./space-entitlements.service.js";
 import { SpaceGuard } from "./space.guard.js";
 import { SpacesController } from "./spaces.controller.js";
 import { SpacesService } from "./spaces.service.js";
@@ -10,7 +11,7 @@ import { SpacesService } from "./spaces.service.js";
 @Module({
   imports: [IdentityModule, TenantModule],
   controllers: [SpacesController],
-  providers: [SpaceDb, SpaceGuard, SpacesService],
-  exports: [SpaceDb, SpaceGuard, SpacesService],
+  providers: [SpaceDb, SpaceGuard, SpacesService, SpaceEntitlementsService],
+  exports: [SpaceDb, SpaceGuard, SpacesService, SpaceEntitlementsService],
 })
 export class SpacesModule {}

@@ -1292,5 +1292,123 @@
     "send": "Send",
     "sending": "Sending…",
     "sent": "{count, plural, one {Sent to # person.} other {Sent to # people.}}"
+  },
+  "spacePlans": {
+    "products": {
+      "my_books": "Bukzora My Books",
+      "cooperatives": "Bukzora Cooperatives"
+    },
+    "leads": {
+      "my_books": "Plans for personal books. Each person has the default plan unless you choose another one for them on their page. Changes apply at once.",
+      "cooperatives": "Plans for groups, by number of members. A group uses the smallest plan that fits its members. Groups pay by the year; members never pay."
+    },
+    "columns": {
+      "plan": "Plan",
+      "numbers": "Limits",
+      "prices": "Price"
+    },
+    "numbers": {
+      "myBooks": "{books} books · {scans} receipt reads and {voice} voice records a day · {records} records a day",
+      "groups": "Up to {members} members · {collectors} collectors · {scans} receipt reads a day"
+    },
+    "kinds": {
+      "free": "Free",
+      "paid": "Paid"
+    },
+    "default": "Default",
+    "retired": "Retired",
+    "free": "Free",
+    "noPrices": "No price yet",
+    "perYear": "{price} a year",
+    "perMonth": "{price} a month",
+    "chosenFor": "{count, plural, one {Chosen for # person} other {Chosen for # people}}",
+    "limits": {
+      "books": "Books",
+      "records_per_day": "Records a day",
+      "records_per_book_per_day": "Records a day in one book",
+      "receipt_scans_per_day": "Receipt reads a day",
+      "voice_records_per_day": "Voice records a day",
+      "confirmation_links_per_month": "Confirmation links a month",
+      "people_per_shared_book": "People in a shared book",
+      "storage_mb": "Storage (MB)",
+      "members": "Members (most)",
+      "collectors": "Collectors",
+      "statement_links_per_month": "Statement links a month"
+    },
+    "fields": {
+      "product": "For",
+      "code": "Code",
+      "codeHint": "Small letters, numbers and _. It can't be changed later.",
+      "name": "Name",
+      "description": "Description",
+      "isDefault": "Make this the default My Books plan",
+      "retired": "Retired: no longer offered"
+    },
+    "edit": {
+      "open": "Edit",
+      "title": "Edit {name}",
+      "description": "The new limits apply at once to everyone on this plan.",
+      "done": "Plan saved."
+    },
+    "prices": {
+      "open": "Price",
+      "title": "Price for {name}",
+      "description": "Leave a price empty to stop selling that length.",
+      "groupsDescription": "Groups pay once a year. Leave it empty to stop selling this plan.",
+      "month": "Price a month",
+      "year": "Price a year",
+      "hint": "In naira, for example 24,000.",
+      "done": "Price saved."
+    },
+    "create": {
+      "open": "New plan",
+      "title": "New plan",
+      "description": "A new paid plan. Set its price after saving.",
+      "done": "Plan created."
+    }
+  },
+  "personSpaces": {
+    "title": "Books and groups",
+    "lead": "Bukzora My Books and Cooperatives are switched on one person at a time during the pilot. Staff see names and plans only, never what is recorded.",
+    "features": {
+      "my_books": "My Books",
+      "cooperatives": "Cooperatives"
+    },
+    "on": "On",
+    "off": "Off",
+    "turnOn": {
+      "open": "Switch on",
+      "title": "Switch on {feature}",
+      "description": "This person will see it in the app.",
+      "done": "Switched on."
+    },
+    "turnOff": {
+      "open": "Switch off",
+      "title": "Switch off {feature}",
+      "description": "This person will no longer see it in the app. Their books and groups are kept.",
+      "done": "Switched off."
+    },
+    "plan": "My Books plan: {plan}",
+    "defaultPlan": "(the default)",
+    "noPlan": "none",
+    "changePlan": {
+      "open": "Change plan",
+      "title": "Change My Books plan",
+      "description": "Choose a plan for this person, or put them back on the default.",
+      "label": "Plan",
+      "default": "The default plan",
+      "done": "Plan changed."
+    },
+    "none": "No books or groups yet.",
+    "columns": {
+      "name": "Name",
+      "kind": "Kind",
+      "role": "Role",
+      "joined": "Joined"
+    },
+    "kinds": {
+      "book": "Book",
+      "group": "Group"
+    }
   }
 }

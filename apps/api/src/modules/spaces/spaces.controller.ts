@@ -8,6 +8,7 @@ import { AUTH_IDENTITY_KEY, SessionGuard } from "../identity/session.guard.js";
 import type { SessionService } from "../identity/session.service.js";
 import { CurrentSpace, RequireSpacePermission, type SpaceContext } from "./space-context.js";
 import { assertPersonSignIn, SpaceGuard } from "./space.guard.js";
+import { SpaceEntitlementsService } from "./space-entitlements.service.js";
 import { SpacesService } from "./spaces.service.js";
 
 type AuthedRequest = Request & { correlationId?: string; [AUTH_IDENTITY_KEY]?: Awaited<ReturnType<SessionService["requireIdentity"]>> };
@@ -17,6 +18,7 @@ type AuthedRequest = Request & { correlationId?: string; [AUTH_IDENTITY_KEY]?: A
 export class SpacesController {
   constructor(
     @Inject(SpacesService) private readonly spaces: SpacesService,
+    @Inject(SpaceEntitlementsService) private readonly entitlements: SpaceEntitlementsService,
     @Inject(DB) private readonly db: AppDatabase,
   ) {}
 
@@ -24,7 +26,13 @@ export class SpacesController {
   @UseGuards(SessionGuard)
   async list(@Req() req: AuthedRequest) {
     const identity = await this.person(req);
-    return success({ items: await this.spaces.listForUser(identity.userId) }, req.correlationId ?? "unknown");
+    const [items, features, myBooksPlan] = await Promise.all([
+      this.spaces.listForUser(identity.userId),
+      this.entitlements.features(identity.userId),
+      this.entitlements.myBooksPlan(identity.userId),
+    ]);
+    // ADR-108: the pilot switches say which of My Books and Cooperatives this person sees.
+    return success({ items, features, myBooksPlan: { code: myBooksPlan.code, name: myBooksPlan.name, limits: myBooksPlan.limits } }, req.correlationId ?? "unknown");
   }
 
   @Get("spaces/:spaceId/members")
