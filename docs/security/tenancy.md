@@ -48,3 +48,16 @@ Pending invites are unique per tenant+email. Accept is a single `PENDING` → `A
 ## Currency locking
 
 See `docs/adr/ADR-003-currency-locking.md`. Base currency may change until a financial module reports posted transactions.
+
+## Books and groups (spaces, ADR-107)
+
+Spaces are separate from businesses:
+- **Routes** carry `:spaceId`.
+- **`SpaceGuard`** checks, on every request:
+  - an active membership for the signed-in person;
+  - the space is not closed;
+  - the route's permission.
+
+  Shop PIN sessions are refused. "Not a member" and "not found" give the same 404.
+- **Row-level security:** space tables have it. Services work inside a space through `SpaceDb.run`, which switches to the non-owner role `bukzora_spaces` and sets `app.space_id`, so the database refuses other spaces' rows.
+- **Owner-role reads that cross spaces:** only the guard's membership check, a person's own space list, opening an invite by token hash, and audit writes.
