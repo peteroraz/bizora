@@ -14,6 +14,7 @@ locals {
     "clouderrorreporting.googleapis.com",
     "cloudscheduler.googleapis.com",
     "bigquery.googleapis.com",
+    "storage.googleapis.com",
   ])
 }
 
