@@ -91,6 +91,9 @@ const envSchema = z
     BILLING_EXPORT_TABLE: optionalText.refine((value) => value === undefined || /^[a-z][a-z0-9-]{4,62}\.[A-Za-z0-9_]{1,1024}\.[A-Za-z0-9_]{1,1024}$/.test(value), "must be project.dataset.table"),
     BILLING_EXPORT_LOCATION: z.string().min(2).default("EU"),
     COST_PROJECT_ID: optionalText,
+    // ADR-109: the private bucket for original receipts and other evidence in books and groups. Unset outside
+    // production: files are kept in memory for tests and local work. Unset in production: uploads are refused.
+    EVIDENCE_BUCKET: optionalText,
     // Captures each organization may run per day, to keep AI costs predictable.
     AI_DAILY_CAPTURE_LIMIT: z.coerce.number().int().min(0).default(100),
   })
@@ -150,7 +153,9 @@ export type AppEnv = Omit<
   | "VERTEX_MODEL"
   | "VERTEX_THINKING"
   | "AI_DAILY_CAPTURE_LIMIT"
+  | "EVIDENCE_BUCKET"
 > & {
+  EVIDENCE_BUCKET?: string;
   AI_PROVIDER?: "off" | "vertex" | "fake";
   VERTEX_PROJECT?: string;
   VERTEX_LOCATION?: string;
