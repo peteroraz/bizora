@@ -12,6 +12,7 @@ const COUNTER_MESSAGES: Record<string, string> = {
   records_per_book_per_day: "This book has {limit} new records today, the most your plan allows. You can add more tomorrow.",
   receipt_scans_per_day: "You have read {limit} receipts today, the most your plan allows. You can still attach the receipt and type the details.",
   voice_records_per_day: "You have used {limit} voice records today, the most your plan allows. You can still type the record.",
+  confirmation_links_per_month: "You have made {limit} confirmation links this month, the most your plan allows. You can make more next month.",
 };
 
 export type DailyCounter = keyof typeof COUNTER_MESSAGES;
@@ -76,8 +77,9 @@ export class SpaceEntitlementsService {
    * the person's or space's own (its time zone). The check and the count are one statement, so two phones can't both
    * take the last one.
    */
-  async consumeDaily(input: { scope: "user" | "space"; scopeId: string; counter: DailyCounter; limit: number; timeZone: string; now?: Date }) {
-    const day = dayIn(input.timeZone, input.now);
+  async consumeDaily(input: { scope: "user" | "space"; scopeId: string; counter: DailyCounter; limit: number; timeZone: string; now?: Date; period?: "day" | "month" }) {
+    // A monthly limit counts on the first day of the month.
+    const day = input.period === "month" ? `${dayIn(input.timeZone, input.now).slice(0, 7)}-01` : dayIn(input.timeZone, input.now);
     const refuse = (used: number) =>
       new ApiError("PLAN_LIMIT", (COUNTER_MESSAGES[input.counter] ?? "You have reached today's limit.").replace("{limit}", String(input.limit)), 402, [
         { field: input.counter, message: `${used}/${input.limit}` },

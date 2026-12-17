@@ -4413,5 +4413,53 @@
       "confirm": "Reset all stock in this shop",
       "done": "{count, plural, one {# product was reset.} other {# products were reset.}} Record your stock and prices afresh."
     }
+  },
+  "confirm": {
+    "brand": "Bukzora · payment confirmation",
+    "loading": "Opening…",
+    "missing": "This link is not complete. Open the whole link you were sent.",
+    "notFound": "This link was not found. Check you have the whole link.",
+    "failed": "That did not work. Try again.",
+    "title": "For {recipient}",
+    "claim": "{sender} says they sent you {amount} on {day}.",
+    "bank": "From: {bank}",
+    "reference": "Reference ending {last4}",
+    "question": "Did you receive it?",
+    "answers": {
+      "received": "Yes, I received it",
+      "not_received": "No, I did not receive it",
+      "different_amount": "I received a different amount",
+      "other": "Something else is wrong"
+    },
+    "amount": "How much did you receive?",
+    "whatWrong": "What is wrong?",
+    "noteOptional": "Anything to add? (optional)",
+    "name": "Type your full name",
+    "tick": "I confirm this is true. I understand my answer, the time and my device details are recorded.",
+    "location": {
+      "share": "Share my location (optional)",
+      "asking": "Asking your phone…",
+      "shared": "Location shared",
+      "why": "Only if you agree. It makes your answer stronger.",
+      "denied": "No location shared. That is fine."
+    },
+    "notice": "When you answer, Bukzora records your answer, the time, your network address, your phone or computer and browser, its language and time zone, and whether this browser has answered before. Your location only if you share it. The sender sees your answer and these details, with part of your address hidden.",
+    "send": "Send my answer",
+    "sending": "Sending…",
+    "thanks": "Thank you. Your answer was sent.",
+    "doneWith": "You answered: {answer}. The sender can see it now.",
+    "already": "This link was already answered: {answer}.",
+    "states": {
+      "revoked": "The sender cancelled this link. Nothing more to do.",
+      "frozen": "This link was reported and is closed.",
+      "expired": "This link has expired. Ask the sender for a new one if you need to."
+    },
+    "never": "Bukzora will never ask you for a password, a PIN, a code or money on this page.",
+    "report": {
+      "open": "Report this link",
+      "why": "What is wrong with it?",
+      "send": "Report it",
+      "done": "Thank you. The link is closed and Bukzora will look at it."
+    }
   }
 }
