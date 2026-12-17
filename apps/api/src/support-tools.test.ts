@@ -177,7 +177,8 @@ describe("ADR-086: tools for Bukzora support", () => {
   it("notes a failed send and still fails it", async () => {
     const writes: unknown[] = [];
     const db = { insert: () => ({ values: (row: unknown) => (writes.push(row), { then: (fn: () => Promise<void>) => ({ catch: () => fn() }) }) }) };
-    const email = new RecordedEmail({ send: async () => Promise.reject(new Error("down")) }, db as never, { warn: () => undefined });
+    // random () => 1: the occasional tidy-up of old email rows (1 send in 200) never runs against this fake database.
+    const email = new RecordedEmail({ send: async () => Promise.reject(new Error("down")) }, db as never, { warn: () => undefined }, () => 1);
     await expect(email.send({ to: "a@b.test", subject: "Hi", html: "", text: "", kind: "receipt" })).rejects.toThrow("down");
     expect(writes[0]).toMatchObject({ toAddress: "a@b.test", kind: "receipt", status: "failed", providerId: null });
   });
