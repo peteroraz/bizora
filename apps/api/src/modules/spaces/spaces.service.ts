@@ -18,6 +18,7 @@ import type { AppDatabase, DbExecutor } from "../../db/database.js";
 import { auditEvents, spaceInvites, spaceMembers, spaces, users } from "../../db/schema.js";
 import { DB } from "../../tokens.js";
 import type { SpaceContext } from "./space-context.js";
+import { AccountNotificationsService } from "./account-notifications.service.js";
 import { SpaceDb } from "./space-db.js";
 
 type Actor = { userId: string; correlationId: string; ip?: string | null; userAgent?: string | null };
@@ -34,6 +35,7 @@ export class SpacesService {
   constructor(
     @Inject(DB) private readonly db: AppDatabase,
     @Inject(SpaceDb) private readonly spaceDb: SpaceDb,
+    @Inject(AccountNotificationsService) private readonly notifications: AccountNotificationsService,
   ) {}
 
   /** Makes a book or a group with its creator as owner. Called by My Books and Cooperatives (MB1, CO1). */
@@ -155,6 +157,22 @@ export class SpacesService {
       await tx.insert(spaceMembers).values({ id: memberId, spaceId: invite.spaceId, userId: actor.userId, role: invite.role, invitedByUserId: invite.createdByUserId });
       return { memberId, role: invite.role, already: false };
     });
+    if (!result.already) {
+      // The owners hear that someone joined (ADR-112).
+      const [owners, [joiner]] = await Promise.all([
+        this.spaceDb.run(invite.spaceId, (tx) =>
+          tx.select({ userId: spaceMembers.userId }).from(spaceMembers).where(and(eq(spaceMembers.spaceId, invite.spaceId), eq(spaceMembers.role, "owner"), eq(spaceMembers.status, "active"))),
+        ),
+        this.db.select({ displayName: users.displayName }).from(users).where(eq(users.id, actor.userId)).limit(1),
+      ]);
+      await this.notifications.notify(this.db, {
+        userIds: owners.map((owner) => owner.userId).filter((id) => id !== actor.userId),
+        spaceId: invite.spaceId,
+        kind: "space.joined",
+        actorName: joiner?.displayName ?? null,
+        data: { role: result.role },
+      });
+    }
     await this.record(actor, invite.spaceId, "space.invite.accepted", "space_member", result.memberId, { role: result.role, already: result.already });
     return { spaceId: invite.spaceId, ...result };
   }
@@ -176,11 +194,16 @@ export class SpacesService {
   }
 
   async remove(space: SpaceContext, memberId: string) {
-    await this.spaceDb.run(space.spaceId, async (tx) => {
+    const removed = await this.spaceDb.run(space.spaceId, async (tx) => {
       const target = await this.activeMember(tx, space, memberId);
       if (target.role === "owner") await this.assertAnotherOwner(tx, space, target.id);
       await tx.update(spaceMembers).set({ status: "removed", removedAt: new Date(), removedByUserId: space.userId }).where(eq(spaceMembers.id, target.id));
+      return target;
     });
+    // The person removed is told, unless they removed themselves (ADR-112). The name goes with it: they can no longer open the space.
+    if (removed.userId !== space.userId) {
+      await this.notifications.notify(this.db, { userIds: [removed.userId], spaceId: space.spaceId, kind: "space.removed", data: { spaceName: space.name } });
+    }
     await this.record(space, space.spaceId, "space.member.removed", "space_member", memberId);
     return { id: memberId, removed: true };
   }

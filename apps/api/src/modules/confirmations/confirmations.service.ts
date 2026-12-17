@@ -19,6 +19,7 @@ import { confirmationAnswers, confirmationDevices, confirmationRequests, evidenc
 import { APP_ENV, DB } from "../../tokens.js";
 import { plainText } from "../evidence/clean-receipt.js";
 import type { SpaceContext } from "../spaces/space-context.js";
+import { AccountNotificationsService } from "../spaces/account-notifications.service.js";
 import { SpaceDb } from "../spaces/space-db.js";
 import { SpaceEntitlementsService } from "../spaces/space-entitlements.service.js";
 import { SpacesService } from "../spaces/spaces.service.js";
@@ -72,6 +73,7 @@ export class ConfirmationsService {
     @Inject(SpaceDb) private readonly spaceDb: SpaceDb,
     @Inject(SpacesService) private readonly spaces: SpacesService,
     @Inject(SpaceEntitlementsService) private readonly entitlements: SpaceEntitlementsService,
+    @Inject(AccountNotificationsService) private readonly notifications: AccountNotificationsService,
   ) {}
 
   /**
@@ -244,6 +246,14 @@ export class ConfirmationsService {
         gpsLat: input.location ? input.location.lat.toFixed(6) : null,
         gpsLng: input.location ? input.location.lng.toFixed(6) : null,
         gpsAccuracyM: input.location ? Math.round(input.location.accuracyM) : null,
+      });
+      // The sender hears the answer at once, in the same save (ADR-112).
+      await this.notifications.notify(tx, {
+        userIds: [request.createdByUserId],
+        spaceId: request.spaceId,
+        kind: "confirmation.answered",
+        actorName: (input.typedName ? plainText(input.typedName, 120) : "") || snapshot.recipientLabel,
+        data: { answer: input.answer, requestId: request.id, entityType: request.entityType, entityId: request.entityId },
       });
     });
     await this.spaces.record({ userId: visitor.signedInUserId, correlationId: "confirmation", ip: visitor.ip, userAgent: visitor.userAgent }, request.spaceId, "space.confirmation.answered", "confirmation_answer", answerId, {

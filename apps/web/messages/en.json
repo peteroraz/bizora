@@ -2205,7 +2205,13 @@
       "online_order": "New order from your Bukzora Online page: {summary}.",
       "plan_sent_back": "Bukzora could not confirm your payment for {reference}: {reason}",
       "plan_payment_recorded": "Bukzora recorded your payment of {amount} for {reference}. Your plan will be switched on shortly.",
-      "bizora_message": "Message from Bukzora: {summary}"
+      "bizora_message": "Message from Bukzora: {summary}",
+      "space_joined": "{name} joined.",
+      "space_removed": "You were removed from this book or group.",
+      "confirmation_received": "{name} said they received your payment.",
+      "confirmation_not_received": "{name} said they did not receive your payment.",
+      "confirmation_different_amount": "{name} said they received a different amount.",
+      "confirmation_other": "{name} said something is wrong with your payment."
     },
     "alertFallback": "Something needs you. Open Bukzora to see it.",
     "alerts": {

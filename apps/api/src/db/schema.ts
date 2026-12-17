@@ -3041,3 +3041,27 @@ export const linkReports = pgTable("link_reports", {
   handledByStaffId: uuid("handled_by_staff_id"),
   handledAt: timestamp("handled_at", { withTimezone: true }),
 });
+
+/** A person's notification from their books and groups (ADR-112). */
+export const accountNotifications = pgTable("account_notifications", {
+  id: uuid("id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  spaceId: uuid("space_id"),
+  kind: varchar("kind", { length: 40 }).notNull(),
+  actorName: varchar("actor_name", { length: 160 }),
+  data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
+  readAt: timestamp("read_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  pushedAt: timestamp("pushed_at", { withTimezone: true }),
+});
+
+/** A phone a person turned alerts on for, for their books and groups (ADR-112). */
+export const accountPushSubscriptions = pgTable("account_push_subscriptions", {
+  id: uuid("id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  endpoint: varchar("endpoint", { length: 1000 }).notNull().unique(),
+  p256dh: varchar("p256dh", { length: 100 }).notNull(),
+  auth: varchar("auth", { length: 32 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  lastSentAt: timestamp("last_sent_at", { withTimezone: true }),
+});

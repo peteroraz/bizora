@@ -105,3 +105,28 @@ export type PushPayload = {
   values: { number: string; name: string | null; summary: string } & Partial<Record<(typeof PLAN_NOTICE_VALUES)[number], string>>;
   url: string;
 };
+
+/**
+ * Notifications for a person rather than a business (ADR-112): from their books and groups. Shown in the app and sent
+ * as phone alerts, never with amounts (ADR-016).
+ */
+export const ACCOUNT_NOTIFICATION_KINDS = ["confirmation.answered", "space.joined", "space.removed"] as const;
+export type AccountNotificationKind = (typeof ACCOUNT_NOTIFICATION_KINDS)[number];
+export type AccountNotificationItem = { kind: string; spaceId: string | null; data?: Record<string, unknown> | null };
+
+/** The key of its wording under `notifications.kind` in the web app's messages, as for business notifications. */
+export function accountNotificationTextKey(item: AccountNotificationItem) {
+  if (item.kind === "confirmation.answered") {
+    const answer = item.data?.answer;
+    return `confirmation_${answer === "not_received" || answer === "different_amount" || answer === "other" ? answer : "received"}`;
+  }
+  return item.kind.replace(".", "_");
+}
+
+/** Where a person's notification opens: the book or group it came from (My Books and Cooperatives screens). */
+export function accountNotificationHref(item: AccountNotificationItem) {
+  if (item.kind === "space.removed" || !item.spaceId) return "/me";
+  return `/me/spaces/${item.spaceId}`;
+}
+
+export const accountNotificationsReadSchema = z.object({ ids: z.array(z.string().uuid()).max(200).optional() });
