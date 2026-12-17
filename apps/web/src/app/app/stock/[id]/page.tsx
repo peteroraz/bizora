@@ -21,6 +21,7 @@ import { useTranslations } from "next-intl";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { RequireAccess } from "../../../../components/require-access";
 import { ProductBuying } from "../../../../components/product-buying";
+import { StockCorrections } from "../../../../components/stock-corrections";
 import { ReorderRules } from "../../../../components/reorder-rules";
 import { useStockText, useUnitName } from "../../../../components/stock-quantity";
 import { formatCurrency, formatWhen } from "../../../../i18n/format";
@@ -43,7 +44,7 @@ type Detail = ProductView & {
   item?: { id: string; name: string; itemType: string; categoryPath: string | null; brandName: string | null; variants: { id: string; name: string; variantLabel: string | null }[] } | null;
   sku?: string | null;
   currency: string;
-  shops: { branchId: string; branchName: string; quantity: string; belowZero: boolean; valueMinor?: string; inTransitIn?: string; inTransitOut?: string }[];
+  shops: { branchId: string; branchName: string; quantity: string; belowZero: boolean; valueMinor?: string; uncosted?: string; inTransitIn?: string; inTransitOut?: string }[];
 };
 type ProductChange = {
   id: string;
@@ -220,10 +221,20 @@ function ProductScreen() {
                   {movement.reason && t.has(`reasons.${movement.reason}`) ? ` · ${t(`reasons.${movement.reason}`)}` : ""}
                   {movement.documentNumber ? ` · ${movement.documentNumber}` : ""}
                 </span>
-                <span className={BigInt(movement.quantity) < 0n ? "text-danger" : "text-success"}>
-                  {BigInt(movement.quantity) > 0n ? "+" : ""}
-                  {stockText(movement.quantity, product.baseUnit, product.packs)}
-                </span>
+                {/* A value correction moves no stock: it shows the change in value instead (ADR-110). */}
+                {movement.quantity === "0" ? (
+                  movement.valueMinor ? (
+                    <span className={BigInt(movement.valueMinor) < 0n ? "text-danger" : "text-success"}>
+                      {BigInt(movement.valueMinor) > 0n ? "+" : ""}
+                      {money(movement.valueMinor)}
+                    </span>
+                  ) : null
+                ) : (
+                  <span className={BigInt(movement.quantity) < 0n ? "text-danger" : "text-success"}>
+                    {BigInt(movement.quantity) > 0n ? "+" : ""}
+                    {stockText(movement.quantity, product.baseUnit, product.packs)}
+                  </span>
+                )}
               </div>
               <p className="text-muted">
                 {t("byLine", { who: movement.byName ?? "", shop: movement.branchName, when: formatWhen(movement.createdAt, locale, timeZone) })}
@@ -669,6 +680,18 @@ function ProductScreen() {
             </div>
           </SafeForm>
         </Card>
+      ) : null}
+
+      {product.trackStock && !product.archived && can(access, Permission.STOCK_CORRECT) ? (
+        <StockCorrections
+          product={product}
+          shop={product.shops.find((shop) => shop.branchId === access.branchId) ?? product.shops[0] ?? null}
+          seeCost={seeCost}
+          onDone={async (next) => {
+            setMessage(next);
+            await load();
+          }}
+        />
       ) : null}
 
       <Card>

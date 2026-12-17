@@ -59,7 +59,12 @@ export type MovementType =
   | "transfer_in"
   | "supplier_return"
   | "job_use"
-  | "job_return";
+  | "job_return"
+  | "reset"
+  | "revalued";
+
+/** Movements whose real cost fills in stock that came in with no cost (ADR-110). */
+const FILLS_COST: readonly MovementType[] = ["received", "opening"];
 
 export type MovementInput = {
   id?: string;
@@ -148,7 +153,13 @@ export class StockService {
       .where(and(eq(stockBalances.tenantId, tenant.tenantId), eq(stockBalances.branchId, branch.id), eq(stockBalances.productId, product.id)))
       .limit(1);
     const position = { quantity: balance?.quantity ?? 0n, valueMinor: balance?.valueMinor ?? 0n };
-    const fallbackUnitCost = averageUnitCost(position) ?? product.defaultCostMinor ?? 0n;
+    // Stock that came in with no cost counts at nothing (ADR-110). It must not pull the cost of new stock down, so the
+    // average for valuing what comes in is the average of the costed stock only, or else the product's cost price.
+    const onHand = position.quantity > 0n ? position.quantity : 0n;
+    const uncostedBefore = (balance?.uncostedQuantity ?? 0n) < onHand ? (balance?.uncostedQuantity ?? 0n) : onHand;
+    const costedQuantity = onHand - uncostedBefore;
+    const costedAverage = costedQuantity > 0n && position.valueMinor > 0n ? averageUnitCost({ quantity: costedQuantity, valueMinor: position.valueMinor }) : null;
+    const fallbackUnitCost = costedAverage ?? product.defaultCostMinor ?? 0n;
 
     const chargesMinor = input.quantity > 0n && input.type === "received" ? (input.charges ?? []).reduce((sum, charge) => sum + charge.amountMinor, 0n) : 0n;
     let value: bigint;
@@ -158,6 +169,15 @@ export class StockService {
       value = input.valueMinor ?? -issueStock(position, -input.quantity, fallbackUnitCost).costMinor;
     }
     const next = { quantity: position.quantity + input.quantity, valueMinor: position.valueMinor + value };
+    // What is still without a cost after this movement: new uncosted stock adds to it, stock leaving takes its share.
+    let uncosted: bigint;
+    if (input.type === "reset" || input.type === "revalued") uncosted = 0n;
+    else if (input.quantity > 0n) uncosted = uncostedBefore + (value <= 0n ? input.quantity : 0n);
+    else uncosted = onHand > 0n && next.quantity > 0n ? (uncostedBefore * next.quantity) / onHand : 0n;
+    if (uncosted > (next.quantity > 0n ? next.quantity : 0n)) uncosted = next.quantity > 0n ? next.quantity : 0n;
+    // The first real cost to arrive values the stock that had none, as its own visible line in the history.
+    const fill =
+      FILLS_COST.includes(input.type) && input.quantity > 0n && value > 0n && uncostedBefore > 0n ? ROUND(value * uncostedBefore, input.quantity) : 0n;
     if (input.quantity < 0n && next.quantity < 0n && !input.mayGoBelowZero) {
       const have = position.quantity > 0n ? position.quantity : 0n;
       throw new ApiError(
@@ -226,6 +246,7 @@ export class StockService {
       .set({
         quantity: next.quantity,
         valueMinor: next.valueMinor,
+        uncostedQuantity: fill > 0n ? 0n : uncosted,
         // Below zero after a sync is allowed, but flagged for the owner; never silently corrected.
         negativeSince: negative ? (balance?.negativeSince ?? new Date()) : null,
         lastMovementAt: occurredAt,
@@ -233,9 +254,23 @@ export class StockService {
       })
       .where(and(eq(stockBalances.tenantId, tenant.tenantId), eq(stockBalances.branchId, branch.id), eq(stockBalances.productId, product.id)));
 
-    const batches = product.tracksBatches ? await this.moveBatches(tx, context, id, input, occurredAt, position.quantity) : [];
+    // A reset clears every batch itself; a revaluation moves no stock.
+    const batches = product.tracksBatches && input.type !== "reset" && input.type !== "revalued" ? await this.moveBatches(tx, context, id, input, occurredAt, position.quantity) : [];
 
-    return { id, valueMinor: value, chargesMinor, documentNumber, quantity: next.quantity, negative, batches };
+    if (fill > 0n) {
+      await this.applyMovement(tx, context, {
+        type: "revalued",
+        quantity: 0n,
+        enteredQuantity: 0n,
+        enteredUnit: input.enteredUnit,
+        valueMinor: fill,
+        reason: "cost_filled",
+        note: documentNumber ? `Cost from ${documentNumber}` : null,
+        occurredAt,
+      });
+    }
+
+    return { id, valueMinor: value, chargesMinor, documentNumber, quantity: next.quantity, negative, batches, filledMinor: fill };
   }
 
   /** Moves batch quantities with the movement (ADR-061). The value of stock is unchanged: batches hold quantities. */
@@ -1095,6 +1130,20 @@ export class StockService {
         { ...stock, creditMinor: amount },
       ];
     }
+    // Resets and value corrections fix how the stock was set up (ADR-110): they go against capital, like opening stock,
+    // so they never show as a profit or a loss.
+    if (input.type === "reset" || input.type === "revalued") {
+      const memo = input.type === "reset" ? "Stock reset" : input.reason === "cost_filled" ? "Cost filled in" : "Stock value corrected";
+      return value > 0n
+        ? [
+            { ...stock, debitMinor: amount },
+            { account: { role: "capital" }, creditMinor: amount, memo },
+          ]
+        : [
+            { account: { role: "capital" }, debitMinor: amount, memo },
+            { ...stock, creditMinor: amount },
+          ];
+    }
     if (input.type === "opening") {
       return [
         { ...stock, debitMinor: amount },
@@ -1148,6 +1197,10 @@ export class StockService {
         return "Back from a job";
       case "counted":
         return "Stock count difference";
+      case "reset":
+        return "Stock reset";
+      case "revalued":
+        return input.reason === "cost_filled" ? "Cost filled in" : "Stock value corrected";
       case "adjusted":
         return input.quantity < 0n ? `Stock removed (${input.reason ?? "other"})` : `Stock added (${input.reason ?? "correction"})`;
       default:

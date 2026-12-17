@@ -81,7 +81,7 @@ export function ProductPhotos({ productId, productName, canManage, onChange }: {
     <Card>
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm font-medium">{t("title")}</p>
-        <p className="text-xs text-muted">{t("count", { count: photos.length, max: allowance.max })}</p>
+        <p className="text-xs text-muted">{photos.length > allowance.max ? t("countOver", { count: photos.length }) : t("count", { count: photos.length, max: allowance.max })}</p>
       </div>
       <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5" aria-label={t("title")} data-testid="product-photos">
         {photos.map((photo, index) => (

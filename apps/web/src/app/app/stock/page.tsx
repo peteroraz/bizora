@@ -12,6 +12,7 @@ import { useStockText, useUnitName } from "../../../components/stock-quantity";
 import { formatCurrency, formatWhen } from "../../../i18n/format";
 import { can } from "../../../lib/access";
 import { useAccess, usePlace } from "../../../lib/access-context";
+import { ResetShopStock } from "../../../components/stock-corrections";
 import { api } from "../../../lib/api";
 import { readCatalog, searchCatalog } from "../../../lib/offline/catalog";
 import { isNetworkFailure } from "../../../lib/offline/sync";
@@ -32,7 +33,7 @@ type PendingCount = {
 type BelowZero = { productId: string; name: string; baseUnit: string; branchName: string; quantity: string };
 
 /** Added up by the server for everything the search matches, in this shop (Sprint 7a). */
-type StockTotals = { products: number; inStock: number; sellingValueMinor: string; withoutPrice: number; costValueMinor?: string };
+type StockTotals = { products: number; inStock: number; sellingValueMinor: string; withoutPrice: number; costValueMinor?: string; withoutCost?: number };
 
 /** The same sums from the copy kept on the phone, when there is no network. Cost is not kept on the phone. */
 function totalsOf(items: { quantity: string; priceMinor: string | null; trackStock: boolean }[]): StockTotals {
@@ -256,6 +257,11 @@ function StockScreen() {
             {query.trim() || category ? t("totals.forSearch") : t("totals.forShop")}
             {totals.withoutPrice > 0 ? ` ${t("totals.withoutPrice", { count: totals.withoutPrice })}` : ""}
           </p>
+          {totals.withoutCost ? (
+            <p className="mt-2 text-sm text-warning" data-testid="stock-without-cost">
+              {t("totals.withoutCost", { count: totals.withoutCost })}
+            </p>
+          ) : null}
         </Card>
       ) : null}
       <StockRequests onDecided={() => void load(query, page)} />
@@ -380,6 +386,7 @@ function StockScreen() {
           </button>
         </div>
       ) : null}
+      {can(access, Permission.STOCK_CORRECT) && totals && totals.products > 0 && offlineSince === undefined ? <ResetShopStock onDone={() => load(query, 1)} /> : null}
     </div>
   );
 }

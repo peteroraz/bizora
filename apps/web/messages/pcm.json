@@ -873,7 +873,9 @@
       "counted": "Difference from count",
       "transfer_out": "Wetin you move comot",
       "transfer_in": "Wetin you move enter",
-      "supplier_return": "Wetin you send back to supplier"
+      "supplier_return": "Wetin you send back to supplier",
+      "reset": "Stock reset",
+      "revalued": "Value don change"
     },
     "reasons": {
       "damaged": "E don spoil",
@@ -885,7 +887,10 @@
       "found": "You find am",
       "correction": "Correction",
       "count_short": "E short for count",
-      "count_over": "E pass for count"
+      "count_over": "E pass for count",
+      "reset": "Start am again",
+      "cost_filled": "Cost don enter",
+      "corrected": "Correction"
     },
     "onDevice": "for {device}",
     "receiveTitle": "Goods wey come",
@@ -957,7 +962,8 @@
       "inStockValue": "{inStock} out of {products}",
       "forShop": "For this shop, all the goods add together.",
       "forSearch": "For the goods wey this search find, add together.",
-      "withoutPrice": "{count, plural, one {# goods wey dey stock no get} other {# goods wey dey stock no get}} selling price, so {count, plural, one {e no dey} other {dem no dey}} inside the selling value."
+      "withoutPrice": "{count, plural, one {# goods wey dey stock no get} other {# goods wey dey stock no get}} selling price, so {count, plural, one {e no dey} other {dem no dey}} inside the selling value.",
+      "withoutCost": "{count, plural, one {# product wey dey stock never get cost, so e count as nothing for the stock value at cost.} other {# products wey dey stock never get cost, so dem count as nothing for the stock value at cost.}} Open each one and correct the value."
     },
     "supplierRequired": "Put the name of the supplier wey you dey owe.",
     "payBy": "Pay by",
@@ -999,6 +1005,7 @@
     "decisionNoteHint": "If you want, to approve; you must put am to reject.",
     "photos": {
       "count": "{count} out of {max}",
+      "countOver": "{count} photos",
       "add": "Add photo",
       "adding": "E dey add…",
       "open": "Open photo {number} of {name}",
@@ -2768,5 +2775,41 @@
     "offlineTitle": "Network no dey",
     "offlineBody": "Staff go sign in with their PIN when network come back. Sales and other work wey dey this phone go stay, e go send that time.",
     "tryAgain": "Try again"
+  },
+  "stockCorrections": {
+    "reason": "Why?",
+    "unit": "Unit",
+    "saving": "E dey save…",
+    "cancel": "Cancel",
+    "failed": "E no work. Try again.",
+    "value": {
+      "title": "Correct the stock value",
+      "now": "{quantity} wey dey here, dem value am {value}: {each} for one {unit}.",
+      "uncosted": "{quantity} for inside come without cost, so dem count as nothing until you give dem cost.",
+      "differs": "Your cost price na {cost} for one {unit}, but dem value this stock {each}. If the stock cost {cost}, correct am here.",
+      "costOfOne": "How much one cost",
+      "costHint": "The real cost of one, for the unit wey you choose. E go also be the cost price.",
+      "reasonHint": "Example: opening stock enter without cost.",
+      "save": "Correct the value",
+      "invalid": "Write how much one cost, like 14500 or 14,500.",
+      "done": "Stock value don change from {from} to {to}. Old sales no change."
+    },
+    "reset": {
+      "title": "Reset this item for this shop",
+      "what": "E go make the stock and stock value here zero, empty the batches and serial numbers here, and clear all the numbers on am: selling price, cost price, low-stock warning and reorder levels. All your shops dey share prices, so dem go clear for everywhere.",
+      "kept": "The name, category, description, photos, history and old sales go remain as dem be. Then record the stock and prices again.",
+      "open": "Reset this item",
+      "reasonHint": "E go show for the history. Example: stock enter wrong, we dey start am again.",
+      "confirm": "Yes, reset {name}",
+      "done": "{name} don reset. Record the stock and prices again."
+    },
+    "shop": {
+      "title": "Reset all stock for this shop",
+      "what": "E dey do the same thing as to reset each item, for every product for this shop at once: stock and stock value go zero, and every product prices, low-stock warnings and reorder levels go clear. Names, categories, photos, history and old sales go remain.",
+      "open": "Reset all stock",
+      "type": "Type RESET to confirm",
+      "confirm": "Reset all stock for this shop",
+      "done": "{count, plural, one {# product don reset.} other {# products don reset.}} Record your stock and prices again."
+    }
   }
 }

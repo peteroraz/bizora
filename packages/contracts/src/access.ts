@@ -71,6 +71,8 @@ const runTheShop: PermissionCode[] = [
   P.STOCK_COUNT,
   P.STOCK_TRANSFER,
   P.STOCK_ADJUST,
+  // Owners, administrators and managers only: runTheShop is not given to other roles (ADR-110).
+  P.STOCK_CORRECT,
   P.PRODUCTS_MANAGE,
   P.PRICES_COST_READ,
   P.PRICING_LISTS_MANAGE,

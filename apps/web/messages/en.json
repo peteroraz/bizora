@@ -1328,7 +1328,9 @@
       "counted": "Count difference",
       "transfer_out": "Moved out",
       "transfer_in": "Moved in",
-      "supplier_return": "Sent back to supplier"
+      "supplier_return": "Sent back to supplier",
+      "reset": "Stock reset",
+      "revalued": "Value corrected"
     },
     "reasons": {
       "damaged": "Damaged",
@@ -1340,7 +1342,10 @@
       "found": "Found",
       "correction": "Correction",
       "count_short": "Short at count",
-      "count_over": "Over at count"
+      "count_over": "Over at count",
+      "reset": "Started afresh",
+      "cost_filled": "Cost filled in",
+      "corrected": "Corrected"
     },
     "byLine": "{who} · {shop} · {when}",
     "onDevice": "on {device}",
@@ -1425,7 +1430,8 @@
       "inStockValue": "{inStock} of {products}",
       "forShop": "For this shop, every product added up.",
       "forSearch": "For the products this search finds, added up.",
-      "withoutPrice": "{count, plural, one {# product in stock has} other {# products in stock have}} no selling price, so {count, plural, one {it is} other {they are}} not in the selling value."
+      "withoutPrice": "{count, plural, one {# product in stock has} other {# products in stock have}} no selling price, so {count, plural, one {it is} other {they are}} not in the selling value.",
+      "withoutCost": "{count, plural, one {# product in stock has no cost yet, so it counts as nothing in the stock value at cost.} other {# products in stock have no cost yet, so they count as nothing in the stock value at cost.}} Open each one and correct its value."
     },
     "supplierRequired": "Name the supplier you owe.",
     "payBy": "Pay by",
@@ -1480,6 +1486,7 @@
     "photos": {
       "title": "Photos",
       "count": "{count} of {max}",
+      "countOver": "{count} photos",
       "add": "Add photo",
       "adding": "Adding…",
       "main": "Main",
@@ -4369,6 +4376,42 @@
       "withoutCost": "{count, plural, one {# product has} other {# products have}} no cost price, so the value at cost is too low.",
       "withoutPrice": "{count, plural, one {# product has} other {# products have}} no selling price.",
       "noCostAccess": "Only people who may see cost prices can see what the stock is worth."
+    }
+  },
+  "stockCorrections": {
+    "reason": "Why?",
+    "unit": "Unit",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "failed": "That did not work. Try again.",
+    "value": {
+      "title": "Correct the stock value",
+      "now": "{quantity} here are valued at {value}: {each} per {unit}.",
+      "uncosted": "{quantity} of them came in with no cost, so they count as nothing until you give one.",
+      "differs": "Your cost price is {cost} per {unit}, but this stock is valued at {each}. If the stock cost {cost}, correct it here.",
+      "costOfOne": "What one cost",
+      "costHint": "The real cost of one, in the unit you choose. It also becomes the cost price.",
+      "reasonHint": "For example: opening stock was entered with no cost.",
+      "save": "Correct the value",
+      "invalid": "Enter what one cost, like 14500 or 14,500.",
+      "done": "Stock value corrected from {from} to {to}. Past sales are not changed."
+    },
+    "reset": {
+      "title": "Reset this item in this shop",
+      "what": "Takes its stock and stock value here to nothing, empties its batches and serial numbers here, and clears every number on it: selling price, cost price, low-stock warning and reorder levels. Prices are shared by all your shops, so they are cleared everywhere.",
+      "kept": "Its name, category, description, photos, history and past sales stay as they are. Then record its stock and prices afresh.",
+      "open": "Reset this item",
+      "reasonHint": "Shown in the history. For example: stock was entered wrongly, starting afresh.",
+      "confirm": "Yes, reset {name}",
+      "done": "{name} was reset. Record its stock and prices afresh."
+    },
+    "shop": {
+      "title": "Reset all stock in this shop",
+      "what": "Does the same as resetting each item, for every product in this shop at once: stock and stock value go to nothing, and every product's prices, low-stock warnings and reorder levels are cleared. Names, categories, photos, history and past sales stay.",
+      "open": "Reset all stock",
+      "type": "Type RESET to confirm",
+      "confirm": "Reset all stock in this shop",
+      "done": "{count, plural, one {# product was reset.} other {# products were reset.}} Record your stock and prices afresh."
     }
   }
 }

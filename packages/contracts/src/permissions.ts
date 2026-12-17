@@ -79,6 +79,8 @@ export const Permission = {
   AUDIT_READ: "audit.read",
   /** Bukzora Online (ADR-078): turn the storefront on, choose what shows and how. */
   ONLINE_MANAGE: "online.manage",
+  /** Reset a product's stock and numbers to start afresh, or correct the value of stock on hand (ADR-110). */
+  STOCK_CORRECT: "stock.correct",
 } as const;
 
 export type PermissionCode = (typeof Permission)[keyof typeof Permission];

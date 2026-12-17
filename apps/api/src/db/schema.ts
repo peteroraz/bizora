@@ -1153,6 +1153,8 @@ export const stockBalances = pgTable(
     productId: uuid("product_id").notNull(),
     quantity: bigint("quantity", { mode: "bigint" }).notNull().default(0n),
     valueMinor: bigint("value_minor", { mode: "bigint" }).notNull().default(0n),
+    /** How much came in with no cost: it counts at nothing until a real cost arrives (ADR-110). */
+    uncostedQuantity: bigint("uncosted_quantity", { mode: "bigint" }).notNull().default(0n),
     negativeSince: timestamp("negative_since", { withTimezone: true }),
     lastMovementAt: timestamp("last_movement_at", { withTimezone: true }),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

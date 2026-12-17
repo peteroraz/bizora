@@ -14,6 +14,7 @@ import { SerialService } from "./serial.service.js";
 import { ReorderService } from "./reorder.service.js";
 import { StockRequestService } from "./stock-request.service.js";
 import { StockService } from "./stock.service.js";
+import { StockCorrectionsService } from "./stock-corrections.service.js";
 
 @Controller("api/v1")
 @UseGuards(TenantGuard, PermissionGuard)
@@ -26,6 +27,7 @@ export class InventoryController {
     @Inject(BatchService) private readonly batches: BatchService,
     @Inject(SerialService) private readonly serials: SerialService,
     @Inject(ReorderService) private readonly reorder: ReorderService,
+    @Inject(StockCorrectionsService) private readonly corrections: StockCorrectionsService,
   ) {}
 
   /** A product's batches in a shop, earliest expiry first (ADR-061). */
@@ -246,6 +248,30 @@ export class InventoryController {
   @Idempotent()
   async adjust(@CurrentTenant() tenant: TenantContext, @Body() body: unknown) {
     return success(await this.stock.adjust(tenant, body), tenant.correlationId);
+  }
+
+  /** Start one product's stock afresh in this shop: owners and managers only (ADR-110). */
+  @Post("stock/reset")
+  @RequirePermissions(Permission.STOCK_CORRECT)
+  @Idempotent()
+  async reset(@CurrentTenant() tenant: TenantContext, @Body() body: unknown) {
+    return success(await this.corrections.reset(tenant, body), tenant.correlationId);
+  }
+
+  /** Start all stock in this shop afresh (ADR-110). */
+  @Post("stock/reset-shop")
+  @RequirePermissions(Permission.STOCK_CORRECT)
+  @Idempotent()
+  async resetShop(@CurrentTenant() tenant: TenantContext, @Body() body: unknown) {
+    return success(await this.corrections.resetShop(tenant, body), tenant.correlationId);
+  }
+
+  /** Correct what the stock on hand in this shop cost (ADR-110). */
+  @Post("stock/revalue")
+  @RequirePermissions(Permission.STOCK_CORRECT, Permission.PRICES_COST_READ)
+  @Idempotent()
+  async revalue(@CurrentTenant() tenant: TenantContext, @Body() body: unknown) {
+    return success(await this.corrections.revalue(tenant, body), tenant.correlationId);
   }
 
   @Post("stock/transfer")

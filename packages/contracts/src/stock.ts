@@ -169,3 +169,26 @@ export const productPhotoUploadSchema = z
 export const saleSerialsSchema = z
   .object({ lines: z.array(z.object({ saleLineId: z.string().uuid(), serials: serialListSchema.refine((list) => list.length > 0, "Enter at least one.") })).min(1).max(100) })
   .strict();
+
+/** Starting a product's stock afresh in one shop (ADR-110). The reason is shown in the history. */
+export const stockResetSchema = z.object({
+  productId: z.string().uuid(),
+  branchId: z.string().uuid().optional(),
+  reason: z.string().trim().min(3, "Say why, in a few words.").max(240),
+});
+
+/** Starting all stock in one shop afresh (ADR-110). The word RESET must be typed, so it is never done by a slip. */
+export const stockResetShopSchema = z.object({
+  branchId: z.string().uuid().optional(),
+  reason: z.string().trim().min(3, "Say why, in a few words.").max(240),
+  confirm: z.literal("RESET", { errorMap: () => ({ message: "Type RESET to confirm." }) }),
+});
+
+/** Correcting what the stock on hand cost (ADR-110): the cost of one unit, in the unit chosen. */
+export const stockRevalueSchema = z.object({
+  productId: z.string().uuid(),
+  branchId: z.string().uuid().optional(),
+  unitCost: z.string().trim().min(1),
+  unit: z.string().min(1).max(32),
+  reason: z.string().trim().min(3, "Say why, in a few words.").max(240),
+});
