@@ -7,6 +7,7 @@ import { AUTH_IDENTITY_KEY, SessionGuard } from "../identity/session.guard.js";
 import type { SessionService } from "../identity/session.service.js";
 import { CurrentSpace, RequireSpacePermission, type SpaceContext } from "../spaces/space-context.js";
 import { assertPersonSignIn, SpaceGuard } from "../spaces/space.guard.js";
+import { BookEntriesService } from "./book-entries.service.js";
 import { BooksService } from "./books.service.js";
 
 type AuthedRequest = Request & { correlationId?: string; [AUTH_IDENTITY_KEY]?: Awaited<ReturnType<SessionService["requireIdentity"]>> };
@@ -102,5 +103,50 @@ export class BookController {
   @RequireSpacePermission("book.record")
   async updatePerson(@CurrentSpace() space: SpaceContext, @Param("personId", new ParseUUIDPipe()) personId: string, @Body() body: unknown) {
     return success(await this.books.updatePerson(space, personId, body), space.correlationId);
+  }
+}
+
+/** A book's records (ADR-114). */
+@Controller("api/v1/books/:spaceId")
+@UseGuards(SpaceGuard)
+export class BookEntriesController {
+  constructor(@Inject(BookEntriesService) private readonly entries: BookEntriesService) {}
+
+  @Get("entries")
+  @RequireSpacePermission("book.read")
+  async list(@CurrentSpace() space: SpaceContext, @Query() query: Record<string, string>) {
+    return success(await this.entries.list(space, query), space.correlationId);
+  }
+
+  @Post("entries")
+  @RequireSpacePermission("book.record")
+  async create(@CurrentSpace() space: SpaceContext, @Body() body: unknown) {
+    return success(await this.entries.create(space, body), space.correlationId);
+  }
+
+  @Get("entries/:entryId")
+  @RequireSpacePermission("book.read")
+  async get(@CurrentSpace() space: SpaceContext, @Param("entryId", new ParseUUIDPipe()) entryId: string) {
+    return success(await this.entries.get(space, entryId), space.correlationId);
+  }
+
+  @Post("entries/:entryId/correct")
+  @HttpCode(200)
+  @RequireSpacePermission("book.record")
+  async correct(@CurrentSpace() space: SpaceContext, @Param("entryId", new ParseUUIDPipe()) entryId: string, @Body() body: unknown) {
+    return success(await this.entries.correct(space, entryId, body), space.correlationId);
+  }
+
+  @Post("entries/:entryId/move")
+  @HttpCode(200)
+  @RequireSpacePermission("book.correct")
+  async move(@CurrentSpace() space: SpaceContext, @Param("entryId", new ParseUUIDPipe()) entryId: string, @Body() body: unknown) {
+    return success(await this.entries.move(space, entryId, body), space.correlationId);
+  }
+
+  @Get("owed")
+  @RequireSpacePermission("book.read")
+  async owed(@CurrentSpace() space: SpaceContext) {
+    return success(await this.entries.owed(space), space.correlationId);
   }
 }

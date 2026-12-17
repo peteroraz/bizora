@@ -22,6 +22,7 @@ import { SpaceDb } from "../spaces/space-db.js";
 import { SpaceEntitlementsService } from "../spaces/space-entitlements.service.js";
 import { spaceNotFound } from "../spaces/space.guard.js";
 import { SpacesService } from "../spaces/spaces.service.js";
+import { BookEntriesService } from "./book-entries.service.js";
 
 type Actor = { userId: string; correlationId: string; ip?: string | null; userAgent?: string | null };
 
@@ -43,6 +44,7 @@ export class BooksService {
     @Inject(SpaceDb) private readonly spaceDb: SpaceDb,
     @Inject(SpacesService) private readonly spaces: SpacesService,
     @Inject(SpaceEntitlementsService) private readonly entitlements: SpaceEntitlementsService,
+    @Inject(BookEntriesService) private readonly entries: BookEntriesService,
   ) {}
 
   /** A new book, with its creator as owner and the starting categories for its type. */
@@ -83,6 +85,7 @@ export class BooksService {
     return this.spaceDb.run(space.spaceId, async (tx) => {
       const [book] = await tx.select().from(books).where(eq(books.spaceId, space.spaceId)).limit(1);
       if (!book) throw spaceNotFound();
+      const totals = await this.entries.totals(tx, space.spaceId);
       const [categories, people] = await Promise.all([
         tx.select().from(bookCategories).where(eq(bookCategories.spaceId, space.spaceId)).orderBy(asc(bookCategories.position), asc(bookCategories.createdAt)),
         tx.select().from(bookPeople).where(eq(bookPeople.spaceId, space.spaceId)).orderBy(asc(sql`lower(${bookPeople.name})`)),
@@ -101,6 +104,7 @@ export class BooksService {
           permissions: space.permissions,
           createdAt: book.createdAt.toISOString(),
         },
+        totals,
         categories: categories.map((category) => ({ id: category.id, name: category.name, direction: category.direction, archived: category.archived })),
         people: people.map((person) => ({ id: person.id, name: person.name, phone: person.phone, note: person.note })),
       };
@@ -143,8 +147,9 @@ export class BooksService {
     await this.spaceDb.run(space.spaceId, async (tx) => {
       const [files] = await tx.select({ n: count() }).from(evidenceFiles).where(eq(evidenceFiles.spaceId, space.spaceId));
       const [links] = await tx.select({ n: count() }).from(confirmationRequests).where(eq(confirmationRequests.spaceId, space.spaceId));
-      if (Number(files?.n ?? 0) + Number(links?.n ?? 0) > 0) {
-        throw new ApiError("BOOK_NOT_EMPTY", "This book has receipts or links in it, so it can't be deleted. Archive it instead.", 409);
+      const records = await this.entries.countIn(tx, space.spaceId);
+      if (Number(files?.n ?? 0) + Number(links?.n ?? 0) + records > 0) {
+        throw new ApiError("BOOK_NOT_EMPTY", "This book has records in it, so it can't be deleted. Archive it instead.", 409);
       }
       await tx.update(spaces).set({ status: "closed", updatedAt: new Date() }).where(eq(spaces.id, space.spaceId));
     });

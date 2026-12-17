@@ -49,6 +49,8 @@ test("Ada signs up for My Books, starts a household book, sets it up, archives a
 
   await expect(page.getByRole("heading", { name: "Okafor household" })).toBeVisible();
   await expect(page.getByText("Household budget · NGN · You: Owner")).toBeVisible();
+  await expect(page.getByText("No records yet.")).toBeVisible();
+  await page.getByRole("link", { name: "Categories, people and book details" }).click();
   const categories = page.getByTestId("book-categories");
   await expect(categories).toContainText("Food and market");
   await expect(categories).toContainText("Electricity");
@@ -78,18 +80,22 @@ test("Ada signs up for My Books, starts a household book, sets it up, archives a
   await page.getByLabel("What is it for?").selectOption("travel");
   await page.getByRole("button", { name: "Start the book" }).click();
   await expect(page.getByRole("heading", { name: "Lagos trip" })).toBeVisible();
+  await page.getByRole("link", { name: "Categories, people and book details" }).click();
   await page.getByRole("button", { name: "Delete book" }).click();
   await page.getByRole("button", { name: "Yes, delete it" }).click();
   await expect(page).toHaveURL(/\/me$/);
   await expect(page.getByTestId("my-books")).not.toContainText("Lagos trip");
 
   await page.getByTestId("my-books").getByRole("link", { name: /Home budget/ }).click();
+  await page.getByRole("link", { name: "Categories, people and book details" }).click();
   await page.getByRole("button", { name: "Archive book" }).click();
   await expect(page).toHaveURL(/\/me$/);
   await expect(page.getByRole("heading", { name: "No books yet" })).toBeVisible();
   await page.getByRole("link", { name: "Archived books" }).click();
   await page.getByTestId("my-books").getByRole("link", { name: /Home budget/ }).click();
   await expect(page.getByText("This book is archived.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Money in" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Categories, people and book details" }).click();
   await expect(page.getByRole("button", { name: "Add person" })).toHaveCount(0);
   await page.getByRole("button", { name: "Bring it back" }).click();
   await expect(page.getByText("This book is archived.")).toHaveCount(0);

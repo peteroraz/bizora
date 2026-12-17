@@ -2943,7 +2943,6 @@
       "back": "My books",
       "you": "You: {role}",
       "archivedNote": "You don keep this book aside. Bring am back to use am again.",
-      "recordsSoon": "To write money inside this book go come for next update. For now, set up the categories and people.",
       "details": "Book details",
       "name": "Name",
       "description": "Note",
@@ -2996,6 +2995,116 @@
       "pending": "E dey create…",
       "business": "You get business? Create business account instead"
     },
-    "setupLink": "Na only your own books you wan keep? Go My Books"
+    "setupLink": "Na only your own books you wan keep? Go My Books",
+    "records": {
+      "backToBook": "Go back to the book",
+      "title": "Records",
+      "setup": "Categories, people and book details",
+      "add": {
+        "in": "Money wey enter",
+        "out": "Money wey comot",
+        "lend": "I lend",
+        "borrow": "I borrow",
+        "repay": "Dem pay back"
+      },
+      "kinds": {
+        "in": "Money wey enter",
+        "out": "Money wey comot",
+        "lend": "Lend",
+        "borrow": "Borrow",
+        "repay_in": "Dem pay you back",
+        "repay_out": "You pay back"
+      },
+      "newTitle": {
+        "in": "Money wey enter",
+        "out": "Money wey comot",
+        "lend": "Money wey you lend",
+        "borrow": "Money wey you borrow",
+        "repay": "Money wey dem pay back"
+      },
+      "correctTitle": "Correct this record",
+      "fields": {
+        "amount": "Amount ({currency})",
+        "when": "Date and time",
+        "personIn": "Who give you (you fit leave am empty)",
+        "personOut": "Who you give (you fit leave am empty)",
+        "personLoan": "Who",
+        "category": "Category",
+        "noCategory": "No category",
+        "note": "Note (you fit leave am empty)",
+        "reference": "Reference, like transfer number (you fit leave am empty)",
+        "dueOn": "Day wey e suppose pay (you fit leave am empty)",
+        "settles": "Which one dem dey pay back?",
+        "settlesLend": "{name} still owe you {left}",
+        "settlesBorrow": "You still owe {name} {left}",
+        "someone": "Somebody",
+        "reason": "Why you dey correct am? (you fit leave am empty)"
+      },
+      "save": "Save record",
+      "saving": "E dey save…",
+      "saveCorrection": "Save the correction",
+      "cancel": "Cancel",
+      "amountInvalid": "Type amount, like 1500 or 1,500.50.",
+      "failed": "E no work. Check your network try again.",
+      "noOwed": "Nobody owe anything for this book.",
+      "list": {
+        "search": "Find record",
+        "searchPlaceholder": "Name, note or reference",
+        "kind": "Kind",
+        "allKinds": "All kinds",
+        "find": "Find",
+        "empty": "No record yet. Use the buttons for up to add the first one.",
+        "noMatch": "No record match.",
+        "more": "Show more"
+      },
+      "states": {
+        "corrected": "E don correct",
+        "removed": "E don comot",
+        "moved": "E don move go {book}",
+        "movedSomewhere": "E don move go another book",
+        "movedFrom": "E come from {book}",
+        "movedFromSomewhere": "E come from another book",
+        "was": "E don correct: before na {amount}",
+        "left": "{amount} still remain",
+        "due": "E suppose pay {date}",
+        "settled": "Dem don pay everything"
+      },
+      "totals": {
+        "moneyIn": "Money wey enter",
+        "moneyOut": "Money wey comot",
+        "difference": "Difference",
+        "owedToYou": "Wetin dem owe you",
+        "youOwe": "Wetin you owe"
+      },
+      "detail": {
+        "addedBy": "{name} add am, {when}",
+        "when": "Date",
+        "person": "Person",
+        "category": "Category",
+        "note": "Note",
+        "reference": "Reference",
+        "repayments": "Wetin dem don pay back",
+        "pays": "E dey pay back",
+        "correct": "Correct am",
+        "remove": "Comot this record",
+        "removeBody": "E go still dey the history, but e no go count for the total again.",
+        "removeReason": "Why? (you fit leave am empty)",
+        "removeYes": "Yes, comot am",
+        "removeNo": "Leave am",
+        "move": "Move am go another book",
+        "moveBody": "E go enter the other book and e no go count here again.",
+        "moveTo": "Book wey you wan move am go",
+        "moveYes": "Move am",
+        "noOtherBooks": "You no get another book for {currency} wey you fit move records enter.",
+        "cancelled": "{state} on {when}",
+        "reason": "Reason: {reason}",
+        "seeNew": "See the correct one",
+        "seeOld": "See the old one",
+        "seeOther": "Open am for there",
+        "onlyOwner": "You fit correct records wey you add today. For anything else, ask the book owner.",
+        "due": "Day wey e suppose pay",
+        "left": "Wetin remain"
+      }
+    }
   }
 }
