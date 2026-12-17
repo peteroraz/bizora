@@ -34,6 +34,6 @@ import { PushService } from "./push.service.js";
     },
     { provide: APP_INTERCEPTOR, useClass: PushInterceptor },
   ],
-  exports: [NotificationService],
+  exports: [NotificationService, PUSH],
 })
 export class NotificationsModule {}

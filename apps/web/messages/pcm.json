@@ -1292,7 +1292,13 @@
       "online_order": "New order from your Bukzora Online page: {summary}.",
       "plan_sent_back": "Bukzora no fit confirm your payment for {reference}: {reason}",
       "plan_payment_recorded": "Bukzora don record your payment of {amount} for {reference}. Your plan go on soon.",
-      "bizora_message": "Bukzora send you message: {summary}"
+      "bizora_message": "Bukzora send you message: {summary}",
+      "space_joined": "{name} don join.",
+      "space_removed": "Dem don remove you from this book or group.",
+      "confirmation_received": "{name} talk say dem receive your payment.",
+      "confirmation_not_received": "{name} talk say dem no receive your payment.",
+      "confirmation_different_amount": "{name} talk say dem receive different amount.",
+      "confirmation_other": "{name} talk say something no correct with your payment."
     },
     "alertFallback": "Something need you. Open Bukzora to see am.",
     "alerts": {

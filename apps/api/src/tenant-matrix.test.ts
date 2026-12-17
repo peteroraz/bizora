@@ -180,6 +180,12 @@ const ACCOUNT_ONLY_ALLOWED: Record<string, number[]> = {
   "POST /api/v1/invitations/accept": [400, 404],
   // Books and groups (ADR-107) are for people, with or without a business: their own list answers, B's book does not.
   "GET /api/v1/spaces": [200],
+  // A person's own notifications and phone alerts (ADR-112): theirs alone, with or without a business.
+  "GET /api/v1/me/notifications": [200],
+  "POST /api/v1/me/notifications/read": [200],
+  "GET /api/v1/me/push/key": [200],
+  "POST /api/v1/me/push/subscriptions": [400],
+  "DELETE /api/v1/me/push/subscriptions": [400],
   "GET /api/v1/spaces/:spaceId/members": [404],
   "POST /api/v1/spaces/:spaceId/invites": [404],
   "POST /api/v1/spaces/:spaceId/invites/:inviteId/revoke": [404],
