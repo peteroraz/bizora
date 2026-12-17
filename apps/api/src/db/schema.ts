@@ -3096,3 +3096,30 @@ export const bookPeople = pgTable("book_people", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** A My Books record (ADR-114). Never changed: corrections, removals and moves add a cancelling record. */
+export const bookEntries = pgTable("book_entries", {
+  id: uuid("id").primaryKey(),
+  spaceId: uuid("space_id").notNull(),
+  kind: varchar("kind", { length: 10 }).$type<"in" | "out" | "lend" | "borrow" | "repay_in" | "repay_out">().notNull(),
+  amountMinor: bigint("amount_minor", { mode: "bigint" }).notNull(),
+  currency: char("currency", { length: 3 }).notNull(),
+  occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull(),
+  personId: uuid("person_id"),
+  categoryId: uuid("category_id"),
+  note: varchar("note", { length: 300 }),
+  reference: varchar("reference", { length: 80 }),
+  dueOn: date("due_on", { mode: "string" }),
+  settlesEntryId: uuid("settles_entry_id"),
+  reversesEntryId: uuid("reverses_entry_id"),
+  replacesEntryId: uuid("replaces_entry_id"),
+  reason: varchar("reason", { length: 200 }),
+  movedToSpaceId: uuid("moved_to_space_id"),
+  movedToEntryId: uuid("moved_to_entry_id"),
+  movedFromSpaceId: uuid("moved_from_space_id"),
+  movedFromEntryId: uuid("moved_from_entry_id"),
+  source: varchar("source", { length: 12 }).$type<"typed" | "receipt" | "voice" | "group_copy" | "moved">().notNull().default("typed"),
+  requestSha256: char("request_sha256", { length: 64 }).notNull(),
+  createdByUserId: uuid("created_by_user_id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

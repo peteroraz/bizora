@@ -39,6 +39,7 @@ function idFor(path: string, param: string): string {
   if (param === "confirmationId") return ids.confirmation!;
   if (param === "categoryId") return ids.bookCategory!;
   if (param === "personId") return ids.bookPerson!;
+  if (param === "entryId") return ids.bookEntry!;
   if (param === "customerId") return ids.customer!;
   if (param === "priceId") return ids.price!;
   if (param === "productId") return ids.product!;
@@ -211,6 +212,12 @@ const ACCOUNT_ONLY_ALLOWED: Record<string, number[]> = {
   "PATCH /api/v1/books/:spaceId/categories/:categoryId": [404],
   "POST /api/v1/books/:spaceId/people": [404],
   "PATCH /api/v1/books/:spaceId/people/:personId": [404],
+  "GET /api/v1/books/:spaceId/entries": [404],
+  "POST /api/v1/books/:spaceId/entries": [404],
+  "GET /api/v1/books/:spaceId/entries/:entryId": [404],
+  "POST /api/v1/books/:spaceId/entries/:entryId/correct": [404],
+  "POST /api/v1/books/:spaceId/entries/:entryId/move": [404],
+  "GET /api/v1/books/:spaceId/owed": [404],
   "POST /api/v1/space-invites/peek": [400, 404],
   "POST /api/v1/space-invites/accept": [400, 404],
 };
@@ -351,6 +358,11 @@ describe("tenant isolation matrix (ADR-043)", () => {
     await h.client.query("INSERT INTO books (space_id, book_type, total_meaning, description) VALUES ($1, 'household_budget', 'recorded', 'Bravotenant family spending')", [ids.space]);
     await h.client.query("INSERT INTO book_categories (id, space_id, name, direction, position) VALUES ($1, $2, 'Bravotenant rent', 'out', 0)", [ids.bookCategory, ids.space]);
     await h.client.query("INSERT INTO book_people (id, space_id, name, phone) VALUES ($1, $2, 'Bravotenant landlord', '08030000000')", [ids.bookPerson, ids.space]);
+    ids.bookEntry = randomUUID();
+    await h.client.query(
+      "INSERT INTO book_entries (id, space_id, kind, amount_minor, currency, occurred_at, person_id, note, request_sha256, created_by_user_id) SELECT $1, $2, 'lend', 777700, 'NGN', now(), $3, 'Bravotenant loan', repeat('c', 64), owner_user_id FROM spaces WHERE id = $2",
+      [ids.bookEntry, ids.space, ids.bookPerson],
+    );
     // A has its own records too, so lists are not empty for the wrong reason.
     await product(h.http, a.token, "Alpha beans", "4000000");
     await h.app.get(SpacesService).create({ userId: a.userId, correlationId: "matrix" }, { kind: "book", name: "Alpha household", currency: "NGN", timeZone: "Africa/Lagos" });

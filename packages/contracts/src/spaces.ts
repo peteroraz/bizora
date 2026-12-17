@@ -42,13 +42,15 @@ export const SPACE_PERMISSIONS = [
   "book.read",
   "book.manage",
   "book.record",
+  // My Books records (ADR-114): correct, remove or move any record. Contributors correct only their own, the same day.
+  "book.correct",
 ] as const;
 export type SpacePermission = (typeof SPACE_PERMISSIONS)[number];
 
 const ROLE_PERMISSIONS: Record<SpaceKind, Partial<Record<SpaceRole, readonly SpacePermission[]>>> = {
   book: {
-    owner: ["space.members.read", "space.members.manage", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "book.read", "book.manage", "book.record"],
-    editor: ["space.members.read", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "book.read", "book.record"],
+    owner: ["space.members.read", "space.members.manage", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "book.read", "book.manage", "book.record", "book.correct"],
+    editor: ["space.members.read", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "book.read", "book.record", "book.correct"],
     contributor: ["space.members.read", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "book.read", "book.record"],
     viewer: ["space.members.read", "space.evidence.read", "space.confirmations.read", "book.read"],
     auditor: ["space.members.read", "space.evidence.read", "space.confirmations.read", "book.read"],
@@ -313,3 +315,76 @@ export const bookPersonSchema = z.object({
   note: z.string().trim().max(200).optional(),
 });
 export const bookPersonUpdateSchema = bookPersonSchema.partial();
+
+/**
+ * The kinds of record in a book (ADR-114). Money in and out; lending and borrowing, which leave something owed; and
+ * paying back, which settles part or all of one lend or borrow. An expense is money out with a spending category.
+ */
+export const BOOK_ENTRY_KINDS = ["in", "out", "lend", "borrow", "repay_in", "repay_out"] as const;
+export type BookEntryKind = (typeof BOOK_ENTRY_KINDS)[number];
+
+/** What a paying-back record settles: money paid back to me settles a lend; money I pay back settles a borrow. */
+export const BOOK_REPAY_SETTLES: Record<"repay_in" | "repay_out", "lend" | "borrow"> = { repay_in: "lend", repay_out: "borrow" };
+
+/** Whether a record's money comes in or goes out of the person's hands, for choosing categories. */
+export const bookEntryDirection = (kind: BookEntryKind): "in" | "out" => (kind === "in" || kind === "borrow" || kind === "repay_in" ? "in" : "out");
+
+const entryMinor = z.string().regex(/^[1-9]\d{0,14}$/, "Enter an amount more than 0.");
+const entryDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2026-12-03.");
+const optionalText = (max: number) => z.string().trim().max(max).optional().nullable();
+
+/**
+ * One record (ADR-114). `id` is made on the phone, so sending it again never saves it twice. A person is either one
+ * already in the book (`personId`) or a new name (`personName`), which is added to the book's people.
+ */
+export const bookEntrySchema = z
+  .object({
+    id: z.string().uuid(),
+    kind: z.enum(BOOK_ENTRY_KINDS),
+    amountMinor: entryMinor,
+    occurredAt: z.string().datetime({ offset: true }),
+    personId: z.string().uuid().optional().nullable(),
+    personName: z.string().trim().min(1).max(120).optional().nullable(),
+    categoryId: z.string().uuid().optional().nullable(),
+    note: optionalText(300),
+    reference: optionalText(80),
+    dueOn: entryDay.optional().nullable(),
+    settlesEntryId: z.string().uuid().optional().nullable(),
+  })
+  .superRefine((value, ctx) => {
+    const lending = value.kind === "lend" || value.kind === "borrow";
+    const repaying = value.kind === "repay_in" || value.kind === "repay_out";
+    if (lending && !value.personId && !value.personName) ctx.addIssue({ code: "custom", path: ["personName"], message: "Say who it is with." });
+    if (value.dueOn && !lending) ctx.addIssue({ code: "custom", path: ["dueOn"], message: "Only lending and borrowing have a due date." });
+    if (repaying && !value.settlesEntryId) ctx.addIssue({ code: "custom", path: ["settlesEntryId"], message: "Choose what is being paid back." });
+    if (!repaying && value.settlesEntryId) ctx.addIssue({ code: "custom", path: ["settlesEntryId"], message: "Only paying back settles something owed." });
+  });
+export type BookEntryInput = z.infer<typeof bookEntrySchema>;
+
+/**
+ * Correct or remove a record (ADR-114). The old record is never changed: `id` names the cancelling record, and a
+ * `replacement`, when given, is the corrected record. Without one, the record is removed from the totals.
+ */
+export const bookEntryCorrectSchema = z.object({
+  id: z.string().uuid(),
+  reason: optionalText(200),
+  replacement: bookEntrySchema.optional(),
+});
+
+/** Move a record to another of the person's books in the same money (ADR-114). */
+export const bookEntryMoveSchema = z.object({
+  id: z.string().uuid(),
+  newId: z.string().uuid(),
+  toBookId: z.string().uuid(),
+});
+
+export const bookEntriesQuerySchema = z.object({
+  cursor: z.string().max(200).optional(),
+  from: entryDay.optional(),
+  to: entryDay.optional(),
+  q: z.string().trim().max(80).optional(),
+  kind: z.enum(BOOK_ENTRY_KINDS).optional(),
+  personId: z.string().uuid().optional(),
+  categoryId: z.string().uuid().optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+});
