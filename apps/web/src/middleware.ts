@@ -3,7 +3,7 @@ import { contentSecurityPolicy, newNonce } from "./lib/csp";
 import { cookiePair, passNeedsRenewal, REFRESH_COOKIE, REFRESH_PATH, SESSION_COOKIE } from "./lib/session-pass";
 
 const apiOrigin = process.env.API_ORIGIN ?? "http://localhost:3001";
-const RENEW_PATHS = /^\/(app(\/|$)|select-workspace$)/;
+const RENEW_PATHS = /^\/(app(\/|$)|me(\/|$)|select-workspace$)/;
 const WEB_PROXY_HEADER = "x-bizora-web-proxy";
 
 /**

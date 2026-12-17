@@ -1,0 +1,264 @@
+"use client";
+
+import { useFormatLocale } from "@/i18n/format-locale";
+import {
+  ACCOUNT_NOTIFICATION_KINDS,
+  accountNotificationHref,
+  accountNotificationTextKey,
+} from "@bizora/contracts";
+import {
+  Badge,
+  buttonVariants,
+  Card,
+  EmptyState,
+  PageHeader,
+  Skeleton,
+} from "@bizora/ui";
+import { BookOpen } from "lucide-react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Suspense, useEffect, useState } from "react";
+import { PhoneAlerts } from "../../components/phone-alerts";
+import { formatWhen } from "../../i18n/format";
+import { api } from "../../lib/api";
+import { useMe } from "./me-context";
+
+type BookItem = {
+  id: string;
+  name: string;
+  status: string;
+  currency: string;
+  role: string;
+  type: string;
+  totalMeaning: string;
+  createdAt: string;
+};
+type AccountNotification = {
+  id: string;
+  kind: string;
+  spaceId: string | null;
+  spaceName: string | null;
+  actorName: string | null;
+  data: Record<string, unknown> | null;
+  read: boolean;
+  createdAt: string;
+};
+
+const browserZone = () =>
+  Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Lagos";
+
+/** My Books home (ADR-113): the person's books, what is new for them, and phone alerts. */
+function MeHome() {
+  const t = useTranslations("me");
+  const me = useMe();
+  const archived = useSearchParams().get("archived") === "1";
+  const [books, setBooks] = useState<BookItem[] | null>(null);
+
+  useEffect(() => {
+    if (!me.features.my_books) return;
+    setBooks(null);
+    void api(`/api/v1/books${archived ? "?archived=1" : ""}`)
+      .then(async (response) =>
+        setBooks(response.ok ? (await response.json()).data.items : []),
+      )
+      .catch(() => setBooks([]));
+  }, [archived, me.features.my_books]);
+
+  if (!me.features.my_books) {
+    return (
+      <>
+        <EmptyState
+          title={t("off.title")}
+          description={t("off.body")}
+          action={
+            me.workspaces.length > 0 ? (
+              <Link
+                href="/select-workspace"
+                className={buttonVariants({ variant: "secondary" })}
+              >
+                {t("off.shop")}
+              </Link>
+            ) : (
+              <Link
+                href="/setup"
+                className={buttonVariants({ variant: "secondary" })}
+              >
+                {t("off.addBusiness")}
+              </Link>
+            )
+          }
+        />
+        <Updates />
+      </>
+    );
+  }
+
+  const owned = (books ?? []).filter((book) => book.role === "owner").length;
+  return (
+    <>
+      <PageHeader
+        title={archived ? t("home.archived") : t("title")}
+        description={archived ? undefined : t("home.lead")}
+        actions={
+          archived ? null : (
+            <Link href="/me/books/new" className={buttonVariants()}>
+              {t("home.newBook")}
+            </Link>
+          )
+        }
+      />
+      {books === null ? <Skeleton className="h-24 w-full" /> : null}
+      {books && books.length === 0 ? (
+        archived ? (
+          <p className="text-sm text-muted">{t("home.archivedEmpty")}</p>
+        ) : (
+          <EmptyState
+            title={t("home.emptyTitle")}
+            description={t("home.emptyBody")}
+            action={
+              <Link href="/me/books/new" className={buttonVariants()}>
+                {t("home.newBook")}
+              </Link>
+            }
+          />
+        )
+      ) : null}
+      {books && books.length > 0 ? (
+        <ul className="grid gap-3 sm:grid-cols-2" data-testid="my-books">
+          {books.map((book) => (
+            <li key={book.id}>
+              <Link
+                href={`/me/spaces/${book.id}`}
+                className="block h-full rounded-card border border-border bg-card p-4 hover:bg-sidebar"
+              >
+                <span className="flex items-start gap-3">
+                  <BookOpen
+                    className="mt-0.5 h-5 w-5 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 space-y-1">
+                    <span className="block truncate font-semibold">
+                      {book.name}
+                    </span>
+                    <span className="block text-sm text-muted">
+                      {t(`types.${book.type}`)} · {book.currency}
+                    </span>
+                    {book.role !== "owner" ? (
+                      <Badge>{t("home.shared")}</Badge>
+                    ) : null}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {!archived && books ? (
+        <p className="text-xs text-muted">
+          {t("home.plan", { count: owned, limit: me.myBooksPlan.limits.books })}
+        </p>
+      ) : null}
+      <p className="text-sm">
+        <Link
+          href={archived ? "/me" : "/me?archived=1"}
+          className="font-medium text-primary"
+        >
+          {archived ? t("home.active") : t("home.archived")}
+        </Link>
+      </p>
+      {archived ? null : <Updates />}
+    </>
+  );
+}
+
+/** What is new for this person: someone joined their book, or answered a payment check (ADR-112). */
+function Updates() {
+  const t = useTranslations("me");
+  const kinds = useTranslations("notifications");
+  const locale = useFormatLocale();
+  const [items, setItems] = useState<AccountNotification[] | null>(null);
+
+  useEffect(() => {
+    void (async () => {
+      const response = await api("/api/v1/me/notifications").catch(() => null);
+      if (!response?.ok) {
+        setItems([]);
+        return;
+      }
+      const data = (await response.json()).data;
+      setItems(data.items);
+      if (data.unread > 0)
+        await api("/api/v1/me/notifications/read", {
+          method: "POST",
+          body: "{}",
+        }).catch(() => null);
+    })();
+  }, []);
+
+  return (
+    <section className="space-y-3" aria-labelledby="me-updates">
+      <h2 id="me-updates" className="text-lg font-semibold">
+        {t("notifications.title")}
+      </h2>
+      <PhoneAlerts base="/api/v1/me/push" />
+      {items && items.length === 0 ? (
+        <p className="text-sm text-muted">{t("notifications.empty")}</p>
+      ) : null}
+      {items && items.length > 0 ? (
+        <Card className="p-0">
+          <ul className="divide-y divide-border" data-testid="me-notifications">
+            {items.map((item) => {
+              const text = (
+                ACCOUNT_NOTIFICATION_KINDS as readonly string[]
+              ).includes(item.kind)
+                ? kinds(
+                    `kind.${accountNotificationTextKey(item as Parameters<typeof accountNotificationTextKey>[0])}`,
+                    { name: item.actorName ?? kinds("someone") },
+                  )
+                : item.kind;
+              return (
+                <li key={item.id}>
+                  <Link
+                    href={accountNotificationHref(
+                      item as Parameters<typeof accountNotificationHref>[0],
+                    )}
+                    className="flex items-start justify-between gap-3 px-4 py-3"
+                  >
+                    <span className="min-w-0">
+                      <span
+                        className={
+                          item.read
+                            ? "block text-sm"
+                            : "block text-sm font-semibold"
+                        }
+                      >
+                        {text}
+                      </span>
+                      {item.spaceName ? (
+                        <span className="block truncate text-xs text-muted">
+                          {item.spaceName}
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className="shrink-0 text-xs text-muted">
+                      {formatWhen(item.createdAt, locale, browserZone())}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      ) : null}
+    </section>
+  );
+}
+
+export default function MePage() {
+  return (
+    <Suspense>
+      <MeHome />
+    </Suspense>
+  );
+}

@@ -4,11 +4,11 @@ import { Button, Card } from "@bizora/ui";
 import { BellRing } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { type AlertState, alertState, refreshAlerts, turnOffAlerts, turnOnAlerts } from "../lib/push";
+import { type AlertBase, type AlertState, alertState, refreshAlerts, turnOffAlerts, turnOnAlerts } from "../lib/push";
 import { useAlertTexts } from "../lib/push-texts";
 
 /** Turn phone alerts on or off for this phone (ADR-083). Hidden when alerts are not set up, and in Shop mode. */
-export function PhoneAlerts() {
+export function PhoneAlerts({ base = "/api/v1/push" }: { base?: AlertBase } = {}) {
   const t = useTranslations("notifications.alerts");
   const texts = useAlertTexts();
   const [state, setState] = useState<AlertState | null>(null);
@@ -16,11 +16,11 @@ export function PhoneAlerts() {
 
   useEffect(() => {
     let live = true;
-    void alertState()
+    void alertState(base)
       .then((found) => {
         if (!live) return;
         setState(found);
-        if (found === "on") void refreshAlerts(texts);
+        if (found === "on") void refreshAlerts(texts, base);
       })
       .catch(() => undefined);
     return () => {
@@ -34,7 +34,7 @@ export function PhoneAlerts() {
   async function change(on: boolean) {
     setBusy(true);
     try {
-      setState(on ? await turnOnAlerts(texts) : await turnOffAlerts());
+      setState(on ? await turnOnAlerts(texts, base) : await turnOffAlerts(base));
     } catch {
       setState("off");
     } finally {

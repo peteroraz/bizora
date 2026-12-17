@@ -604,7 +604,8 @@
     "openHere": "Always open Bukzora in this shop",
     "syncRetrying": "{count, plural, one {# change not synced yet. Last try failed: tap to try again} other {# changes not synced yet. Last try failed: tap to try again}}",
     "sampleBusiness": "Sample business: made for demonstrations and training. Its sales, customers and money are not real.",
-    "help": "Help: ask Zora or report a problem"
+    "help": "Help: ask Zora or report a problem",
+    "myBooks": "My books"
   },
   "nav": {
     "home": "Home",
@@ -4467,5 +4468,136 @@
       "send": "Report it",
       "done": "Thank you. The link is closed and Bukzora will look at it."
     }
+  },
+  "me": {
+    "title": "My Books",
+    "loading": "Loading…",
+    "switcher": {
+      "label": "Switch between My books and your shop",
+      "books": "My books",
+      "shop": "My shop",
+      "addBusiness": "Add a business"
+    },
+    "signOut": "Sign out",
+    "off": {
+      "title": "My Books isn't switched on for you yet",
+      "body": "A few people are trying My Books first. Bukzora will switch it on for you when it's ready.",
+      "shop": "Go to my shop",
+      "addBusiness": "Set up a business instead"
+    },
+    "home": {
+      "lead": "Keep track of money for your home, your family, your church or anything else.",
+      "newBook": "Start a book",
+      "emptyTitle": "No books yet",
+      "emptyBody": "Start a book for anything you want to keep track of: household spending, school fees, a building project, money you lent.",
+      "archived": "Archived books",
+      "active": "Back to my books",
+      "archivedEmpty": "No archived books.",
+      "plan": "{count} of {limit} books on your plan",
+      "shared": "Shared with you"
+    },
+    "notifications": {
+      "title": "What's new",
+      "empty": "Nothing new. You'll see here when someone joins your book or answers a payment check."
+    },
+    "types": {
+      "personal_expenses": "Personal spending",
+      "household_budget": "Household budget",
+      "family_contributions": "Family contributions",
+      "giving": "Church or mosque giving",
+      "school_fees": "School fees",
+      "building_project": "Building project",
+      "community_project": "Community project",
+      "association_dues": "Association dues",
+      "money_sent": "Money I send to people",
+      "money_collected": "Money I collect for others",
+      "personal_loans": "Money I lent or borrowed",
+      "travel": "Travel",
+      "other": "Something else"
+    },
+    "totals": {
+      "recorded": "The total is what you recorded.",
+      "holding": "The total is money you're holding for others.",
+      "owed": "The total is money owed to you, less what you owe."
+    },
+    "roles": {
+      "owner": "Owner",
+      "editor": "Editor",
+      "contributor": "Can add",
+      "viewer": "Can view",
+      "auditor": "Checker"
+    },
+    "new": {
+      "title": "Start a book",
+      "name": "Name of the book",
+      "type": "What is it for?",
+      "currency": "Money",
+      "description": "Note (you can leave it empty)",
+      "categoriesNote": "The usual categories for this kind of book are added for you. You can change them.",
+      "submit": "Start the book",
+      "pending": "Starting…",
+      "failed": "The book could not be started. Check the internet and try again.",
+      "cancel": "Cancel"
+    },
+    "book": {
+      "notFoundTitle": "Book not found",
+      "notFoundBody": "It may have been deleted, or you're no longer in it.",
+      "back": "My books",
+      "you": "You: {role}",
+      "archivedNote": "This book is archived. Bring it back to use it again.",
+      "recordsSoon": "Writing money into this book comes in the next update. For now, set up its categories and people.",
+      "details": "Book details",
+      "name": "Name",
+      "description": "Note",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "failed": "That didn't work. Check the internet and try again.",
+      "archive": "Archive book",
+      "archiveBody": "An archived book is kept but hidden from your list. You can bring it back.",
+      "restore": "Bring it back",
+      "delete": "Delete book",
+      "deleteBody": "Only a book with nothing in it can be deleted. Otherwise, archive it.",
+      "deleteConfirm": "Delete {name}? This can't be undone.",
+      "deleteYes": "Yes, delete it",
+      "deleteNo": "Keep it"
+    },
+    "categories": {
+      "title": "Categories",
+      "lead": "Sort money in this book. Hidden ones stay on old records.",
+      "add": "Add category",
+      "name": "Category name",
+      "direction": "Kind",
+      "in": "Money in",
+      "out": "Money out",
+      "both": "In and out",
+      "hide": "Hide",
+      "show": "Show",
+      "hidden": "Hidden",
+      "rename": "Rename",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "people": {
+      "title": "People",
+      "lead": "Who you pay or get money from. They don't need Bukzora.",
+      "add": "Add person",
+      "name": "Their name",
+      "phone": "Phone (you can leave it empty)",
+      "note": "Note (you can leave it empty)",
+      "sameName": "Someone called {name} was already in this book. This was added as another person.",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "empty": "No people yet."
+    },
+    "startBooks": {
+      "title": "Start My Books",
+      "lead": "Keep track of money for your home, your family or your church. No business needed.",
+      "submit": "Create my account",
+      "pending": "Creating…",
+      "business": "Have a business? Create a business account instead"
+    },
+    "setupLink": "Only keeping personal books? Go to My Books"
   }
 }

@@ -39,7 +39,7 @@ export class SpacesService {
   ) {}
 
   /** Makes a book or a group with its creator as owner. Called by My Books and Cooperatives (MB1, CO1). */
-  async create(actor: Actor, input: { kind: SpaceKind; name: string; currency: string; timeZone: string }) {
+  async create(actor: Actor, input: { kind: SpaceKind; name: string; currency: string; timeZone: string }, setUp?: (tx: DbExecutor, spaceId: string) => Promise<void>) {
     const id = newId();
     const name = input.name.trim();
     if (!name || name.length > 120) throw new ApiError("VALIDATION_FAILED", "Give it a name of up to 120 letters.", 400);
@@ -47,6 +47,8 @@ export class SpacesService {
     await this.spaceDb.run(id, async (tx) => {
       await tx.insert(spaces).values({ id, kind: input.kind, name, currency: input.currency, timeZone: input.timeZone, ownerUserId: actor.userId });
       await tx.insert(spaceMembers).values({ id: newId(), spaceId: id, userId: actor.userId, role: "owner" });
+      // The book's or group's own rows, in the same save: a space never exists half made.
+      if (setUp) await setUp(tx, id);
     });
     await this.record(actor, id, "space.created", "space", id, { kind: input.kind });
     return { id, kind: input.kind, name, currency: input.currency, timeZone: input.timeZone, status: "active" as const, role: "owner" as SpaceRole };

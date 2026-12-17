@@ -30,14 +30,20 @@ function keyBytes(base64url: string) {
   return Uint8Array.from(text, (character) => character.charCodeAt(0));
 }
 
-async function publicKey(): Promise<string | null> {
-  const response = await api("/api/v1/push/key", {}, { background: true }).catch(() => null);
+/**
+ * Where this phone's alerts are kept: the business signed in to (the default), or the person's own account for My
+ * Books and groups (`/api/v1/me/push`, ADR-112).
+ */
+export type AlertBase = "/api/v1/push" | "/api/v1/me/push";
+
+async function publicKey(base: AlertBase): Promise<string | null> {
+  const response = await api(`${base}/key`, {}, { background: true }).catch(() => null);
   if (!response?.ok) return null;
   return ((await response.json()) as { data: { publicKey: string | null } }).data.publicKey;
 }
 
-async function save(subscription: PushSubscription) {
-  const response = await api("/api/v1/push/subscriptions", { method: "POST", body: JSON.stringify(subscription.toJSON()) }, { background: true });
+async function save(subscription: PushSubscription, base: AlertBase) {
+  const response = await api(`${base}/subscriptions`, { method: "POST", body: JSON.stringify(subscription.toJSON()) }, { background: true });
   return response.ok;
 }
 
@@ -46,33 +52,33 @@ function handTexts(target: ServiceWorkerRegistration, texts: AlertTexts) {
 }
 
 /** Whether alerts are offered and on for this phone. Null: the app does not offer them (not set up, Shop mode). */
-export async function alertState(): Promise<AlertState | null> {
+export async function alertState(base: AlertBase = "/api/v1/push"): Promise<AlertState | null> {
   if (isShopMode()) return null;
   if (!supported()) return needsHomeScreen() ? "install-first" : "unsupported";
-  if (!(await publicKey())) return null;
+  if (!(await publicKey(base))) return null;
   if (Notification.permission === "denied") return "blocked";
   const subscription = await (await registration()).pushManager.getSubscription();
   return Notification.permission === "granted" && subscription ? "on" : "off";
 }
 
 /** Asks the phone for permission and turns alerts on. Returns the new state. */
-export async function turnOnAlerts(texts: AlertTexts): Promise<AlertState> {
-  const key = await publicKey();
+export async function turnOnAlerts(texts: AlertTexts, base: AlertBase = "/api/v1/push"): Promise<AlertState> {
+  const key = await publicKey(base);
   if (!key) return "unsupported";
   const permission = await Notification.requestPermission();
   if (permission !== "granted") return permission === "denied" ? "blocked" : "off";
   const target = await registration();
   const subscription = (await target.pushManager.getSubscription()) ?? (await target.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) }));
   handTexts(target, texts);
-  return (await save(subscription)) ? "on" : "off";
+  return (await save(subscription, base)) ? "on" : "off";
 }
 
 /** Turns alerts off for this phone, here and on the server. */
-export async function turnOffAlerts(): Promise<AlertState> {
+export async function turnOffAlerts(base: AlertBase = "/api/v1/push"): Promise<AlertState> {
   if (!supported()) return "unsupported";
   const subscription = await (await registration()).pushManager.getSubscription();
   if (subscription) {
-    await api("/api/v1/push/subscriptions", { method: "DELETE", body: JSON.stringify({ endpoint: subscription.endpoint }) }, { background: true }).catch(() => null);
+    await api(`${base}/subscriptions`, { method: "DELETE", body: JSON.stringify({ endpoint: subscription.endpoint }) }, { background: true }).catch(() => null);
     await subscription.unsubscribe().catch(() => false);
   }
   return "off";
@@ -82,17 +88,20 @@ export async function turnOffAlerts(): Promise<AlertState> {
  * When alerts are on: tells the server again which person and business this phone is signed in to (after a switch
  * of business, or a new push address from the browser), and gives the service worker this release's wording.
  */
-export async function refreshAlerts(texts: AlertTexts) {
+export async function refreshAlerts(texts: AlertTexts, base: AlertBase = "/api/v1/push") {
   if (!supported() || isShopMode() || Notification.permission !== "granted") return;
   const target = await registration();
   const subscription = await target.pushManager.getSubscription();
   if (!subscription) return;
   handTexts(target, texts);
-  await save(subscription).catch(() => false);
+  await save(subscription, base).catch(() => false);
 }
 
 /** On sign-out: the next person on this phone must not get this person's alerts. */
 export async function forgetAlerts() {
   if (!supported() || Notification.permission !== "granted") return;
+  // Both places this phone may be kept: the business and the person's own account.
+  const subscription = await (await registration()).pushManager.getSubscription().catch(() => null);
+  if (subscription) await api("/api/v1/me/push/subscriptions", { method: "DELETE", body: JSON.stringify({ endpoint: subscription.endpoint }) }, { background: true }).catch(() => null);
   await turnOffAlerts().catch(() => undefined);
 }

@@ -37,6 +37,8 @@ function idFor(path: string, param: string): string {
   if (param === "inviteId") return ids.spaceInvite!;
   if (param === "evidenceId") return ids.evidence!;
   if (param === "confirmationId") return ids.confirmation!;
+  if (param === "categoryId") return ids.bookCategory!;
+  if (param === "personId") return ids.bookPerson!;
   if (param === "customerId") return ids.customer!;
   if (param === "priceId") return ids.price!;
   if (param === "productId") return ids.product!;
@@ -197,6 +199,18 @@ const ACCOUNT_ONLY_ALLOWED: Record<string, number[]> = {
   "GET /api/v1/spaces/:spaceId/confirmations": [404],
   "GET /api/v1/spaces/:spaceId/confirmations/:confirmationId": [404],
   "POST /api/v1/spaces/:spaceId/confirmations/:confirmationId/revoke": [404],
+  // My Books (ADR-113): a sign-in without the pilot switch may not make one, but sees its own (empty) list.
+  "GET /api/v1/books": [200],
+  "POST /api/v1/books": [400, 403],
+  "GET /api/v1/books/:spaceId": [404],
+  "PATCH /api/v1/books/:spaceId": [404],
+  "POST /api/v1/books/:spaceId/archive": [404],
+  "POST /api/v1/books/:spaceId/restore": [404],
+  "POST /api/v1/books/:spaceId/delete": [404],
+  "POST /api/v1/books/:spaceId/categories": [404],
+  "PATCH /api/v1/books/:spaceId/categories/:categoryId": [404],
+  "POST /api/v1/books/:spaceId/people": [404],
+  "PATCH /api/v1/books/:spaceId/people/:personId": [404],
   "POST /api/v1/space-invites/peek": [400, 404],
   "POST /api/v1/space-invites/accept": [400, 404],
 };
@@ -331,6 +345,12 @@ describe("tenant isolation matrix (ADR-043)", () => {
         { entityType: "book_entry", entityId: randomUUID(), recipientLabel: "Bravotenant supplier", amountMinor: 500000n, occurredOn: "2026-12-16" },
       )
     ).id;
+    // The book's own details, a category and a person (ADR-113).
+    ids.bookCategory = randomUUID();
+    ids.bookPerson = randomUUID();
+    await h.client.query("INSERT INTO books (space_id, book_type, total_meaning, description) VALUES ($1, 'household_budget', 'recorded', 'Bravotenant family spending')", [ids.space]);
+    await h.client.query("INSERT INTO book_categories (id, space_id, name, direction, position) VALUES ($1, $2, 'Bravotenant rent', 'out', 0)", [ids.bookCategory, ids.space]);
+    await h.client.query("INSERT INTO book_people (id, space_id, name, phone) VALUES ($1, $2, 'Bravotenant landlord', '08030000000')", [ids.bookPerson, ids.space]);
     // A has its own records too, so lists are not empty for the wrong reason.
     await product(h.http, a.token, "Alpha beans", "4000000");
     await h.app.get(SpacesService).create({ userId: a.userId, correlationId: "matrix" }, { kind: "book", name: "Alpha household", currency: "NGN", timeZone: "Africa/Lagos" });
