@@ -38,16 +38,20 @@ export const SPACE_PERMISSIONS = [
   "space.evidence.add",
   "space.confirmations.read",
   "space.confirmations.manage",
+  // My Books (ADR-113): see the book; change its name, lists and status; add to its lists while recording.
+  "book.read",
+  "book.manage",
+  "book.record",
 ] as const;
 export type SpacePermission = (typeof SPACE_PERMISSIONS)[number];
 
 const ROLE_PERMISSIONS: Record<SpaceKind, Partial<Record<SpaceRole, readonly SpacePermission[]>>> = {
   book: {
-    owner: ["space.members.read", "space.members.manage", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage"],
-    editor: ["space.members.read", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage"],
-    contributor: ["space.members.read", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage"],
-    viewer: ["space.members.read", "space.evidence.read", "space.confirmations.read"],
-    auditor: ["space.members.read", "space.evidence.read", "space.confirmations.read"],
+    owner: ["space.members.read", "space.members.manage", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "book.read", "book.manage", "book.record"],
+    editor: ["space.members.read", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "book.read", "book.record"],
+    contributor: ["space.members.read", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "book.read", "book.record"],
+    viewer: ["space.members.read", "space.evidence.read", "space.confirmations.read", "book.read"],
+    auditor: ["space.members.read", "space.evidence.read", "space.confirmations.read", "book.read"],
   },
   group: {
     owner: ["space.members.read", "space.members.manage", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage"],
@@ -233,3 +237,79 @@ export const linkReportSchema = z.object({
   token: z.string().min(20).max(100),
   reason: z.string().trim().min(3, "Say what is wrong, in a few words.").max(500),
 });
+
+/**
+ * My Books (ADR-113). A book's type sets its starting categories and what its total means. The total is never a bank
+ * balance: "recorded" sums records, "holding" is money held for others, "owed" is money owed to and by the person.
+ */
+export const BOOK_TYPES = [
+  "personal_expenses",
+  "household_budget",
+  "family_contributions",
+  "giving",
+  "school_fees",
+  "building_project",
+  "community_project",
+  "association_dues",
+  "money_sent",
+  "money_collected",
+  "personal_loans",
+  "travel",
+  "other",
+] as const;
+export type BookType = (typeof BOOK_TYPES)[number];
+export type BookTotalMeaning = "recorded" | "holding" | "owed";
+
+export function bookTotalMeaning(type: BookType): BookTotalMeaning {
+  if (type === "money_collected") return "holding";
+  if (type === "personal_loans") return "owed";
+  return "recorded";
+}
+
+export type CategoryDirection = "in" | "out" | "both";
+
+/** Starting categories for each type of book. People rename, add and hide them; nothing depends on these names. */
+export const BOOK_STARTING_CATEGORIES: Record<BookType, readonly (readonly [string, CategoryDirection])[]> = {
+  personal_expenses: [["Food", "out"], ["Transport", "out"], ["Airtime and data", "out"], ["Rent", "out"], ["Bills", "out"], ["Health", "out"], ["Clothing", "out"], ["Salary", "in"], ["Gift received", "in"], ["Other", "both"]],
+  household_budget: [["Food and market", "out"], ["Rent", "out"], ["Electricity", "out"], ["Water", "out"], ["Gas and fuel", "out"], ["School", "out"], ["Health", "out"], ["Income", "in"], ["Other", "both"]],
+  family_contributions: [["Contribution received", "in"], ["Family support", "out"], ["Ceremony", "out"], ["Medical", "out"], ["Other", "both"]],
+  giving: [["Tithe or zakat", "out"], ["Offering", "out"], ["Building fund", "out"], ["Welfare", "out"], ["Other", "both"]],
+  school_fees: [["School fees", "out"], ["Books and uniform", "out"], ["Transport", "out"], ["Feeding", "out"], ["Support received", "in"], ["Other", "both"]],
+  building_project: [["Cement", "out"], ["Blocks", "out"], ["Sand and gravel", "out"], ["Iron rods", "out"], ["Roofing", "out"], ["Labour", "out"], ["Transport", "out"], ["Money received", "in"], ["Other", "both"]],
+  community_project: [["Contribution received", "in"], ["Materials", "out"], ["Labour", "out"], ["Transport", "out"], ["Other", "both"]],
+  association_dues: [["Dues paid", "out"], ["Levy", "out"], ["Dues received", "in"], ["Other", "both"]],
+  money_sent: [["Family", "out"], ["Friends", "out"], ["Business", "out"], ["Other", "out"]],
+  money_collected: [["Collected", "in"], ["Handed over", "out"], ["Spent for them", "out"], ["Other", "both"]],
+  personal_loans: [["I lent", "out"], ["I borrowed", "in"], ["Paid back to me", "in"], ["I paid back", "out"]],
+  travel: [["Transport", "out"], ["Lodging", "out"], ["Food", "out"], ["Other", "out"]],
+  other: [["Money in", "in"], ["Money out", "out"]],
+};
+
+/** Currencies a book can be kept in. Fixed when the book is made. */
+export const BOOK_CURRENCIES = ["NGN", "GHS", "KES", "XOF", "XAF", "ZAR", "UGX", "TZS", "RWF", "USD", "GBP", "EUR"] as const;
+
+export const bookCreateSchema = z.object({
+  name: z.string().trim().min(1, "Give the book a name.").max(120),
+  type: z.enum(BOOK_TYPES),
+  currency: z.enum(BOOK_CURRENCIES),
+  timeZone: z.string().min(1).max(64).default("Africa/Lagos"),
+  description: z.string().trim().max(300).optional(),
+});
+
+export const bookUpdateSchema = z.object({
+  name: z.string().trim().min(1, "Give the book a name.").max(120).optional(),
+  description: z.string().trim().max(300).nullable().optional(),
+});
+
+export const bookCategorySchema = z.object({
+  name: z.string().trim().min(1, "Give it a name.").max(60),
+  direction: z.enum(["in", "out", "both"]).default("both"),
+});
+export const bookCategoryUpdateSchema = z.object({ name: z.string().trim().min(1).max(60).optional(), archived: z.boolean().optional() });
+
+export const bookPersonSchema = z.object({
+  name: z.string().trim().min(1, "Type their name.").max(120),
+  phone: z.string().trim().max(32).optional(),
+  note: z.string().trim().max(200).optional(),
+});
+export const bookPersonUpdateSchema = bookPersonSchema.partial();

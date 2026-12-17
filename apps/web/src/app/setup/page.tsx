@@ -1,6 +1,7 @@
 "use client";
 
 import { Card, Combobox, FormField, SafeForm, SubmitButton } from "@bizora/ui";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -11,6 +12,7 @@ type Country = { code: string; name: string; defaultCurrencyCode: string; timezo
 
 export default function SetupPage() {
   const t = useTranslations("setup");
+  const me = useTranslations("me");
   const common = useTranslations("common");
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -118,6 +120,11 @@ export default function SetupPage() {
             {t("submit")}
           </SubmitButton>
         </SafeForm>
+        <p className="mt-4 text-sm">
+          <Link href="/me" className="font-medium text-primary">
+            {me("setupLink")}
+          </Link>
+        </p>
       </Card>
       <PublicFooter />
     </main>

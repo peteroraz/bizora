@@ -3,10 +3,10 @@
 import type { AuthWorkspace } from "@bizora/contracts";
 import { DropdownItem, DropdownLabel, DropdownMenu } from "@bizora/ui/dropdown-menu";
 import type { ThemeChoice } from "@bizora/ui";
-import { Building2, LifeBuoy, Lock, LogOut } from "lucide-react";
+import { BookOpen, Building2, LifeBuoy, Lock, LogOut } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 export type AccountMenuProps = {
   trigger: ReactNode;
@@ -28,6 +28,14 @@ export default function AccountMenu(props: AccountMenuProps) {
   const themeLabels = useTranslations("theme");
   const router = useRouter();
   const pathname = usePathname();
+  // My Books (ADR-113): offered to the people it is switched on for. Asked when the menu first opens.
+  const [myBooks, setMyBooks] = useState(false);
+  useEffect(() => {
+    if (props.staffMode) return;
+    void fetch("/api/v1/spaces", { credentials: "include" })
+      .then(async (response) => (response.ok ? setMyBooks(Boolean((await response.json()).data?.features?.my_books)) : undefined))
+      .catch(() => undefined);
+  }, [props.staffMode]);
   return (
     <DropdownMenu label={t("account")} trigger={props.trigger} defaultOpen>
       <DropdownLabel>
@@ -62,6 +70,13 @@ export default function AccountMenu(props: AccountMenuProps) {
             );
           })}
         </>
+      ) : null}
+      {myBooks ? (
+        <DropdownItem onSelect={() => router.push("/me")}>
+          <span className="inline-flex items-center gap-2">
+            <BookOpen className="h-4 w-4" aria-hidden="true" /> {t("myBooks")}
+          </span>
+        </DropdownItem>
       ) : null}
       <DropdownItem onSelect={() => router.push(`/app/help?from=${encodeURIComponent(pathname ?? "/app")}`)}>
         <span className="inline-flex items-center gap-2">

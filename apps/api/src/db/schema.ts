@@ -3065,3 +3065,34 @@ export const accountPushSubscriptions = pgTable("account_push_subscriptions", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   lastSentAt: timestamp("last_sent_at", { withTimezone: true }),
 });
+
+/** A personal book (ADR-113): the space's type and what its total means. */
+export const books = pgTable("books", {
+  spaceId: uuid("space_id").primaryKey(),
+  bookType: varchar("book_type", { length: 24 }).notNull(),
+  totalMeaning: varchar("total_meaning", { length: 10 }).$type<"recorded" | "holding" | "owed">().notNull(),
+  description: varchar("description", { length: 300 }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A book's categories (ADR-113). Hidden, never deleted, once used. */
+export const bookCategories = pgTable("book_categories", {
+  id: uuid("id").primaryKey(),
+  spaceId: uuid("space_id").notNull(),
+  name: varchar("name", { length: 60 }).notNull(),
+  direction: varchar("direction", { length: 4 }).$type<"in" | "out" | "both">().notNull(),
+  archived: boolean("archived").notNull().default(false),
+  position: integer("position").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** The people money goes to or comes from in a book (ADR-113). Names, not accounts. */
+export const bookPeople = pgTable("book_people", {
+  id: uuid("id").primaryKey(),
+  spaceId: uuid("space_id").notNull(),
+  name: varchar("name", { length: 120 }).notNull(),
+  phone: varchar("phone", { length: 32 }),
+  note: varchar("note", { length: 200 }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

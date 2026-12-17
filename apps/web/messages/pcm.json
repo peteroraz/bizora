@@ -121,7 +121,8 @@
     "openHere": "Always open Bukzora for this shop",
     "syncRetrying": "{count, plural, one {# change never send. The last try no work: touch am to try again} other {# changes never send. The last try no work: touch am to try again}}",
     "sampleBusiness": "Sample business: dem make am for showing and training. The sales, customers and money no be real.",
-    "help": "Help: ask Zora or tell us the problem"
+    "help": "Help: ask Zora or tell us the problem",
+    "myBooks": "My books"
   },
   "home": {
     "fallbackName": "my person",
@@ -2865,5 +2866,136 @@
       "send": "Report am",
       "done": "Thank you. The link don close and Bukzora go look am."
     }
+  },
+  "me": {
+    "title": "My Books",
+    "loading": "E dey load…",
+    "switcher": {
+      "label": "Change between My books and your shop",
+      "books": "My books",
+      "shop": "My shop",
+      "addBusiness": "Add business"
+    },
+    "signOut": "Comot",
+    "off": {
+      "title": "My Books never open for you yet",
+      "body": "Na small people dey try My Books first. Bukzora go open am for you when e ready.",
+      "shop": "Go my shop",
+      "addBusiness": "Set up business instead"
+    },
+    "home": {
+      "lead": "Keep record of money for your house, your family, your church or anything.",
+      "newBook": "Start book",
+      "emptyTitle": "No book yet",
+      "emptyBody": "Start book for anything wey you wan track: house spending, school fees, building project, money wey you lend.",
+      "archived": "Books wey you keep aside",
+      "active": "Go back to my books",
+      "archivedEmpty": "No book wey you keep aside.",
+      "plan": "{count} of {limit} books for your plan",
+      "shared": "Dem share am with you"
+    },
+    "notifications": {
+      "title": "Wetin happen",
+      "empty": "Nothing new. You go see am here when person join your book or answer payment check."
+    },
+    "types": {
+      "personal_expenses": "My own spending",
+      "household_budget": "House budget",
+      "family_contributions": "Family contribution",
+      "giving": "Church or mosque giving",
+      "school_fees": "School fees",
+      "building_project": "Building project",
+      "community_project": "Community project",
+      "association_dues": "Association dues",
+      "money_sent": "Money wey I dey send people",
+      "money_collected": "Money wey I dey collect for people",
+      "personal_loans": "Money wey I borrow or lend",
+      "travel": "Travel",
+      "other": "Another thing"
+    },
+    "totals": {
+      "recorded": "The total na wetin you write.",
+      "holding": "The total na money wey you hold for other people.",
+      "owed": "The total na money wey people owe you, minus wetin you owe."
+    },
+    "roles": {
+      "owner": "Owner",
+      "editor": "Fit change",
+      "contributor": "Fit add",
+      "viewer": "Fit see",
+      "auditor": "Checker"
+    },
+    "new": {
+      "title": "Start book",
+      "name": "Name of the book",
+      "type": "Wetin e be for?",
+      "currency": "Money",
+      "description": "Note (you fit leave am empty)",
+      "categoriesNote": "We go add the usual categories for this kind book. You fit change dem.",
+      "submit": "Start the book",
+      "pending": "E dey start…",
+      "failed": "The book no start. Check your network try again.",
+      "cancel": "Cancel"
+    },
+    "book": {
+      "notFoundTitle": "We no see the book",
+      "notFoundBody": "Maybe dem delete am, or you no dey inside am again.",
+      "back": "My books",
+      "you": "You: {role}",
+      "archivedNote": "You don keep this book aside. Bring am back to use am again.",
+      "recordsSoon": "To write money inside this book go come for next update. For now, set up the categories and people.",
+      "details": "Book details",
+      "name": "Name",
+      "description": "Note",
+      "save": "Save",
+      "saving": "E dey save…",
+      "saved": "E don save.",
+      "failed": "E no work. Check your network try again.",
+      "archive": "Keep book aside",
+      "archiveBody": "Book wey you keep aside still dey, but e no go show for your list. You fit bring am back.",
+      "restore": "Bring am back",
+      "delete": "Delete book",
+      "deleteBody": "Na only empty book you fit delete. If e get something inside, keep am aside.",
+      "deleteConfirm": "Delete {name}? You no fit undo am.",
+      "deleteYes": "Yes, delete am",
+      "deleteNo": "Leave am"
+    },
+    "categories": {
+      "title": "Categories",
+      "lead": "Arrange the money for this book. The ones wey you hide still dey for old records.",
+      "add": "Add category",
+      "name": "Category name",
+      "direction": "Kind",
+      "in": "Money wey enter",
+      "out": "Money wey comot",
+      "both": "Enter and comot",
+      "hide": "Hide",
+      "show": "Show",
+      "hidden": "E hide",
+      "rename": "Change name",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "people": {
+      "title": "People",
+      "lead": "People wey you pay or wey dey give you money. Dem no need Bukzora.",
+      "add": "Add person",
+      "name": "Their name",
+      "phone": "Phone (you fit leave am empty)",
+      "note": "Note (you fit leave am empty)",
+      "sameName": "Person wey dem dey call {name} don dey this book before. We add this one as another person.",
+      "edit": "Change",
+      "save": "Save",
+      "cancel": "Cancel",
+      "empty": "No people yet."
+    },
+    "startBooks": {
+      "title": "Start My Books",
+      "lead": "Keep record of money for your house, family or church. You no need business.",
+      "submit": "Create my account",
+      "pending": "E dey create…",
+      "business": "You get business? Create business account instead"
+    },
+    "setupLink": "Na only your own books you wan keep? Go My Books"
   }
 }

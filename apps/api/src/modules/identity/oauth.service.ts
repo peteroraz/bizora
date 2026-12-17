@@ -102,7 +102,8 @@ export class OauthService {
     try {
       const user = await this.identity.resolveOauthUser(profile, meta);
       const session = await this.identity.establishSession(user, meta, profile.provider);
-      if (session.needsOrganizationSetup) return { session, location: "/setup" };
+      // A person without a business who came for My Books or a group goes there, not to business setup (ADR-113).
+      if (session.needsOrganizationSetup) return { session, location: personalHome(session.signupIntent, transaction.returnTo) ?? "/setup" };
       if (session.needsWorkspaceSelection) return { session, location: "/select-workspace" };
       return { session, location: transaction.returnTo };
     } catch (error) {
@@ -177,4 +178,10 @@ function providerCredentials(env: AppEnv, provider: OauthProviderName) {
 function emailFrom(claims: { [key: string]: unknown }): string {
   if (typeof claims.email === "string" && claims.email.includes("@")) return claims.email.toLowerCase();
   return "";
+}
+
+/** Where a person without a business lands: My Books when they signed up for it or started from it. */
+export function personalHome(intent: string | null | undefined, returnTo: string): string | null {
+  if (intent === "my_books" || intent === "groups") return "/me";
+  return returnTo === "/me" || returnTo.startsWith("/me/") ? returnTo : null;
 }

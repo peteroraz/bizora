@@ -49,7 +49,9 @@ function LoginForm() {
       return;
     }
     if (payload.data?.needsOrganizationSetup) {
-      router.push("/setup");
+      // A person who came for My Books or a group, with no business, goes there (ADR-113).
+      const intent = payload.data?.signupIntent;
+      router.push(intent === "my_books" || intent === "groups" ? "/me" : "/setup");
       return;
     }
     if (payload.data?.needsWorkspaceSelection) {
