@@ -31,24 +31,31 @@ export function invitableRoles(kind: SpaceKind): readonly SpaceRole[] {
  * Permission codes for spaces. Each later module adds its own (book.*, coop.*). The server checks them on every
  * route; screens only hide what the server would refuse.
  */
-export const SPACE_PERMISSIONS = ["space.members.read", "space.members.manage", "space.evidence.read", "space.evidence.add"] as const;
+export const SPACE_PERMISSIONS = [
+  "space.members.read",
+  "space.members.manage",
+  "space.evidence.read",
+  "space.evidence.add",
+  "space.confirmations.read",
+  "space.confirmations.manage",
+] as const;
 export type SpacePermission = (typeof SPACE_PERMISSIONS)[number];
 
 const ROLE_PERMISSIONS: Record<SpaceKind, Partial<Record<SpaceRole, readonly SpacePermission[]>>> = {
   book: {
-    owner: ["space.members.read", "space.members.manage", "space.evidence.read", "space.evidence.add"],
-    editor: ["space.members.read", "space.evidence.read", "space.evidence.add"],
-    contributor: ["space.members.read", "space.evidence.read", "space.evidence.add"],
-    viewer: ["space.members.read", "space.evidence.read"],
-    auditor: ["space.members.read", "space.evidence.read"],
+    owner: ["space.members.read", "space.members.manage", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage"],
+    editor: ["space.members.read", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage"],
+    contributor: ["space.members.read", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage"],
+    viewer: ["space.members.read", "space.evidence.read", "space.confirmations.read"],
+    auditor: ["space.members.read", "space.evidence.read", "space.confirmations.read"],
   },
   group: {
-    owner: ["space.members.read", "space.members.manage", "space.evidence.read", "space.evidence.add"],
-    chairman: ["space.members.read", "space.evidence.read"],
-    treasurer: ["space.members.read", "space.evidence.read", "space.evidence.add"],
+    owner: ["space.members.read", "space.members.manage", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage"],
+    chairman: ["space.members.read", "space.evidence.read", "space.confirmations.read"],
+    treasurer: ["space.members.read", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage"],
     secretary: ["space.members.read"],
     collector: ["space.members.read", "space.evidence.read", "space.evidence.add"],
-    auditor: ["space.members.read", "space.evidence.read"],
+    auditor: ["space.members.read", "space.evidence.read", "space.confirmations.read"],
     // A plain member sees only their own records (document 1, section 1.4); evidence on them comes with CO10.
     member: [],
   },
@@ -169,3 +176,60 @@ export type ReceiptField = (typeof RECEIPT_FIELDS)[number];
 export type ReceiptConfidence = "sure" | "check" | "missing";
 /** amount is in minor units as a string; accounts keep only their last 4 digits ("••••6789"). */
 export type ReceiptReading = Record<ReceiptField, { value: string | null; confidence: ReceiptConfidence }>;
+
+/**
+ * Confirmation links (ADR-111): the person who received money answers by link, with no account. Never "verified" or
+ * "proof of payment": the answer is the recipient's acknowledgement.
+ */
+export const CONFIRMATION_ANSWERS = ["received", "not_received", "different_amount", "other"] as const;
+export type ConfirmationAnswer = (typeof CONFIRMATION_ANSWERS)[number];
+export const CONFIRMATION_DEFAULT_DAYS = 7;
+export const CONFIRMATION_MAX_DAYS = 30;
+
+/** What the recipient sees, frozen when the link is made. No account numbers, ever. */
+export type ConfirmationSnapshot = {
+  senderName: string;
+  recipientLabel: string;
+  amountMinor: string;
+  currency: string;
+  occurredOn: string;
+  referenceLast4: string | null;
+  bank: string | null;
+};
+
+export const confirmationTokenSchema = z.object({ token: z.string().min(20).max(100) });
+
+export const confirmationAnswerSchema = z
+  .object({
+    token: z.string().min(20).max(100),
+    nonce: z.string().min(20).max(100),
+    answer: z.enum(CONFIRMATION_ANSWERS),
+    /** What they say they got, when it is a different amount: digits and an optional decimal point. */
+    amount: z.string().trim().max(24).optional(),
+    note: z.string().trim().max(500).optional(),
+    typedName: z.string().trim().max(120).optional(),
+    ticked: z.boolean().optional(),
+    device: z
+      .object({
+        screen: z.string().max(20).optional(),
+        timeZone: z.string().max(64).optional(),
+        language: z.string().max(35).optional(),
+      })
+      .default({}),
+    location: z
+      .object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), accuracyM: z.number().min(0).max(100_000) })
+      .optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.answer === "received" || value.answer === "different_amount") {
+      if (!value.typedName || value.typedName.length < 2) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["typedName"], message: "Type your name." });
+      if (value.ticked !== true) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["ticked"], message: "Tick the box to confirm." });
+    }
+    if (value.answer === "different_amount" && !value.amount) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["amount"], message: "Say how much you received." });
+    if (value.answer === "other" && !value.note) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["note"], message: "Say what is wrong." });
+  });
+
+export const linkReportSchema = z.object({
+  token: z.string().min(20).max(100),
+  reason: z.string().trim().min(3, "Say what is wrong, in a few words.").max(500),
+});

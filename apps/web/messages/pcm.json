@@ -2811,5 +2811,53 @@
       "confirm": "Reset all stock for this shop",
       "done": "{count, plural, one {# product don reset.} other {# products don reset.}} Record your stock and prices again."
     }
+  },
+  "confirm": {
+    "brand": "Bukzora · payment confirmation",
+    "loading": "E dey open…",
+    "missing": "This link no complete. Open the whole link wey dem send you.",
+    "notFound": "We no see this link. Check say you get the whole link.",
+    "failed": "E no work. Try again.",
+    "title": "For {recipient}",
+    "claim": "{sender} talk say dem send you {amount} on {day}.",
+    "bank": "From: {bank}",
+    "reference": "Reference wey end with {last4}",
+    "question": "You receive am?",
+    "answers": {
+      "received": "Yes, I receive am",
+      "not_received": "No, I no receive am",
+      "different_amount": "I receive different amount",
+      "other": "Another thing no correct"
+    },
+    "amount": "How much you receive?",
+    "whatWrong": "Wetin no correct?",
+    "noteOptional": "Anything to add? (no be by force)",
+    "name": "Write your full name",
+    "tick": "I confirm say this na true. I understand say dem go record my answer, the time and my phone details.",
+    "location": {
+      "share": "Share my location (no be by force)",
+      "asking": "E dey ask your phone…",
+      "shared": "Location don share",
+      "why": "Only if you agree. E make your answer strong pass.",
+      "denied": "No location. E no matter."
+    },
+    "notice": "When you answer, Bukzora go record your answer, the time, your network address, your phone or computer and browser, the language and time zone, and whether this browser don answer before. Your location only if you share am. The sender go see your answer and these details, with part of your address hidden.",
+    "send": "Send my answer",
+    "sending": "E dey send…",
+    "thanks": "Thank you. Your answer don go.",
+    "doneWith": "Your answer: {answer}. The sender fit see am now.",
+    "already": "Dem don answer this link before: {answer}.",
+    "states": {
+      "revoked": "The sender don cancel this link. Nothing more to do.",
+      "frozen": "Dem report this link and e don close.",
+      "expired": "This link don expire. Ask the sender for new one if you need am."
+    },
+    "never": "Bukzora no go ever ask you for password, PIN, code or money for this page.",
+    "report": {
+      "open": "Report this link",
+      "why": "Wetin wrong with am?",
+      "send": "Report am",
+      "done": "Thank you. The link don close and Bukzora go look am."
+    }
   }
 }

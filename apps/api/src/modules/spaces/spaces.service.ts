@@ -216,8 +216,8 @@ export class SpacesService {
     return invite;
   }
 
-  /** Writes an audit event for a space (ADR-107), as the tables' owner: audit is not a space table. */
-  async record(actor: Actor, spaceId: string, action: string, entityType: string, entityId: string, metadata?: Record<string, unknown>) {
+  /** Writes an audit event for a space (ADR-107), as the tables' owner: audit is not a space table. No user: done by link. */
+  async record(actor: Omit<Actor, "userId"> & { userId: string | null }, spaceId: string, action: string, entityType: string, entityId: string, metadata?: Record<string, unknown>) {
     await this.db.insert(auditEvents).values({
       id: newId(),
       tenantId: null,

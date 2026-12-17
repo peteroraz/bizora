@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { uuidv7 } from "@bizora/contracts";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { spacePermissionsFor } from "@bizora/contracts";
+import { ConfirmationsService } from "./modules/confirmations/confirmations.service.js";
 import { SpacesService } from "./modules/spaces/spaces.service.js";
 import { auth, boot, customer, product, shop, staff, type Harness, type Shop } from "./test-support.js";
 
@@ -34,6 +36,7 @@ function idFor(path: string, param: string): string {
   if (param === "memberId" && has("spaces")) return ids.spaceMember!;
   if (param === "inviteId") return ids.spaceInvite!;
   if (param === "evidenceId") return ids.evidence!;
+  if (param === "confirmationId") return ids.confirmation!;
   if (param === "customerId") return ids.customer!;
   if (param === "priceId") return ids.price!;
   if (param === "productId") return ids.product!;
@@ -149,7 +152,7 @@ async function fingerprint(tenantId: string) {
   }
   // B's owner's personal book (ADR-107): spaces have no tenant, so they are fingerprinted by space.
   if (ids.space) {
-    for (const [table, column] of [["spaces", "id"], ["space_members", "space_id"], ["space_invites", "space_id"], ["evidence_files", "space_id"], ["evidence_extractions", "space_id"]] as const) {
+    for (const [table, column] of [["spaces", "id"], ["space_members", "space_id"], ["space_invites", "space_id"], ["evidence_files", "space_id"], ["evidence_extractions", "space_id"], ["confirmation_requests", "space_id"]] as const) {
       const result = await h.client.query<{ rows: string; print: string | null }>(
         `SELECT count(*)::text AS rows, md5(string_agg(t::text, '|' ORDER BY t::text)) AS print FROM "${table}" t WHERE t.${column} = $1`,
         [ids.space],
@@ -185,6 +188,9 @@ const ACCOUNT_ONLY_ALLOWED: Record<string, number[]> = {
   "POST /api/v1/spaces/:spaceId/evidence": [404],
   "GET /api/v1/spaces/:spaceId/evidence/:evidenceId": [404],
   "POST /api/v1/spaces/:spaceId/evidence/:evidenceId/read": [404],
+  "GET /api/v1/spaces/:spaceId/confirmations": [404],
+  "GET /api/v1/spaces/:spaceId/confirmations/:confirmationId": [404],
+  "POST /api/v1/spaces/:spaceId/confirmations/:confirmationId/revoke": [404],
   "POST /api/v1/space-invites/peek": [400, 404],
   "POST /api/v1/space-invites/accept": [400, 404],
 };
@@ -298,6 +304,27 @@ describe("tenant isolation matrix (ADR-043)", () => {
         .send(Buffer.concat([Buffer.from("%PDF-1.7\nBravotenant receipt\n"), Buffer.alloc(64)]))
         .expect(201)
     ).body.data.evidence.id;
+    const bSpace = (await request(h.http).get("/api/v1/spaces").set(auth(bt)).expect(200)).body.data.items.find((item: { id: string }) => item.id === ids.space);
+    ids.confirmation = (
+      await h.app.get(ConfirmationsService).create(
+        {
+          userId: b.userId,
+          spaceId: ids.space!,
+          kind: "book",
+          name: bSpace.name,
+          status: "active",
+          currency: "NGN",
+          timeZone: "Africa/Lagos",
+          memberId: ids.spaceMember!,
+          role: "owner",
+          permissions: spacePermissionsFor("book", "owner"),
+          correlationId: "matrix",
+          ip: null,
+          userAgent: null,
+        },
+        { entityType: "book_entry", entityId: randomUUID(), recipientLabel: "Bravotenant supplier", amountMinor: 500000n, occurredOn: "2026-12-16" },
+      )
+    ).id;
     // A has its own records too, so lists are not empty for the wrong reason.
     await product(h.http, a.token, "Alpha beans", "4000000");
     await h.app.get(SpacesService).create({ userId: a.userId, correlationId: "matrix" }, { kind: "book", name: "Alpha household", currency: "NGN", timeZone: "Africa/Lagos" });

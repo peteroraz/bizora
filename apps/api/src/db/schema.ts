@@ -2979,3 +2979,65 @@ export const evidenceExtractions = pgTable("evidence_extractions", {
   createdByUserId: uuid("created_by_user_id").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** A confirmation link (ADR-111): only the token's hash is kept, with exactly what the recipient will see. */
+export const confirmationRequests = pgTable("confirmation_requests", {
+  id: uuid("id").primaryKey(),
+  spaceId: uuid("space_id").notNull(),
+  entityType: varchar("entity_type", { length: 32 }).notNull(),
+  entityId: uuid("entity_id").notNull(),
+  tokenHash: char("token_hash", { length: 64 }).notNull().unique(),
+  snapshot: jsonb("snapshot").$type<Record<string, string | null>>().notNull(),
+  snapshotSha256: char("snapshot_sha256", { length: 64 }).notNull(),
+  evidenceId: uuid("evidence_id"),
+  status: varchar("status", { length: 10 }).$type<"pending" | "answered" | "revoked" | "frozen">().notNull().default("pending"),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdByUserId: uuid("created_by_user_id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  frozenAt: timestamp("frozen_at", { withTimezone: true }),
+});
+
+/** The recipient's answer (ADR-111). One per link; never changed. */
+export const confirmationAnswers = pgTable("confirmation_answers", {
+  id: uuid("id").primaryKey(),
+  requestId: uuid("request_id").notNull().unique(),
+  spaceId: uuid("space_id").notNull(),
+  answer: varchar("answer", { length: 20 }).$type<"received" | "not_received" | "different_amount" | "other">().notNull(),
+  amountMinor: bigint("amount_minor", { mode: "bigint" }),
+  note: varchar("note", { length: 500 }),
+  typedName: varchar("typed_name", { length: 120 }),
+  snapshotSha256: char("snapshot_sha256", { length: 64 }).notNull(),
+  signedInUserId: uuid("signed_in_user_id"),
+  evidenceLevel: varchar("evidence_level", { length: 12 }).$type<"link" | "signed_in">().notNull(),
+  answeredAt: timestamp("answered_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** The device an answer came from, recorded openly (ADR-111). Kept apart for its own retention. */
+export const confirmationDevices = pgTable("confirmation_devices", {
+  answerId: uuid("answer_id").primaryKey(),
+  spaceId: uuid("space_id").notNull(),
+  ip: varchar("ip", { length: 45 }),
+  ipArea: varchar("ip_area", { length: 120 }),
+  userAgent: varchar("user_agent", { length: 512 }),
+  clientHints: jsonb("client_hints").$type<Record<string, string>>(),
+  language: varchar("language", { length: 120 }),
+  timeZone: varchar("time_zone", { length: 64 }),
+  screen: varchar("screen", { length: 20 }),
+  seenBeforeId: varchar("seen_before_id", { length: 64 }),
+  gpsLat: numeric("gps_lat", { precision: 9, scale: 6 }),
+  gpsLng: numeric("gps_lng", { precision: 9, scale: 6 }),
+  gpsAccuracyM: integer("gps_accuracy_m"),
+});
+
+/** A link someone reported as suspicious (ADR-111). */
+export const linkReports = pgTable("link_reports", {
+  id: uuid("id").primaryKey(),
+  linkKind: varchar("link_kind", { length: 20 }).$type<"confirmation">().notNull(),
+  linkId: uuid("link_id").notNull(),
+  reason: varchar("reason", { length: 500 }).notNull(),
+  ip: varchar("ip", { length: 45 }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  handledByStaffId: uuid("handled_by_staff_id"),
+  handledAt: timestamp("handled_at", { withTimezone: true }),
+});
