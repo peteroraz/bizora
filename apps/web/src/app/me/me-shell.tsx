@@ -6,8 +6,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useFormatLocale } from "@/i18n/format-locale";
+import { formatWhen } from "@/i18n/format";
+import { ANSWER_EVENT } from "../../lib/api";
+import { startBooksSync } from "../../lib/offline/books-outbox";
+import { sendToBook } from "../../lib/offline/books-send";
 import { api } from "../../lib/api";
-import { signOutEverywhere } from "../../lib/offline/sw-client";
+import { signOutEverywhere, signOutPending, warmPages } from "../../lib/offline/sw-client";
 import { type MeAccount, MeProvider } from "./me-context";
 
 /**
@@ -19,6 +25,25 @@ export function MeShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [account, setAccount] = useState<MeAccount | null>(null);
   const [failed, setFailed] = useState(false);
+  const [savedAt, setSavedAt] = useState<string | null>(null);
+  const pathname = usePathname();
+  const locale = useFormatLocale();
+  const userId = account?.user.id ?? null;
+
+  // Records kept with no network are sent when it is back (ADR-115).
+  useEffect(() => (userId ? startBooksSync(userId, sendToBook) : undefined), [userId]);
+  // The screen is saved on the phone, so it opens next time with no network (ADR-105).
+  useEffect(() => {
+    if (!userId || signOutPending()) return;
+    const timer = window.setTimeout(() => warmPages([pathname]), 2_000);
+    return () => window.clearTimeout(timer);
+  }, [pathname, userId]);
+  // Says when what is shown is the phone's saved copy.
+  useEffect(() => {
+    const onAnswer = (event: Event) => setSavedAt((event as CustomEvent<{ savedAt: string | null }>).detail?.savedAt ?? null);
+    window.addEventListener(ANSWER_EVENT, onAnswer);
+    return () => window.removeEventListener(ANSWER_EVENT, onAnswer);
+  }, []);
 
   useEffect(() => {
     void (async () => {
@@ -83,6 +108,11 @@ export function MeShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main className="mx-auto max-w-3xl space-y-6 px-4 py-6">
+        {savedAt ? (
+          <p className="rounded-card border border-warning bg-warning-bg px-4 py-3 text-sm text-warning" role="status" data-testid="saved-copy">
+            {t("offline.savedCopy", { time: formatWhen(savedAt, locale, Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Lagos") })}
+          </p>
+        ) : null}
         {account ? (
           <MeProvider value={account}>{children}</MeProvider>
         ) : failed ? (

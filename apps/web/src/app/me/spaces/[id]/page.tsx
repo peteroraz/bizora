@@ -4,17 +4,35 @@ import { Badge, Button, buttonVariants, Card, Input, Select, Skeleton } from "@b
 import { ArrowDownLeft, ArrowUpRight, Settings2 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
-import { api } from "../../../../lib/api";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { api, FRESH_HEADERS } from "../../../../lib/api";
 import { BookHeader, BookMissing, type Book, type Totals, useBook } from "./book-setup";
-import { comesIn, type Entry, useRecordText } from "./records/shared";
+import { removeRefused, type WaitingRecord } from "../../../../lib/offline/books-outbox";
+import { useMe } from "../../me-context";
+import { useWaiting } from "../../waiting";
+import { comesIn, type Entry, type EntryKind, useRecordText } from "./records/shared";
 
 const KINDS = ["in", "out", "lend", "borrow", "repay_in", "repay_out"] as const;
 
 /** One book (ADR-114): its totals, buttons to add money, and its records. Setting it up is one tap away. */
 export default function BookPage() {
   const { id } = useParams<{ id: string }>();
-  const { loaded } = useBook(id);
+  const me = useMe();
+  const { loaded, load } = useBook(id);
+  const waiting = useWaiting(me.user.id, id);
+  // When a waiting record reaches the book, the totals and records are read again.
+  const [version, setVersion] = useState(0);
+  const sentCount = useRef<number | null>(null);
+  useEffect(() => {
+    if (!waiting) return;
+    const pending = waiting.filter((item) => item.status === "pending").length;
+    if (sentCount.current !== null && pending < sentCount.current) {
+      void load(true);
+      setVersion((value) => value + 1);
+    }
+    sentCount.current = pending;
+  }, [waiting, load]);
   if (loaded === null) return <Skeleton className="h-40 w-full" />;
   if (loaded === "missing") return <BookMissing />;
   const { book, totals } = loaded;
@@ -24,7 +42,8 @@ export default function BookPage() {
       {book.description ? <p className="text-sm">{book.description}</p> : null}
       <TotalsCard book={book} totals={totals} />
       <AddButtons book={book} totals={totals} />
-      <Records book={book} />
+      {waiting && waiting.length > 0 ? <Waiting book={book} items={waiting} /> : null}
+      <Records book={book} version={version} />
       <SetupLink book={book} />
     </>
   );
@@ -86,7 +105,77 @@ function AddButtons({ book, totals }: { book: Book; totals: Totals }) {
   );
 }
 
-function Records({ book }: { book: Book }) {
+/** Records kept on this phone with no network (ADR-115): waiting to send, or refused by the book with the reason. */
+function Waiting({ book, items }: { book: Book; items: WaitingRecord[] }) {
+  const { t, money, when } = useRecordText(book.currency);
+  const offline = useTranslations("me.offline");
+  const me = useMe();
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const pending = items.filter((item) => item.status === "pending").length;
+  return (
+    <section className="space-y-2" aria-labelledby="book-waiting">
+      <h2 id="book-waiting" className="text-lg font-semibold">
+        {offline("waitingTitle")}
+      </h2>
+      {pending > 0 ? <p className="text-sm text-muted">{offline("waitingNote", { count: pending })}</p> : null}
+      <Card className="p-0">
+        <ul className="divide-y divide-border" data-testid="book-waiting">
+          {items.map((item) => {
+            const kind = item.payload.kind as EntryKind;
+            return (
+              <li key={item.id} className="space-y-2 px-4 py-3">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="min-w-0 space-y-0.5">
+                    <span className="block truncate text-sm font-medium">
+                      {item.personName ?? t(`kinds.${kind}`)}
+                      {typeof item.payload.note === "string" && item.payload.note ? <span className="font-normal text-muted"> · {item.payload.note}</span> : null}
+                    </span>
+                    <span className="block text-xs text-muted">
+                      {t(`kinds.${kind}`)} · {when(item.payload.occurredAt)}
+                    </span>
+                    {item.status === "pending" ? (
+                      <Badge>{item.error ? offline("stillWaiting", { reason: item.error.message }) : offline("waiting")}</Badge>
+                    ) : (
+                      <span className="block text-sm text-danger" role="alert">
+                        {item.error?.message ? offline("refused", { reason: item.error.message }) : offline("refusedNoReason")}
+                      </span>
+                    )}
+                  </span>
+                  <span className="shrink-0 text-sm font-semibold tabular-nums">
+                    {comesIn(kind) ? "+" : "−"}
+                    {money(item.payload.amountMinor)}
+                  </span>
+                </div>
+                {item.status === "rejected" ? (
+                  confirming === item.id ? (
+                    <div className="space-y-2" role="group" aria-label={offline("remove")}>
+                      <p className="text-sm">{offline("removeConfirm")}</p>
+                      <div className="flex flex-wrap gap-2">
+                        <Button size="sm" variant="danger" onClick={() => void removeRefused(me.user.id, item.id).then(() => setConfirming(null))}>
+                          {offline("removeYes")}
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => setConfirming(null)}>
+                          {offline("removeNo")}
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <Button size="sm" variant="outline" onClick={() => setConfirming(item.id)}>
+                      {offline("remove")}
+                    </Button>
+                  )
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      </Card>
+      {pending > 0 ? <p className="text-xs text-muted">{offline("notInTotals")}</p> : null}
+    </section>
+  );
+}
+
+function Records({ book, version }: { book: Book; version: number }) {
   const { t, money, when, stateText } = useRecordText(book.currency);
   const [items, setItems] = useState<Entry[] | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -99,7 +188,7 @@ function Records({ book }: { book: Book }) {
       if (filters.q) query.set("q", filters.q);
       if (filters.kind) query.set("kind", filters.kind);
       if (after) query.set("cursor", after);
-      const response = await api(`/api/v1/books/${book.id}/entries?${query.toString()}`).catch(() => null);
+      const response = await api(`/api/v1/books/${book.id}/entries?${query.toString()}`, version > 0 ? { headers: FRESH_HEADERS } : {}).catch(() => null);
       if (!response?.ok) {
         setFailed(true);
         return;
@@ -109,7 +198,8 @@ function Records({ book }: { book: Book }) {
       setItems((current) => (after && current ? [...current, ...data.items] : data.items));
       setCursor(data.nextCursor);
     },
-    [book.id, filters],
+    // `version` changes when records kept on the phone reach the book.
+    [book.id, filters, version],
   );
 
   useEffect(() => {

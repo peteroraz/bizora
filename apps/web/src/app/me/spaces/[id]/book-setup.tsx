@@ -18,7 +18,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
-import { api } from "../../../../lib/api";
+import { api, FRESH_HEADERS } from "../../../../lib/api";
 
 export type Category = {
   id: string;
@@ -65,8 +65,8 @@ export async function send(
 /** Loads a book for its pages: details, totals, categories and people. "missing" when it isn't there for this person. */
 export function useBook(id: string) {
   const [loaded, setLoaded] = useState<Loaded | null | "missing">(null);
-  const load = useCallback(async () => {
-    const response = await api(`/api/v1/books/${id}`).catch(() => null);
+  const load = useCallback(async (fresh = false) => {
+    const response = await api(`/api/v1/books/${id}`, fresh ? { headers: FRESH_HEADERS } : {}).catch(() => null);
     if (!response?.ok) {
       setLoaded("missing");
       return;

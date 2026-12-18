@@ -23,6 +23,7 @@ import { PhoneAlerts } from "../../components/phone-alerts";
 import { formatWhen } from "../../i18n/format";
 import { api } from "../../lib/api";
 import { useMe } from "./me-context";
+import { useWaiting } from "./waiting";
 
 type BookItem = {
   id: string;
@@ -52,6 +53,10 @@ const browserZone = () =>
 function MeHome() {
   const t = useTranslations("me");
   const me = useMe();
+  const offline = useTranslations("me.offline");
+  const kept = useWaiting(me.user.id);
+  const keptPending = (kept ?? []).filter((item) => item.status === "pending").length;
+  const keptRefused = (kept ?? []).filter((item) => item.status === "rejected").length;
   const archived = useSearchParams().get("archived") === "1";
   const [books, setBooks] = useState<BookItem[] | null>(null);
 
@@ -108,6 +113,16 @@ function MeHome() {
           )
         }
       />
+      {keptPending > 0 ? (
+        <p className="text-sm text-muted" role="status" data-testid="me-waiting">
+          {offline("waitingAll", { count: keptPending })}
+        </p>
+      ) : null}
+      {keptRefused > 0 ? (
+        <p className="text-sm text-danger" role="alert">
+          {offline("refusedAll", { count: keptRefused })}
+        </p>
+      ) : null}
       {books === null ? <Skeleton className="h-24 w-full" /> : null}
       {books && books.length === 0 ? (
         archived ? (

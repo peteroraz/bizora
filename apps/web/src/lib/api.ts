@@ -102,6 +102,8 @@ async function send(path: string, init: RequestInit, waitMs?: number) {
 /** Header the service worker puts on an answer it gave from the phone's saved copy (ADR-105). */
 export const SAVED_AT_HEADER = "x-bukzora-saved-at";
 export const ANSWER_EVENT = "bukzora:answer";
+/** Asks the service worker for a fresh answer, skipping the phone's saved copy (ADR-115). */
+export const FRESH_HEADERS = { "x-bukzora-fresh": "1" } as const;
 
 /** Tells the screen whether this answer is fresh or a saved copy, for the "no network" note. */
 function announce(response: Response) {

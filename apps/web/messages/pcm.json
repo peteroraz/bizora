@@ -3105,6 +3105,23 @@
         "due": "Day wey e suppose pay",
         "left": "Wetin remain"
       }
+    },
+    "offline": {
+      "savedCopy": "Network no dey. Na wetin this phone save for {time} you dey see. New records go stay for phone, dem go send am when network come back.",
+      "waitingTitle": "E dey wait to send",
+      "waitingNote": "{count, plural, one {# record dey} other {# records dey}} for this phone, dem go send am when network come back.",
+      "waiting": "E dey wait to send",
+      "stillWaiting": "E dey wait: {reason}",
+      "refused": "The book no take this record: {reason}",
+      "refusedNoReason": "The book no take this record.",
+      "remove": "Comot am from this phone",
+      "removeConfirm": "Comot this record from the phone? E never enter the book. Add am again if you still need am.",
+      "removeYes": "Yes, comot am",
+      "removeNo": "Leave am",
+      "notInTotals": "Records wey still dey wait never enter the total.",
+      "correctNeedsNetwork": "To correct record need network. Nothing change.",
+      "waitingAll": "{count, plural, one {# record dey} other {# records dey}} wait for this phone to send.",
+      "refusedAll": "The book no take {count, plural, one {# record} other {# records}}. Open the book to see why."
     }
   }
 }
