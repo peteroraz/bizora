@@ -54,7 +54,11 @@ test("a full-size phone photo is accepted for a product, the welcome page and a 
   await expect(page.getByRole("img", { name: "Welcome photo 1" })).toBeVisible();
 
   // A screenshot for Bukzora support.
+  // The page must be running before a file is picked, or the pick is lost on a slow machine: its own list of reports
+  // is fetched once it is.
+  const helpReady = page.waitForResponse((response) => response.url().endsWith("/api/v1/support/reports") && response.request().method() === "GET");
   await page.goto("/app/help");
+  await helpReady;
   await page.getByLabel("Add a screenshot").setInputFiles(photo);
   await expect(page.getByText("Screenshot added")).toBeVisible();
   await page.getByTestId("help-message").fill("The receipt did not print after a cash sale.");
