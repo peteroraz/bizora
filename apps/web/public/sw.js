@@ -26,7 +26,10 @@ const ALERT_TEXTS = "/__bizora/alert-texts";
 const LOCKED = "/__bizora/locked";
 const SAVED_AT = "x-bukzora-saved-at";
 
-/** Screens kept for use with no network. Lists, new-record screens, and pages of one record once opened. */
+/**
+ * Screens kept for use with no network: the shop's main screens (lib/offline/screens.ts), the shop PIN screen and the
+ * My Books home (ADR-115). Pages of one record, and a book's pages, are kept once opened (OFFLINE_RECORDS).
+ */
 const OFFLINE_PAGES = [
   "/app",
   "/app/sales",
@@ -40,10 +43,21 @@ const OFFLINE_PAGES = [
   "/app/debtors",
   "/app/money",
   "/app/notifications",
+  "/me",
   "/shop",
 ];
 const ID = "[0-9a-fA-F-]{36}";
-const OFFLINE_RECORDS = [new RegExp(`^/app/stock/${ID}$`), new RegExp(`^/app/customers/${ID}$`), new RegExp(`^/app/debtors/${ID}$`), new RegExp(`^/app/sales/${ID}$`)];
+/** Header the app sends for an answer that must come from the network, not the saved copy. */
+const FRESH = "x-bukzora-fresh";
+const OFFLINE_RECORDS = [
+  new RegExp(`^/app/stock/${ID}$`),
+  new RegExp(`^/app/customers/${ID}$`),
+  new RegExp(`^/app/debtors/${ID}$`),
+  new RegExp(`^/app/sales/${ID}$`),
+  new RegExp(`^/me/spaces/${ID}$`),
+  new RegExp(`^/me/spaces/${ID}/records/new$`),
+  new RegExp(`^/me/spaces/${ID}/records/${ID}$`),
+];
 
 /** API answers never kept: sign-in, devices, downloads, sending work, alerts, AI, and lists kept elsewhere. */
 const NOT_KEPT = [
@@ -56,6 +70,7 @@ const NOT_KEPT = [
   "/api/v1/customers/directory",
   "/api/v1/sync/",
   "/api/v1/push/",
+  "/api/v1/me/push/",
   "/api/v1/telemetry/",
   "/api/v1/zora/",
   "/api/v1/captures",
@@ -80,7 +95,7 @@ const FRESH_MS = 6 * 3_600_000;
 
 let downUntil = 0;
 
-const OFFLINE_HTML = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bukzora</title><body style="font-family:system-ui,sans-serif;padding:2rem;max-width:28rem;margin:auto"><h1 style="font-size:1.25rem">No network</h1><p>This screen is not saved on this phone yet. Screens you open while online are saved for next time.</p><p>Sales, stock, customers and debts you record with no network are kept and sent when the network is back.</p><p><a href="/app">Go to Home</a> · <a href="/app/sales/new">New sale</a></p></body></html>`;
+const OFFLINE_HTML = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bukzora</title><body style="font-family:system-ui,sans-serif;padding:2rem;max-width:28rem;margin:auto"><h1 style="font-size:1.25rem">No network</h1><p>This screen is not saved on this phone yet. Screens you open while online are saved for next time.</p><p>Sales, stock, customers and debts you record with no network are kept and sent when the network is back.</p><p><a href="/app">Go to Home</a> · <a href="/app/sales/new">New sale</a> · <a href="/me">My books</a></p></body></html>`;
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -100,8 +115,8 @@ function savedPage(pathname) {
 }
 
 function keptRead(url) {
-  // Who is signed in is kept, so Home can greet them; nothing else about signing in is.
-  if (url.pathname === "/api/v1/auth/me") return true;
+  // Who is signed in is kept, so Home and My Books can greet them; nothing else about signing in is.
+  if (url.pathname === "/api/v1/auth/me" || url.pathname === "/api/v1/auth/account") return true;
   return url.pathname.startsWith("/api/v1/") && !NOT_KEPT.some((prefix) => url.pathname.startsWith(prefix));
 }
 
@@ -204,7 +219,20 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (url.pathname.startsWith("/api/")) {
-    if (keptRead(url)) event.respondWith(networkOrSaved(request, READS_CACHE, request, READ_WAIT_MS, saveRead, MAX_READS));
+    if (!keptRead(url)) return;
+    // The app asks for a fresh answer when it has just seen the network work (records sent, ADR-115): the saved copy
+    // is skipped, and the answer still refreshes it.
+    if (request.headers.get(FRESH) === "1") {
+      event.respondWith(
+        fetch(request).then((response) => {
+          downUntil = 0;
+          if (saveRead(response)) void keep(READS_CACHE, request, response.clone(), MAX_READS);
+          return response;
+        }),
+      );
+      return;
+    }
+    event.respondWith(networkOrSaved(request, READS_CACHE, request, READ_WAIT_MS, saveRead, MAX_READS));
     return;
   }
   if (url.pathname.startsWith("/voice/")) {

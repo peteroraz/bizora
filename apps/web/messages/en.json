@@ -4707,6 +4707,23 @@
         "due": "Due date",
         "left": "Still owed"
       }
+    },
+    "offline": {
+      "savedCopy": "No network. You are seeing what this phone saved at {time}. New records are kept on the phone and sent when the network is back.",
+      "waitingTitle": "Waiting to send",
+      "waitingNote": "{count, plural, one {# record is} other {# records are}} saved on this phone and will be sent when the network is back.",
+      "waiting": "Waiting to send",
+      "stillWaiting": "Waiting: {reason}",
+      "refused": "The book didn't take this record: {reason}",
+      "refusedNoReason": "The book didn't take this record.",
+      "remove": "Remove from this phone",
+      "removeConfirm": "Remove this record from the phone? It was never saved in the book. Add it again if you still need it.",
+      "removeYes": "Yes, remove it",
+      "removeNo": "Keep it",
+      "notInTotals": "Records waiting to send are not in the totals yet.",
+      "correctNeedsNetwork": "Correcting a record needs the network. Nothing was changed.",
+      "waitingAll": "{count, plural, one {# record is} other {# records are}} waiting on this phone to be sent.",
+      "refusedAll": "{count, plural, one {# record was} other {# records were}} not taken by the book. Open the book to see why."
     }
   }
 }

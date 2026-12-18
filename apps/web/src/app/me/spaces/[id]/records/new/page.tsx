@@ -4,8 +4,11 @@ import { parseAmount, amountText } from "@bizora/contracts";
 import { buttonVariants, Card, FormField, Input, PageHeader, SafeForm, Select, Skeleton, SubmitButton, Textarea } from "@bizora/ui";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { api } from "../../../../../../lib/api";
+import { keep } from "../../../../../../lib/offline/books-outbox";
+import { useMe } from "../../../../me-context";
 import { type Book, BookMissing, type Category, type Person, useBook } from "../../book-setup";
 import { type Entry, type EntryKind, nowLocal, toLocal, useRecordText } from "../shared";
 
@@ -50,7 +53,9 @@ function RecordForm() {
 
 function Form({ book, categories, people, mode, correcting, owed }: { book: Book; categories: Category[]; people: Person[]; mode: Mode; correcting: Entry | null; owed: Entry[] | null }) {
   const router = useRouter();
+  const me = useMe();
   const { t, money } = useRecordText(book.currency);
+  const offline = useTranslations("me.offline");
   const newId = useRef(crypto.randomUUID());
   const cancelId = useRef(crypto.randomUUID());
   const [pending, setPending] = useState(false);
@@ -99,9 +104,27 @@ function Form({ book, categories, people, mode, correcting, owed }: { book: Book
     const response = await api(
       correcting ? `/api/v1/books/${book.id}/entries/${correcting.id}/correct` : `/api/v1/books/${book.id}/entries`,
       { method: "POST", body: JSON.stringify(correcting ? { id: cancelId.current, reason: text("reason") || null, replacement: record } : record) },
+      // A new record carries its own id, so it is safe to keep on the phone after a short wait (ADR-115).
+      correcting ? {} : { waitMs: 10_000 },
     ).catch(() => null);
-    const payload = await response?.json().catch(() => null);
-    if (!response?.ok) {
+    if (!response) {
+      // No network. A new record waits on this phone and goes when the network is back; a correction needs the book.
+      if (correcting) {
+        setPending(false);
+        setError(offline("correctNeedsNetwork"));
+        return;
+      }
+      const kept = await keep({ id: record.id, userId: me.user.id, spaceId: book.id, bookName: book.name, currency: book.currency, personName: record.personName, payload: record }).catch(() => null);
+      if (!kept) {
+        setPending(false);
+        setError(t("failed"));
+        return;
+      }
+      router.push(`/me/spaces/${book.id}`);
+      return;
+    }
+    const payload = await response.json().catch(() => null);
+    if (!response.ok) {
       setPending(false);
       setError(payload?.error?.message ?? t("failed"));
       return;
