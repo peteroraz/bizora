@@ -8,6 +8,7 @@ import type { SessionService } from "../identity/session.service.js";
 import { CurrentSpace, RequireSpacePermission, type SpaceContext } from "../spaces/space-context.js";
 import { assertPersonSignIn, SpaceGuard } from "../spaces/space.guard.js";
 import { BookEntriesService } from "./book-entries.service.js";
+import { BookVoiceService } from "./book-voice.service.js";
 import { BooksService } from "./books.service.js";
 
 type AuthedRequest = Request & { correlationId?: string; [AUTH_IDENTITY_KEY]?: Awaited<ReturnType<SessionService["requireIdentity"]>> };
@@ -110,7 +111,18 @@ export class BookController {
 @Controller("api/v1/books/:spaceId")
 @UseGuards(SpaceGuard)
 export class BookEntriesController {
-  constructor(@Inject(BookEntriesService) private readonly entries: BookEntriesService) {}
+  constructor(
+    @Inject(BookEntriesService) private readonly entries: BookEntriesService,
+    @Inject(BookVoiceService) private readonly voice: BookVoiceService,
+  ) {}
+
+  /** A spoken record, read into fields to check (ADR-116). The sound is never kept. */
+  @Post("voice")
+  @HttpCode(200)
+  @RequireSpacePermission("book.record")
+  async readVoice(@CurrentSpace() space: SpaceContext, @Body() body: unknown) {
+    return success({ reading: await this.voice.read(space, body) }, space.correlationId);
+  }
 
   @Get("entries")
   @RequireSpacePermission("book.read")

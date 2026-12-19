@@ -56,5 +56,21 @@
         }
       ]
     }
-  ]
+  ],
+  "share_target": {
+    "action": "/me/share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "receipt",
+          "accept": [
+            "image/*",
+            "application/pdf"
+          ]
+        }
+      ]
+    }
+  }
 }
