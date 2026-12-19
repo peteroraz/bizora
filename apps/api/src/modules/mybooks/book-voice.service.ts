@@ -36,7 +36,7 @@ export class BookVoiceService {
     if (!this.reader) throw new ApiError("AI_UNAVAILABLE", "Voice records are not switched on. Type the record instead.", 503);
     const input = bookVoiceSchema.parse(raw ?? {});
     const plan = await this.entitlements.myBooksPlan(space.userId);
-    await this.entitlements.consumeDaily({ scope: "user", scopeId: space.userId, counter: "voice_records_per_day", limit: plan.limits.voice_records_per_day ?? 20, timeZone: space.timeZone });
+    const counted = await this.entitlements.consumeDaily({ scope: "user", scopeId: space.userId, counter: "voice_records_per_day", limit: plan.limits.voice_records_per_day ?? 20, timeZone: space.timeZone });
     const today = dayIn(space.timeZone);
     const { categories, people } = await this.spaceDb.run(space.spaceId, async (tx) => ({
       categories: await tx
@@ -60,6 +60,8 @@ export class BookVoiceService {
       meter({ activity: "ai_read", detail: "space_voice_failed", tokensIn: used.tokensIn, tokensOut: used.tokensOut, tenantId: null });
       // Neither the sound nor what was said is ever logged.
       this.logger.warn(`Voice read failed in space ${space.spaceId}: ${error instanceof Error ? error.name : "error"}`);
+      // A recording Bukzora couldn't read doesn't use up one of the day's voice records.
+      await this.entitlements.giveBack({ scope: "user", scopeId: space.userId, counter: "voice_records_per_day", day: counted.day }).catch(() => undefined);
       throw new ApiError("AI_FAILED", "The recording could not be read just now. Try again, or type the record.", 502);
     } finally {
       clearTimeout(timer);

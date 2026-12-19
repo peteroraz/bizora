@@ -1,7 +1,8 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { cleanVoiceRecord } from "./modules/mybooks/voice-record-reader.js";
+import { RECEIPT_READER, type ReceiptReader } from "./modules/evidence/receipt-reader.js";
+import { cleanVoiceRecord, VOICE_RECORD_READER, type VoiceRecordReader } from "./modules/mybooks/voice-record-reader.js";
 import { auth, boot, password, type Harness } from "./test-support.js";
 
 const jpeg = () => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), randomBytes(2048)]);
@@ -110,6 +111,37 @@ describe("receipts on records and spoken records (ADR-116)", () => {
     } finally {
       await limit("receipt_scans_per_day", 20);
     }
+  });
+
+  it("gives back the day's read when Bukzora couldn't read a receipt or a recording", async () => {
+    const used = async (counter: string) => Number((await h.client.query("SELECT coalesce(sum(count), 0) AS n FROM usage_daily WHERE scope = 'user' AND scope_id = $1 AND counter = $2", [people.ada!.id, counter])).rows[0].n);
+    const receiptReader = h.app.get<ReceiptReader>(RECEIPT_READER);
+    const voiceReader = h.app.get<VoiceRecordReader>(VOICE_RECORD_READER);
+    const readReceipt = receiptReader.read.bind(receiptReader);
+    const readVoice = voiceReader.read.bind(voiceReader);
+    const receipt = (await upload("ada", home, jpeg()).expect(201)).body.data.evidence.id as string;
+    const [scansBefore, voiceBefore] = [await used("receipt_scans_per_day"), await used("voice_records_per_day")];
+    receiptReader.read = async () => {
+      throw new Error("model down");
+    };
+    voiceReader.read = async () => {
+      throw new Error("model down");
+    };
+    try {
+      expect((await request(h.http).post(`/api/v1/spaces/${home}/evidence/${receipt}/read`).set(as("ada")).expect(502)).body.error.code).toBe("AI_FAILED");
+      await request(h.http).post(`/api/v1/books/${home}/voice`).set(as("ada")).send({ mimeType: "audio/webm", data: randomBytes(600).toString("base64") }).expect(502);
+    } finally {
+      receiptReader.read = readReceipt;
+      voiceReader.read = readVoice;
+    }
+    expect(await used("receipt_scans_per_day")).toBe(scansBefore);
+    expect(await used("voice_records_per_day")).toBe(voiceBefore);
+  });
+
+  it("takes a full minute of sound, as a phone records it", async () => {
+    // About 60 seconds of Opus in WebM at 48 kbit/s: 360 KB, near 480 KB as base64; over the default body limit.
+    const minute = { mimeType: "audio/webm", data: randomBytes(360_000).toString("base64") };
+    await request(h.http).post(`/api/v1/books/${home}/voice`).set(as("ada")).send(minute).expect(200);
   });
 
   it("reads a spoken record into fields to check, keeps no sound, and counts it against the day's voice records", async () => {

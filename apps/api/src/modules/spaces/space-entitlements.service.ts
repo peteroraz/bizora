@@ -96,6 +96,16 @@ export class SpaceEntitlementsService {
     return { day, used: Number(rows[0]!.count), limit: input.limit };
   }
 
+  /**
+   * Gives back one use that was counted for work that then failed (a read the AI couldn't do, a record the book
+   * refused), so a person never loses part of the day's limit to Bukzora's own trouble.
+   */
+  async giveBack(used: { scope: "user" | "space"; scopeId: string; counter: DailyCounter; day: string }) {
+    await this.db.execute(sql`
+      UPDATE usage_daily SET count = count - 1
+      WHERE scope = ${used.scope} AND scope_id = ${used.scopeId} AND day = ${used.day} AND counter = ${used.counter} AND count > 0`);
+  }
+
   async usedToday(scope: "user" | "space", scopeId: string, counter: DailyCounter, timeZone: string, now?: Date) {
     const [row] = await this.db
       .select({ count: usageDaily.count })

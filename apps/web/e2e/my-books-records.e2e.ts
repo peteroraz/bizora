@@ -29,6 +29,8 @@ test("Ada records her spending, lends to Uche, corrects a mistake, moves a recor
 
   await page.goto(`/me/spaces/${home}`);
   await expect(page.getByText("No records yet.")).toBeVisible();
+  // A book never pretends to be a bank account.
+  await expect(page.getByTestId("total-meaning")).toHaveText("These totals come from the records you added. They are not a bank balance.");
 
   // Money out, with a new person and a category.
   await page.getByRole("link", { name: "Money out" }).click();

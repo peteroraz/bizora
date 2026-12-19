@@ -88,8 +88,14 @@ describe("My Books: books, categories and people (ADR-113)", () => {
 
     await h.client.query("INSERT INTO evidence_files (id, space_id, sha256, content_type, bytes, object_name, uploaded_by_user_id) VALUES (gen_random_uuid(), $1, repeat('a', 64), 'image/jpeg', 10, 'x', $2)", [household, people.ada!.id]);
     expect((await request(h.http).post(`/api/v1/books/${household}/delete`).set(as("ada")).expect(409)).body.error.code).toBe("BOOK_NOT_EMPTY");
+    const invite = (await request(h.http).post(`/api/v1/spaces/${travel}/invites`).set(as("ada")).send({ role: "viewer" }).expect(201)).body.data.invite.token;
     await request(h.http).post(`/api/v1/books/${travel}/delete`).set(as("ada")).expect(200);
     await request(h.http).get(`/api/v1/books/${travel}`).set(as("ada")).expect(404);
+    // An invite to a deleted book no longer opens, and doesn't show the book's name.
+    const peek = await request(h.http).post("/api/v1/space-invites/peek").send({ token: invite }).expect(410);
+    expect(peek.body.error.code).toBe("LINK_REVOKED");
+    expect(JSON.stringify(peek.body)).not.toContain("Travel");
+    await request(h.http).post("/api/v1/space-invites/accept").set(as("chidi")).send({ token: invite }).expect(410);
   });
 });
 

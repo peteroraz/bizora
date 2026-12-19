@@ -48,3 +48,8 @@ Uploading and reading need the network and say so. A record that already has its
 
 - A book can hold the receipt behind every record, viewable from the record.
 - The Admin costs (ADR-093) see `space_receipt` and `space_voice` reads separately.
+
+## Amended 19 Dec 2026 (review of My Books so far)
+
+- **Failed reads give the count back:** a receipt or recording Bukzora couldn't read (the model failed or timed out) returns its count to the day's receipt reads or voice records.
+- **Still open from the plan:** receipt files saved on the phone with no network, "to be read" later; and keeping the receipt's banks and masked account numbers on the record (today they stay in the reading and on the receipt itself).

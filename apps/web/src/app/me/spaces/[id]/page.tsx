@@ -51,6 +51,7 @@ export default function BookPage() {
 
 function TotalsCard({ book, totals }: { book: Book; totals: Totals }) {
   const { t, money } = useRecordText(book.currency);
+  const meaning = useTranslations("me.totals");
   const owes = totals.owedToYou !== "0" || totals.youOwe !== "0" || book.totalMeaning === "owed";
   const cell = (label: string, value: string, testId: string) => (
     <div className="space-y-0.5">
@@ -65,7 +66,7 @@ function TotalsCard({ book, totals }: { book: Book; totals: Totals }) {
       <div className="grid grid-cols-3 gap-3">
         {cell(t("totals.moneyIn"), totals.moneyIn, "total-in")}
         {cell(t("totals.moneyOut"), totals.moneyOut, "total-out")}
-        {cell(t("totals.difference"), totals.difference, "total-difference")}
+        {cell(book.totalMeaning === "holding" ? t("totals.holding") : t("totals.difference"), totals.difference, "total-difference")}
       </div>
       {owes ? (
         <div className="grid grid-cols-3 gap-3 border-t border-border pt-3">
@@ -73,6 +74,10 @@ function TotalsCard({ book, totals }: { book: Book; totals: Totals }) {
           {cell(t("totals.youOwe"), totals.youOwe, "total-you-owe")}
         </div>
       ) : null}
+      {/* A book is never a bank account: the screen always says what its total means (document 1, section 1.3). */}
+      <p className="text-xs text-muted" data-testid="total-meaning">
+        {meaning(book.totalMeaning)}
+      </p>
     </Card>
   );
 }
