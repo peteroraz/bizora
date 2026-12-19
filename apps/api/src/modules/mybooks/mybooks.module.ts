@@ -2,7 +2,11 @@ import { Module } from "@nestjs/common";
 import { IdentityModule } from "../identity/identity.module.js";
 import { SpacesModule } from "../spaces/spaces.module.js";
 import { TenantModule } from "../tenant/tenant.module.js";
+import type { AppEnv } from "@bizora/config/env";
+import { APP_ENV } from "../../tokens.js";
 import { BookEntriesService } from "./book-entries.service.js";
+import { BookVoiceService } from "./book-voice.service.js";
+import { FakeVoiceRecordReader, VertexVoiceRecordReader, VOICE_RECORD_READER } from "./voice-record-reader.js";
 import { BookController, BookEntriesController, BooksController } from "./books.controller.js";
 import { BooksService } from "./books.service.js";
 
@@ -10,7 +14,23 @@ import { BooksService } from "./books.service.js";
 @Module({
   imports: [IdentityModule, TenantModule, SpacesModule],
   controllers: [BooksController, BookController, BookEntriesController],
-  providers: [BooksService, BookEntriesService],
+  providers: [
+    BooksService,
+    BookEntriesService,
+    BookVoiceService,
+    {
+      provide: VOICE_RECORD_READER,
+      inject: [APP_ENV],
+      // The same model and switch as receipt reading (ADR-109).
+      useFactory: (env: AppEnv) => {
+        if (env.AI_PROVIDER === "fake") return new FakeVoiceRecordReader();
+        if (env.AI_PROVIDER === "vertex" && env.VERTEX_PROJECT) {
+          return new VertexVoiceRecordReader({ project: env.VERTEX_PROJECT, location: env.VERTEX_LOCATION ?? "global", model: env.VERTEX_MODEL ?? "gemini-3.1-flash-lite", thinking: env.VERTEX_THINKING });
+        }
+        return null;
+      },
+    },
+  ],
   exports: [BooksService, BookEntriesService],
 })
 export class MyBooksModule {}

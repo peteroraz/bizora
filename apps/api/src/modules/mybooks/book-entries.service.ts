@@ -11,11 +11,11 @@ import {
   type BookEntryKind,
   spacePermissionsFor,
 } from "@bizora/contracts";
-import { and, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
 import { newId } from "../../common/ids.js";
 import type { AppDatabase, DbExecutor } from "../../db/database.js";
-import { bookCategories, bookEntries, bookPeople, spaceMembers, spaces } from "../../db/schema.js";
+import { bookCategories, bookEntries, bookPeople, evidenceExtractions, evidenceFiles, evidenceLinks, spaceMembers, spaces } from "../../db/schema.js";
 import { DB } from "../../tokens.js";
 import { plainText } from "../evidence/clean-receipt.js";
 import type { SpaceContext } from "../spaces/space-context.js";
@@ -46,6 +46,7 @@ function requestHash(input: BookEntryInput, extra: Record<string, string | null>
     reference: input.reference?.trim() || null,
     dueOn: input.dueOn ?? null,
     settlesEntryId: input.settlesEntryId ?? null,
+    evidenceIds: [...(input.evidenceIds ?? [])].sort(),
     ...extra,
   };
   return createHash("sha256").update(JSON.stringify(fields)).digest("hex");
@@ -170,6 +171,11 @@ export class BookEntriesService {
         }
         const [person] = original.personId ? await tx.select({ name: bookPeople.name }).from(bookPeople).where(eq(bookPeople.id, original.personId)).limit(1) : [];
         const [category] = original.categoryId ? await tx.select({ name: bookCategories.name }).from(bookCategories).where(eq(bookCategories.id, original.categoryId)).limit(1) : [];
+        const receipts = await tx
+          .select({ sha256: evidenceFiles.sha256, contentType: evidenceFiles.contentType, bytes: evidenceFiles.bytes, originalName: evidenceFiles.originalName, objectName: evidenceFiles.objectName })
+          .from(evidenceLinks)
+          .innerJoin(evidenceFiles, eq(evidenceFiles.id, evidenceLinks.evidenceId))
+          .where(and(eq(evidenceLinks.spaceId, space.spaceId), eq(evidenceLinks.entityType, "book_entry"), eq(evidenceLinks.entityId, original.id)));
         await this.insertCancel(tx, space, original, input.id, { reason: null, action: "move", movedTo: { spaceId: target.spaceId, entryId: input.newId } });
 
         // From here on, inside the other book.
@@ -200,6 +206,15 @@ export class BookEntriesService {
           requestSha256: cancelHash(original.id, "moved-in", space.spaceId),
           createdByUserId: space.userId,
         });
+        // Receipts go with the record: the other book gets its own row for the same unchanged file (ADR-116).
+        for (const receipt of receipts) {
+          await tx
+            .insert(evidenceFiles)
+            .values({ id: newId(), spaceId: target.spaceId, ...receipt, uploadedByUserId: space.userId })
+            .onConflictDoNothing({ target: [evidenceFiles.spaceId, evidenceFiles.sha256] });
+          const [there] = await tx.select({ id: evidenceFiles.id }).from(evidenceFiles).where(and(eq(evidenceFiles.spaceId, target.spaceId), eq(evidenceFiles.sha256, receipt.sha256))).limit(1);
+          if (there) await tx.insert(evidenceLinks).values({ evidenceId: there.id, spaceId: target.spaceId, entityType: "book_entry", entityId: input.newId }).onConflictDoNothing();
+        }
         return false;
       }),
     );
@@ -350,6 +365,8 @@ export class BookEntriesService {
 
     const occurredAt = new Date(input.occurredAt);
     if (occurredAt.getTime() > Date.now() + 10 * 60_000) throw new ApiError("VALIDATION_FAILED", "The date can't be in the future.", 400, [{ field: "occurredAt", message: "In the future." }]);
+    const evidenceIds = [...new Set(input.evidenceIds ?? [])];
+    if (evidenceIds.length) await this.checkReceipts(tx, space, evidenceIds, input.allowRepeatReceipt === true);
     await tx.insert(bookEntries).values({
       id: input.id,
       spaceId: space.spaceId,
@@ -367,7 +384,40 @@ export class BookEntriesService {
       requestSha256: hash,
       createdByUserId: space.userId,
     });
+    if (evidenceIds.length) await tx.insert(evidenceLinks).values(evidenceIds.map((evidenceId) => ({ evidenceId, spaceId: space.spaceId, entityType: "book_entry", entityId: input.id })));
+    if (input.readingId) await this.keepAccepted(tx, space, input.readingId, { kind: input.kind, amountMinor: input.amountMinor, occurredAt: occurredAt.toISOString(), personName: input.personName ?? null, categoryId, note: input.note ?? null, reference: input.reference ?? null });
     return input.id;
+  }
+
+  /**
+   * Receipts must be this book's own uploads. A receipt already on another live record in the book is refused unless
+   * the person saw that and chose to add it anyway (ADR-116).
+   */
+  private async checkReceipts(tx: DbExecutor, space: SpaceContext, evidenceIds: string[], allowRepeat: boolean) {
+    const files = await tx
+      .select({ id: evidenceFiles.id })
+      .from(evidenceFiles)
+      .where(and(eq(evidenceFiles.spaceId, space.spaceId), inArray(evidenceFiles.id, evidenceIds), isNull(evidenceFiles.deletedAt)));
+    if (files.length !== evidenceIds.length) throw new ApiError("VALIDATION_FAILED", "That receipt is not in this book. Upload it again.", 400, [{ field: "evidenceIds", message: "Not found." }]);
+    if (allowRepeat) return;
+    const [used] = rowsOf<{ occurred_at: string | Date }>(
+      await tx.execute(sql`
+        SELECT e.occurred_at FROM evidence_links l JOIN book_entries e ON e.id = l.entity_id
+        WHERE l.space_id = ${space.spaceId} AND l.entity_type = 'book_entry' AND l.evidence_id IN (${sql.join(evidenceIds.map((id) => sql`${id}::uuid`), sql`, `)}) AND ${LIVE}
+        ORDER BY e.occurred_at DESC LIMIT 1`),
+    );
+    if (used) {
+      const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: space.timeZone }).format(new Date(used.occurred_at));
+      throw new ApiError("RECEIPT_REPEATED", `This receipt is already on a record from ${day}. Add anyway?`, 409, [{ field: "evidenceIds", message: day }]);
+    }
+  }
+
+  /** Keeps what the person saved next to what was read, so reading accuracy can be measured. Once per reading. */
+  private async keepAccepted(tx: DbExecutor, space: SpaceContext, readingId: string, accepted: Record<string, string | null>) {
+    await tx
+      .update(evidenceExtractions)
+      .set({ acceptedFields: accepted })
+      .where(and(eq(evidenceExtractions.id, readingId), eq(evidenceExtractions.spaceId, space.spaceId), eq(evidenceExtractions.createdByUserId, space.userId), isNull(evidenceExtractions.acceptedFields)));
   }
 
   /** The cancelling record: a mirror of the original, pointing at it, so the pair drops out of every total. */
@@ -507,6 +557,11 @@ export class BookEntriesService {
     const paid = rowsOf<{ settles_entry_id: string; paid: string }>(
       await tx.execute(sql`SELECT e.settles_entry_id, sum(e.amount_minor)::text AS paid FROM book_entries e WHERE e.settles_entry_id IN (${idList}) AND ${LIVE} GROUP BY e.settles_entry_id`),
     );
+    const receipts = await tx
+      .select({ entityId: evidenceLinks.entityId, id: evidenceFiles.id, contentType: evidenceFiles.contentType, originalName: evidenceFiles.originalName, bytes: evidenceFiles.bytes })
+      .from(evidenceLinks)
+      .innerJoin(evidenceFiles, eq(evidenceFiles.id, evidenceLinks.evidenceId))
+      .where(and(eq(evidenceLinks.entityType, "book_entry"), inArray(evidenceLinks.entityId, ids)));
     const named = <T extends { id: string; name: string }>(list: T[], id: string | null) => (id ? (list.find((item) => item.id === id) ?? null) : null);
     return rows.map((row) => {
       const cancel = cancels.find((item) => item.reversesEntryId === row.id);
@@ -539,6 +594,7 @@ export class BookEntriesService {
         movedTo: cancel?.movedToSpaceId ? ({ bookId: cancel.movedToSpaceId, bookName: null } as BookLink) : null,
         movedFrom: row.movedFromSpaceId ? ({ bookId: row.movedFromSpaceId, bookName: null } as BookLink) : null,
         outstandingMinor: lending && state === "live" ? (row.amountMinor - paidBack).toString() : null,
+        receipts: receipts.filter((item) => item.entityId === row.id).map(({ id, contentType, originalName, bytes }) => ({ id, contentType, originalName, bytes })),
       };
     });
   }

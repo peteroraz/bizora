@@ -89,6 +89,28 @@ function Record({ book, story, reload }: { book: Book; story: Story; reload: () 
         </dl>
         <p className="mt-2 text-xs text-muted">{t("detail.addedBy", { name: entry.createdBy ?? "", when: when(entry.createdAt) })}</p>
       </Card>
+      {entry.receipts.length > 0 ? (
+        <section className="space-y-2" aria-labelledby="record-receipts">
+          <h2 id="record-receipts" className="text-lg font-semibold">
+            {t("detail.receipts")}
+          </h2>
+          <Card className="p-0">
+            <ul className="divide-y divide-border" data-testid="record-receipts">
+              {entry.receipts.map((receipt) => (
+                <li key={receipt.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
+                  <span className="min-w-0">
+                    <span className="block font-medium">{t("detail.receiptBy", { name: entry.createdBy ?? "" })}</span>
+                    {receipt.originalName ? <span className="block truncate text-xs text-muted">{receipt.originalName}</span> : null}
+                  </span>
+                  <a href={`/api/v1/spaces/${book.id}/evidence/${receipt.id}`} target="_blank" rel="noopener noreferrer" className="shrink-0 font-medium text-primary">
+                    {t("detail.viewReceipt")}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </section>
+      ) : null}
       {story.repayments.length > 0 ? (
         <section className="space-y-2" aria-labelledby="record-repayments">
           <h2 id="record-repayments" className="text-lg font-semibold">

@@ -25,6 +25,8 @@ const ALERTS_CACHE = "bizora-alerts";
 const ALERT_TEXTS = "/__bizora/alert-texts";
 const LOCKED = "/__bizora/locked";
 const SAVED_AT = "x-bukzora-saved-at";
+const SHARE_CACHE = "bizora-share";
+const SHARED_RECEIPT = "/__bizora/shared-receipt";
 
 /**
  * Screens kept for use with no network: the shop's main screens (lib/offline/screens.ts), the shop PIN screen and the
@@ -105,7 +107,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key.startsWith("bizora-") && !key.startsWith("bizora-voice-") && key !== ALERTS_CACHE && !key.endsWith(VERSION)).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith("bizora-") && !key.startsWith("bizora-voice-") && key !== ALERTS_CACHE && key !== SHARE_CACHE && !key.endsWith(VERSION)).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
 });
@@ -212,10 +214,32 @@ async function lockedScreen() {
   return cache.match(pageKey(new URL("/shop", self.location.origin)));
 }
 
+/**
+ * A receipt shared from another app (Android: Share › Bukzora, ADR-116). The file waits in its own cache, never sent
+ * anywhere, until the person picks a book for it on /me/share; that page takes it and deletes it.
+ */
+async function takeShare(request) {
+  try {
+    const form = await request.formData();
+    const file = form.getAll("receipt").find((item) => typeof item === "object" && item.size > 0);
+    if (file) {
+      const cache = await caches.open(SHARE_CACHE);
+      await cache.put(SHARED_RECEIPT, new Response(file, { headers: { "content-type": file.type || "application/octet-stream", "x-file-name": encodeURIComponent((file.name || "receipt").slice(0, 200)) } }));
+    }
+  } catch {
+    // Nothing usable was shared: the page says so.
+  }
+  return Response.redirect("/me/share", 303);
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
-  if (request.method !== "GET") return;
   const url = new URL(request.url);
+  if (request.method === "POST" && url.origin === self.location.origin && url.pathname === "/me/share") {
+    event.respondWith(takeShare(request));
+    return;
+  }
+  if (request.method !== "GET") return;
   if (url.origin !== self.location.origin) return;
 
   if (url.pathname.startsWith("/api/")) {
@@ -310,6 +334,8 @@ async function purge(locked) {
   }
   if (locked) await pages.put(LOCKED, new Response("1"));
   await caches.delete(READS_CACHE);
+  // A shared receipt nobody picked a book for goes too.
+  await caches.delete(SHARE_CACHE);
 }
 
 /** The built files a saved screen needs, so it can run with no network even if it was never opened here. */

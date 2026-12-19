@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge, Button, buttonVariants, Card, Input, Select, Skeleton } from "@bizora/ui";
-import { ArrowDownLeft, ArrowUpRight, Settings2 } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Mic, Settings2, Upload } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -89,6 +89,12 @@ function AddButtons({ book, totals }: { book: Book; totals: Totals }) {
       </Link>
       <Link href={href("out")} className={buttonVariants()}>
         <ArrowUpRight className="h-4 w-4" aria-hidden="true" /> {t("add.out")}
+      </Link>
+      <Link href={`/me/spaces/${book.id}/records/new?from=receipt`} className={buttonVariants({ variant: "secondary" })}>
+        <Upload className="h-4 w-4" aria-hidden="true" /> {t("add.receipt")}
+      </Link>
+      <Link href={`/me/spaces/${book.id}/records/new?from=voice`} className={buttonVariants({ variant: "secondary" })}>
+        <Mic className="h-4 w-4" aria-hidden="true" /> {t("add.voice")}
       </Link>
       <Link href={href("lend")} className={buttonVariants({ variant: "secondary" })}>
         {t("add.lend")}

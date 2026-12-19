@@ -11,8 +11,8 @@ import { keep } from "../../../../../../lib/offline/books-outbox";
 import { useMe } from "../../../../me-context";
 import { type Book, BookMissing, type Category, type Person, useBook } from "../../book-setup";
 import { type Entry, type EntryKind, nowLocal, toLocal, useRecordText } from "../shared";
+import { type CheckField, type Mode, type Prefill, ReceiptStep, VoiceStep } from "./prefill";
 
-type Mode = "in" | "out" | "lend" | "borrow" | "repay";
 const MODES: Mode[] = ["in", "out", "lend", "borrow", "repay"];
 const modeOf = (kind: EntryKind): Mode => (kind === "repay_in" || kind === "repay_out" ? "repay" : kind);
 
@@ -26,7 +26,9 @@ function RecordForm() {
   const corrects = search.get("corrects");
   const { loaded } = useBook(id);
   const [old, setOld] = useState<Entry | null | "missing">(corrects ? null : "missing");
-  const [owed, setOwed] = useState<Entry[] | null>(null);
+  const from = corrects ? null : search.get("from");
+  const [prefill, setPrefill] = useState<Prefill | null>(null);
+  const prefillT = useTranslations("me.prefill");
 
   useEffect(() => {
     if (!corrects) return;
@@ -36,22 +38,40 @@ function RecordForm() {
   }, [corrects, id]);
 
   const requested = search.get("kind") as Mode | null;
-  const mode: Mode = corrects && old && old !== "missing" ? modeOf(old.kind) : requested && MODES.includes(requested) ? requested : "out";
-
-  useEffect(() => {
-    if (mode !== "repay") return;
-    void api(`/api/v1/books/${id}/owed`)
-      .then(async (response) => setOwed(response.ok ? (await response.json()).data.items : []))
-      .catch(() => setOwed([]));
-  }, [id, mode]);
+  const mode: Mode = corrects && old && old !== "missing" ? modeOf(old.kind) : prefill ? prefill.mode : requested && MODES.includes(requested) ? requested : "out";
 
   if (loaded === null || (corrects && old === null)) return <Skeleton className="h-60 w-full" />;
   if (loaded === "missing" || (corrects && old === "missing")) return <BookMissing />;
   const correcting = corrects && old && old !== "missing" ? old : null;
-  return <Form book={loaded.book} categories={loaded.categories} people={loaded.people} mode={mode} correcting={correcting} owed={owed} />;
+  // Upload Receipt and Speak a record fill the same form, to be checked before saving (ADR-116).
+  if ((from === "receipt" || from === "voice") && !prefill) {
+    return (
+      <>
+        <PageHeader title={from === "receipt" ? prefillT("receiptTitle") : prefillT("voiceTitle")} description={loaded.book.name} />
+        {from === "receipt" ? <ReceiptStep book={loaded.book} onReady={setPrefill} /> : <VoiceStep book={loaded.book} onReady={setPrefill} />}
+        <Link href={`/me/spaces/${loaded.book.id}/records/new?kind=out`} className="text-sm font-medium text-primary">
+          {prefillT("typeInstead")}
+        </Link>
+      </>
+    );
+  }
+  return <Form key={prefill?.readingId ?? prefill?.evidenceIds[0] ?? "typed"} book={loaded.book} categories={loaded.categories} people={loaded.people} initialMode={mode} correcting={correcting} prefill={prefill} />;
 }
 
-function Form({ book, categories, people, mode, correcting, owed }: { book: Book; categories: Category[]; people: Person[]; mode: Mode; correcting: Entry | null; owed: Entry[] | null }) {
+function Form({ book, categories, people, initialMode, correcting, prefill }: { book: Book; categories: Category[]; people: Person[]; initialMode: Mode; correcting: Entry | null; prefill: Prefill | null }) {
+  const [mode, setMode] = useState<Mode>(initialMode);
+  const [owed, setOwed] = useState<Entry[] | null>(null);
+  useEffect(() => {
+    if (mode !== "repay") return;
+    void api(`/api/v1/books/${book.id}/owed`)
+      .then(async (response) => setOwed(response.ok ? (await response.json()).data.items : []))
+      .catch(() => setOwed([]));
+  }, [book.id, mode]);
+  const prefillT = useTranslations("me.prefill");
+  const check = (field: CheckField) => (prefill?.check.includes(field) ? prefillT("check") : undefined);
+  const evidenceIds = correcting ? correcting.receipts.map((receipt) => receipt.id) : (prefill?.evidenceIds ?? []);
+  const [repeat, setRepeat] = useState<string | null>(null);
+  const allowRepeat = useRef(false);
   const router = useRouter();
   const me = useMe();
   const { t, money } = useRecordText(book.currency);
@@ -98,6 +118,9 @@ function Form({ book, categories, people, mode, correcting, owed }: { book: Book
       reference: text("reference") || null,
       dueOn: loanKind ? text("dueOn") || null : null,
       settlesEntryId,
+      ...(evidenceIds.length ? { evidenceIds } : {}),
+      ...(allowRepeat.current ? { allowRepeatReceipt: true } : {}),
+      ...(prefill?.readingId ? { readingId: prefill.readingId } : {}),
     };
     setPending(true);
     setError(null);
@@ -124,6 +147,12 @@ function Form({ book, categories, people, mode, correcting, owed }: { book: Book
       return;
     }
     const payload = await response.json().catch(() => null);
+    if (!response.ok && payload?.error?.code === "RECEIPT_REPEATED") {
+      // The person decides: the same receipt may honestly cover two records.
+      setPending(false);
+      setRepeat(payload.error.message);
+      return;
+    }
     if (!response.ok) {
       setPending(false);
       setError(payload?.error?.message ?? t("failed"));
@@ -136,8 +165,35 @@ function Form({ book, categories, people, mode, correcting, owed }: { book: Book
   return (
     <>
       <PageHeader title={correcting ? t("correctTitle") : t(`newTitle.${mode}`)} description={book.name} />
+      {prefill ? (
+        <Card className="space-y-1" data-testid="prefill-note">
+          <p className="text-sm font-medium">{prefill.source === "receipt" ? prefillT("filledFromReceipt") : prefillT("filledFromVoice")}</p>
+          {prefill.check.length ? <p className="text-sm text-muted">{prefillT("checkMarked")}</p> : null}
+          {prefill.notices.map((notice) => (
+            <p key={notice} className="text-sm text-warning" role="status">
+              {notice}
+            </p>
+          ))}
+        </Card>
+      ) : null}
+      {evidenceIds.length ? (
+        <p className="text-sm text-muted" data-testid="receipt-attached">
+          {prefillT("receiptAttached")}
+        </p>
+      ) : null}
       <Card>
         <SafeForm className="space-y-4" pending={pending} onSubmit={onSubmit}>
+          {prefill ? (
+            <FormField id="record-kind" label={t("list.kind")} hint={check("kind")}>
+              <Select id="record-kind" value={mode} onChange={(event) => setMode(event.currentTarget.value as Mode)}>
+                {MODES.map((item) => (
+                  <option key={item} value={item}>
+                    {t(`newTitle.${item}`)}
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+          ) : null}
           {mode === "repay" ? (
             owed === null ? (
               <Skeleton className="h-10 w-full" />
@@ -155,15 +211,15 @@ function Form({ book, categories, people, mode, correcting, owed }: { book: Book
               </FormField>
             )
           ) : null}
-          <FormField id="record-amount" label={t("fields.amount", { currency: book.currency })}>
-            <Input id="record-amount" name="amount" inputMode="decimal" autoComplete="off" required defaultValue={correcting ? amountText(BigInt(correcting.amountMinor), book.currency) : ""} />
+          <FormField id="record-amount" label={t("fields.amount", { currency: book.currency })} hint={check("amount")}>
+            <Input id="record-amount" name="amount" inputMode="decimal" autoComplete="off" required defaultValue={correcting ? amountText(BigInt(correcting.amountMinor), book.currency) : (prefill?.values.amount ?? "")} />
           </FormField>
-          <FormField id="record-when" label={t("fields.when")}>
-            <Input id="record-when" name="when" type="datetime-local" required defaultValue={correcting ? toLocal(correcting.occurredAt) : nowLocal()} max={nowLocal()} />
+          <FormField id="record-when" label={t("fields.when")} hint={check("when")}>
+            <Input id="record-when" name="when" type="datetime-local" required defaultValue={correcting ? toLocal(correcting.occurredAt) : (prefill?.values.when ?? nowLocal())} max={nowLocal()} />
           </FormField>
           {mode === "repay" ? null : (
-            <FormField id="record-person" label={personLabel}>
-              <Input id="record-person" name="person" list="record-people" maxLength={120} autoComplete="off" required={loanKind} defaultValue={correcting?.person?.name ?? ""} />
+            <FormField id="record-person" label={personLabel} hint={check("person")}>
+              <Input id="record-person" name="person" list="record-people" maxLength={120} autoComplete="off" required={loanKind} defaultValue={correcting?.person?.name ?? prefill?.values.person ?? ""} />
               <datalist id="record-people">
                 {people.map((person) => (
                   <option key={person.id} value={person.name} />
@@ -172,8 +228,8 @@ function Form({ book, categories, people, mode, correcting, owed }: { book: Book
             </FormField>
           )}
           {mode === "in" || mode === "out" ? (
-            <FormField id="record-category" label={t("fields.category")}>
-              <Select id="record-category" name="category" defaultValue={correcting?.category?.id ?? ""}>
+            <FormField id="record-category" label={t("fields.category")} hint={check("category")}>
+              <Select id="record-category" name="category" defaultValue={correcting?.category?.id ?? (usableCategories.some((category) => category.id === prefill?.values.categoryId) ? prefill?.values.categoryId : "")}>
                 <option value="">{t("fields.noCategory")}</option>
                 {usableCategories.map((category) => (
                   <option key={category.id} value={category.id}>
@@ -188,11 +244,11 @@ function Form({ book, categories, people, mode, correcting, owed }: { book: Book
               <Input id="record-due" name="dueOn" type="date" defaultValue={correcting?.dueOn ?? ""} />
             </FormField>
           ) : null}
-          <FormField id="record-note" label={t("fields.note")}>
-            <Textarea id="record-note" name="note" maxLength={300} rows={2} defaultValue={correcting?.note ?? ""} />
+          <FormField id="record-note" label={t("fields.note")} hint={check("note")}>
+            <Textarea id="record-note" name="note" maxLength={300} rows={2} defaultValue={correcting?.note ?? prefill?.values.note ?? ""} />
           </FormField>
-          <FormField id="record-reference" label={t("fields.reference")}>
-            <Input id="record-reference" name="reference" maxLength={80} autoComplete="off" defaultValue={correcting?.reference ?? ""} />
+          <FormField id="record-reference" label={t("fields.reference")} hint={check("reference")}>
+            <Input id="record-reference" name="reference" maxLength={80} autoComplete="off" defaultValue={correcting?.reference ?? prefill?.values.reference ?? ""} />
           </FormField>
           {correcting ? (
             <FormField id="record-reason" label={t("fields.reason")}>
@@ -203,6 +259,14 @@ function Form({ book, categories, people, mode, correcting, owed }: { book: Book
             <p className="text-sm text-danger" role="alert">
               {error}
             </p>
+          ) : null}
+          {repeat ? (
+            <div className="space-y-2 rounded-card border border-warning bg-warning-bg p-3" role="alert">
+              <p className="text-sm text-warning">{repeat}</p>
+              <button type="submit" className={buttonVariants({ variant: "secondary", size: "sm" })} onClick={() => (allowRepeat.current = true)}>
+                {prefillT("addAnyway")}
+              </button>
+            </div>
           ) : null}
           <div className="flex flex-wrap gap-2">
             <SubmitButton pending={pending} pendingLabel={t("saving")} disabled={mode === "repay" && settleChoices.length === 0}>

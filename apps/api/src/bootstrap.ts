@@ -33,6 +33,9 @@ export const CSP_REPORT_PATH = "/api/v1/telemetry/csp";
 /** Evidence uploads (ADR-109): the file itself is the body, up to 10 MB; the service gives the plain-words refusal. */
 export const EVIDENCE_UPLOAD_PATH = /^\/api\/v1\/spaces\/[^/]+\/evidence$/;
 export const EVIDENCE_BODY_LIMIT = "10.5mb";
+/** A spoken My Books record (ADR-116): up to a minute of sound, as base64. */
+export const BOOK_VOICE_PATH = /^\/api\/v1\/books\/[^/]+\/voice$/;
+export const BOOK_VOICE_BODY_LIMIT = "4.5mb";
 
 export async function createApp(env: AppEnv, db: AppDatabase, logger: Logger) {
   const app = await NestFactory.create(AppModule.register({ env, db, logger }), {
@@ -56,6 +59,7 @@ export async function createApp(env: AppEnv, db: AppDatabase, logger: Logger) {
   for (const path of PICTURE_PATHS) app.use(path, json({ limit: PICTURE_BODY_LIMIT }));
   app.use(BILLING_PAYMENT_PATH, json({ limit: BILLING_PAYMENT_BODY_LIMIT }));
   app.use(EVIDENCE_UPLOAD_PATH, raw({ type: () => true, limit: EVIDENCE_BODY_LIMIT }));
+  app.use(BOOK_VOICE_PATH, json({ limit: BOOK_VOICE_BODY_LIMIT }));
   // Browsers send content security policy reports with their own content types (ADR-036).
   app.use(CSP_REPORT_PATH, json({ limit: "16kb", type: ["application/csp-report", "application/reports+json", "application/json"] }));
   app.use(json({ limit: DEFAULT_BODY_LIMIT }));

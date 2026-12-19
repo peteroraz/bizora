@@ -3005,7 +3005,9 @@
         "out": "Money wey comot",
         "lend": "I lend",
         "borrow": "I borrow",
-        "repay": "Dem pay back"
+        "repay": "Dem pay back",
+        "receipt": "Upload receipt",
+        "voice": "Talk the record"
       },
       "kinds": {
         "in": "Money wey enter",
@@ -3103,7 +3105,10 @@
         "seeOther": "Open am for there",
         "onlyOwner": "You fit correct records wey you add today. For anything else, ask the book owner.",
         "due": "Day wey e suppose pay",
-        "left": "Wetin remain"
+        "left": "Wetin remain",
+        "receipts": "Receipts",
+        "receiptBy": "{name} upload the receipt",
+        "viewReceipt": "See am"
       }
     },
     "offline": {
@@ -3122,6 +3127,45 @@
       "correctNeedsNetwork": "To correct record need network. Nothing change.",
       "waitingAll": "{count, plural, one {# record dey} other {# records dey}} wait for this phone to send.",
       "refusedAll": "The book no take {count, plural, one {# record} other {# records}}. Open the book to see why."
+    },
+    "prefill": {
+      "receiptTitle": "Upload receipt",
+      "voiceTitle": "Talk the record",
+      "typeInstead": "Type am instead",
+      "receiptLead": "Choose photo, screenshot or PDF of transfer receipt. Bukzora go read am and fill the record make you check am. The receipt go stay for the record as e be.",
+      "pick": "Choose receipt",
+      "uploading": "E dey upload…",
+      "reading": "E dey read the receipt…",
+      "iphoneHelp": "For iPhone: for your bank app, share the receipt and choose Save Image (or take screenshot), then choose am here.",
+      "tooBig": "This file pass 10 MB. Use screenshot or smaller photo.",
+      "needsNetwork": "This one need network. Try again when network come back, or type the record.",
+      "uploadFailed": "The receipt no upload. Try again.",
+      "alreadyUsed": "You don upload this receipt for this book before.",
+      "readFailed": "We no fit read the receipt. Type the details; the receipt go still dey the record.",
+      "pending": "The receipt talk say this transfer still dey pending.",
+      "failed": "The receipt talk say this transfer fail.",
+      "otherCurrency": "The receipt na {currency}, but this book na {book}. Type the amount for {book}.",
+      "voiceLead": "Press Talk and talk wetin happen, the way you sabi. Bukzora go fill the record make you check am.",
+      "voiceExample": "Like: \"I pay Emeka twenty thousand naira for cement today.\"",
+      "speak": "Talk",
+      "stop": "Stop ({seconds}s)",
+      "listening": "E dey read wetin you talk…",
+      "notKept": "We go read the recording once, we no go keep am.",
+      "noRecording": "This phone no fit record here. Type the record instead.",
+      "micDenied": "Bukzora no fit use the microphone. Allow am for your browser settings, or type the record.",
+      "check": "Abeg check am",
+      "filledFromReceipt": "We fill am from your receipt. Na you upload the receipt; e no mean say payment don confirm.",
+      "filledFromVoice": "We fill am from wetin you talk.",
+      "checkMarked": "Check the ones wey get Abeg check am before you save. Anything wey Bukzora no fit read, e leave am empty.",
+      "receiptAttached": "The receipt go stay for this record.",
+      "addAnyway": "Add am anyway"
+    },
+    "share": {
+      "title": "Add receipt wey you share",
+      "lead": "Choose the book wey this receipt suppose enter.",
+      "none": "No receipt come. Open Bukzora from the Share button for your bank app and choose Bukzora.",
+      "noBooks": "Start book first, then share the receipt again.",
+      "off": "My Books never open for you yet."
     }
   }
 }
