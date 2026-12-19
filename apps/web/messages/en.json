@@ -4607,7 +4607,9 @@
         "out": "Money out",
         "lend": "I lent",
         "borrow": "I borrowed",
-        "repay": "Paid back"
+        "repay": "Paid back",
+        "receipt": "Upload receipt",
+        "voice": "Speak a record"
       },
       "kinds": {
         "in": "Money in",
@@ -4705,7 +4707,10 @@
         "seeOther": "Open it there",
         "onlyOwner": "You can correct records you added today. For anything else, ask the book's owner.",
         "due": "Due date",
-        "left": "Still owed"
+        "left": "Still owed",
+        "receipts": "Receipts",
+        "receiptBy": "Receipt uploaded by {name}",
+        "viewReceipt": "View"
       }
     },
     "offline": {
@@ -4724,6 +4729,45 @@
       "correctNeedsNetwork": "Correcting a record needs the network. Nothing was changed.",
       "waitingAll": "{count, plural, one {# record is} other {# records are}} waiting on this phone to be sent.",
       "refusedAll": "{count, plural, one {# record was} other {# records were}} not taken by the book. Open the book to see why."
+    },
+    "prefill": {
+      "receiptTitle": "Upload a receipt",
+      "voiceTitle": "Speak a record",
+      "typeInstead": "Type it instead",
+      "receiptLead": "Choose a photo, screenshot or PDF of a transfer receipt. Bukzora reads it and fills the record for you to check. The receipt is kept unchanged on the record.",
+      "pick": "Choose a receipt",
+      "uploading": "Uploading…",
+      "reading": "Reading the receipt…",
+      "iphoneHelp": "On iPhone: in your bank app, share the receipt and choose Save Image (or take a screenshot), then choose it here.",
+      "tooBig": "This file is over 10 MB. Use a screenshot or a smaller photo.",
+      "needsNetwork": "This needs the network. Try again when you're back online, or type the record.",
+      "uploadFailed": "The receipt could not be uploaded. Try again.",
+      "alreadyUsed": "This receipt was uploaded to this book before.",
+      "readFailed": "The receipt could not be read. Type the details; the receipt stays on the record.",
+      "pending": "The receipt says this transfer is still pending.",
+      "failed": "The receipt says this transfer failed.",
+      "otherCurrency": "The receipt is in {currency}, but this book is in {book}. Type the amount in {book}.",
+      "voiceLead": "Tap Speak and say what happened, in your own words. Bukzora fills the record for you to check.",
+      "voiceExample": "For example: \"I paid Emeka twenty thousand naira for cement today.\"",
+      "speak": "Speak",
+      "stop": "Stop ({seconds}s)",
+      "listening": "Reading what you said…",
+      "notKept": "The recording is read once and not kept.",
+      "noRecording": "This phone can't record here. Type the record instead.",
+      "micDenied": "Bukzora couldn't use the microphone. Allow it in your browser settings, or type the record.",
+      "check": "Please check",
+      "filledFromReceipt": "Filled from your receipt. Receipt uploaded by you; it is not a confirmed payment.",
+      "filledFromVoice": "Filled from what you said.",
+      "checkMarked": "Fields marked Please check need a look before you save. Anything Bukzora couldn't read is left empty.",
+      "receiptAttached": "The receipt will be kept on this record.",
+      "addAnyway": "Add anyway"
+    },
+    "share": {
+      "title": "Add a shared receipt",
+      "lead": "Choose the book for this receipt.",
+      "none": "No receipt was shared. Open Bukzora from your bank app's Share button and choose Bukzora.",
+      "noBooks": "Start a book first, then share the receipt again.",
+      "off": "My Books isn't switched on for you yet."
     }
   }
 }

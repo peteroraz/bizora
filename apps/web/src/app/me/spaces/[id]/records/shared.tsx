@@ -32,6 +32,8 @@ export type Entry = {
   movedTo: BookLink | null;
   movedFrom: BookLink | null;
   outstandingMinor: string | null;
+  /** Receipts kept unchanged on the record (ADR-116). */
+  receipts: { id: string; contentType: string; originalName: string | null; bytes: number }[];
 };
 
 const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Lagos";

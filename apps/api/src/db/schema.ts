@@ -2969,8 +2969,9 @@ export const evidenceLinks = pgTable(
 export const evidenceExtractions = pgTable("evidence_extractions", {
   id: uuid("id").primaryKey(),
   spaceId: uuid("space_id").notNull(),
-  evidenceId: uuid("evidence_id").notNull(),
-  target: varchar("target", { length: 32 }).$type<"transfer_receipt">().notNull(),
+  /** Null for a spoken record, which has no file (ADR-116). */
+  evidenceId: uuid("evidence_id"),
+  target: varchar("target", { length: 32 }).$type<"transfer_receipt" | "money_record_voice">().notNull(),
   model: varchar("model", { length: 80 }).notNull(),
   fields: jsonb("fields").$type<Record<string, { value: string | null; confidence: string }>>().notNull(),
   tokensIn: integer("tokens_in").notNull().default(0),

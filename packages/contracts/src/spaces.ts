@@ -329,6 +329,8 @@ export const BOOK_REPAY_SETTLES: Record<"repay_in" | "repay_out", "lend" | "borr
 /** Whether a record's money comes in or goes out of the person's hands, for choosing categories. */
 export const bookEntryDirection = (kind: BookEntryKind): "in" | "out" => (kind === "in" || kind === "borrow" || kind === "repay_in" ? "in" : "out");
 
+export const BOOK_ENTRY_MAX_RECEIPTS = 5;
+
 const entryMinor = z.string().regex(/^[1-9]\d{0,14}$/, "Enter an amount more than 0.");
 const entryDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2026-12-03.");
 const optionalText = (max: number) => z.string().trim().max(max).optional().nullable();
@@ -350,6 +352,12 @@ export const bookEntrySchema = z
     reference: optionalText(80),
     dueOn: entryDay.optional().nullable(),
     settlesEntryId: z.string().uuid().optional().nullable(),
+    /** Receipts already uploaded to this book (ADR-116), kept unchanged as evidence on the record. */
+    evidenceIds: z.array(z.string().uuid()).max(BOOK_ENTRY_MAX_RECEIPTS, `Attach at most ${BOOK_ENTRY_MAX_RECEIPTS} receipts.`).optional(),
+    /** The person saw that a receipt is already on another record and chose to add it anyway. */
+    allowRepeatReceipt: z.boolean().optional(),
+    /** The reading (receipt or voice) the form was filled from, so what the person kept can be measured. */
+    readingId: z.string().uuid().optional().nullable(),
   })
   .superRefine((value, ctx) => {
     const lending = value.kind === "lend" || value.kind === "borrow";
@@ -388,3 +396,23 @@ export const bookEntriesQuerySchema = z.object({
   categoryId: z.string().uuid().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
 });
+
+/**
+ * A spoken record (ADR-116): the person says what happened, e.g. "I paid Emeka twenty thousand naira for cement
+ * today". The sound is read once and never kept (ADR-018).
+ */
+export const BOOK_VOICE_AUDIO_TYPES = ["audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg", "audio/wav", "audio/m4a", "audio/aac", "audio/x-m4a"] as const;
+export const BOOK_VOICE_MAX_SECONDS = 60;
+const BOOK_VOICE_MAX_BYTES = 3 * 1024 * 1024;
+export const bookVoiceSchema = z.object({
+  mimeType: z.enum(BOOK_VOICE_AUDIO_TYPES),
+  data: z
+    .string()
+    .regex(/^[A-Za-z0-9+/]+={0,2}$/, "Send the recording as base64.")
+    .max(Math.ceil((BOOK_VOICE_MAX_BYTES * 4) / 3) + 4, "That recording is too long. Keep it under a minute."),
+});
+
+export const VOICE_RECORD_FIELDS = ["kind", "amount", "date", "personName", "category", "note"] as const;
+export type VoiceRecordField = (typeof VOICE_RECORD_FIELDS)[number];
+/** kind is one of BOOK_ENTRY_KINDS; amount is minor units as a string; date is YYYY-MM-DD; category is a category id of the book. */
+export type VoiceRecordReading = Record<VoiceRecordField, { value: string | null; confidence: ReceiptConfidence }>;
