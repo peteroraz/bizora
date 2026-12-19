@@ -6,18 +6,21 @@ import type { AppEnv } from "@bizora/config/env";
 import { APP_ENV } from "../../tokens.js";
 import { BookEntriesService } from "./book-entries.service.js";
 import { BookVoiceService } from "./book-voice.service.js";
+import { BookConfirmationsService } from "./book-confirmations.service.js";
+import { ConfirmationsModule } from "../confirmations/confirmations.module.js";
 import { FakeVoiceRecordReader, VertexVoiceRecordReader, VOICE_RECORD_READER } from "./voice-record-reader.js";
 import { BookController, BookEntriesController, BooksController } from "./books.controller.js";
 import { BooksService } from "./books.service.js";
 
 /** Bukzora My Books (ADR-113). Never touches business tables. */
 @Module({
-  imports: [IdentityModule, TenantModule, SpacesModule],
+  imports: [IdentityModule, TenantModule, SpacesModule, ConfirmationsModule],
   controllers: [BooksController, BookController, BookEntriesController],
   providers: [
     BooksService,
     BookEntriesService,
     BookVoiceService,
+    BookConfirmationsService,
     {
       provide: VOICE_RECORD_READER,
       inject: [APP_ENV],

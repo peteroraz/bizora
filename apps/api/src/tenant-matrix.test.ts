@@ -219,6 +219,8 @@ const ACCOUNT_ONLY_ALLOWED: Record<string, number[]> = {
   "POST /api/v1/books/:spaceId/entries/:entryId/move": [404],
   "GET /api/v1/books/:spaceId/owed": [404],
   "POST /api/v1/books/:spaceId/voice": [404],
+  "POST /api/v1/books/:spaceId/entries/:entryId/confirmations": [404],
+  "GET /api/v1/books/:spaceId/confirmations": [404],
   "POST /api/v1/space-invites/peek": [400, 404],
   "POST /api/v1/space-invites/accept": [400, 404],
 };

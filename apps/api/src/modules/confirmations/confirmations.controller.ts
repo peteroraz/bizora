@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { Body, Controller, Get, Inject, Param, ParseUUIDPipe, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Inject, Param, ParseUUIDPipe, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import type { AppEnv } from "@bizora/config/env";
 import { success } from "@bizora/contracts";
@@ -71,6 +71,19 @@ export class PublicConfirmationsController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async answer(@Body() body: unknown, @Req() req: Request & { correlationId?: string }) {
     return success(await this.confirmations.answer(body, await this.visitor(req)), req.correlationId ?? "public");
+  }
+
+  /** The receipt the sender chose to show on this link (ADR-117). Never cached; nothing else of the book. */
+  @Post("receipt")
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  async receipt(@Body() body: unknown, @Res() res: Response) {
+    const file = await this.confirmations.receipt(body);
+    res.setHeader("Content-Type", file.contentType);
+    res.setHeader("Content-Disposition", "inline");
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.end(file.bytes);
   }
 
   @Post("report")

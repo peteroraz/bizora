@@ -43,6 +43,7 @@ export default function BookPage() {
       <TotalsCard book={book} totals={totals} />
       <AddButtons book={book} totals={totals} />
       {waiting && waiting.length > 0 ? <Waiting book={book} items={waiting} /> : null}
+      <WaitingLinks book={book} version={version} />
       <Records book={book} version={version} />
       <SetupLink book={book} />
     </>
@@ -177,6 +178,42 @@ function Waiting({ book, items }: { book: Book; items: WaitingRecord[] }) {
         </ul>
       </Card>
       {pending > 0 ? <p className="text-xs text-muted">{offline("notInTotals")}</p> : null}
+    </section>
+  );
+}
+
+/** Confirmation links still waiting for an answer in this book (ADR-117). Shown only when there are some. */
+function WaitingLinks({ book, version }: { book: Book; version: number }) {
+  const t = useTranslations("me.confirm");
+  const { money, day } = useRecordText(book.currency);
+  const [items, setItems] = useState<{ id: string; entityId: string; expiresAt: string; snapshot: { recipientLabel: string; amountMinor: string } }[]>([]);
+  useEffect(() => {
+    if (!book.permissions.includes("space.confirmations.read")) return;
+    void api(`/api/v1/books/${book.id}/confirmations?waiting=1`)
+      .then(async (response) => setItems(response.ok ? (await response.json()).data.items : []))
+      .catch(() => setItems([]));
+  }, [book.id, book.permissions, version]);
+  if (items.length === 0) return null;
+  return (
+    <section className="space-y-2" aria-labelledby="book-links">
+      <h2 id="book-links" className="text-lg font-semibold">
+        {t("waitingTitle")}
+      </h2>
+      <Card className="p-0">
+        <ul className="divide-y divide-border" data-testid="book-links">
+          {items.map((item) => (
+            <li key={item.id}>
+              <Link href={`/me/spaces/${book.id}/records/${item.entityId}`} className="flex items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-sidebar">
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{item.snapshot.recipientLabel}</span>
+                  <span className="block text-xs text-muted">{t("endsOn", { day: day(item.expiresAt) })}</span>
+                </span>
+                <span className="shrink-0 tabular-nums">{money(item.snapshot.amountMinor)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Card>
     </section>
   );
 }

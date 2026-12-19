@@ -80,6 +80,20 @@ export class EvidenceService {
     return { bytes, contentType: row.contentType, originalName: row.originalName };
   }
 
+  /**
+   * A receipt the sender chose to show on a confirmation link (ADR-117). Only the confirmation module calls this,
+   * after finding the link by its token; it reads inside the link's own space.
+   */
+  async sharedFile(spaceId: string, evidenceId: string) {
+    if (!this.store) throw new ApiError("EVIDENCE_UNAVAILABLE", "This receipt can't be opened just now.", 503);
+    const [row] = await this.spaceDb.run(spaceId, (tx) =>
+      tx.select().from(evidenceFiles).where(and(eq(evidenceFiles.id, evidenceId), eq(evidenceFiles.spaceId, spaceId), isNull(evidenceFiles.deletedAt))).limit(1),
+    );
+    const bytes = row ? await this.store.get(row.objectName) : null;
+    if (!row || !bytes) throw new ApiError("NOT_FOUND", "This receipt can't be shown.", 404);
+    return { bytes, contentType: row.contentType };
+  }
+
   /** Reads a transfer receipt into fields to check. Counts one receipt read against the person's daily limit. */
   async readReceipt(space: SpaceContext, evidenceId: string): Promise<{ id: string; model: string; fields: ReceiptReading }> {
     if (!this.reader) throw new ApiError("AI_UNAVAILABLE", "Reading receipts is not switched on. Type the details instead.", 503);

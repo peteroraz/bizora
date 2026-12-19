@@ -11,13 +11,14 @@ import {
   type ConfirmationSnapshot,
 } from "@bizora/contracts";
 import { sha256Hex } from "@bizora/auth";
-import { and, count, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, gt, ne } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
 import { newId } from "../../common/ids.js";
-import type { AppDatabase } from "../../db/database.js";
+import type { AppDatabase, DbExecutor } from "../../db/database.js";
 import { confirmationAnswers, confirmationDevices, confirmationRequests, evidenceFiles, linkReports, users } from "../../db/schema.js";
 import { APP_ENV, DB } from "../../tokens.js";
 import { plainText } from "../evidence/clean-receipt.js";
+import { EvidenceService } from "../evidence/evidence.service.js";
 import type { SpaceContext } from "../spaces/space-context.js";
 import { AccountNotificationsService } from "../spaces/account-notifications.service.js";
 import { SpaceDb } from "../spaces/space-db.js";
@@ -74,6 +75,7 @@ export class ConfirmationsService {
     @Inject(SpacesService) private readonly spaces: SpacesService,
     @Inject(SpaceEntitlementsService) private readonly entitlements: SpaceEntitlementsService,
     @Inject(AccountNotificationsService) private readonly notifications: AccountNotificationsService,
+    @Inject(EvidenceService) private readonly evidence: EvidenceService,
   ) {}
 
   /**
@@ -195,6 +197,8 @@ export class ConfirmationsService {
       expiresAt: request.expiresAt.toISOString(),
       // Proves the answer comes from a page that read this link (no other site can read this reply).
       nonce: this.nonce(request.tokenHash),
+      // The sender ticked "show my receipt" (ADR-117); shown only while the link is pending or answered.
+      hasReceipt: Boolean(request.evidenceId) && (this.state(request) === "pending" || this.state(request) === "answered"),
       answer: answer ? { answer: answer.answer, answeredAt: answer.answeredAt.toISOString() } : null,
     };
   }
@@ -261,6 +265,52 @@ export class ConfirmationsService {
       byLink: !visitor.signedInUserId,
     });
     return { answer: input.answer, answeredAt: new Date().toISOString() };
+  }
+
+  /** The receipt the sender chose to show, for a link that is pending or answered. Nothing else of the space. */
+  async receipt(raw: unknown) {
+    const { token } = confirmationTokenSchema.parse(raw ?? {});
+    const request = await this.byToken(token);
+    const state = this.state(request);
+    if (!request.evidenceId || (state !== "pending" && state !== "answered")) throw new ApiError("NOT_FOUND", "This link has no receipt to show.", 404);
+    return this.evidence.sharedFile(request.spaceId, request.evidenceId);
+  }
+
+  /** Cancels a record's links still waiting for an answer: the record changed, or a new link replaces them. */
+  async cancelPending(tx: DbExecutor, space: SpaceContext, entityType: string, entityId: string, exceptId?: string) {
+    return tx
+      .update(confirmationRequests)
+      .set({ status: "revoked", revokedAt: new Date() })
+      .where(
+        and(
+          eq(confirmationRequests.spaceId, space.spaceId),
+          eq(confirmationRequests.entityType, entityType),
+          eq(confirmationRequests.entityId, entityId),
+          eq(confirmationRequests.status, "pending"),
+          ...(exceptId ? [ne(confirmationRequests.id, exceptId)] : []),
+        ),
+      )
+      .returning({ id: confirmationRequests.id });
+  }
+
+  /** Every link in a space for one kind of record, newest first; only those waiting for an answer when asked. */
+  async listAll(space: SpaceContext, entityType: string, onlyWaiting: boolean) {
+    return this.spaceDb.run(space.spaceId, async (tx) => {
+      const rows = await tx
+        .select()
+        .from(confirmationRequests)
+        .leftJoin(confirmationAnswers, eq(confirmationAnswers.requestId, confirmationRequests.id))
+        .where(
+          and(
+            eq(confirmationRequests.spaceId, space.spaceId),
+            eq(confirmationRequests.entityType, entityType),
+            ...(onlyWaiting ? [eq(confirmationRequests.status, "pending"), gt(confirmationRequests.expiresAt, new Date())] : []),
+          ),
+        )
+        .orderBy(desc(confirmationRequests.createdAt))
+        .limit(200);
+      return { items: rows.map((row) => this.view(row.confirmation_requests, row.confirmation_answers, null)) };
+    });
   }
 
   /** Report this link: it is closed at once and Bukzora staff look at it. */
