@@ -98,16 +98,24 @@ export class BookEntriesService {
 
     // Limits count new records only; corrections and moves never stop because of them.
     const plan = await this.entitlements.myBooksPlan(space.userId);
-    await this.entitlements.consumeDaily({ scope: "user", scopeId: space.userId, counter: "records_per_day", limit: plan.limits.records_per_day ?? 200, timeZone: space.timeZone });
-    await this.entitlements.consumeDaily({ scope: "space", scopeId: space.spaceId, counter: "records_per_book_per_day", limit: plan.limits.records_per_book_per_day ?? 100, timeZone: space.timeZone });
-
-    const id = await idsMustBeNew(
-      this.spaceDb.run(space.spaceId, async (tx) => {
-        const again = await this.sameRequest(tx, input.id, hash);
-        if (again) return again.id;
-        return this.insertEntry(tx, space, input, hash, {});
-      }),
-    );
+    const perPerson = await this.entitlements.consumeDaily({ scope: "user", scopeId: space.userId, counter: "records_per_day", limit: plan.limits.records_per_day ?? 200, timeZone: space.timeZone });
+    const counted: Parameters<SpaceEntitlementsService["giveBack"]>[0][] = [{ scope: "user", scopeId: space.userId, counter: "records_per_day", day: perPerson.day }];
+    let id: string;
+    try {
+      const perBook = await this.entitlements.consumeDaily({ scope: "space", scopeId: space.spaceId, counter: "records_per_book_per_day", limit: plan.limits.records_per_book_per_day ?? 100, timeZone: space.timeZone });
+      counted.push({ scope: "space", scopeId: space.spaceId, counter: "records_per_book_per_day", day: perBook.day });
+      id = await idsMustBeNew(
+        this.spaceDb.run(space.spaceId, async (tx) => {
+          const again = await this.sameRequest(tx, input.id, hash);
+          if (again) return again.id;
+          return this.insertEntry(tx, space, input, hash, {});
+        }),
+      );
+    } catch (error) {
+      // A record the book refused (or a limit reached) doesn't use up the day's records.
+      for (const used of counted) await this.entitlements.giveBack(used).catch(() => undefined);
+      throw error;
+    }
     await this.spaces.record(space, space.spaceId, "book.entry.created", "book_entry", id, { kind: input.kind, amountMinor: input.amountMinor });
     return { entry: await this.view(space, await this.load(space, id)), replayed: false };
   }
@@ -337,6 +345,8 @@ export class BookEntriesService {
       if (owed.kind !== BOOK_REPAY_SETTLES[input.kind]) {
         throw new ApiError("VALIDATION_FAILED", input.kind === "repay_in" ? "Money paid back to you must settle money you lent." : "Money you pay back must settle money you borrowed.", 400, [{ field: "settlesEntryId", message: "Wrong kind." }]);
       }
+      // One payback or cancellation at a time per loan, so two paybacks sent together can't pay back more than is owed.
+      await this.lockLoan(tx, owed.id);
       if (await this.cancelledBy(tx, owed.id)) throw new ApiError("VALIDATION_FAILED", "That lending or borrowing was cancelled.", 400, [{ field: "settlesEntryId", message: "Cancelled." }]);
       const left = await this.outstanding(tx, owed);
       if (BigInt(input.amountMinor) > left) throw new ApiError("VALIDATION_FAILED", `Only ${left.toString()} is still owed on that.`, 400, [{ field: "amountMinor", message: `At most ${left.toString()}.` }]);
@@ -483,8 +493,17 @@ export class BookEntriesService {
   /** Lending with money paid back on it can't be cancelled until the paying back is. */
   private async assertNothingSettles(tx: DbExecutor, original: EntryRow) {
     if (original.kind !== "lend" && original.kind !== "borrow") return;
+    await this.lockLoan(tx, original.id);
     const [row] = rowsOf<{ n: string }>(await tx.execute(sql`SELECT count(*)::text AS n FROM book_entries e WHERE e.settles_entry_id = ${original.id} AND ${LIVE}`));
     if (Number(row?.n ?? 0) > 0) throw new ApiError("HAS_REPAYMENTS", "Money was paid back on this. Correct or remove the paying back first.", 409);
+  }
+
+  /**
+   * Holds a loan until this transaction ends. Records can't be locked as rows (the book's role may only read and add
+   * them), so a transaction-scoped advisory lock on the loan's id is used instead.
+   */
+  private async lockLoan(tx: DbExecutor, loanId: string) {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`book-loan:${loanId}`}, 0))`);
   }
 
   /** Owners and editors correct any record; people who can add records correct their own, on the day they added it. */

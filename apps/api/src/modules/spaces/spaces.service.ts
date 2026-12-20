@@ -220,14 +220,17 @@ export class SpacesService {
     return target;
   }
 
-  /** A space always keeps at least one owner. */
+  /**
+   * A space always keeps at least one owner. The owners' rows are locked first, so two owners removing or demoting
+   * each other at the same moment can't both succeed and leave the space with none.
+   */
   private async assertAnotherOwner(tx: DbExecutor, space: SpaceContext, leavingId: string) {
     const owners = await tx
       .select({ id: spaceMembers.id })
       .from(spaceMembers)
-      .where(and(eq(spaceMembers.spaceId, space.spaceId), eq(spaceMembers.role, "owner"), eq(spaceMembers.status, "active"), ne(spaceMembers.id, leavingId)))
-      .limit(1);
-    if (owners.length === 0) throw new ApiError("LAST_OWNER", "Make someone else an owner first.", 409);
+      .where(and(eq(spaceMembers.spaceId, space.spaceId), eq(spaceMembers.role, "owner"), eq(spaceMembers.status, "active")))
+      .for("update");
+    if (!owners.some((owner) => owner.id !== leavingId)) throw new ApiError("LAST_OWNER", "Make someone else an owner first.", 409);
   }
 
   /** Finds a live invite by its token hash: the only way into a space without already being in it. */
@@ -238,6 +241,9 @@ export class SpacesService {
     if (invite.revokedAt) throw inviteGone("LINK_REVOKED", "This invite link was cancelled. Ask for a new one.");
     if (invite.acceptedAt) throw inviteGone("LINK_ANSWERED", "This invite link was already used.");
     if (invite.expiresAt.getTime() <= Date.now()) throw inviteGone("LINK_EXPIRED", "This invite link has expired. Ask for a new one.");
+    // A deleted book or group can't be joined, and its name is no longer shown.
+    const [space] = await this.db.select({ status: spaces.status }).from(spaces).where(eq(spaces.id, invite.spaceId)).limit(1);
+    if (!space || space.status === "closed") throw inviteGone("LINK_REVOKED", "This book or group no longer exists.");
     return invite;
   }
 
