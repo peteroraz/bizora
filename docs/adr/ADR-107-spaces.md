@@ -71,3 +71,8 @@ The guard then sets `SpaceContext`, and services take the space only from it.
   - `spaces.test.ts` covers the guard, invites, roles, removal, shop phones, and RLS itself: rows of only the named space, writes into another space refused, nothing with no space named, and no access to business tables.
 - **The pattern is a pilot for ADR-043:** the same role-per-scope approach could later carry business tables to RLS.
 - **No screens yet.** The switcher arrives with My Books (MB1), when there is a book to switch to.
+
+## Amended 19 Dec 2026 (review of My Books so far)
+
+- **Last owner:** removing or demoting an owner locks the space's owner rows first (`FOR UPDATE`), so two owners doing it to each other at the same moment can't leave a space with no owner.
+- **Deleted spaces:** an invite to a deleted (closed) book or group no longer opens (410, `LINK_REVOKED`) and no longer shows its name.

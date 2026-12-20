@@ -2916,9 +2916,9 @@
       "other": "Another thing"
     },
     "totals": {
-      "recorded": "The total na wetin you write.",
-      "holding": "The total na money wey you hold for other people.",
-      "owed": "The total na money wey people owe you, minus wetin you owe."
+      "recorded": "These totals na from the records wey you add. E no be bank balance.",
+      "holding": "Wetin you hold for people na money wey enter minus money wey you don hand over. E no be bank balance.",
+      "owed": "Wetin dem owe you and wetin you owe na wetin dem lend and borrow, minus wetin dem don pay back."
     },
     "roles": {
       "owner": "Owner",
@@ -3078,7 +3078,8 @@
         "moneyOut": "Money wey comot",
         "difference": "Difference",
         "owedToYou": "Wetin dem owe you",
-        "youOwe": "Wetin you owe"
+        "youOwe": "Wetin you owe",
+        "holding": "Wetin you hold for people"
       },
       "detail": {
         "addedBy": "{name} add am, {when}",

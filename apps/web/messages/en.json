@@ -4518,9 +4518,9 @@
       "other": "Something else"
     },
     "totals": {
-      "recorded": "The total is what you recorded.",
-      "holding": "The total is money you're holding for others.",
-      "owed": "The total is money owed to you, less what you owe."
+      "recorded": "These totals come from the records you added. They are not a bank balance.",
+      "holding": "Holding for others is money in less money handed over. It is not a bank balance.",
+      "owed": "Owed to you and you owe are what was lent and borrowed, less what was paid back."
     },
     "roles": {
       "owner": "Owner",
@@ -4680,7 +4680,8 @@
         "moneyOut": "Money out",
         "difference": "Difference",
         "owedToYou": "Owed to you",
-        "youOwe": "You owe"
+        "youOwe": "You owe",
+        "holding": "Holding for others"
       },
       "detail": {
         "addedBy": "Added by {name}, {when}",

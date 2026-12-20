@@ -177,6 +177,32 @@ describe("My Books records (ADR-114)", () => {
     expect((await request(h.http).post(`/api/v1/books/${book}/delete`).set(as("ada")).expect(409)).body.error.code).toBe("BOOK_NOT_EMPTY");
   });
 
+  it("doesn't use up the day's records on a record the book refused", async () => {
+    const book = dollars;
+    await h.client.query(`UPDATE space_plans SET limits = jsonb_set(limits, '{records_per_book_per_day}', '2') WHERE code = 'books_free'`);
+    try {
+      // Three refused records: another book's category, a future date, and a payback with nothing owed.
+      await add("ada", book, { kind: "out", amountMinor: "100", categoryId: food, occurredAt: new Date().toISOString() }).expect(400);
+      await add("ada", book, { kind: "out", amountMinor: "100", occurredAt: new Date(Date.now() + 86_400_000).toISOString() }).expect(400);
+      await add("ada", book, { kind: "repay_in", amountMinor: "100", settlesEntryId: randomUUID(), occurredAt: new Date().toISOString() }).expect(400);
+      await add("ada", book, { kind: "out", amountMinor: "100", occurredAt: new Date().toISOString() }).expect(201);
+      await add("ada", book, { kind: "out", amountMinor: "200", occurredAt: new Date().toISOString() }).expect(201);
+      await add("ada", book, { kind: "out", amountMinor: "300", occurredAt: new Date().toISOString() }).expect(402);
+    } finally {
+      await h.client.query(`UPDATE space_plans SET limits = jsonb_set(limits, '{records_per_book_per_day}', '100') WHERE code = 'books_free'`);
+    }
+  });
+
+  it("never pays back more than is owed, even when two paybacks are sent together", async () => {
+    const lend = (await add("ada", home, { kind: "lend", amountMinor: "50000", personName: "Tunde" }).expect(201)).body.data.entry;
+    const [first, second] = await Promise.all([
+      add("ada", home, { kind: "repay_in", amountMinor: "50000", settlesEntryId: lend.id }),
+      add("ada", home, { kind: "repay_in", amountMinor: "50000", settlesEntryId: lend.id }),
+    ]);
+    expect([first.status, second.status].sort()).toEqual([201, 400]);
+    expect((await request(h.http).get(`/api/v1/books/${home}/entries/${lend.id}`).set(as("ada")).expect(200)).body.data.entry.outstandingMinor).toBe("0");
+  });
+
   it("stops new records at the plan's daily limit for a book, but never stops a correction", async () => {
     const book = await makeBook("Limited");
     await h.client.query(`UPDATE space_plans SET limits = jsonb_set(limits, '{records_per_book_per_day}', '2') WHERE code = 'books_free'`);

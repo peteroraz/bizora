@@ -9,7 +9,8 @@ import { api } from "../../../../../../lib/api";
 import { blobToCapture, recordingType } from "../../../../../../lib/capture-client";
 import { SHARE_CACHE, SHARED_RECEIPT } from "../../../../../../lib/offline/share";
 import type { Book } from "../../book-setup";
-import { type EntryKind, nowLocal } from "../shared";
+import type { EntryKind } from "../shared";
+import { whenFrom } from "./when";
 
 export type Mode = "in" | "out" | "lend" | "borrow" | "repay";
 export type CheckField = "kind" | "amount" | "when" | "person" | "category" | "note" | "reference";
@@ -28,12 +29,6 @@ const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
 const VOICE_MAX_SECONDS = 60;
 
 const errorOf = async (response: Response | null) => ((await response?.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null)?.error ?? null;
-
-/** A day and maybe a time from a reading, as a datetime-local value; now when the day wasn't read. */
-function whenFrom(day: string | null, time: string | null) {
-  if (!day) return nowLocal();
-  return `${day}T${time ?? nowLocal().slice(11, 16)}`;
-}
 
 /** Upload a receipt (photo, screenshot or PDF), keep it unchanged, and read it if the day's reads allow. */
 export function ReceiptStep({ book, onReady }: { book: Book; onReady: (prefill: Prefill) => void }) {
@@ -128,10 +123,8 @@ function fromReceipt(fields: ReceiptReading, currency: string): Omit<Prefill, "e
   if (fields.direction.confidence !== "sure") check.push("kind");
   const amount = fields.amount.value && (!fields.currency.value || fields.currency.value === currency) ? amountText(BigInt(fields.amount.value), currency) : undefined;
   if (fields.amount.confidence !== "sure" || !amount) check.push("amount");
-  // A time later than now can't be right (and can't be saved): it becomes now, to check.
-  const read = whenFrom(fields.date.value, fields.time.value);
-  const when = read > nowLocal() ? nowLocal() : read;
-  if (fields.date.confidence !== "sure" || fields.time.confidence === "check" || when !== read) check.push("when");
+  const { when, capped } = whenFrom(fields.date.value, fields.time.value);
+  if (fields.date.confidence !== "sure" || fields.time.confidence === "check" || capped) check.push("when");
   const person = out ? fields.recipientName : fields.senderName;
   if (person.confidence === "check") check.push("person");
   if (fields.reference.confidence === "check") check.push("reference");
@@ -248,7 +241,8 @@ function fromVoice(readingId: string, fields: VoiceRecordReading, currency: stri
   const unsure = (field: keyof VoiceRecordReading) => fields[field].confidence !== "sure";
   if (unsure("kind")) check.push("kind");
   if (unsure("amount")) check.push("amount");
-  if (fields.date.confidence === "check") check.push("when");
+  const { when, capped } = whenFrom(fields.date.value, null);
+  if (fields.date.confidence === "check" || capped) check.push("when");
   if (fields.personName.confidence === "check") check.push("person");
   if (fields.category.confidence === "check") check.push("category");
   if (fields.note.confidence === "check") check.push("note");
@@ -256,7 +250,7 @@ function fromVoice(readingId: string, fields: VoiceRecordReading, currency: stri
     mode,
     values: {
       amount: fields.amount.value ? amountText(BigInt(fields.amount.value), currency) : undefined,
-      when: whenFrom(fields.date.value, null),
+      when,
       person: fields.personName.value ?? undefined,
       categoryId: fields.category.value ?? undefined,
       note: fields.note.value ?? undefined,

@@ -73,3 +73,9 @@ New records count towards the plan's `records_per_day` (per person) and `records
 
 - Books can't be deleted once they hold any record, even a cancelled one (ADR-113); they can still be archived.
 - Reports (MB5) read the same live records, so they can't disagree with the book page.
+
+## Amended 19 Dec 2026 (review of My Books so far)
+
+- **Daily limits:** a record the book refuses gives its count back (`SpaceEntitlementsService.giveBack`), so mistakes never use up the day's records.
+- **Paybacks:** a payback and the cancelling of a loan take a transaction-scoped advisory lock on the loan's id. Two paybacks sent together can't pay back more than is owed, and a loan can't be cancelled while a payback lands. The book's database role can only read and add records, so rows can't be locked with `FOR UPDATE`.
+- **The book page** always shows what its total means, as the plan requires; the MB2 screen had dropped that line. A collection book labels its total "Holding for others".

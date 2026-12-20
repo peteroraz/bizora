@@ -102,7 +102,7 @@ export class EvidenceService {
     }
     const row = await this.row(space, evidenceId);
     const plan = await this.entitlements.myBooksPlan(space.userId);
-    await this.entitlements.consumeDaily({ scope: "user", scopeId: space.userId, counter: "receipt_scans_per_day", limit: plan.limits.receipt_scans_per_day, timeZone: space.timeZone });
+    const counted = await this.entitlements.consumeDaily({ scope: "user", scopeId: space.userId, counter: "receipt_scans_per_day", limit: plan.limits.receipt_scans_per_day, timeZone: space.timeZone });
     const { bytes } = await this.file(space, evidenceId);
     const today = dayIn(space.timeZone);
 
@@ -119,6 +119,8 @@ export class EvidenceService {
       meter({ activity: "ai_read", detail: "space_receipt_failed", tokensIn: used.tokensIn, tokensOut: used.tokensOut, tenantId: null });
       // Content is never logged, only that the call failed.
       this.logger.warn(`Receipt read failed in space ${space.spaceId}: ${error instanceof Error ? error.name : "error"}`);
+      // A receipt Bukzora couldn't read doesn't use up one of the day's reads.
+      await this.entitlements.giveBack({ scope: "user", scopeId: space.userId, counter: "receipt_scans_per_day", day: counted.day }).catch(() => undefined);
       throw new ApiError("AI_FAILED", "The receipt could not be read just now. Try again, or type the details.", 502);
     } finally {
       clearTimeout(timer);
