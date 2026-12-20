@@ -416,3 +416,25 @@ export const VOICE_RECORD_FIELDS = ["kind", "amount", "date", "personName", "cat
 export type VoiceRecordField = (typeof VOICE_RECORD_FIELDS)[number];
 /** kind is one of BOOK_ENTRY_KINDS; amount is minor units as a string; date is YYYY-MM-DD; category is a category id of the book. */
 export type VoiceRecordReading = Record<VoiceRecordField, { value: string | null; confidence: ReceiptConfidence }>;
+
+/**
+ * Request confirmation on a Money Out record (ADR-117). The recipient's name is as the sender knows them; the phone
+ * only opens WhatsApp on the sender's phone and is never sent to Bukzora.
+ */
+export const bookConfirmationSchema = z.object({
+  recipientLabel: z.string().trim().min(2, "Type their name.").max(120),
+  expiresInDays: z.coerce.number().int().min(1).max(CONFIRMATION_MAX_DAYS).default(CONFIRMATION_DEFAULT_DAYS),
+  /** Show the record's receipt on the link. Off unless the sender ticks it. */
+  showReceipt: z.boolean().default(false),
+});
+
+/** The country a book's currency points to, for reading a phone number typed without a country code. */
+export const BOOK_CURRENCY_COUNTRY: Partial<Record<(typeof BOOK_CURRENCIES)[number], string>> = {
+  NGN: "NG",
+  GHS: "GH",
+  KES: "KE",
+  ZAR: "ZA",
+  UGX: "UG",
+  TZS: "TZ",
+  RWF: "RW",
+};

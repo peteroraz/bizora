@@ -13,6 +13,7 @@ import { FakeReceiptReader, RECEIPT_READER, VertexReceiptReader } from "./receip
 @Module({
   imports: [IdentityModule, TenantModule, SpacesModule],
   controllers: [EvidenceController],
+  exports: [EvidenceService],
   providers: [
     EvidenceService,
     {

@@ -7,7 +7,7 @@ import { formatCurrency, formatDay } from "../../i18n/format";
 import { useFormatLocale } from "../../i18n/format-locale";
 
 type Snapshot = { senderName: string; recipientLabel: string; amountMinor: string; currency: string; occurredOn: string; referenceLast4: string | null; bank: string | null };
-type Peek = { state: "pending" | "answered" | "revoked" | "frozen" | "expired"; snapshot: Snapshot; expiresAt: string; nonce: string; answer: { answer: string; answeredAt: string } | null };
+type Peek = { state: "pending" | "answered" | "revoked" | "frozen" | "expired"; snapshot: Snapshot; expiresAt: string; nonce: string; hasReceipt?: boolean; answer: { answer: string; answeredAt: string } | null };
 type Answer = "received" | "not_received" | "different_amount" | "other";
 const ANSWERS: Answer[] = ["received", "not_received", "different_amount", "other"];
 
@@ -106,6 +106,7 @@ export default function ConfirmPage() {
               {snapshot.bank ? <li>{t("bank", { bank: snapshot.bank })}</li> : null}
               {snapshot.referenceLast4 ? <li>{t("reference", { last4: snapshot.referenceLast4 })}</li> : null}
             </ul>
+            {link?.hasReceipt && token ? <SharedReceipt token={token} /> : null}
           </>
         ) : null}
 
@@ -207,5 +208,42 @@ export default function ConfirmPage() {
         {reported ? <p className="text-xs text-muted">{t("report.done")}</p> : null}
       </Card>
     </main>
+  );
+}
+
+/**
+ * The receipt the sender chose to show (ADR-117). Fetched with the token in the body, never put in a URL, and kept
+ * only in this page's memory.
+ */
+function SharedReceipt({ token }: { token: string }) {
+  const t = useTranslations("confirm");
+  const [file, setFile] = useState<{ url: string; pdf: boolean } | null | "failed">(null);
+  useEffect(() => {
+    let url: string | null = null;
+    void fetch("/api/v1/public/confirmations/receipt", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token }), credentials: "same-origin" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("not shown");
+        const blob = await response.blob();
+        url = URL.createObjectURL(blob);
+        setFile({ url, pdf: blob.type === "application/pdf" });
+      })
+      .catch(() => setFile("failed"));
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [token]);
+  if (file === null || file === "failed") return null;
+  return (
+    <figure className="space-y-1" data-testid="confirm-receipt">
+      <figcaption className="text-sm font-medium">{t("receipt")}</figcaption>
+      {file.pdf ? (
+        <a href={file.url} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-primary">
+          {t("openReceipt")}
+        </a>
+      ) : (
+        // A blob from this page only, so a plain image.
+        <img src={file.url} alt={t("receipt")} className="max-h-96 w-full rounded-card border border-border object-contain" />
+      )}
+    </figure>
   );
 }

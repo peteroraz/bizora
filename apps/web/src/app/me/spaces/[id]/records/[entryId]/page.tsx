@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../../../../../lib/api";
 import { BookMissing, type Book, useBook } from "../../book-setup";
 import { comesIn, type Entry, useRecordText } from "../shared";
+import { Confirmation } from "./confirmation";
 
 type Story = { entry: Entry; replaced: Entry | null; settles: Entry | null; repayments: Entry[]; canCorrect: boolean; canMove: boolean };
 type OtherBook = { id: string; name: string; currency: string; role: string };
@@ -89,6 +90,9 @@ function Record({ book, story, reload }: { book: Book; story: Story; reload: () 
         </dl>
         <p className="mt-2 text-xs text-muted">{t("detail.addedBy", { name: entry.createdBy ?? "", when: when(entry.createdAt) })}</p>
       </Card>
+      {entry.kind === "out" ? (
+        <Confirmation book={book} entry={entry} canAsk={book.status === "active" && book.permissions.includes("space.confirmations.manage")} />
+      ) : null}
       {entry.receipts.length > 0 ? (
         <section className="space-y-2" aria-labelledby="record-receipts">
           <h2 id="record-receipts" className="text-lg font-semibold">

@@ -8,6 +8,7 @@ import type { SessionService } from "../identity/session.service.js";
 import { CurrentSpace, RequireSpacePermission, type SpaceContext } from "../spaces/space-context.js";
 import { assertPersonSignIn, SpaceGuard } from "../spaces/space.guard.js";
 import { BookEntriesService } from "./book-entries.service.js";
+import { BookConfirmationsService } from "./book-confirmations.service.js";
 import { BookVoiceService } from "./book-voice.service.js";
 import { BooksService } from "./books.service.js";
 
@@ -114,7 +115,22 @@ export class BookEntriesController {
   constructor(
     @Inject(BookEntriesService) private readonly entries: BookEntriesService,
     @Inject(BookVoiceService) private readonly voice: BookVoiceService,
+    @Inject(BookConfirmationsService) private readonly links: BookConfirmationsService,
   ) {}
+
+  /** Request confirmation on a Money Out record (ADR-117). The token comes back once, for the link. */
+  @Post("entries/:entryId/confirmations")
+  @RequireSpacePermission("space.confirmations.manage")
+  async requestConfirmation(@CurrentSpace() space: SpaceContext, @Param("entryId", new ParseUUIDPipe()) entryId: string, @Body() body: unknown) {
+    return success(await this.links.request(space, entryId, body), space.correlationId);
+  }
+
+  /** The book's confirmation links; `?waiting=1` for those still waiting for an answer. */
+  @Get("confirmations")
+  @RequireSpacePermission("space.confirmations.read")
+  async confirmations(@CurrentSpace() space: SpaceContext, @Query("waiting") waiting?: string) {
+    return success(await this.links.list(space, waiting === "1" || waiting === "true"), space.correlationId);
+  }
 
   /** A spoken record, read into fields to check (ADR-116). The sound is never kept. */
   @Post("voice")

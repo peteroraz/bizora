@@ -15,7 +15,7 @@ import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
 import { newId } from "../../common/ids.js";
 import type { AppDatabase, DbExecutor } from "../../db/database.js";
-import { bookCategories, bookEntries, bookPeople, evidenceExtractions, evidenceFiles, evidenceLinks, spaceMembers, spaces } from "../../db/schema.js";
+import { bookCategories, bookEntries, bookPeople, confirmationRequests, evidenceExtractions, evidenceFiles, evidenceLinks, spaceMembers, spaces } from "../../db/schema.js";
 import { DB } from "../../tokens.js";
 import { plainText } from "../evidence/clean-receipt.js";
 import type { SpaceContext } from "../spaces/space-context.js";
@@ -451,6 +451,12 @@ export class BookEntriesService {
       requestSha256: cancelHash(original.id, how.action, how.movedTo?.entryId ?? ""),
       createdByUserId: space.userId,
     });
+    // A confirmation link still waiting on this record no longer matches anything in the book (ADR-117). Answered
+    // links stay with the old record, as history.
+    await tx
+      .update(confirmationRequests)
+      .set({ status: "revoked", revokedAt: new Date() })
+      .where(and(eq(confirmationRequests.spaceId, space.spaceId), eq(confirmationRequests.entityType, "book_entry"), eq(confirmationRequests.entityId, original.id), eq(confirmationRequests.status, "pending")));
   }
 
   private async sameRequest(tx: DbExecutor, id: string, hash: string) {
