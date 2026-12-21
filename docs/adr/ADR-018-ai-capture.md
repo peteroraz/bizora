@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. Implements Spec Addendum v1.2 roadmap Sprint 5d (§16). Builds on ADR-015 (imports and the review table).
+Accepted. Implements Spec Addendum v1.2 roadmap Sprint 5d (§16). Builds on ADR-015 (imports and the review table). ADR-119 (21 Dec 2026) adds raw recordings, rows streamed as they are read, and minimal thinking on staging.
 
 ## Context
 

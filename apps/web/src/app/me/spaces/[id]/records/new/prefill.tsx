@@ -6,7 +6,7 @@ import { Mic, Square, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../../../../../../lib/api";
-import { blobToCapture, recordingType } from "../../../../../../lib/capture-client";
+import { blobToCapture, recorderOptions, recordingType, VOICE_INPUT } from "../../../../../../lib/capture-client";
 import { SHARE_CACHE, SHARED_RECEIPT } from "../../../../../../lib/offline/share";
 import { PROOF_ACCEPT, uploadProof } from "../../../../proof";
 import type { Book } from "../../book-setup";
@@ -171,8 +171,8 @@ export function VoiceStep({ book, onReady }: { book: Book; onReady: (prefill: Pr
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const media = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+      const stream = await navigator.mediaDevices.getUserMedia(VOICE_INPUT);
+      const media = new MediaRecorder(stream, recorderOptions(type));
       const chunks: Blob[] = [];
       media.ondataavailable = (event) => {
         if (event.data.size > 0) chunks.push(event.data);

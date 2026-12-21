@@ -153,3 +153,18 @@ export type CaptureResult = {
   transcript: string | null;
   remainingToday: number;
 };
+
+/**
+ * Faster reads (ADR-119). Asked with `Accept: application/x-ndjson`, a capture answers with one JSON object a line:
+ * `rows` as each row is read, then `done` with the whole result (the rows already sent included), or `error`.
+ */
+export const CAPTURE_STREAM_TYPE = "application/x-ndjson";
+export type CaptureStreamEvent =
+  | { type: "rows"; rows: Record<string, string>[] }
+  | { type: "done"; data: CaptureResult }
+  | { type: "error"; error: { code: string; message: string } };
+
+/** A recording sent as it is, not as text (ADR-119): at most this size, about 3 minutes at the bit rates below. */
+export const CAPTURE_VOICE_MAX_BYTES = 4 * 1024 * 1024;
+/** Speech stays clear at these rates, and a 3-minute note is about 360 KB (Opus) or 540 KB (AAC on iPhones). */
+export const CAPTURE_VOICE_BITS = { opus: 16_000, aac: 24_000 } as const;

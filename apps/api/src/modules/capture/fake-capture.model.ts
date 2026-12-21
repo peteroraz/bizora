@@ -7,7 +7,7 @@ import type { CaptureModel, CaptureModelRequest, CaptureUsage } from "./capture-
 export class FakeCaptureModel implements CaptureModel {
   readonly name = "fake";
 
-  async extract(request: CaptureModelRequest, _signal?: AbortSignal, onUsage?: (usage: CaptureUsage) => void): Promise<unknown> {
+  async extract(request: CaptureModelRequest, _signal?: AbortSignal, onUsage?: (usage: CaptureUsage) => void, onText?: (textSoFar: string) => void): Promise<unknown> {
     // Fixed token counts, so tests can check what a read costs (ADR-093).
     onUsage?.({ tokensIn: 6000, tokensOut: 3000 });
     const voice = request.files.some((file) => file.mimeType.startsWith("audio/"));
@@ -55,10 +55,20 @@ export class FakeCaptureModel implements CaptureModel {
         { kind: "payment", description: "Deposit", price: "10000", paidFrom: "cash" },
       ],
     };
-    return {
+    const answer = {
       rows: rows[request.target],
       warnings: echo ? ["The note was read as data."] : [],
-      transcript: voice ? `I sold two ${first} for cash.` : "",
+      // As the real instructions ask (ADR-119): what was said only for a sale at the counter.
+      transcript: voice && request.target === "cart" ? `I sold two ${first} for cash.` : "",
     };
+    if (onText) {
+      // Streamed in two pieces, cut inside the second row, the way a real answer arrives.
+      const text = JSON.stringify(answer);
+      const cut = text.indexOf("},{") + 4;
+      onText(text.slice(0, cut));
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      onText(text);
+    }
+    return answer;
   }
 }

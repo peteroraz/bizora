@@ -2717,6 +2717,7 @@
     "remaining": "{count, plural, one {# read remain today} other {# reads remain today}}",
     "noteLabel": "Anything to add? (if you want, like “this one na yesterday”)",
     "reading": "E dey read… e fit take up to one minute.",
+    "readingSoFar": "E dey read… {count, plural, one {# row} other {# rows}} don show.",
     "failed": "Bukzora no fit read am. Try clearer photo, or type the rows.",
     "nothingRead": "Bukzora no read any row. Try clearer photo wey near well, for good light.",
     "offline": "To read photos and voice notes, you need network.",

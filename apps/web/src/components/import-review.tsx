@@ -212,7 +212,7 @@ export function ImportReview<F extends string>({ columns, synonyms, endpoint, ex
           {saved.waiting ? t("sentForApproval", { count: saved.totals.create }) : t("saved", { create: saved.totals.create, update: saved.totals.update })}
         </p>
       ) : null}
-      {capture ? <CaptureBar target={capture} onRows={addCaptured} /> : null}
+      {capture ? <CaptureBar target={capture} onRows={addCaptured} streamRows /> : null}
       {captured ? (
         <div className="rounded-card border border-warning bg-warning-bg px-4 py-3 text-sm text-warning" role="status">
           <p className="font-medium">{t("capturedTitle", { count: captured.rows })}</p>

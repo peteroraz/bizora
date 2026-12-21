@@ -4,7 +4,9 @@ import cookieParser from "cookie-parser";
 import { json, raw, urlencoded } from "express";
 import type { AppEnv } from "@bizora/config/env";
 import type { Logger } from "pino";
+import { CAPTURE_VOICE_MAX_BYTES } from "@bizora/contracts";
 import { AppModule } from "./app.module.js";
+import { RECEIVED_AT } from "./modules/capture/capture.controller.js";
 import { clientAddressMiddleware } from "./common/client-address.js";
 import { correlationMiddleware } from "./common/correlation.js";
 import { errorKeeper } from "./common/error-log.js";
@@ -18,6 +20,7 @@ export const CUSTOMER_IMPORT_BODY_LIMIT = "1.5mb";
 export const CAPTURES_PATH = "/api/v1/captures";
 // Photos are shrunk on the phone; this allows a few pages or a 3-minute voice note in base64 (ADR-018).
 export const CAPTURE_BODY_LIMIT = "24mb";
+export const CAPTURE_VOICE_PATH = "/api/v1/captures/voice";
 // A logo is at most 512 KB, sent as base64 (ADR-021).
 export const LOGO_PATH = "/api/v1/organizations/current/logo";
 export const LOGO_BODY_LIMIT = "800kb";
@@ -51,6 +54,13 @@ export async function createApp(env: AppEnv, db: AppDatabase, logger: Logger) {
   app.use(CUSTOMER_IMPORT_PATH, json({ limit: CUSTOMER_IMPORT_BODY_LIMIT }));
   // Product and sales imports (up to 2,000 rows) get the same larger limit; every other route keeps the small one.
   app.use(IMPORTS_PATH, json({ limit: CUSTOMER_IMPORT_BODY_LIMIT }));
+  // ADR-119: when a read arrived, before its body was read, so the upload can be timed.
+  app.use(CAPTURES_PATH, (request: Record<symbol, unknown>, _response: unknown, next: () => void) => {
+    request[RECEIVED_AT] = process.hrtime.bigint();
+    next();
+  });
+  // A recording sent as it is (ADR-119); its type is checked by the capture service.
+  app.use(CAPTURE_VOICE_PATH, raw({ type: (request) => String(request.headers["content-type"] ?? "").startsWith("audio/"), limit: CAPTURE_VOICE_MAX_BYTES }));
   app.use(CAPTURES_PATH, json({ limit: CAPTURE_BODY_LIMIT }));
   app.use(LOGO_PATH, json({ limit: LOGO_BODY_LIMIT }));
   // Product photos (ADR-033), online welcome photos and support screenshots are shrunk on the phone to under 600 KB
