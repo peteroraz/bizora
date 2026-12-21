@@ -41,7 +41,7 @@ test("Ada chooses the book for an uploaded invoice, attaches proof to a typed re
   await expect(page.getByTestId("total-out")).toHaveText("₦25,000.00");
 
   // A typed record with an invoice attached before saving.
-  await page.getByRole("link", { name: "Money out" }).click();
+  await page.getByTestId("add-buttons").getByRole("link", { name: "Money out" }).click();
   await page.getByLabel("Amount (NGN)").fill("40000");
   await page.getByLabel("To whom (you can leave it empty)").fill("Musa the welder");
   await page.getByLabel("Attach a receipt, invoice or photo").setInputFiles(invoice);
@@ -56,7 +56,7 @@ test("Ada chooses the book for an uploaded invoice, attaches proof to a typed re
 
   // A record saved without proof gets it later, from the record page.
   await page.goto(`/me/spaces/${book}`);
-  await page.getByRole("link", { name: "I lent" }).click();
+  await page.getByTestId("add-buttons").getByRole("link", { name: "I lent" }).click();
   await page.getByLabel("Amount (NGN)").fill("10000");
   await page.getByLabel(/To whom|Who/).first().fill("Uche");
   await page.getByRole("button", { name: "Save record" }).click();
