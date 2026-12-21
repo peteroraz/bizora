@@ -11,6 +11,8 @@ import { keep } from "../../../../../../lib/offline/books-outbox";
 import { useMe } from "../../../../me-context";
 import { type Book, BookMissing, type Category, type Person, useBook } from "../../book-setup";
 import { type Entry, type EntryKind, nowLocal, toLocal, useRecordText } from "../shared";
+import type { UploadedProof } from "../../../../proof";
+import { ProofPicker } from "../../../../proof-picker";
 import { type CheckField, type Mode, type Prefill, ReceiptStep, VoiceStep } from "./prefill";
 
 const MODES: Mode[] = ["in", "out", "lend", "borrow", "repay"];
@@ -68,8 +70,12 @@ function Form({ book, categories, people, initialMode, correcting, prefill }: { 
       .catch(() => setOwed([]));
   }, [book.id, mode]);
   const prefillT = useTranslations("me.prefill");
+  const proofT = useTranslations("me.proof");
   const check = (field: CheckField) => (prefill?.check.includes(field) ? prefillT("check") : undefined);
-  const evidenceIds = correcting ? correcting.receipts.map((receipt) => receipt.id) : (prefill?.evidenceIds ?? []);
+  // Proof already on the record (a correction) or from the receipt it was read from, plus any attached here (ADR-118).
+  const kept = correcting ? correcting.receipts.map((receipt) => receipt.id) : (prefill?.evidenceIds ?? []);
+  const [added, setAdded] = useState<UploadedProof[]>([]);
+  const evidenceIds = [...kept, ...added.map((proof) => proof.id).filter((id) => !kept.includes(id))];
   const [repeat, setRepeat] = useState<string | null>(null);
   const allowRepeat = useRef(false);
   const router = useRouter();
@@ -176,7 +182,7 @@ function Form({ book, categories, people, initialMode, correcting, prefill }: { 
           ))}
         </Card>
       ) : null}
-      {evidenceIds.length ? (
+      {kept.length ? (
         <p className="text-sm text-muted" data-testid="receipt-attached">
           {prefillT("receiptAttached")}
         </p>
@@ -250,6 +256,19 @@ function Form({ book, categories, people, initialMode, correcting, prefill }: { 
           <FormField id="record-reference" label={t("fields.reference")} hint={check("reference")}>
             <Input id="record-reference" name="reference" maxLength={80} autoComplete="off" defaultValue={correcting?.reference ?? prefill?.values.reference ?? ""} />
           </FormField>
+          <div className="space-y-1.5">
+            <p className="text-sm font-medium" id="record-proof">
+              {proofT("label")}
+            </p>
+            <p className="text-xs text-muted">{proofT("hint")}</p>
+            <ProofPicker
+              bookId={book.id}
+              items={added}
+              already={kept.length}
+              onAdd={(proof) => setAdded((current) => (current.some((item) => item.id === proof.id) ? current : [...current, proof]))}
+              onRemove={(id) => setAdded((current) => current.filter((item) => item.id !== id))}
+            />
+          </div>
           {correcting ? (
             <FormField id="record-reason" label={t("fields.reason")}>
               <Input id="record-reason" name="reason" maxLength={200} autoComplete="off" />

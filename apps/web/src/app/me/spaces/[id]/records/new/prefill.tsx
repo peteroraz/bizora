@@ -1,13 +1,14 @@
 "use client";
 
 import { amountText, type ReceiptReading, type VoiceRecordReading } from "@bizora/contracts";
-import { Button, Card, Input } from "@bizora/ui";
+import { Button, Card } from "@bizora/ui";
 import { Mic, Square, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../../../../../../lib/api";
 import { blobToCapture, recordingType } from "../../../../../../lib/capture-client";
 import { SHARE_CACHE, SHARED_RECEIPT } from "../../../../../../lib/offline/share";
+import { PROOF_ACCEPT, uploadProof } from "../../../../proof";
 import type { Book } from "../../book-setup";
 import type { EntryKind } from "../shared";
 import { whenFrom } from "./when";
@@ -25,7 +26,6 @@ export type Prefill = {
   notices: string[];
 };
 
-const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
 const VOICE_MAX_SECONDS = 60;
 
 const errorOf = async (response: Response | null) => ((await response?.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null)?.error ?? null;
@@ -39,28 +39,15 @@ export function ReceiptStep({ book, onReady }: { book: Book; onReady: (prefill: 
 
   async function use(file: Blob, name: string) {
     setError(null);
-    if (file.size > RECEIPT_MAX_BYTES) {
-      setError(t("tooBig"));
-      return;
-    }
     setBusy("upload");
-    const uploaded = await api(
-      `/api/v1/spaces/${book.id}/evidence`,
-      { method: "POST", body: file, headers: { "content-type": "application/octet-stream", "x-file-name": encodeURIComponent(name.slice(0, 200)) } },
-      { waitMs: 60_000 },
-    ).catch(() => null);
-    if (!uploaded) {
+    const uploaded = await uploadProof(book.id, file, name);
+    if ("error" in uploaded) {
       setBusy(null);
-      setError(t("needsNetwork"));
+      setError(uploaded.error === "tooBig" ? t("tooBig") : uploaded.error === "network" ? t("needsNetwork") : uploaded.error || t("uploadFailed"));
       return;
     }
-    if (!uploaded.ok) {
-      setBusy(null);
-      setError((await errorOf(uploaded))?.message ?? t("uploadFailed"));
-      return;
-    }
-    const { evidence, usedOn } = (await uploaded.json()).data as { evidence: { id: string }; usedOn: number };
-    const notices = usedOn > 0 ? [t("alreadyUsed")] : [];
+    const evidence = uploaded.proof;
+    const notices = uploaded.proof.usedOn > 0 ? [t("alreadyUsed")] : [];
     setBusy("read");
     const read = await api(`/api/v1/spaces/${book.id}/evidence/${evidence.id}/read`, { method: "POST" }, { waitMs: 45_000 }).catch(() => null);
     setBusy(null);
@@ -94,9 +81,10 @@ export function ReceiptStep({ book, onReady }: { book: Book; onReady: (prefill: 
       <label className={`inline-flex cursor-pointer items-center gap-2 rounded-control bg-primary px-4 py-2.5 text-sm font-medium text-primary-fg ${busy ? "pointer-events-none opacity-60" : ""}`}>
         <Upload className="h-4 w-4" aria-hidden="true" />
         {busy === "upload" ? t("uploading") : busy === "read" ? t("reading") : t("pick")}
-        <Input
+        {/* A plain input: the styled Input is full width, and even hidden it pushed the page wider than the phone. */}
+        <input
           type="file"
-          accept="image/*,application/pdf"
+          accept={PROOF_ACCEPT}
           className="sr-only"
           aria-label={t("pick")}
           disabled={Boolean(busy)}

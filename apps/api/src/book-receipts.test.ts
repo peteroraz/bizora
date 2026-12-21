@@ -71,7 +71,7 @@ describe("receipts on records and spoken records (ADR-116)", () => {
     const receipt = (await upload("ada", home, jpeg()).expect(201)).body.data.evidence.id as string;
     const reading = (await request(h.http).post(`/api/v1/spaces/${home}/evidence/${receipt}/read`).set(as("ada")).expect(201)).body.data.reading;
     const saved = await add("ada", home, { evidenceIds: [receipt], readingId: reading.id, personName: "Emeka Hardware", categoryId: food, reference: "100004" }).expect(201);
-    expect(saved.body.data.entry.receipts).toEqual([{ id: receipt, contentType: "image/jpeg", originalName: null, bytes: 2052 }]);
+    expect(saved.body.data.entry.receipts).toEqual([{ id: receipt, contentType: "image/jpeg", originalName: null, bytes: 2052, uploadedBy: "ada" }]);
     const { rows } = await h.client.query("SELECT accepted_fields FROM evidence_extractions WHERE id = $1", [reading.id]);
     expect(rows[0].accepted_fields).toMatchObject({ kind: "out", amountMinor: "2500000", personName: "Emeka Hardware", categoryId: food, reference: "100004" });
 
@@ -100,6 +100,27 @@ describe("receipts on records and spoken records (ADR-116)", () => {
     // The same unchanged file opens from the other book.
     const file = await request(h.http).get(`/api/v1/spaces/${shop}/evidence/${there.receipts[0].id}`).set(as("ada")).expect(200);
     expect(file.headers["content-type"]).toBe("image/jpeg");
+  });
+
+  it("adds proof to a typed record later, by its own person or the owner, never changing the money (ADR-118)", async () => {
+    const typed = (await add("ada", home, { note: "Paid the welder" }).expect(201)).body.data.entry;
+    expect(typed.receipts).toEqual([]);
+    const invoice = (await upload("ada", home, Buffer.concat([Buffer.from("%PDF-1.4\n"), randomBytes(512)])).expect(201)).body.data.evidence.id as string;
+    const photo = (await upload("ada", home, jpeg()).expect(201)).body.data.evidence.id as string;
+    const proved = await request(h.http).post(`/api/v1/books/${home}/entries/${typed.id}/proof`).set(as("ada")).send({ evidenceIds: [invoice, photo] }).expect(200);
+    expect(proved.body.data.entry).toMatchObject({ amountMinor: typed.amountMinor, state: "live" });
+    expect(proved.body.data.entry.receipts.map((item: { id: string; uploadedBy: string }) => [item.id, item.uploadedBy]).sort()).toEqual([invoice, photo].sort().map((id) => [id, "ada"]));
+    // Adding the same proof again changes nothing; a viewer can't add proof; nor to a cancelled record.
+    await request(h.http).post(`/api/v1/books/${home}/entries/${typed.id}/proof`).set(as("ada")).send({ evidenceIds: [photo] }).expect(200);
+    await request(h.http).post(`/api/v1/books/${home}/entries/${typed.id}/proof`).set(as("bola")).send({ evidenceIds: [photo] }).expect(403);
+    const other = (await add("ada", home, {}).expect(201)).body.data.entry;
+    expect((await request(h.http).post(`/api/v1/books/${home}/entries/${other.id}/proof`).set(as("ada")).send({ evidenceIds: [photo] }).expect(409)).body.error.code).toBe("RECEIPT_REPEATED");
+    await request(h.http).post(`/api/v1/books/${home}/entries/${other.id}/proof`).set(as("ada")).send({ evidenceIds: [photo], allowRepeatReceipt: true }).expect(200);
+    await request(h.http).post(`/api/v1/books/${home}/entries/${other.id}/correct`).set(as("ada")).send({ id: randomUUID() }).expect(200);
+    await request(h.http).post(`/api/v1/books/${home}/entries/${other.id}/proof`).set(as("ada")).send({ evidenceIds: [invoice] }).expect(400);
+    // At most five pieces of proof on a record.
+    const more = await Promise.all([1, 2, 3, 4].map(async () => (await upload("ada", home, jpeg()).expect(201)).body.data.evidence.id as string));
+    await request(h.http).post(`/api/v1/books/${home}/entries/${typed.id}/proof`).set(as("ada")).send({ evidenceIds: more }).expect(400);
   });
 
   it("lets the person attach a receipt and type when the day's receipt reads are used up", async () => {

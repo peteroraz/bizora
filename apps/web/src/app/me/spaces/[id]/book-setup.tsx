@@ -176,7 +176,7 @@ export function Categories({
           {categories.map((category) => (
             <li
               key={category.id}
-              className="flex flex-wrap items-center justify-between gap-2 px-4 py-2"
+              className="flex items-center justify-between gap-2 px-4 py-2"
             >
               {renaming === category.id ? (
                 <SafeForm
@@ -212,18 +212,18 @@ export function Categories({
               ) : (
                 <>
                   <span
-                    className={
+                    className={`min-w-0 flex-1 ${
                       category.archived
                         ? "text-sm text-muted line-through"
                         : "text-sm"
-                    }
+                    }`}
                   >
                     {category.name}{" "}
                     <span className="text-xs text-muted">
                       · {t(`categories.${category.direction}`)}
                     </span>
                   </span>
-                  <span className="flex items-center gap-1">
+                  <span className="flex shrink-0 items-center gap-1">
                     {category.archived ? (
                       <Badge>{t("categories.hidden")}</Badge>
                     ) : null}
