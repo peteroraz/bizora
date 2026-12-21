@@ -8,9 +8,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../../../../../lib/api";
 import { BookMissing, type Book, useBook } from "../../book-setup";
 import { comesIn, type Entry, useRecordText } from "../shared";
+import { BOOK_ENTRY_MAX_RECEIPTS } from "@bizora/contracts";
+import { useTranslations } from "next-intl";
+import { ProofPicker } from "../../../../proof-picker";
 import { Confirmation } from "./confirmation";
 
-type Story = { entry: Entry; replaced: Entry | null; settles: Entry | null; repayments: Entry[]; canCorrect: boolean; canMove: boolean };
+type Story = { entry: Entry; replaced: Entry | null; settles: Entry | null; repayments: Entry[]; canCorrect: boolean; canMove: boolean; canAddProof: boolean };
 type OtherBook = { id: string; name: string; currency: string; role: string };
 
 /** One record and what happened to it (ADR-114): corrected, removed or moved records stay, marked. */
@@ -40,8 +43,9 @@ function Record({ book, story, reload }: { book: Book; story: Story; reload: () 
   const live = entry.state === "live";
   const row = (label: string, value: React.ReactNode) => (
     <div className="flex justify-between gap-3 py-1.5 text-sm">
-      <dt className="text-muted">{label}</dt>
-      <dd className="text-right">{value}</dd>
+      <dt className="shrink-0 text-muted">{label}</dt>
+      {/* Long names and references wrap inside the card instead of running out of it. */}
+      <dd className="min-w-0 break-words text-right [overflow-wrap:anywhere]">{value}</dd>
     </div>
   );
   return (
@@ -93,28 +97,7 @@ function Record({ book, story, reload }: { book: Book; story: Story; reload: () 
       {entry.kind === "out" ? (
         <Confirmation book={book} entry={entry} canAsk={book.status === "active" && book.permissions.includes("space.confirmations.manage")} />
       ) : null}
-      {entry.receipts.length > 0 ? (
-        <section className="space-y-2" aria-labelledby="record-receipts">
-          <h2 id="record-receipts" className="text-lg font-semibold">
-            {t("detail.receipts")}
-          </h2>
-          <Card className="p-0">
-            <ul className="divide-y divide-border" data-testid="record-receipts">
-              {entry.receipts.map((receipt) => (
-                <li key={receipt.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
-                  <span className="min-w-0">
-                    <span className="block font-medium">{t("detail.receiptBy", { name: entry.createdBy ?? "" })}</span>
-                    {receipt.originalName ? <span className="block truncate text-xs text-muted">{receipt.originalName}</span> : null}
-                  </span>
-                  <a href={`/api/v1/spaces/${book.id}/evidence/${receipt.id}`} target="_blank" rel="noopener noreferrer" className="shrink-0 font-medium text-primary">
-                    {t("detail.viewReceipt")}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </section>
-      ) : null}
+      <Proof book={book} entry={entry} canAdd={story.canAddProof} done={reload} />
       {story.repayments.length > 0 ? (
         <section className="space-y-2" aria-labelledby="record-repayments">
           <h2 id="record-repayments" className="text-lg font-semibold">
@@ -175,15 +158,15 @@ function Actions({ book, entry, canMove, done }: { book: Book; entry: Entry; can
 
   return (
     <section className="space-y-3">
-      <div className="flex flex-wrap gap-2">
-        <Link href={`/me/spaces/${book.id}/records/new?corrects=${entry.id}`} className={buttonVariants({ variant: "secondary" })}>
+      <div className="grid gap-2 sm:flex sm:flex-wrap">
+        <Link href={`/me/spaces/${book.id}/records/new?corrects=${entry.id}`} className={`${buttonVariants({ variant: "secondary" })} w-full justify-center sm:w-auto`}>
           {t("detail.correct")}
         </Link>
-        <Button variant="outline" onClick={() => setOpen(open === "remove" ? null : "remove")} aria-expanded={open === "remove"}>
+        <Button variant="outline" className="w-full sm:w-auto" onClick={() => setOpen(open === "remove" ? null : "remove")} aria-expanded={open === "remove"}>
           {t("detail.remove")}
         </Button>
         {canMove ? (
-          <Button variant="outline" onClick={() => setOpen(open === "move" ? null : "move")} aria-expanded={open === "move"}>
+          <Button variant="outline" className="w-full sm:w-auto" onClick={() => setOpen(open === "move" ? null : "move")} aria-expanded={open === "move"}>
             {t("detail.move")}
           </Button>
         ) : null}
@@ -242,6 +225,88 @@ function Actions({ book, entry, canMove, done }: { book: Book; entry: Entry; can
             </form>
           ) : null}
         </Card>
+      ) : null}
+      {error ? (
+        <p className="text-sm text-danger" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+/**
+ * The record's receipts and proof (ADR-116, ADR-118), each named by who uploaded it and opened from the book's private
+ * store. Proof can be added later by the person who added the record, or the book's owner; the money never changes.
+ */
+function Proof({ book, entry, canAdd, done }: { book: Book; entry: Entry; canAdd: boolean; done: () => Promise<void> }) {
+  const t = useTranslations("me.records");
+  const proofT = useTranslations("me.proof");
+  const [adding, setAdding] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [repeat, setRepeat] = useState<{ ids: string[]; message: string } | null>(null);
+  if (entry.receipts.length === 0 && !canAdd) return null;
+
+  async function attach(ids: string[], allowRepeatReceipt = false) {
+    setError(null);
+    const response = await api(`/api/v1/books/${book.id}/entries/${entry.id}/proof`, { method: "POST", body: JSON.stringify({ evidenceIds: ids, allowRepeatReceipt }) }).catch(() => null);
+    const payload = await response?.json().catch(() => null);
+    if (response?.ok) {
+      setRepeat(null);
+      setAdding(false);
+      await done();
+      return;
+    }
+    if (payload?.error?.code === "RECEIPT_REPEATED") setRepeat({ ids, message: payload.error.message });
+    else setError(response ? (payload?.error?.message ?? proofT("failed")) : proofT("needsNetwork"));
+  }
+
+  return (
+    <section className="space-y-2" aria-labelledby="record-receipts">
+      <h2 id="record-receipts" className="text-lg font-semibold">
+        {t("detail.receipts")}
+      </h2>
+      {entry.receipts.length > 0 ? (
+        <Card className="p-0">
+          <ul className="divide-y divide-border" data-testid="record-receipts">
+            {entry.receipts.map((receipt) => (
+              <li key={receipt.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
+                <span className="min-w-0">
+                  <span className="block font-medium">{t("detail.receiptBy", { name: receipt.uploadedBy ?? entry.createdBy ?? "" })}</span>
+                  {receipt.originalName ? <span className="block truncate text-xs text-muted">{receipt.originalName}</span> : null}
+                </span>
+                <a href={`/api/v1/spaces/${book.id}/evidence/${receipt.id}`} target="_blank" rel="noopener noreferrer" className="shrink-0 font-medium text-primary">
+                  {t("detail.viewReceipt")}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : (
+        <p className="text-sm text-muted">{proofT("none")}</p>
+      )}
+      {canAdd && entry.receipts.length < BOOK_ENTRY_MAX_RECEIPTS ? (
+        adding ? (
+          <Card className="space-y-2">
+            <p className="text-xs text-muted">{proofT("hint")}</p>
+            <ProofPicker bookId={book.id} items={[]} already={entry.receipts.length} onAdd={(proof) => void attach([proof.id])} />
+            <Button size="sm" variant="ghost" onClick={() => setAdding(false)}>
+              {proofT("cancel")}
+            </Button>
+          </Card>
+        ) : (
+          <Button variant="secondary" onClick={() => setAdding(true)}>
+            {proofT("add")}
+          </Button>
+        )
+      ) : null}
+      {repeat ? (
+        <div className="space-y-2 rounded-card border border-warning bg-warning-bg p-3" role="alert">
+          <p className="text-sm text-warning">{repeat.message}</p>
+          <Button size="sm" variant="secondary" onClick={() => void attach(repeat.ids, true)}>
+            {proofT("addAnyway")}
+          </Button>
+        </div>
       ) : null}
       {error ? (
         <p className="text-sm text-danger" role="alert">

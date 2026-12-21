@@ -4711,7 +4711,7 @@
         "onlyOwner": "You can correct records you added today. For anything else, ask the book's owner.",
         "due": "Due date",
         "left": "Still owed",
-        "receipts": "Receipts",
+        "receipts": "Receipts and proof",
         "receiptBy": "Receipt uploaded by {name}",
         "viewReceipt": "View"
       }
@@ -4737,8 +4737,8 @@
       "receiptTitle": "Upload a receipt",
       "voiceTitle": "Speak a record",
       "typeInstead": "Type it instead",
-      "receiptLead": "Choose a photo, screenshot or PDF of a transfer receipt. Bukzora reads it and fills the record for you to check. The receipt is kept unchanged on the record.",
-      "pick": "Choose a receipt",
+      "receiptLead": "Choose a photo, screenshot or PDF of a transfer receipt or an invoice. Bukzora reads it and fills the record for you to check. The file is kept unchanged on the record.",
+      "pick": "Choose a receipt or invoice",
       "uploading": "Uploading…",
       "reading": "Reading the receipt…",
       "iphoneHelp": "On iPhone: in your bank app, share the receipt and choose Save Image (or take a screenshot), then choose it here.",
@@ -4766,11 +4766,12 @@
       "addAnyway": "Add anyway"
     },
     "share": {
-      "title": "Add a shared receipt",
-      "lead": "Choose the book for this receipt.",
+      "title": "Which book is this for?",
+      "lead": "Choose the book for this receipt or invoice. Bukzora reads it there and fills a record for you to check.",
       "none": "No receipt was shared. Open Bukzora from your bank app's Share button and choose Bukzora.",
       "noBooks": "Start a book first, then share the receipt again.",
-      "off": "My Books isn't switched on for you yet."
+      "off": "My Books isn't switched on for you yet.",
+      "file": "File: {name}"
     },
     "confirm": {
       "title": "Confirmation",
@@ -4849,6 +4850,22 @@
       "seenBefore": "Same browser answered before",
       "fingerprint": "Fingerprint of what was shown: {hash}",
       "notProof": "This is the recipient's acknowledgement. It is not a bank confirmation or proof of payment."
+    },
+    "proof": {
+      "label": "Proof of the transaction (you can leave it empty)",
+      "hint": "A receipt, invoice or photo. It is kept unchanged on the record.",
+      "attach": "Attach a receipt, invoice or photo",
+      "uploading": "Uploading…",
+      "remove": "Remove {name}",
+      "full": "A record can have at most {max} pieces of proof.",
+      "tooBig": "{name} is over 10 MB. Use a screenshot or a smaller photo.",
+      "needsNetwork": "Uploading proof needs the network. Save the record now and add proof later, when you're back online.",
+      "failed": "The file could not be uploaded. Try again.",
+      "none": "No proof on this record yet.",
+      "add": "Add proof",
+      "cancel": "Done",
+      "addAnyway": "Add anyway",
+      "uploadHome": "Upload receipt or invoice"
     }
   }
 }

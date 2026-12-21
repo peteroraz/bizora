@@ -438,3 +438,9 @@ export const BOOK_CURRENCY_COUNTRY: Partial<Record<(typeof BOOK_CURRENCIES)[numb
   TZS: "TZ",
   RWF: "RW",
 };
+
+/** Proof added to a record that stands (ADR-118): files already uploaded to the book, kept unchanged. */
+export const bookEntryProofSchema = z.object({
+  evidenceIds: z.array(z.string().uuid()).min(1, "Choose the proof to add.").max(BOOK_ENTRY_MAX_RECEIPTS),
+  allowRepeatReceipt: z.boolean().optional(),
+});

@@ -112,14 +112,14 @@ export function Confirmation({ book, entry, canAsk }: { book: Book; entry: Entry
                     </Link>
                   </>
                 ) : (
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span>
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="min-w-0">
                       {link.state === "pending"
                         ? t("waitingFor", { name: link.snapshot.recipientLabel, day: day(link.expiresAt) })
                         : t(`states.${link.state}`, { name: link.snapshot.recipientLabel })}
                     </span>
                     {link.state === "pending" && canAsk ? (
-                      <Button size="sm" variant="ghost" onClick={() => void cancel(link.id)}>
+                      <Button size="sm" variant="ghost" className="shrink-0" onClick={() => void cancel(link.id)}>
                         {t("cancel")}
                       </Button>
                     ) : null}

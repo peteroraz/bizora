@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
 import {
+  BOOK_ENTRY_MAX_RECEIPTS,
   BOOK_REPAY_SETTLES,
+  bookEntryProofSchema,
   bookEntriesQuerySchema,
   bookEntryCorrectSchema,
   bookEntryDirection,
@@ -233,6 +235,30 @@ export class BookEntriesService {
     return { entry: await this.view(space, await this.load(space, entryId)), movedTo: { bookId: target.spaceId, bookName: target.name, entryId: input.newId } };
   }
 
+  /**
+   * Adds proof (receipts, invoices, photos already uploaded to this book) to a record that stands. The record's money
+   * never changes; only links to unchanged files are added (ADR-118). The person who added the record can add proof
+   * at any time; owners and editors to any record.
+   */
+  async addProof(space: SpaceContext, entryId: string, raw: unknown) {
+    this.assertOpenBook(space);
+    const input = bookEntryProofSchema.parse(raw ?? {});
+    const added = await this.spaceDb.run(space.spaceId, async (tx) => {
+      const entry = await this.entryIn(tx, space, entryId);
+      if (entry.reversesEntryId || (await this.cancelledBy(tx, entry.id))) throw new ApiError("VALIDATION_FAILED", "This record was corrected, removed or moved. Add proof to the record that stands now.", 400);
+      if (!space.permissions.includes("book.correct") && entry.createdByUserId !== space.userId) throw new ApiError("SPACE_FORBIDDEN", "Only the person who added this record, or the book's owner, can add proof to it.", 403);
+      const existing = (await tx.select({ evidenceId: evidenceLinks.evidenceId }).from(evidenceLinks).where(and(eq(evidenceLinks.spaceId, space.spaceId), eq(evidenceLinks.entityType, "book_entry"), eq(evidenceLinks.entityId, entry.id)))).map((row) => row.evidenceId);
+      const fresh = [...new Set(input.evidenceIds)].filter((id) => !existing.includes(id));
+      if (existing.length + fresh.length > BOOK_ENTRY_MAX_RECEIPTS) throw new ApiError("VALIDATION_FAILED", `A record can have at most ${BOOK_ENTRY_MAX_RECEIPTS} pieces of proof.`, 400, [{ field: "evidenceIds", message: "Too many." }]);
+      if (fresh.length === 0) return [];
+      await this.checkReceipts(tx, space, fresh, input.allowRepeatReceipt === true);
+      await tx.insert(evidenceLinks).values(fresh.map((evidenceId) => ({ evidenceId, spaceId: space.spaceId, entityType: "book_entry", entityId: entry.id })));
+      return fresh;
+    });
+    if (added.length) await this.spaces.record(space, space.spaceId, "book.entry.proof_added", "book_entry", entryId, { evidenceIds: added });
+    return { entry: await this.view(space, await this.load(space, entryId)) };
+  }
+
   /** A book's records, newest first, cancelling records left out. Cancelled ones say what happened to them. */
   async list(space: SpaceContext, rawQuery: unknown) {
     this.assertBook(space);
@@ -288,6 +314,8 @@ export class BookEntriesService {
         repayments: await this.views(tx, space, repayments),
         canCorrect: this.mayCorrect(space, entry),
         canMove: space.status === "active" && space.permissions.includes("book.correct") && (entry.kind === "in" || entry.kind === "out"),
+        // Proof can be added to a record that stands by the person who added it, or by owners and editors (ADR-118).
+        canAddProof: space.status === "active" && view!.state === "live" && (space.permissions.includes("book.correct") || entry.createdByUserId === space.userId),
       };
     });
     const [entry] = await this.named(space, [story.entry]);
@@ -572,6 +600,12 @@ export class BookEntriesService {
     const personIds = [...new Set(rows.map((row) => row.personId).filter((id): id is string => Boolean(id)))];
     const categoryIds = [...new Set(rows.map((row) => row.categoryId).filter((id): id is string => Boolean(id)))];
     const userIds = [...new Set(rows.map((row) => row.createdByUserId))];
+    const receiptRows = await tx
+      .select({ uploadedByUserId: evidenceFiles.uploadedByUserId })
+      .from(evidenceLinks)
+      .innerJoin(evidenceFiles, eq(evidenceFiles.id, evidenceLinks.evidenceId))
+      .where(and(eq(evidenceLinks.entityType, "book_entry"), inArray(evidenceLinks.entityId, ids)));
+    for (const receipt of receiptRows) if (!userIds.includes(receipt.uploadedByUserId)) userIds.push(receipt.uploadedByUserId);
     const replacedIds = rows.map((row) => row.replacesEntryId).filter((id): id is string => Boolean(id));
     const people = personIds.length ? await tx.select({ id: bookPeople.id, name: bookPeople.name }).from(bookPeople).where(inArray(bookPeople.id, personIds)) : [];
     const categories = categoryIds.length ? await tx.select({ id: bookCategories.id, name: bookCategories.name }).from(bookCategories).where(inArray(bookCategories.id, categoryIds)) : [];
@@ -583,7 +617,7 @@ export class BookEntriesService {
       await tx.execute(sql`SELECT e.settles_entry_id, sum(e.amount_minor)::text AS paid FROM book_entries e WHERE e.settles_entry_id IN (${idList}) AND ${LIVE} GROUP BY e.settles_entry_id`),
     );
     const receipts = await tx
-      .select({ entityId: evidenceLinks.entityId, id: evidenceFiles.id, contentType: evidenceFiles.contentType, originalName: evidenceFiles.originalName, bytes: evidenceFiles.bytes })
+      .select({ entityId: evidenceLinks.entityId, id: evidenceFiles.id, contentType: evidenceFiles.contentType, originalName: evidenceFiles.originalName, bytes: evidenceFiles.bytes, uploadedByUserId: evidenceFiles.uploadedByUserId })
       .from(evidenceLinks)
       .innerJoin(evidenceFiles, eq(evidenceFiles.id, evidenceLinks.evidenceId))
       .where(and(eq(evidenceLinks.entityType, "book_entry"), inArray(evidenceLinks.entityId, ids)));
@@ -619,7 +653,9 @@ export class BookEntriesService {
         movedTo: cancel?.movedToSpaceId ? ({ bookId: cancel.movedToSpaceId, bookName: null } as BookLink) : null,
         movedFrom: row.movedFromSpaceId ? ({ bookId: row.movedFromSpaceId, bookName: null } as BookLink) : null,
         outstandingMinor: lending && state === "live" ? (row.amountMinor - paidBack).toString() : null,
-        receipts: receipts.filter((item) => item.entityId === row.id).map(({ id, contentType, originalName, bytes }) => ({ id, contentType, originalName, bytes })),
+        receipts: receipts
+          .filter((item) => item.entityId === row.id)
+          .map(({ id, contentType, originalName, bytes, uploadedByUserId }) => ({ id, contentType, originalName, bytes, uploadedBy: makers.find((maker) => maker.id === uploadedByUserId)?.display_name ?? null })),
       };
     });
   }

@@ -125,6 +125,14 @@ export class BookEntriesController {
     return success(await this.links.request(space, entryId, body), space.correlationId);
   }
 
+  /** Proof added to a record that stands: receipts, invoices or photos already uploaded to the book (ADR-118). */
+  @Post("entries/:entryId/proof")
+  @HttpCode(200)
+  @RequireSpacePermission("book.record")
+  async addProof(@CurrentSpace() space: SpaceContext, @Param("entryId", new ParseUUIDPipe()) entryId: string, @Body() body: unknown) {
+    return success(await this.entries.addProof(space, entryId, body), space.correlationId);
+  }
+
   /** The book's confirmation links; `?waiting=1` for those still waiting for an answer. */
   @Get("confirmations")
   @RequireSpacePermission("space.confirmations.read")

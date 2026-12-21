@@ -14,15 +14,17 @@ import {
   PageHeader,
   Skeleton,
 } from "@bizora/ui";
-import { BookOpen } from "lucide-react";
+import { BookOpen, Upload } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useState } from "react";
 import { PhoneAlerts } from "../../components/phone-alerts";
 import { formatWhen } from "../../i18n/format";
 import { api } from "../../lib/api";
+import { SHARE_CACHE, SHARED_RECEIPT } from "../../lib/offline/share";
 import { useMe } from "./me-context";
+import { PROOF_ACCEPT, PROOF_MAX_BYTES } from "./proof";
 import { useWaiting } from "./waiting";
 
 type BookItem = {
@@ -107,9 +109,12 @@ function MeHome() {
         description={archived ? undefined : t("home.lead")}
         actions={
           archived ? null : (
-            <Link href="/me/books/new" className={buttonVariants()}>
-              {t("home.newBook")}
-            </Link>
+            <div className="grid gap-2 sm:flex sm:flex-wrap">
+              {books && books.length > 0 ? <UploadToBook /> : null}
+              <Link href="/me/books/new" className={`${buttonVariants()} w-full justify-center sm:w-auto`}>
+                {t("home.newBook")}
+              </Link>
+            </div>
           )
         }
       />
@@ -275,5 +280,52 @@ export default function MePage() {
     <Suspense>
       <MeHome />
     </Suspense>
+  );
+}
+
+/**
+ * Upload a receipt or invoice from the home screen, then choose its book (ADR-118). The file waits on the phone
+ * where a receipt shared from another app waits, and the same page asks which book it is for.
+ */
+function UploadToBook() {
+  const t = useTranslations("me.proof");
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  async function keepFor(file: File) {
+    setError(null);
+    if (file.size > PROOF_MAX_BYTES) {
+      setError(t("tooBig", { name: file.name }));
+      return;
+    }
+    try {
+      const cache = await caches.open(SHARE_CACHE);
+      await cache.put(SHARED_RECEIPT, new Response(file, { headers: { "content-type": file.type || "application/octet-stream", "x-file-name": encodeURIComponent(file.name.slice(0, 200)) } }));
+      router.push("/me/share");
+    } catch {
+      setError(t("failed"));
+    }
+  }
+  return (
+    <div className="space-y-1">
+      <label className={`relative ${buttonVariants({ variant: "secondary" })} w-full cursor-pointer justify-center sm:w-auto`}>
+        <Upload className="h-4 w-4" aria-hidden="true" /> {t("uploadHome")}
+        <input
+          type="file"
+          accept={PROOF_ACCEPT}
+          className="sr-only"
+          aria-label={t("uploadHome")}
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = "";
+            if (file) void keepFor(file);
+          }}
+        />
+      </label>
+      {error ? (
+        <p className="text-sm text-danger" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }

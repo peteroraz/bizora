@@ -3109,7 +3109,7 @@
         "onlyOwner": "You fit correct records wey you add today. For anything else, ask the book owner.",
         "due": "Day wey e suppose pay",
         "left": "Wetin remain",
-        "receipts": "Receipts",
+        "receipts": "Receipts and proof",
         "receiptBy": "{name} upload the receipt",
         "viewReceipt": "See am"
       }
@@ -3135,8 +3135,8 @@
       "receiptTitle": "Upload receipt",
       "voiceTitle": "Talk the record",
       "typeInstead": "Type am instead",
-      "receiptLead": "Choose photo, screenshot or PDF of transfer receipt. Bukzora go read am and fill the record make you check am. The receipt go stay for the record as e be.",
-      "pick": "Choose receipt",
+      "receiptLead": "Choose photo, screenshot or PDF of transfer receipt or invoice. Bukzora go read am and fill the record make you check am. The file go stay for the record as e be.",
+      "pick": "Choose receipt or invoice",
       "uploading": "E dey upload…",
       "reading": "E dey read the receipt…",
       "iphoneHelp": "For iPhone: for your bank app, share the receipt and choose Save Image (or take screenshot), then choose am here.",
@@ -3164,11 +3164,12 @@
       "addAnyway": "Add am anyway"
     },
     "share": {
-      "title": "Add receipt wey you share",
-      "lead": "Choose the book wey this receipt suppose enter.",
+      "title": "Which book this one be for?",
+      "lead": "Choose the book for this receipt or invoice. Bukzora go read am there and fill record make you check am.",
       "none": "No receipt come. Open Bukzora from the Share button for your bank app and choose Bukzora.",
       "noBooks": "Start book first, then share the receipt again.",
-      "off": "My Books never open for you yet."
+      "off": "My Books never open for you yet.",
+      "file": "File: {name}"
     },
     "confirm": {
       "title": "Confirmation",
@@ -3247,6 +3248,22 @@
       "seenBefore": "Same browser don answer before",
       "fingerprint": "Fingerprint of wetin dem show: {hash}",
       "notProof": "Na the answer of the person wey receive am. E no be bank confirmation or proof of payment."
+    },
+    "proof": {
+      "label": "Proof of the transaction (you fit leave am empty)",
+      "hint": "Receipt, invoice or photo. E go stay for the record as e be.",
+      "attach": "Attach receipt, invoice or photo",
+      "uploading": "E dey upload…",
+      "remove": "Comot {name}",
+      "full": "One record fit get only {max} proof.",
+      "tooBig": "{name} pass 10 MB. Use screenshot or smaller photo.",
+      "needsNetwork": "To upload proof need network. Save the record now, add the proof later when network come back.",
+      "failed": "The file no upload. Try again.",
+      "none": "No proof for this record yet.",
+      "add": "Add proof",
+      "cancel": "Done",
+      "addAnyway": "Add am anyway",
+      "uploadHome": "Upload receipt or invoice"
     }
   }
 }

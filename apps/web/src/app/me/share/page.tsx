@@ -21,12 +21,14 @@ export default function SharePage() {
   const meT = useTranslations("me");
   const me = useMe();
   const [shared, setShared] = useState<boolean | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
   const [books, setBooks] = useState<BookItem[] | null>(null);
 
   useEffect(() => {
     void (async () => {
       const found = typeof caches !== "undefined" ? await caches.open(SHARE_CACHE).then((cache) => cache.match(SHARED_RECEIPT)).catch(() => undefined) : undefined;
       setShared(Boolean(found));
+      setFileName(found ? decodeURIComponent(found.headers.get("x-file-name") ?? "") || null : null);
       if (!found || !me.features.my_books) return;
       const response = await api("/api/v1/books").catch(() => null);
       const items = response?.ok ? ((await response.json()).data.items as BookItem[]) : [];
@@ -40,6 +42,11 @@ export default function SharePage() {
   return (
     <>
       <PageHeader title={t("title")} description={t("lead")} />
+      {fileName ? (
+        <p className="truncate text-sm text-muted" data-testid="share-file">
+          {t("file", { name: fileName })}
+        </p>
+      ) : null}
       {books === null ? <Skeleton className="h-24 w-full" /> : null}
       {books && books.length === 0 ? <p className="text-sm text-muted">{t("noBooks")}</p> : null}
       {books && books.length > 0 ? (

@@ -54,26 +54,27 @@ function TotalsCard({ book, totals }: { book: Book; totals: Totals }) {
   const { t, money } = useRecordText(book.currency);
   const meaning = useTranslations("me.totals");
   const owes = totals.owedToYou !== "0" || totals.youOwe !== "0" || book.totalMeaning === "owed";
-  const cell = (label: string, value: string, testId: string) => (
-    <div className="space-y-0.5">
-      <p className="text-xs text-muted">{label}</p>
-      <p className="font-semibold tabular-nums" data-testid={testId}>
+  // One row per total, label left and amount right: long amounts never run into each other on a small phone.
+  const row = (label: string, value: string, testId: string, strong = false) => (
+    <div className="flex items-center justify-between gap-3 py-2">
+      <dt className={strong ? "text-sm font-medium" : "text-sm text-muted"}>{label}</dt>
+      <dd className={`text-right tabular-nums ${strong ? "text-lg font-semibold" : "font-semibold"}`} data-testid={testId}>
         {money(value)}
-      </p>
+      </dd>
     </div>
   );
   return (
-    <Card className="space-y-3">
-      <div className="grid grid-cols-3 gap-3">
-        {cell(t("totals.moneyIn"), totals.moneyIn, "total-in")}
-        {cell(t("totals.moneyOut"), totals.moneyOut, "total-out")}
-        {cell(book.totalMeaning === "holding" ? t("totals.holding") : t("totals.difference"), totals.difference, "total-difference")}
-      </div>
+    <Card className="space-y-2">
+      <dl className="divide-y divide-border sm:grid sm:grid-cols-3 sm:gap-6 sm:divide-y-0">
+        {row(t("totals.moneyIn"), totals.moneyIn, "total-in")}
+        {row(t("totals.moneyOut"), totals.moneyOut, "total-out")}
+        {row(book.totalMeaning === "holding" ? t("totals.holding") : t("totals.difference"), totals.difference, "total-difference", true)}
+      </dl>
       {owes ? (
-        <div className="grid grid-cols-3 gap-3 border-t border-border pt-3">
-          {cell(t("totals.owedToYou"), totals.owedToYou, "total-owed-to-you")}
-          {cell(t("totals.youOwe"), totals.youOwe, "total-you-owe")}
-        </div>
+        <dl className="divide-y divide-border border-t border-border sm:grid sm:grid-cols-3 sm:gap-6 sm:divide-y-0">
+          {row(t("totals.owedToYou"), totals.owedToYou, "total-owed-to-you")}
+          {row(t("totals.youOwe"), totals.youOwe, "total-you-owe")}
+        </dl>
       ) : null}
       {/* A book is never a bank account: the screen always says what its total means (document 1, section 1.3). */}
       <p className="text-xs text-muted" data-testid="total-meaning">
@@ -88,28 +89,30 @@ function AddButtons({ book, totals }: { book: Book; totals: Totals }) {
   if (book.status !== "active" || !book.permissions.includes("book.record")) return null;
   const href = (kind: string) => `/me/spaces/${book.id}/records/new?kind=${kind}`;
   const owing = totals.owedToYou !== "0" || totals.youOwe !== "0";
+  // An even grid: two across on a phone, four on a wide screen, every button the same width.
+  const button = (variant: "primary" | "secondary") => `${buttonVariants(variant === "primary" ? {} : { variant: "secondary" })} w-full justify-center`;
   return (
-    <div className="flex flex-wrap gap-2">
-      <Link href={href("in")} className={buttonVariants()}>
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="add-buttons">
+      <Link href={href("in")} className={button("primary")}>
         <ArrowDownLeft className="h-4 w-4" aria-hidden="true" /> {t("add.in")}
       </Link>
-      <Link href={href("out")} className={buttonVariants()}>
+      <Link href={href("out")} className={button("primary")}>
         <ArrowUpRight className="h-4 w-4" aria-hidden="true" /> {t("add.out")}
       </Link>
-      <Link href={`/me/spaces/${book.id}/records/new?from=receipt`} className={buttonVariants({ variant: "secondary" })}>
+      <Link href={`/me/spaces/${book.id}/records/new?from=receipt`} className={button("secondary")}>
         <Upload className="h-4 w-4" aria-hidden="true" /> {t("add.receipt")}
       </Link>
-      <Link href={`/me/spaces/${book.id}/records/new?from=voice`} className={buttonVariants({ variant: "secondary" })}>
+      <Link href={`/me/spaces/${book.id}/records/new?from=voice`} className={button("secondary")}>
         <Mic className="h-4 w-4" aria-hidden="true" /> {t("add.voice")}
       </Link>
-      <Link href={href("lend")} className={buttonVariants({ variant: "secondary" })}>
+      <Link href={href("lend")} className={button("secondary")}>
         {t("add.lend")}
       </Link>
-      <Link href={href("borrow")} className={buttonVariants({ variant: "secondary" })}>
+      <Link href={href("borrow")} className={button("secondary")}>
         {t("add.borrow")}
       </Link>
       {owing ? (
-        <Link href={href("repay")} className={buttonVariants({ variant: "secondary" })}>
+        <Link href={href("repay")} className={button("secondary")}>
           {t("add.repay")}
         </Link>
       ) : null}
