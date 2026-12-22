@@ -124,7 +124,9 @@ export function captureInstructions(request: CaptureModelRequest) {
     "- Quantities: digits only (two → 2, 'half bag' → 0.5).",
     "- Return every row you can read, in the order they appear.",
     "- Warnings are short, plain sentences for a shop owner, such as 'Row 3: price is smudged'.",
-    request.files.some((file) => file.mimeType.startsWith("audio/")) ? "- For a voice note, also return what was said in transcript, translated to English if needed." : "- transcript is empty unless there is a voice note.",
+    // ADR-119: writing out everything said takes as long as the note itself, so only a sale at the counter, whose words
+    // the phone reads again (ADR-033), asks for it. Every other read leaves it empty and answers sooner.
+    request.target === "cart" && request.files.some((file) => file.mimeType.startsWith("audio/")) ? "- For a voice note, also return what was said in transcript, translated to English if needed." : "- transcript is always empty.",
   ].join("\n");
   const user = [
     `Today is ${request.today}. Currency: ${request.currency}.`,
@@ -151,5 +153,7 @@ export function captureResponseSchema(fields: readonly string[]) {
       transcript: { type: "STRING" },
     },
     required: ["rows", "warnings", "transcript"],
+    // Rows first, so they can be shown while the rest is still being written (ADR-119).
+    propertyOrdering: ["rows", "warnings", "transcript"],
   };
 }

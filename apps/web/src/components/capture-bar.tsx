@@ -7,15 +7,18 @@ import { Camera, Mic, Square } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../lib/api";
-import { blobToCapture, fileToCapture, recordingType } from "../lib/capture-client";
+import { fileToCapture, recorderOptions, recordingType, VOICE_INPUT } from "../lib/capture-client";
+import { readCapture } from "../lib/capture-read";
 
 type Status = { enabled: boolean; remainingToday: number; targets: CaptureTarget[] };
 
 /**
  * Photo, scan and voice note capture (ADR-018). The AI's rows are added to the review table as drafts; nothing is
- * saved until the person checks the rows and presses Save.
+ * saved until the person checks the rows and presses Save. With `streamRows`, `onRows` is called each time more rows
+ * are read, then once more with the rest and the warnings, so a long list starts to show at once (ADR-119);
+ * without it, once with the whole result.
  */
-export function CaptureBar({ target, onRows, compact = false }: { target: CaptureTarget; onRows: (result: CaptureResult) => void; compact?: boolean }) {
+export function CaptureBar({ target, onRows, compact = false, streamRows = false }: { target: CaptureTarget; onRows: (result: CaptureResult) => void; compact?: boolean; streamRows?: boolean }) {
   const t = useTranslations("capture");
   const [status, setStatus] = useState<Status | null>(null);
   const [busy, setBusy] = useState(false);
@@ -23,6 +26,7 @@ export function CaptureBar({ target, onRows, compact = false }: { target: Captur
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [note, setNote] = useState("");
+  const [readSoFar, setReadSoFar] = useState(0);
   const recorder = useRef<MediaRecorder | null>(null);
   const timer = useRef<number | null>(null);
 
@@ -45,26 +49,36 @@ export function CaptureBar({ target, onRows, compact = false }: { target: Captur
   // No reads left today: photos and voice notes cannot be read until tomorrow, so the buttons stop (ADR-090).
   const used = status.remainingToday <= 0;
 
-  async function send(files: { mimeType: string; data: string }[]) {
+  async function send(input: { files: { mimeType: string; data: string }[] } | { recording: Blob }) {
     setError(null);
     setBusy(true);
+    setReadSoFar(0);
+    let shown = 0;
+    const early = streamRows
+      ? (rows: Record<string, string>[]) => {
+          shown += rows.length;
+          setReadSoFar(shown);
+          onRows({ target, rows, warnings: [], transcript: null, remainingToday: status?.remainingToday ?? 0 });
+        }
+      : undefined;
     try {
-      const response = await api("/api/v1/captures", { method: "POST", body: JSON.stringify({ target, files, ...(note.trim() ? { note: note.trim() } : {}) }) });
-      const payload = await response.json().catch(() => null);
-      if (!response.ok) {
-        setError(payload?.error?.message ?? t("failed"));
-        if (payload?.error?.code === "AI_LIMIT") setStatus((current) => (current ? { ...current, remainingToday: 0 } : current));
+      const outcome = await readCapture({ target, ...(note.trim() ? { note: note.trim() } : {}), ...input }, early);
+      if ("error" in outcome) {
+        setError(outcome.error.message ?? t("failed"));
+        if (outcome.error.code === "AI_LIMIT") setStatus((current) => (current ? { ...current, remainingToday: 0 } : current));
         else refresh();
         return;
       }
-      const result = payload.data as CaptureResult;
+      const result = outcome.result;
       setStatus((current) => (current ? { ...current, remainingToday: result.remainingToday } : current));
       if (result.rows.length === 0) setError(t("nothingRead"));
-      onRows(result);
+      // Rows already shown are not added twice.
+      onRows(streamRows ? { ...result, rows: result.rows.slice(shown) } : result);
     } catch {
       setError(t("offline"));
     } finally {
       setBusy(false);
+      setReadSoFar(0);
     }
   }
 
@@ -76,7 +90,7 @@ export function CaptureBar({ target, onRows, compact = false }: { target: Captur
     }
     setBusy(true);
     const files = await Promise.all(Array.from(list).map((file) => fileToCapture(file)));
-    await send(files);
+    await send({ files });
   }
 
   async function startRecording() {
@@ -87,8 +101,8 @@ export function CaptureBar({ target, onRows, compact = false }: { target: Captur
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const media = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+      const stream = await navigator.mediaDevices.getUserMedia(VOICE_INPUT);
+      const media = new MediaRecorder(stream, recorderOptions(type));
       const chunks: Blob[] = [];
       media.ondataavailable = (event) => {
         if (event.data.size > 0) chunks.push(event.data);
@@ -98,7 +112,7 @@ export function CaptureBar({ target, onRows, compact = false }: { target: Captur
         if (timer.current) window.clearInterval(timer.current);
         setRecording(false);
         const blob = new Blob(chunks, { type: media.mimeType || type || "audio/webm" });
-        if (blob.size > 0) void blobToCapture(blob).then((file) => send([file]));
+        if (blob.size > 0) void send({ recording: blob });
       };
       recorder.current = media;
       media.start(1000);
@@ -159,7 +173,7 @@ export function CaptureBar({ target, onRows, compact = false }: { target: Captur
       )}
       {busy ? (
         <p className="text-sm" role="status">
-          {t("reading")}
+          {readSoFar > 0 ? t("readingSoFar", { count: readSoFar }) : t("reading")}
         </p>
       ) : null}
       {error ? (

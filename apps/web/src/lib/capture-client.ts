@@ -2,6 +2,7 @@
  * Prepares photos, scans and voice notes for AI capture (ADR-018). Photos of any size are shrunk on the phone so they
  * upload quickly on slow networks and fit the server's limit; the text stays readable at 2000 pixels (ADR-091).
  */
+import { CAPTURE_VOICE_BITS } from "@bizora/contracts";
 import { fitPicture, PICTURE_FITS, toBase64 } from "@bizora/ui/picture";
 
 function base64(buffer: ArrayBuffer) {
@@ -48,6 +49,16 @@ async function pictureUpload(file: File, fit: (typeof PICTURE_FITS)[keyof typeof
 export async function blobToCapture(blob: Blob): Promise<{ mimeType: string; data: string }> {
   // Browsers add codec details ("audio/webm;codecs=opus"); the server wants the plain type.
   return { mimeType: (blob.type || "audio/webm").split(";")[0] as string, data: base64(await blob.arrayBuffer()) };
+}
+
+/**
+ * How to record (ADR-119): one channel at a speech bit rate, so a 3-minute note is about 360 KB on Android (Opus)
+ * and 540 KB on iPhones (AAC), and uploads quickly on a slow network. `type` is from recordingType().
+ */
+export const VOICE_INPUT: MediaStreamConstraints = { audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } };
+export function recorderOptions(type: string): MediaRecorderOptions | undefined {
+  if (!type) return undefined;
+  return { mimeType: type, audioBitsPerSecond: type.includes("mp4") ? CAPTURE_VOICE_BITS.aac : CAPTURE_VOICE_BITS.opus };
 }
 
 /** The best recording format this browser supports: webm on Chrome and Android, mp4 on iPhone. */

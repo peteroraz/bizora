@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted on 8 Dec 2026. Changes the default model chosen in ADR-018. Prices in ADR-093's cost monitoring follow.
+Accepted on 8 Dec 2026. Changes the default model chosen in ADR-018. Prices in ADR-093's cost monitoring follow. ADR-119 (21 Dec 2026) adds raw recordings, rows streamed as they are read, and minimal thinking on staging.
 
 ## Context
 

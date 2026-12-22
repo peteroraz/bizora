@@ -63,6 +63,12 @@ variable "ai_provider" {
   description = "AI capture of photos and voice notes: off or vertex (ADR-018)."
 }
 
+variable "vertex_thinking" {
+  type        = string
+  description = "How much the model thinks before answering (ADR-094, ADR-119): minimal, low, medium or high. Empty leaves the model's default."
+  default     = ""
+}
+
 variable "api_max_instances" {
   type        = number
   description = "Maximum bizora-api instances (ADR-036)."

@@ -2267,6 +2267,7 @@
     "remaining": "{count, plural, one {# read left today} other {# reads left today}}",
     "noteLabel": "Anything to add? (optional, for example “this was yesterday”)",
     "reading": "Reading… this can take up to a minute.",
+    "readingSoFar": "Reading… {count, plural, one {# row} other {# rows}} so far.",
     "failed": "That could not be read. Try a clearer photo, or type the rows.",
     "nothingRead": "No rows could be read. Try a clearer, closer photo in good light.",
     "offline": "Reading photos and voice notes needs the network.",

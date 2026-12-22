@@ -29,7 +29,7 @@ Nothing is saved until you check the rows and save them.
    - choose a scan, a PDF, or a voice note forwarded from WhatsApp; or
    - tap **Record voice note**.
 2. Optionally add a note, such as "this was yesterday".
-3. Wait while it reads. This can take up to a minute.
+3. Wait while it reads. A voice note usually takes a few seconds. On a list, rows start to appear while the rest is still being read. A slow network, or many photos, can take longer.
 4. Check every row and fix anything wrong before saving.
 
 ## Good to know
@@ -40,5 +40,6 @@ Nothing is saved until you check the rows and save them.
   - speak clearly, away from noise;
   - up to 6 photos can be read together.
 - **Language:** you can speak English or your own language. Always check what was read.
+- **What you said** is shown back only when you say a sale at the counter. On other screens you get the rows, so they arrive sooner.
 - **It needs the network.** Offline voice for sales works without it.
 - **Your pictures and recordings are not kept.** They are read and then thrown away.

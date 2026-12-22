@@ -2,11 +2,12 @@ import { CAPTURE_FIELDS } from "@bizora/contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const generateContent = vi.fn();
+const generateContentStream = vi.fn();
 const constructed: unknown[] = [];
 vi.mock("@google/genai", () => ({
   ThinkingLevel: { MINIMAL: "MINIMAL", LOW: "LOW", MEDIUM: "MEDIUM", HIGH: "HIGH" },
   GoogleGenAI: class {
-    models = { generateContent };
+    models = { generateContent, generateContentStream };
     constructor(options: unknown) {
       constructed.push(options);
     }
@@ -45,6 +46,36 @@ describe("Gemini on Vertex AI", () => {
     expect(usage).toEqual([{ tokensIn: 1200, tokensOut: 350, audioIn: 750 }]);
     await new VertexCaptureModel({ project: "p", location: "global", model: "gemini-3.1-flash-lite", thinking: "low" }).extract(request, new AbortController().signal);
     expect(generateContent.mock.calls[1]?.[0].config.thinkingConfig).toEqual({ thinkingLevel: "LOW" });
+  });
+
+  it("streams the answer when asked, passing on the text so far and the tokens from the last piece (ADR-119)", async () => {
+    async function* pieces() {
+      yield { text: '{"rows":[{"product":"Peak' };
+      yield { text: ' Milk"}],"warnings":[],' };
+      yield { text: '"transcript":""}', usageMetadata: { promptTokenCount: 900, candidatesTokenCount: 40, thoughtsTokenCount: 0 } };
+    }
+    generateContentStream.mockResolvedValue(pieces());
+    const seen: string[] = [];
+    const usage: unknown[] = [];
+    const answer = await new VertexCaptureModel({ project: "p", location: "global", model: "m", thinking: "minimal" }).extract(
+      { target: "stock_count", fields: CAPTURE_FIELDS.stock_count, files: [{ mimeType: "audio/webm", data: "AAAA" }], note: undefined, today: "2026-12-21", productNames: [], currency: "NGN" },
+      new AbortController().signal,
+      (used) => usage.push(used),
+      (text) => seen.push(text),
+    );
+    expect(generateContent).not.toHaveBeenCalled();
+    expect(generateContentStream.mock.calls[0]?.[0].config.thinkingConfig).toEqual({ thinkingLevel: "MINIMAL" });
+    expect(generateContentStream.mock.calls[0]?.[0].config.responseSchema.propertyOrdering).toEqual(["rows", "warnings", "transcript"]);
+    expect(seen).toEqual(['{"rows":[{"product":"Peak', '{"rows":[{"product":"Peak Milk"}],"warnings":[],', '{"rows":[{"product":"Peak Milk"}],"warnings":[],"transcript":""}']);
+    expect(answer).toEqual({ rows: [{ product: "Peak Milk" }], warnings: [], transcript: "" });
+    expect(usage).toEqual([{ tokensIn: 900, tokensOut: 40, audioIn: 0 }]);
+  });
+
+  it("asks for what was said only for a sale spoken at the counter (ADR-119)", async () => {
+    const { captureInstructions } = await import("./capture-prompt.js");
+    const base = { fields: CAPTURE_FIELDS.cart, files: [{ mimeType: "audio/webm", data: "AAAA" }], note: undefined, today: "2026-12-21", productNames: [], currency: "NGN" };
+    expect(captureInstructions({ ...base, target: "cart" }).system).toContain("also return what was said");
+    expect(captureInstructions({ ...base, target: "stock_count", fields: CAPTURE_FIELDS.stock_count }).system).toContain("transcript is always empty");
   });
 
   it("reports an answer that is not JSON as a failure", async () => {

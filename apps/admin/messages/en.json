@@ -1163,6 +1163,7 @@
     },
     "units": {
       "ai": "{reads} reads · {sent} tokens sent · {back} back",
+      "aiSeconds": "{reads} reads · {sent} tokens sent · {back} back · {seconds} s a read",
       "request": "{count} · {seconds} s of server time · {size} sent"
     },
     "googleTitle": "Google's bill",

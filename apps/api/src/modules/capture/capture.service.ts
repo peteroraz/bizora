@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import { CAPTURE_FIELDS, CAPTURE_MAX_ROWS, Permission, captureRequestSchema, type CaptureResult, type CaptureTarget } from "@bizora/contracts";
+import { CAPTURE_AUDIO_TYPES, CAPTURE_FIELDS, CAPTURE_MAX_ROWS, CAPTURE_TARGETS, CAPTURE_VOICE_MAX_BYTES, Permission, captureRequestSchema, type CaptureResult, type CaptureTarget } from "@bizora/contracts";
 import type { AppEnv } from "@bizora/config/env";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
@@ -7,13 +7,24 @@ import type { TenantContext } from "../../common/tenant-context.js";
 import { localDate } from "../../common/zoned-day.js";
 import type { AppDatabase } from "../../db/database.js";
 import { aiUsage, branches, products } from "../../db/schema.js";
-import { APP_ENV, DB } from "../../tokens.js";
+import type { Logger as AppLogger } from "pino";
+import { APP_ENV, DB, LOGGER } from "../../tokens.js";
 import { EntitlementService } from "../entitlements/entitlement.service.js";
 import { FeatureService } from "../entitlements/feature.service.js";
 import { AuditService } from "../audit/audit.service.js";
 import { requireBusiness } from "../inventory/inventory-scope.js";
 import { CAPTURE_MODEL, type CaptureModel, type CaptureUsage } from "./capture-model.js";
 import { meter } from "../../common/meter.js";
+import { RowStream } from "./row-stream.js";
+
+/**
+ * How a read is answered (ADR-119). `onStart` is called once every check has passed and the model is about to be
+ * asked, so a streamed answer can begin; `onRows` gets rows as they are read. `receivedAt` is when the request
+ * arrived, before its body was read, so the time spent uploading can be measured.
+ */
+export type CaptureOptions = { onStart?: () => void; onRows?: (rows: Record<string, string>[]) => void; receivedAt?: bigint };
+
+const msSince = (start: bigint) => Math.round(Number(process.hrtime.bigint() - start) / 1_000_000);
 
 /** Who may capture what: the same people who may import it. */
 const TARGET_PERMISSION: Record<CaptureTarget, string> = {
@@ -48,6 +59,7 @@ export class CaptureService {
     @Inject(CAPTURE_MODEL) private readonly model: CaptureModel | null,
     @Inject(EntitlementService) private readonly entitlements: EntitlementService,
     @Inject(FeatureService) private readonly features: FeatureService,
+    @Inject(LOGGER) private readonly appLogger: AppLogger,
   ) {}
 
   /** Reads a shop a day: the plan's allowance (100 for now, ADR-033), never above the server's own limit. */
@@ -83,7 +95,23 @@ export class CaptureService {
     };
   }
 
-  async capture(tenant: TenantContext, raw: unknown): Promise<CaptureResult> {
+  /**
+   * A recording sent as it is (ADR-119), not as text inside JSON: a third smaller. It is then read exactly like a voice
+   * note sent the other way.
+   */
+  async voice(tenant: TenantContext, body: unknown, query: { target?: unknown; note?: unknown; type?: unknown }, options: CaptureOptions = {}): Promise<CaptureResult> {
+    if (!Buffer.isBuffer(body) || body.length === 0) throw new ApiError("VALIDATION_FAILED", "Record the voice note again: nothing arrived.", 400);
+    if (body.length > CAPTURE_VOICE_MAX_BYTES) throw new ApiError("VALIDATION_FAILED", "This voice note is too long. Record a shorter one.", 413);
+    const type = typeof query.type === "string" ? query.type.split(";")[0]!.trim().toLowerCase() : "";
+    if (!(CAPTURE_AUDIO_TYPES as readonly string[]).includes(type)) throw new ApiError("VALIDATION_FAILED", "This recording cannot be read. Record it again in Bukzora.", 415);
+    const target = typeof query.target === "string" && (CAPTURE_TARGETS as readonly string[]).includes(query.target) ? query.target : null;
+    if (!target) throw new ApiError("VALIDATION_FAILED", "Choose what the voice note is for.", 400);
+    const note = typeof query.note === "string" && query.note.trim() ? query.note : undefined;
+    return this.capture(tenant, { target, files: [{ mimeType: type, data: body.toString("base64") }], ...(note ? { note } : {}) }, options);
+  }
+
+  async capture(tenant: TenantContext, raw: unknown, options: CaptureOptions = {}): Promise<CaptureResult> {
+    const started = process.hrtime.bigint();
     const limit = await this.limitFor(tenant.tenantId);
     const payload = captureRequestSchema.parse(raw);
     if (!tenant.permissions.includes(TARGET_PERMISSION[payload.target] as never)) {
@@ -121,6 +149,21 @@ export class CaptureService {
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    options.onStart?.();
+    const asked = process.hrtime.bigint();
+    let firstRowMs: number | null = null;
+    let streamed = 0;
+    const stream = options.onRows ? new RowStream() : null;
+    const onText = stream
+      ? (text: string) => {
+          // Each row is checked exactly as the whole answer will be, so what is shown early is what is kept.
+          const rows = sanitize({ rows: stream.feed(text) }, fields).rows.slice(0, CAPTURE_MAX_ROWS - streamed);
+          if (rows.length === 0) return;
+          if (firstRowMs === null) firstRowMs = msSince(asked);
+          streamed += rows.length;
+          options.onRows?.(rows);
+        }
+      : undefined;
     let answer: unknown;
     // ADR-093: every read is counted for the business, with the tokens Google bills for it, also when it fails.
     let used: CaptureUsage = { tokensIn: 0, tokensOut: 0 };
@@ -131,17 +174,24 @@ export class CaptureService {
         (usage) => {
           used = usage;
         },
+        onText,
       );
-      meter({ activity: "ai_read", detail: payload.target, tokensIn: used.tokensIn, tokensOut: used.tokensOut, tenantId: tenant.tenantId });
+      // ADR-119: the model's time is kept with the read, so the Costs page can show seconds a read.
+      meter({ activity: "ai_read", detail: payload.target, tokensIn: used.tokensIn, tokensOut: used.tokensOut, serverMs: msSince(asked), tenantId: tenant.tenantId });
     } catch (error) {
-      meter({ activity: "ai_read", detail: `${payload.target}_failed`.slice(0, 40), tokensIn: used.tokensIn, tokensOut: used.tokensOut, tenantId: tenant.tenantId });
+      meter({ activity: "ai_read", detail: `${payload.target}_failed`.slice(0, 40), tokensIn: used.tokensIn, tokensOut: used.tokensOut, serverMs: msSince(asked), tenantId: tenant.tenantId });
       // Content is never logged, only that the call failed.
       this.logger.warn(`Capture failed for tenant ${tenant.tenantId}: ${error instanceof Error ? error.name : "error"}`);
       throw new ApiError("AI_FAILED", "The photo or voice note could not be read just now. Try again, or type the rows.", 502);
     } finally {
       clearTimeout(timer);
     }
+    const modelMs = msSince(asked);
     const result = sanitize(answer, fields);
+    const audio = payload.files.some((file) => file.mimeType.startsWith("audio/"));
+    // Where the seconds go (ADR-119). Only sizes and times; never what was said or shown.
+    const timing = { uploadMs: options.receivedAt === undefined ? null : Math.round(Number(started - options.receivedAt) / 1_000_000), firstRowMs, modelMs, serverMs: msSince(started) };
+    this.appLogger.info({ tenantId: tenant.tenantId, target: payload.target, audio, bytes, rows: result.rows.length, streamed: stream !== null, ...timing }, "capture read");
 
     await this.audit.record({
       tenantId: tenant.tenantId,
@@ -159,6 +209,8 @@ export class CaptureService {
         files: payload.files.map((file) => file.mimeType),
         rows: result.rows.length,
         warnings: result.warnings.length,
+        bytes,
+        timing,
       },
     });
     return { target: payload.target, ...result, remainingToday: Math.max(0, limit - usage.captures) };

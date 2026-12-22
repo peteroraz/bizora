@@ -53,7 +53,6 @@ test("a delivery photo and a spoken sales list become rows to check, and are sav
   await page.waitForTimeout(1_500);
   await page.getByRole("button", { name: /Stop/ }).click();
   await expect(page.getByText("2 rows were read from your photo or voice note.")).toBeVisible();
-  await expect(page.getByText("I sold two Peak Milk for cash.")).toBeVisible();
   await page.getByRole("button", { name: "Check rows" }).click();
   await expect(page.getByText("All rows look right: 2 new, 0 updates.")).toBeVisible();
   await page.getByRole("button", { name: "Save 2 rows" }).click();

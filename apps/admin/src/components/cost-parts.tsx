@@ -89,7 +89,12 @@ export function ActivityTable({ lines }: { lines: CostActivityLine[] }) {
   const t = useTranslations("costs");
   if (lines.length === 0) return <p className="text-sm text-muted">{t("noActivity")}</p>;
   const units = (line: CostActivityLine) => {
-    if (line.activity === "ai_read") return t("units.ai", { reads: whole(line.count), sent: whole(line.tokensIn), back: whole(line.tokensOut) });
+    if (line.activity === "ai_read") {
+      // ADR-119: the model's time is kept from 21 Dec 2026; earlier days have none.
+      const ms = Number(line.serverMs);
+      const values = { reads: whole(line.count), sent: whole(line.tokensIn), back: whole(line.tokensOut) };
+      return ms > 0 && Number(line.count) > 0 ? t("units.aiSeconds", { ...values, seconds: (ms / 1000 / Number(line.count)).toFixed(1) }) : t("units.ai", values);
+    }
     if (line.activity === "request") return t("units.request", { count: whole(line.count), seconds: whole(Math.round(Number(line.serverMs) / 1000)), size: size(Number(line.bytes)) });
     if (line.activity === "storage") return size(Number(line.bytes));
     return whole(line.count);
