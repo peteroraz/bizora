@@ -1842,7 +1842,7 @@
         "retry": "Try the download again",
         "lowMemory": "This phone may not have enough memory to run voice smoothly. Typing the sale in words works just as well."
       },
-      "serverChoice": "Or use Bukzora AI now (needs network, counts towards today's reads):",
+      "serverChoice": "Or use Bukzora AI now (needs network, uses AI credits):",
       "typeInstead": "Type the sale in words instead",
       "typeLabel": "Say the sale in words",
       "readIt": "Read it",
