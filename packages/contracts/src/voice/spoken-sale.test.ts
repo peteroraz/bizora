@@ -136,3 +136,33 @@ describe("reading a spoken sale", () => {
     expect(read("Five tens of Peak Milk at 450 each, cash.").lines[0]).toMatchObject({ quantity: 5000n, unit: "tin" });
   });
 });
+
+describe("the product said before how many (ADR-121)", () => {
+  const read = (text: string) => parseSpokenSale(text, { currency: "NGN" });
+
+  it("reads 'sunrise bread 2 loaves, 3k' as a busy shop says it", () => {
+    for (const said of ["sunrise bread 2 loaves 3k cash", "sunrise bread 2 loaves, 3k", "Sunrise bread, 2 loaves, 3k"]) {
+      const sale = read(said);
+      expect(sale.lines).toHaveLength(1);
+      expect(sale.lines[0]).toMatchObject({ productText: expect.stringMatching(/^sunrise bread$/i), quantity: 2000n, unit: "loaf", unclearAmountMinor: 300_000n });
+    }
+    expect(read("indomie 3 cartons 12k each, paid transfer").lines[0]).toMatchObject({ productText: "indomie", quantity: 3000n, unit: "carton", unitPriceMinor: 1_200_000n });
+  });
+
+  it("keeps the buyer and the buying word out of the product", () => {
+    const sale = read("Emeka bought rice 2 bags 150k");
+    expect(sale.customerText).toBe("Emeka");
+    expect(sale.lines[0]).toMatchObject({ productText: "rice", quantity: 2000n, unit: "bag" });
+    expect(read("I sold indomie 3 cartons").lines[0]).toMatchObject({ productText: "indomie", quantity: 3000n });
+  });
+
+  it("never takes a price after a product for a quantity, and leaves the usual order as it was", () => {
+    expect(read("rice 75k").lines).toEqual([]);
+    expect(read("2 loaves of sunrise bread 3k cash").lines[0]).toMatchObject({ productText: "sunrise bread", quantity: 2000n });
+    const two = read("a pack of kk pure water 700, 4 jc bottle water 1500");
+    expect(two.lines.map((line) => [line.productText, line.quantity])).toEqual([
+      ["kk pure water", 1000n],
+      ["jc water", 4000n],
+    ]);
+  });
+});
