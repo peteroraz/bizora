@@ -114,7 +114,8 @@ export const ZORA_QUESTIONS: { question: string; answers: string[] }[] = [
   { question: "add my sales girl", answers: ["staff-invite-staff", "staff-shop-phones"] },
   { question: "my worker has left, remove him", answers: ["staff-invite-staff"] },
   { question: "change my staff role to manager", answers: ["staff-invite-staff", "staff-roles"] },
-  { question: "my staff no get email, how him go login", answers: ["staff-shop-phones"] },
+  // ADR-122: staff with no email can also sign in with a username, so the sign-in and staff articles answer too.
+  { question: "my staff no get email, how him go login", answers: ["staff-shop-phones", "getting-started-sign-in", "staff-invite-staff"] },
   { question: "staff forgot his pin", answers: ["staff-shop-phones"] },
   { question: "the shop phone is locked", answers: ["staff-shop-phones"] },
   { question: "what can an accountant see", answers: ["staff-roles"] },
