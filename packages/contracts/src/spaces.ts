@@ -44,16 +44,19 @@ export const SPACE_PERMISSIONS = [
   "book.record",
   // My Books records (ADR-114): correct, remove or move any record. Contributors correct only their own, the same day.
   "book.correct",
+  // My Books downloads (ADR-123): the records as CSV, a printable statement, and the receipts as a ZIP.
+  "book.export",
 ] as const;
 export type SpacePermission = (typeof SPACE_PERMISSIONS)[number];
 
 const ROLE_PERMISSIONS: Record<SpaceKind, Partial<Record<SpaceRole, readonly SpacePermission[]>>> = {
   book: {
-    owner: ["space.members.read", "space.members.manage", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "book.read", "book.manage", "book.record", "book.correct"],
-    editor: ["space.members.read", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "book.read", "book.record", "book.correct"],
+    owner: ["space.members.read", "space.members.manage", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "book.read", "book.manage", "book.record", "book.correct", "book.export"],
+    editor: ["space.members.read", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "book.read", "book.record", "book.correct", "book.export"],
     contributor: ["space.members.read", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "book.read", "book.record"],
     viewer: ["space.members.read", "space.evidence.read", "space.confirmations.read", "book.read"],
-    auditor: ["space.members.read", "space.evidence.read", "space.confirmations.read", "book.read"],
+    // Auditors read and download everything, and change nothing (product spec 1.3).
+    auditor: ["space.members.read", "space.evidence.read", "space.confirmations.read", "book.read", "book.export"],
   },
   group: {
     owner: ["space.members.read", "space.members.manage", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage"],
@@ -385,6 +388,58 @@ export const bookEntryMoveSchema = z.object({
   newId: z.string().uuid(),
   toBookId: z.string().uuid(),
 });
+
+/** A period for a report or download (ADR-123): both days included, in the book's time zone. Neither means all time. */
+export const bookPeriodSchema = z
+  .object({ from: entryDay.optional(), to: entryDay.optional() })
+  .refine((value) => !value.from || !value.to || value.from <= value.to, { message: "The start of the period must come before its end.", path: ["to"] });
+export type BookPeriod = z.infer<typeof bookPeriodSchema>;
+
+/** At most this many records in a printable statement; a longer period is split. */
+export const BOOK_STATEMENT_MAX_RECORDS = 2000;
+/** At most this many receipts, and this many bytes, in one ZIP. */
+export const BOOK_RECEIPTS_ZIP_MAX_FILES = 1000;
+export const BOOK_RECEIPTS_ZIP_MAX_BYTES = 1024 * 1024 * 1024;
+
+/** A printable statement of a book's records (ADR-123): opening balance, each record with a running balance, closing balance. */
+export type BookStatement = {
+  book: { name: string; currency: string; owner: string | null };
+  period: { from: string | null; to: string | null };
+  madeOn: string;
+  opening: string;
+  received: string;
+  paidOut: string;
+  closing: string;
+  lines: {
+    id: string;
+    day: string;
+    type: "in" | "out" | "lend" | "borrow" | "repay_in" | "repay_out";
+    person: string | null;
+    category: string | null;
+    reference: string | null;
+    note: string | null;
+    received: string | null;
+    paidOut: string | null;
+    balance: string;
+    receipts: number;
+  }[];
+};
+
+/** Money as text (bigint minor units), in a book's currency. */
+export type BookReport = {
+  period: { from: string | null; to: string | null };
+  currency: string;
+  /** Live records in the period. */
+  totals: { moneyIn: string; moneyOut: string; difference: string; lent: string; borrowed: string; paidBackToYou: string; youPaidBack: string; records: number };
+  /** Now, whatever the period: what is still owed, and the part past its due date. */
+  owed: { owedToYou: string; youOwe: string; overdueToYou: string; overdueYouOwe: string };
+  byCategory: { categoryId: string | null; name: string | null; moneyIn: string; moneyOut: string; records: number }[];
+  byMonth: { month: string; moneyIn: string; moneyOut: string }[];
+  byPerson: { personId: string; name: string; moneyIn: string; moneyOut: string; owedToYou: string; youOwe: string }[];
+  confirmations: { waiting: number; answered: number };
+  /** Receipts on the period's records (each file once), and whether they fit in one download. */
+  receipts: { files: number; bytes: number; fitsOneDownload: boolean };
+};
 
 export const bookEntriesQuerySchema = z.object({
   cursor: z.string().max(200).optional(),
