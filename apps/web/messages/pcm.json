@@ -772,7 +772,33 @@
       "newItem": "New: {name} (typed item)",
       "checkEverything": "Check every number, price and name with wetin you talk before you confirm. Voice fit hear numbers wrong.",
       "saleOf": "Sale {number} out of {total}",
-      "skipSale": "Leave this sale out"
+      "skipSale": "Leave this sale out",
+      "live": {
+        "start": "Talk sales one after the other",
+        "lead": "You go see the words as you dey talk. Tap Next sale between customers, Pause when you dey busy, and Stop to check and record each sale. E free: e no dey use AI credits.",
+        "listening": "I dey listen… talk now.",
+        "paused": "E don pause. Tap Resume to continue.",
+        "sale": "Sale {number}",
+        "sayNow": "Talk the sale now, like “Sunrise bread 2 loaves, 3k”.",
+        "nothingSaid": "You never talk anything yet.",
+        "unknownItem": "We no see this item",
+        "check": "check am",
+        "total": "Total",
+        "totalFor": "Total for {name}",
+        "join": "Na the same customer as before",
+        "remove": "Remove",
+        "next": "Next sale",
+        "pause": "Pause",
+        "resume": "Resume",
+        "stop": "{count, plural, =0 {Stop} one {Stop: # sale} other {Stop: # sales}}",
+        "cancel": "Cancel",
+        "privacy": "Your phone browser dey turn your voice to words (Google for Android, Apple for iPhone). Na only the words Bukzora dey get.",
+        "problem": {
+          "microphone": "Allow the microphone to talk sales.",
+          "network": "To talk sales live need network. Try again, or record the sale.",
+          "unavailable": "This phone no fit show words live. Record the sale or type am."
+        }
+      }
     },
     "waiting": {
       "title": "{count, plural, one {# sale} other {# sales}} dey this phone, e never confirm",

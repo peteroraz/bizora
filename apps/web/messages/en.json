@@ -1936,7 +1936,33 @@
       "newItem": "New: {name} (typed item)",
       "checkEverything": "Check every quantity, price and name against what you said before confirming. Voice can mishear numbers.",
       "saleOf": "Sale {number} of {total}",
-      "skipSale": "Leave this sale out"
+      "skipSale": "Leave this sale out",
+      "live": {
+        "start": "Say sales one after another",
+        "lead": "See the words as you speak. Tap Next sale between customers, Pause when you are busy, and Stop to check and record each sale. Free: no AI credits are used.",
+        "listening": "Listening… speak now.",
+        "paused": "Paused. Tap Resume to carry on.",
+        "sale": "Sale {number}",
+        "sayNow": "Say the sale now, for example “Sunrise bread 2 loaves, 3k”.",
+        "nothingSaid": "Nothing said yet.",
+        "unknownItem": "Item not found",
+        "check": "check",
+        "total": "Total",
+        "totalFor": "Total for {name}",
+        "join": "Same customer as before",
+        "remove": "Remove",
+        "next": "Next sale",
+        "pause": "Pause",
+        "resume": "Resume",
+        "stop": "{count, plural, =0 {Stop} one {Stop: # sale} other {Stop: # sales}}",
+        "cancel": "Cancel",
+        "privacy": "Your phone's browser turns your voice into words (Google on Android, Apple on iPhone). Bukzora gets only the words.",
+        "problem": {
+          "microphone": "Allow the microphone to say sales.",
+          "network": "Saying sales live needs the network. Try again, or record the sale.",
+          "unavailable": "This phone cannot show words live. Record the sale or type it instead."
+        }
+      }
     },
     "waiting": {
       "title": "{count, plural, one {# sale} other {# sales}} on this phone, not yet confirmed",

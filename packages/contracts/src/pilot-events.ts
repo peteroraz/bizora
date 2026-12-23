@@ -14,6 +14,11 @@ export const CLIENT_PILOT_EVENTS = [
   "voice.review_closed",
   "voice.read_failed",
   "voice.typed_used",
+  // Live voice sales (ADR-121).
+  "voice.live_started",
+  "voice.live_next_sale",
+  "voice.live_stopped",
+  "voice.live_problem",
 ] as const;
 export type ClientPilotEvent = (typeof CLIENT_PILOT_EVENTS)[number];
 

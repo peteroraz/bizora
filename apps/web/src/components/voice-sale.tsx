@@ -30,7 +30,9 @@ import { cleanUp, tidyWords } from "../lib/voice/clean";
 import { track } from "../lib/pilot-events";
 import { cancelInstall, detectSupport, downloadSize, engine, install, installState, lowMemory, prepare, VoiceError, type InstallState, type Support } from "../lib/voice/engine";
 import { MAX_SECONDS, startRecording, type Recording } from "../lib/voice/recorder";
+import { liveSupported } from "../lib/voice/live";
 import { CaptureBar } from "./capture-bar";
+import LiveSales from "./voice-live";
 import { useUnitName } from "./stock-quantity";
 
 export type VoicePayment = { method: "cash" | "transfer" | "pos"; amountMinor: bigint };
@@ -73,7 +75,7 @@ type Props = {
   progressOf?: { done: number; total: number };
 };
 
-type Stage = "start" | "recording" | "reading" | "typing" | "review";
+type Stage = "start" | "live" | "recording" | "reading" | "typing" | "review";
 type PaymentRow = { method: VoicePayment["method"]; amount: string };
 
 const METHODS: VoicePayment["method"][] = ["cash", "transfer", "pos"];
@@ -113,6 +115,8 @@ export default function VoiceSale({ products, currency, owner, canChangePrice, c
   const [comment, setComment] = useState("");
   const [customers, setCustomers] = useState<DirectoryCustomer[]>([]);
   const [customerSearch, setCustomerSearch] = useState("");
+  // ADR-121: the browser can show words live as they are said; it needs the network.
+  const [live, setLive] = useState(false);
   const recording = useRef<Recording | null>(null);
   const ticker = useRef<number | null>(null);
   const options = useMemo(() => ({ canChangePrice, canGiveCredit, typedItems }), [canChangePrice, canGiveCredit, typedItems]);
@@ -127,6 +131,8 @@ export default function VoiceSale({ products, currency, owner, canChangePrice, c
       window.removeEventListener("offline", update);
     };
   }, []);
+
+  useEffect(() => setLive(liveSupported()), []);
 
   useEffect(() => {
     void (async () => {
@@ -411,6 +417,32 @@ export default function VoiceSale({ products, currency, owner, canChangePrice, c
         <p className="rounded-control bg-danger-bg px-3 py-2 text-sm text-danger" role="alert">
           {problem}
         </p>
+      ) : null}
+
+      {stage === "start" && live && online ? (
+        <div className="space-y-2 rounded-control border border-primary p-3" data-testid="voice-live-offer">
+          <Button type="button" className="w-full justify-center" onClick={() => setStage("live")} data-testid="voice-live-start">
+            <Mic className="mr-2 h-4 w-4" aria-hidden="true" />
+            {t("live.start")}
+          </Button>
+          <p className="text-sm text-muted">{t("live.lead")}</p>
+        </div>
+      ) : null}
+
+      {stage === "live" ? (
+        <LiveSales
+          products={products}
+          currency={currency}
+          customers={reviewCustomers}
+          options={options}
+          onCancel={() => setStage("start")}
+          onFinish={(sales) => {
+            const [first, ...after] = sales;
+            // Each sale said is checked and confirmed on its own, as with several sales in one go (ADR-057).
+            if (first === undefined) setStage("start");
+            else read(first, { done: 0, total: sales.length }, after);
+          }}
+        />
       ) : null}
 
       {stage === "start" ? (

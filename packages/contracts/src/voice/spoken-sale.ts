@@ -398,8 +398,29 @@ export function parseSpokenSale(transcript: string, options: { currency: string;
       productWords.push(t.raw);
       j += 1;
     }
+    // "Sunrise bread 2 loaves, 3k": the product said before how many (ADR-121). Only with a unit said after the
+    // number, so a price after a product ("rice 75k") is never taken for a quantity.
+    let start = i;
+    if (productWords.length === 0 && unitText) {
+      let k = i - 1;
+      if (isPunct(tokens[k]) && (tokens[k] as { text: string }).text === ",") k -= 1;
+      const before: string[] = [];
+      while (k >= 0 && before.length < 6) {
+        const t = tokens[k];
+        if (t?.kind !== "word" || cursor.used.has(k) || stopWords.has(t.text) || lexicon.of.includes(t.text)) break;
+        // "Emeka bought rice 2 bags": the buying word is not part of the product.
+        if (phraseAt(tokens, k, customerVerbs)) break;
+        if (lexicon.one.includes(t.text) || t.text === "the") break;
+        before.unshift(t.raw);
+        k -= 1;
+      }
+      if (before.length > 0) {
+        productWords.push(...before);
+        start = k + 1;
+      }
+    }
     if (productWords.length === 0) continue;
-    for (let k = i; k < j; k += 1) cursor.used.add(k);
+    for (let k = start; k < j; k += 1) cursor.used.add(k);
     const line: SpokenLine = {
       productText: productWords.join(" "),
       unitText,
