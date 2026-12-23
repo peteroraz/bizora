@@ -1,7 +1,6 @@
 "use client";
 
 import { Card, FormField, Input, SafeForm, SubmitButton } from "@bizora/ui";
-import { isStaffUsername } from "@bizora/contracts";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -9,7 +8,12 @@ import { useTranslations } from "next-intl";
 import { OauthButtons } from "../../components/oauth-buttons";
 import { PublicFooter } from "../../components/public-footer";
 import { safeReturnTo } from "../../lib/shop-mode";
-import { PasswordWithConfirmation } from "../../components/password-fields";
+import dynamic from "next/dynamic";
+
+// ADR-122: the first-password step loads only for staff signing in with a temporary password.
+const FirstPassword = dynamic(() => import("./first-password"), { ssr: false });
+/** name@business-handle (ADR-122); written here so the sign-in page needs none of the shared contracts. */
+const STAFF_USERNAME = /^[a-z0-9](?:[a-z0-9.]{0,28}[a-z0-9])?@[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){2,39}$/;
 
 function LoginForm() {
   const t = useTranslations("login");
@@ -35,13 +39,10 @@ function LoginForm() {
   // ADR-122: a staff link fills in the username (/login?u=ada@shop).
   const [identifier, setIdentifier] = useState(() => {
     const given = params.get("u")?.trim().toLowerCase() ?? "";
-    return isStaffUsername(given) ? given : "";
+    return STAFF_USERNAME.test(given) ? given : "";
   });
   // A temporary password was right: the person chooses their own before anything opens.
   const [temporary, setTemporary] = useState<string | null>(null);
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmation, setConfirmation] = useState("");
-  const [mismatch, setMismatch] = useState<string | null>(null);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     setPending(true);
@@ -67,15 +68,7 @@ function LoginForm() {
     await enter(payload);
   }
 
-  async function chooseOwn(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (newPassword !== confirmation) {
-      setMismatch(t("firstPassword.mismatch"));
-      return;
-    }
-    setMismatch(null);
-    setPending(true);
-    setError(null);
+  async function chooseOwn(newPassword: string): Promise<string | null> {
     const response = await fetch("/api/v1/auth/first-password", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -83,12 +76,9 @@ function LoginForm() {
       body: JSON.stringify({ username: identifier.trim().toLowerCase(), temporaryPassword: temporary, newPassword }),
     });
     const payload = await response.json().catch(() => null);
-    setPending(false);
-    if (!response.ok) {
-      setError(payload?.error?.message ?? t("failed"));
-      return;
-    }
+    if (!response.ok) return payload?.error?.message ?? t("failed");
     await enter(payload);
+    return null;
   }
 
   async function enter(payload: { data?: { needsOrganizationSetup?: boolean; needsWorkspaceSelection?: boolean; signupIntent?: string } }) {
@@ -110,23 +100,7 @@ function LoginForm() {
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4">
       <Card className="w-full">
         {temporary !== null ? (
-          <SafeForm className="space-y-4" pending={pending} onSubmit={chooseOwn} data-testid="first-password">
-            <h1 className="text-2xl font-semibold">{t("firstPassword.title")}</h1>
-            <p className="text-sm text-muted">{t("firstPassword.lead", { username: identifier.trim().toLowerCase() })}</p>
-            <PasswordWithConfirmation
-              passwordId="new-password"
-              confirmId="confirm-password"
-              password={newPassword}
-              confirmation={confirmation}
-              onPasswordChange={setNewPassword}
-              onConfirmationChange={setConfirmation}
-              mismatch={mismatch}
-            />
-            {error ? <p className="text-sm text-danger" role="alert">{error}</p> : null}
-            <SubmitButton pending={pending} pendingLabel={t("pending")} className="w-full">
-              {t("firstPassword.submit")}
-            </SubmitButton>
-          </SafeForm>
+          <FirstPassword username={identifier.trim().toLowerCase()} onChosen={chooseOwn} />
         ) : (
         <>
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
@@ -145,7 +119,8 @@ function LoginForm() {
               autoCorrect="off"
               spellCheck={false}
               value={identifier}
-              onChange={(event) => setIdentifier(event.target.value)}
+              // Emails and usernames are both lowercase, without spaces.
+              onChange={(event) => setIdentifier(event.target.value.replace(/\s+/g, "").toLowerCase())}
               required
             />
           </FormField>
