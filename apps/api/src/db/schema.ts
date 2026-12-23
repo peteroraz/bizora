@@ -118,16 +118,23 @@ export const users = pgTable(
     kind: varchar("kind", { length: 16 }).notNull().default("person"),
     /** What they wanted to do first when they signed up (ADR-106). Null for people who signed up before. */
     signupIntent: varchar("signup_intent", { length: 16 }).$type<"business" | "my_books" | "groups">(),
+    /** ADR-122: staff who sign in with a username (kind 'username'), like ada@vigofoods. */
+    username: varchar("username", { length: 80 }),
+    firstName: varchar("first_name", { length: 60 }),
+    surname: varchar("surname", { length: 60 }),
+    phoneE164: varchar("phone_e164", { length: 20 }),
+    /** A password made for them by someone else: they choose their own before anything opens. */
+    mustChangePassword: boolean("must_change_password").notNull().default(false),
+    temporaryPasswordExpiresAt: timestamp("temporary_password_expires_at", { withTimezone: true }),
     ...timestamps,
   },
   (table) => [
-    check("users_kind_ck", sql`${table.kind} IN ('person', 'staff')`),
+    check("users_kind_ck", sql`${table.kind} IN ('person', 'staff', 'username')`),
     check("users_signup_intent_ck", sql`${table.signupIntent} IS NULL OR ${table.signupIntent} IN ('business', 'my_books', 'groups')`),
-    check("users_person_email_ck", sql`${table.kind} = 'staff' OR ${table.email} IS NOT NULL`),
-    check(
-      "users_staff_no_credentials_ck",
-      sql`${table.kind} = 'person' OR (${table.email} IS NULL AND ${table.passwordHash} IS NULL)`,
-    ),
+    check("users_person_email_ck", sql`${table.kind} <> 'person' OR ${table.email} IS NOT NULL`),
+    check("users_staff_no_credentials_ck", sql`${table.kind} <> 'staff' OR (${table.email} IS NULL AND ${table.passwordHash} IS NULL)`),
+    check("users_username_ck", sql`(${table.kind} = 'username') = (${table.username} IS NOT NULL) AND (${table.kind} <> 'username' OR ${table.email} IS NULL)`),
+    uniqueIndex("users_username_idx").on(table.username).where(sql`${table.username} IS NOT NULL`),
   ],
 );
 
@@ -3122,5 +3129,27 @@ export const bookEntries = pgTable("book_entries", {
   source: varchar("source", { length: 12 }).$type<"typed" | "receipt" | "voice" | "group_copy" | "moved">().notNull().default("typed"),
   requestSha256: char("request_sha256", { length: 64 }).notNull(),
   createdByUserId: uuid("created_by_user_id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** ADR-122: a small photo of a staff member. */
+export const userPhotos = pgTable("user_photos", {
+  userId: uuid("user_id").primaryKey(),
+  mimeType: varchar("mime_type", { length: 16 }).notNull(),
+  bytes: bytea("bytes").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** ADR-122: a manager's new login or password reset, waiting for the owner or an administrator. */
+export const staffLoginRequests = pgTable("staff_login_requests", {
+  id: uuid("id").primaryKey(),
+  tenantId: uuid("tenant_id").notNull(),
+  membershipId: uuid("membership_id").notNull(),
+  kind: varchar("kind", { length: 8 }).$type<"create" | "reset">().notNull(),
+  passwordHash: varchar("password_hash", { length: 255 }),
+  status: varchar("status", { length: 10 }).$type<"PENDING" | "APPROVED" | "REFUSED" | "CANCELLED">().notNull().default("PENDING"),
+  requestedBy: uuid("requested_by").notNull(),
+  decidedBy: uuid("decided_by"),
+  decidedAt: timestamp("decided_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

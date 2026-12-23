@@ -12,6 +12,7 @@ import { DigitsInput, NameInput, SentenceInput } from "../../../components/typin
 import { clearDevice, summary } from "../../../lib/offline/outbox";
 import { InviteStaff, PeopleList, ShopSelect, shopValue, type Invitation, type Person } from "../../../components/staff-people";
 import { useAccess } from "../../../lib/access-context";
+import { AddStaffLogin, mayResetLogin, ResetLogin, WaitingLogins } from "../../../components/staff-logins";
 import { can } from "../../../lib/access";
 
 type Staff = {
@@ -64,8 +65,11 @@ function StaffPageScreen() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [resetFor, setResetFor] = useState<Staff | null>(null);
+  // ADR-122: answering a waiting request, or making one, refreshes the waiting list.
+  const [round, setRound] = useState(0);
 
   async function refresh() {
+    setRound((value) => value + 1);
     // Everyone who works here, in one place (ADR-077): people with their own sign-in, PIN staff, invitations.
     const [staffResponse, peopleResponse, inviteResponse, deviceResponse, branchResponse, planResponse, shopResponse] = await Promise.all([
       api("/api/v1/staff"),
@@ -250,6 +254,19 @@ function StaffPageScreen() {
             setNotice(message);
             await refresh();
           }}
+          loginActions={(person) =>
+            mayResetLogin(access, person.role) ? (
+              <ResetLogin
+                membershipId={person.membershipId}
+                name={person.displayName ?? person.username ?? ""}
+                onChanged={async (message) => {
+                  setError(null);
+                  setNotice(message);
+                  await refresh();
+                }}
+              />
+            ) : null
+          }
           pinActions={(membershipId) => {
             const member = staff.find((item) => item.id === membershipId);
             if (!member || !managesPinStaff) return null;
@@ -283,6 +300,26 @@ function StaffPageScreen() {
         ) : null}
       </Card>
 
+      {can(access, Permission.USERS_MANAGE) ? (
+        <WaitingLogins
+          refreshKey={round}
+          onChanged={async (message) => {
+            setError(null);
+            setNotice(message);
+            await refresh();
+          }}
+        />
+      ) : null}
+      {can(access, Permission.USERS_MANAGE) || managesPinStaff ? (
+        <AddStaffLogin
+          branches={branches}
+          onChanged={async (message) => {
+            setError(null);
+            setNotice(message);
+            await refresh();
+          }}
+        />
+      ) : null}
       {can(access, Permission.USERS_INVITE) ? (
         <InviteStaff
           branches={branches}

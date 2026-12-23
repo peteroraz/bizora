@@ -117,7 +117,8 @@
     },
     "signsIn": {
       "email": "Email",
-      "pin": "PIN on a shop phone"
+      "pin": "PIN on a shop phone",
+      "username": "Username and password"
     },
     "membership": {
       "ACTIVE": "Active",
@@ -193,7 +194,8 @@
     "methods": {
       "password": "password",
       "google": "Google",
-      "pin": "PIN"
+      "pin": "PIN",
+      "username": "Username"
     },
     "businesses": "Businesses",
     "invitations": "Waiting invitations",

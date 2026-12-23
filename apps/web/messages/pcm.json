@@ -25,7 +25,15 @@
     "invite": "The email wey you take sign in no be the one for the invitation.",
     "suspended": "Your access to this business don suspend. Tell the owner make e switch you back on.",
     "emailUnconfirmed": "Your provider no confirm this email; register with email and password instead",
-    "shopStaff": "You be shop staff? Go the PIN screen"
+    "shopStaff": "You be shop staff? Go the PIN screen",
+    "email": "Email or username",
+    "emailHint": "Staff wey no get email: use the username wey dem send you, like ada@yourshop.",
+    "firstPassword": {
+      "title": "Choose your own password",
+      "lead": "You don sign in as {username} with temporary password. Choose your own now; na am you go dey use every time.",
+      "submit": "Save and continue",
+      "mismatch": "The two passwords no be the same."
+    }
   },
   "register": {
     "name": "Your name",
@@ -43,7 +51,8 @@
     "pending": "E dey send…",
     "sent": "If account dey for that email, the link to change password dey come.",
     "failed": "We no fit send the email.",
-    "back": "Go back to sign in"
+    "back": "Go back to sign in",
+    "staffHint": "Staff wey dey sign in with username: tell your owner or manager make dem reset your password."
   },
   "reset": {
     "title": "Pick new password",
@@ -1329,7 +1338,10 @@
       "ai_credits_low": "Your business don use 80% of this month AI credits for photo and voice reading. E go start again on {endsOn}.",
       "ai_credits_out": "This month AI credits don finish. Photo and voice reading go stop until {endsOn}; you fit still type. Ask for upgrade for Settings › Plan.",
       "books_credits_low": "You don use 80% of this month AI credits for receipt and voice record. E go start again on {endsOn}.",
-      "books_credits_out": "This month AI credits don finish. Receipt and voice reading go stop until {endsOn}; you fit still type your records."
+      "books_credits_out": "This month AI credits don finish. Receipt and voice reading go stop until {endsOn}; you fit still type your records.",
+      "staff_login_waiting": "{name} ask for staff login or new password. Approve or refuse am for Staff page.",
+      "staff_login_approved": "{name} don approve the staff login or password wey you ask for. Send am to the person now.",
+      "staff_login_refused": "{name} refuse the staff login or password wey you ask for."
     },
     "alertFallback": "Something need you. Open Bukzora to see am.",
     "alerts": {
@@ -1575,7 +1587,56 @@
     "statusReasonHint": "Like: dem dey on leave, or dem don leave the business. E go dey the activity log.",
     "suspended": "{name} don suspend and no fit sign in.",
     "switchedOn": "{name} fit sign in again.",
-    "removed": "{name} don comot. Their records go remain."
+    "removed": "{name} don comot. Their records go remain.",
+    "kindUsername": "E dey sign in with {username}",
+    "waitingBadge": "E dey wait for approval",
+    "notSignedInBadge": "E never sign in",
+    "logins": {
+      "addTitle": "Add staff wey no get email",
+      "addLead": "Fill their details. Bukzora go make username like ada@yourshop and temporary password. Send both for WhatsApp; the first time dem sign in, dem go choose their own password.",
+      "addLeadManager": "Fill their details. The owner or administrator go approve the login before e go work. Then send the username and temporary password for WhatsApp.",
+      "firstName": "First name",
+      "surname": "Surname",
+      "phone": "Phone number",
+      "phoneHint": "Their WhatsApp number, to send the sign-in.",
+      "role": "Work",
+      "shop": "Shop",
+      "photo": "Photo (if you want)",
+      "photoHint": "Clear photo of their face go help everybody know who be who.",
+      "photoProblem": "We no fit use this photo. Choose another one.",
+      "phoneCheck": "Check the phone number.",
+      "add": "Create login",
+      "askToAdd": "Ask owner make e approve",
+      "adding": "E dey create…",
+      "failed": "E no work. Try again.",
+      "added": "Login don ready for {name}. Send am to them now.",
+      "addedWaiting": "Login for {name} don go for approval.",
+      "ready": "Send this one to {name}:",
+      "sentForApproval": "E don go for approval. When owner or administrator approve am, send this one to {name}:",
+      "username": "Username",
+      "temporaryPassword": "Temporary password",
+      "onceNote": "Na only now you go see am. The temporary password go work for 7 days, and dem go choose their own the first time dem sign in.",
+      "waitingNote": "Na only now you go see am. E go work after dem approve am, for 7 days from that time.",
+      "sendWhatsApp": "Send for WhatsApp",
+      "copy": "Copy",
+      "copied": "E don copy",
+      "done": "Done",
+      "copyText": "Your Bukzora sign-in. Username: {username} Temporary password: {password}",
+      "reset": "New temporary password",
+      "resetConfirm": "Make new temporary password for {name}? Their old password go stop to work.",
+      "resetDone": "New temporary password don ready for {name}. Send am to them now.",
+      "resetWaiting": "New password for {name} don go for approval. Their old password go still work until dem approve am.",
+      "waitingTitle": "E dey wait for your approval",
+      "askedCreate": "New login for {name} ({role})",
+      "askedReset": "New password for {name}",
+      "askedBy": "{name} ask for am",
+      "approve": "Approve",
+      "refuse": "Refuse",
+      "approved": "You don approve for {name}.",
+      "refused": "You don refuse for {name}.",
+      "photoChoose": "Choose photo",
+      "photoChange": "Change photo"
+    }
   },
   "security": {
     "methods": "How you dey sign in",

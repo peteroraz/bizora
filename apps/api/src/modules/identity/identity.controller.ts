@@ -46,6 +46,15 @@ export class IdentityController {
     return success(session, req.correlationId ?? "unknown");
   }
 
+  /** ADR-122: the first sign-in of a username login, replacing the temporary password. */
+  @Post("first-password")
+  @UseGuards(ThrottlerGuard)
+  async firstPassword(@Body() body: unknown, @Req() req: AuthedRequest, @Res({ passthrough: true }) res: Response) {
+    const session = await this.identity.firstPassword(body, this.meta(req));
+    this.setAuthCookies(res, session);
+    return success(session, req.correlationId ?? "unknown");
+  }
+
   @Post("select-context")
   @UseGuards(SessionGuard)
   async selectContext(@Body() body: unknown, @Req() req: AuthedRequest, @Res({ passthrough: true }) res: Response) {
