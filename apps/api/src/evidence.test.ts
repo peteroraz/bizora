@@ -194,11 +194,17 @@ describe("evidence files and receipt reading (ADR-109)", () => {
     // A viewer may not spend reads.
     await request(h.http).post(`/api/v1/spaces/${book}/evidence/${id}/read`).set(auth(people.bola!.token)).expect(403);
 
-    await h.client.query(`UPDATE space_plans SET limits = jsonb_set(limits, '{receipt_scans_per_day}', '2') WHERE code = 'books_free'`);
-    await request(h.http).post(`/api/v1/spaces/${book}/evidence/${id}/read`).set(auth(people.ada!.token)).expect(201);
+    // ADR-120: each read takes its cost from the person's AI credits: 1.05 credits for the fake reader's tokens.
+    expect(reading.body.data.reading.credits).toMatchObject({ allowance: 300, used: 2, state: "ok" });
+    await h.client.query(`UPDATE space_plans SET limits = jsonb_set(limits, '{ai_credits_per_month}', '2') WHERE code = 'books_free'`);
+    // Some credit is left, so the read may start; it ends a little over: the grace.
+    const last = await request(h.http).post(`/api/v1/spaces/${book}/evidence/${id}/read`).set(auth(people.ada!.token)).expect(201);
+    expect(last.body.data.reading.credits).toMatchObject({ allowance: 2, used: 3, left: 0, state: "out" });
     const over = await request(h.http).post(`/api/v1/spaces/${book}/evidence/${id}/read`).set(auth(people.ada!.token)).expect(402);
-    expect(over.body.error.code).toBe("PLAN_LIMIT");
-    expect(over.body.error.message).toContain("You can still attach the receipt and type the details.");
+    expect(over.body.error.code).toBe("AI_CREDITS_USED");
+    expect(over.body.error.message).toContain("You can still type the record.");
+    const told = await h.client.query("SELECT kind, data FROM account_notifications WHERE user_id = $1 AND kind LIKE 'ai.%'", [people.ada!.id]);
+    expect(told.rows.map((row: { kind: string }) => row.kind)).toEqual(["ai.credits_out"]);
     const audit = (await h.client.query("SELECT action FROM audit_events WHERE space_id = $1 AND action LIKE 'space.evidence.%' ORDER BY created_at", [book])).rows.map((row: { action: string }) => row.action);
     expect(audit).toEqual(expect.arrayContaining(["space.evidence.uploaded", "space.evidence.read"]));
   });

@@ -1,5 +1,6 @@
 "use client";
 
+import type { AiCredits } from "@bizora/contracts";
 import { useFormatLocale } from "@/i18n/format-locale";
 
 import { Card } from "@bizora/ui";
@@ -13,8 +14,9 @@ type Summary = {
   next?: { plan: string; startsOn: string } | null;
   ended?: { plan: string; endedOn: string } | null;
   plan: { code: string; name: string; endsOn: string | null; daysLeft: number | null; source: "payment" | "free_time" | null };
-  limits: { max_branches: number; max_staff: number; max_devices: number; ai_daily_reads: number; features?: Record<string, boolean> };
-  usage: { max_branches: number; max_staff: number; max_devices: number; ai_daily_reads?: number };
+  limits: { max_branches: number; max_staff: number; max_devices: number; ai_monthly_credits?: number; features?: Record<string, boolean> };
+  usage: { max_branches: number; max_staff: number; max_devices: number };
+  credits?: AiCredits;
   /** ADR-103: photos a product, welcome-page photos, and items online at a time (null: all). */
   shows?: { productPhotos: number; homePhotos: number; onlineItems: number | null };
 };
@@ -87,8 +89,12 @@ export function PlanPanel() {
             </li>
           ))}
           <li className="flex justify-between gap-3 py-2">
-            <span>{t("limits.ai_daily_reads")}</span>
-            <span className="tabular-nums">{t("perDay", { count: formatCount(limits.ai_daily_reads, locale) })}</span>
+            <span>{t("limits.ai_monthly_credits")}</span>
+            <span className={`tabular-nums text-right ${summary.credits && summary.credits.state !== "ok" ? "text-warning" : ""}`} data-testid="plan-ai-credits">
+              {summary.credits
+                ? t("creditsUsed", { used: formatCount(summary.credits.used, locale), limit: formatCount(summary.credits.allowance, locale), date: formatDay(summary.credits.resetsOn, locale) })
+                : t("perMonth", { count: formatCount(limits.ai_monthly_credits ?? 0, locale) })}
+            </span>
           </li>
           {summary.shows ? (
             <>

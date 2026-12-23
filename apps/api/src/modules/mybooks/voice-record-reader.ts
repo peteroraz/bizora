@@ -111,7 +111,9 @@ export class VertexVoiceRecordReader implements VoiceRecordReader {
       },
     });
     const usage = response.usageMetadata;
-    if (usage) onUsage?.({ tokensIn: usage.promptTokenCount ?? 0, tokensOut: (usage.candidatesTokenCount ?? 0) + (usage.thoughtsTokenCount ?? 0) });
+    // Sound costs more than text (ADR-120), so its tokens are reported apart.
+    const audioIn = (usage?.promptTokensDetails ?? []).filter((part) => part.modality === "AUDIO").reduce((sum, part) => sum + (part.tokenCount ?? 0), 0);
+    if (usage) onUsage?.({ tokensIn: usage.promptTokenCount ?? 0, tokensOut: (usage.candidatesTokenCount ?? 0) + (usage.thoughtsTokenCount ?? 0), audioIn });
     try {
       return JSON.parse(response.text ?? "") as unknown;
     } catch {

@@ -15,6 +15,7 @@ import { AuditService } from "../audit/audit.service.js";
 import { requireBusiness } from "../inventory/inventory-scope.js";
 import { CAPTURE_MODEL, type CaptureModel, type CaptureUsage } from "./capture-model.js";
 import { meter } from "../../common/meter.js";
+import { AiCreditsService } from "../credits/ai-credits.service.js";
 import { RowStream } from "./row-stream.js";
 
 /**
@@ -60,14 +61,8 @@ export class CaptureService {
     @Inject(EntitlementService) private readonly entitlements: EntitlementService,
     @Inject(FeatureService) private readonly features: FeatureService,
     @Inject(LOGGER) private readonly appLogger: AppLogger,
+    @Inject(AiCreditsService) private readonly credits: AiCreditsService,
   ) {}
-
-  /** Reads a shop a day: the plan's allowance (100 for now, ADR-033), never above the server's own limit. */
-  private async limitFor(tenantId: string) {
-    const server = this.env.AI_DAILY_CAPTURE_LIMIT ?? 50;
-    const plan = (await this.entitlements.plan(tenantId)).limits.ai_daily_reads;
-    return plan === undefined ? server : Math.min(plan, server);
-  }
 
   /** Reads are counted against the shop being worked in; in "All shops", the business's first open shop. */
   private async shopFor(tenant: TenantContext, businessId: string) {
@@ -83,14 +78,12 @@ export class CaptureService {
   }
 
   async status(tenant: TenantContext) {
-    const business = await requireBusiness(this.db, tenant);
-    const used = await this.used(tenant.tenantId, await this.shopFor(tenant, business.id), localDate(new Date(), business.timezone));
-    const limit = await this.limitFor(tenant.tenantId);
+    await requireBusiness(this.db, tenant);
+    const owner = await this.credits.forBusiness(tenant.tenantId);
     const switchedOn = (await this.features.isOn(tenant.tenantId, "photo_reads")) && (await this.entitlements.hasFeature(tenant.tenantId, "ai"));
     return {
-      enabled: this.model !== null && limit > 0 && switchedOn,
-      limit,
-      remainingToday: Math.max(0, limit - used),
+      enabled: this.model !== null && owner.allowance > 0 && switchedOn,
+      credits: await this.credits.status(owner),
       targets: (Object.keys(TARGET_PERMISSION) as CaptureTarget[]).filter((target) => tenant.permissions.includes(TARGET_PERMISSION[target] as never)),
     };
   }
@@ -112,12 +105,11 @@ export class CaptureService {
 
   async capture(tenant: TenantContext, raw: unknown, options: CaptureOptions = {}): Promise<CaptureResult> {
     const started = process.hrtime.bigint();
-    const limit = await this.limitFor(tenant.tenantId);
     const payload = captureRequestSchema.parse(raw);
     if (!tenant.permissions.includes(TARGET_PERMISSION[payload.target] as never)) {
       throw new ApiError("FORBIDDEN", "You cannot add these records.", 403);
     }
-    if (!this.model || limit === 0) throw new ApiError("AI_OFF", "Reading photos and voice notes is not switched on for this organization.", 503);
+    if (!this.model) throw new ApiError("AI_OFF", "Reading photos and voice notes is not switched on for this organization.", 503);
     await this.features.assertOn(tenant.tenantId, "photo_reads");
     await this.entitlements.assertFeature(tenant.tenantId, "ai", "Reading photos and voice notes is part of paid plans. Ask Bukzora to upgrade your plan, or type the rows instead.");
     const business = await requireBusiness(this.db, tenant);
@@ -125,26 +117,25 @@ export class CaptureService {
     const shopId = await this.shopFor(tenant, business.id);
     const bytes = payload.files.reduce((sum, file) => sum + Math.floor((file.data.length * 3) / 4), 0);
 
-    // Count the capture before calling the model, so parallel requests cannot go over the limit.
-    const [usage] = await this.db
+    // ADR-120: credits are held before the model is asked, and the read is paid for by what it used when it ends.
+    // Refused here, nothing is counted and the model is not asked.
+    const ticket = await this.credits.start(await this.credits.forBusiness(tenant.tenantId));
+    // Reads a shop a day are still counted, for Bukzora's own view of use (Admin); they no longer limit anything.
+    await this.db
       .insert(aiUsage)
       .values({ tenantId: tenant.tenantId, branchId: shopId, day: today, captures: 1, inputBytes: BigInt(bytes) })
       .onConflictDoUpdate({
         target: [aiUsage.tenantId, aiUsage.branchId, aiUsage.day],
         set: { captures: sql`${aiUsage.captures} + 1`, inputBytes: sql`${aiUsage.inputBytes} + ${bytes}`, updatedAt: new Date() },
-        where: sql`${aiUsage.captures} < ${limit}`,
-      })
-      .returning({ captures: aiUsage.captures });
-    if (!usage) throw new ApiError("AI_LIMIT", `This shop has used all ${limit} photo and voice reads for today. Try again tomorrow, or type the rows.`, 429);
+      });
 
-    const productNames = (
-      await this.db
-        .select({ name: products.name })
-        .from(products)
-        .where(and(eq(products.tenantId, tenant.tenantId), eq(products.businessId, business.id), isNull(products.archivedAt)))
-        .orderBy(asc(products.name))
-        .limit(MAX_PRODUCT_NAMES)
-    ).map((row) => row.name);
+    let productNames: string[];
+    try {
+      productNames = await this.productNames(tenant.tenantId, business.id);
+    } catch (error) {
+      await this.credits.finish(ticket, null);
+      throw error;
+    }
     const fields = CAPTURE_FIELDS[payload.target];
 
     const controller = new AbortController();
@@ -179,6 +170,8 @@ export class CaptureService {
       // ADR-119: the model's time is kept with the read, so the Costs page can show seconds a read.
       meter({ activity: "ai_read", detail: payload.target, tokensIn: used.tokensIn, tokensOut: used.tokensOut, serverMs: msSince(asked), tenantId: tenant.tenantId });
     } catch (error) {
+      // A read that failed costs the business nothing (ADR-120), though Google may bill Bukzora for it.
+      await this.credits.finish(ticket, null).catch(() => undefined);
       meter({ activity: "ai_read", detail: `${payload.target}_failed`.slice(0, 40), tokensIn: used.tokensIn, tokensOut: used.tokensOut, serverMs: msSince(asked), tenantId: tenant.tenantId });
       // Content is never logged, only that the call failed.
       this.logger.warn(`Capture failed for tenant ${tenant.tenantId}: ${error instanceof Error ? error.name : "error"}`);
@@ -213,16 +206,19 @@ export class CaptureService {
         timing,
       },
     });
-    return { target: payload.target, ...result, remainingToday: Math.max(0, limit - usage.captures) };
+    const credits = await this.credits.finish(ticket, used);
+    return { target: payload.target, ...result, credits };
   }
 
-  private async used(tenantId: string, branchId: string, day: string) {
-    const [row] = await this.db
-      .select({ captures: aiUsage.captures })
-      .from(aiUsage)
-      .where(and(eq(aiUsage.tenantId, tenantId), eq(aiUsage.branchId, branchId), eq(aiUsage.day, day)))
-      .limit(1);
-    return row?.captures ?? 0;
+  /** The shop's product names, so the model can match what it reads to them. */
+  private async productNames(tenantId: string, businessId: string) {
+    const rows = await this.db
+      .select({ name: products.name })
+      .from(products)
+      .where(and(eq(products.tenantId, tenantId), eq(products.businessId, businessId), isNull(products.archivedAt)))
+      .orderBy(asc(products.name))
+      .limit(MAX_PRODUCT_NAMES);
+    return rows.map((row) => row.name);
   }
 }
 

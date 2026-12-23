@@ -127,7 +127,7 @@ describe("ADR-086: tools for Bukzora support", () => {
       [owner.tenantId],
     );
     await request(http).post("/api/v1/support/reports").set(auth(cashier)).send({ message: "The printer stopped working" }).expect(201);
-    await request(http).put(`/api/admin/v1/businesses/${owner.tenantId}/limits`).set(as(boss)).send({ max_branches: null, max_staff: 5, max_devices: null, ai_daily_reads: null, reason: "Raised for UAT shop" }).expect(200);
+    await request(http).put(`/api/admin/v1/businesses/${owner.tenantId}/limits`).set(as(boss)).send({ max_branches: null, max_staff: 5, max_devices: null, ai_monthly_credits: null, reason: "Raised for UAT shop" }).expect(200);
     const story = await request(http).get(`/api/admin/v1/businesses/${owner.tenantId}/timeline`).set(as(watcher)).expect(200);
     const kinds = story.body.data.items.map((item: { kind: string }) => item.kind);
     expect(kinds).toEqual(expect.arrayContaining(["signed_up", "account.onboarding.completed", "first_product", "first_sale", "server_errors", "bizora.business.limits_changed", "case_reported"]));

@@ -123,25 +123,27 @@ describe("receipts on records and spoken records (ADR-116)", () => {
     await request(h.http).post(`/api/v1/books/${home}/entries/${typed.id}/proof`).set(as("ada")).send({ evidenceIds: more }).expect(400);
   });
 
-  it("lets the person attach a receipt and type when the day's receipt reads are used up", async () => {
-    await limit("receipt_scans_per_day", 0);
+  it("lets the person attach a receipt and type when the month's AI credits are used up (ADR-120)", async () => {
+    await limit("ai_credits_per_month", 0);
     try {
       const receipt = (await upload("ada", home, jpeg()).expect(201)).body.data.evidence.id as string;
-      expect((await request(h.http).post(`/api/v1/spaces/${home}/evidence/${receipt}/read`).set(as("ada")).expect(402)).body.error.code).toBe("PLAN_LIMIT");
+      const refused = await request(h.http).post(`/api/v1/spaces/${home}/evidence/${receipt}/read`).set(as("ada")).expect(402);
+      expect(refused.body.error).toMatchObject({ code: "AI_CREDITS_USED" });
+      expect(refused.body.error.message).toContain("Your AI credits for this month are used up.");
       await add("ada", home, { evidenceIds: [receipt], note: "Typed by hand" }).expect(201);
     } finally {
-      await limit("receipt_scans_per_day", 20);
+      await limit("ai_credits_per_month", 300);
     }
   });
 
-  it("gives back the day's read when Bukzora couldn't read a receipt or a recording", async () => {
-    const used = async (counter: string) => Number((await h.client.query("SELECT coalesce(sum(count), 0) AS n FROM usage_daily WHERE scope = 'user' AND scope_id = $1 AND counter = $2", [people.ada!.id, counter])).rows[0].n);
+  it("takes no credits when Bukzora couldn't read a receipt or a recording", async () => {
+    const used = async () => (await h.client.query("SELECT coalesce(sum(used_nanos), 0)::text AS n, coalesce(sum(reserved_nanos), 0)::text AS held FROM ai_credits WHERE scope = 'user' AND scope_id = $1", [people.ada!.id])).rows[0];
     const receiptReader = h.app.get<ReceiptReader>(RECEIPT_READER);
     const voiceReader = h.app.get<VoiceRecordReader>(VOICE_RECORD_READER);
     const readReceipt = receiptReader.read.bind(receiptReader);
     const readVoice = voiceReader.read.bind(voiceReader);
     const receipt = (await upload("ada", home, jpeg()).expect(201)).body.data.evidence.id as string;
-    const [scansBefore, voiceBefore] = [await used("receipt_scans_per_day"), await used("voice_records_per_day")];
+    const before = await used();
     receiptReader.read = async () => {
       throw new Error("model down");
     };
@@ -155,8 +157,8 @@ describe("receipts on records and spoken records (ADR-116)", () => {
       receiptReader.read = readReceipt;
       voiceReader.read = readVoice;
     }
-    expect(await used("receipt_scans_per_day")).toBe(scansBefore);
-    expect(await used("voice_records_per_day")).toBe(voiceBefore);
+    // Nothing taken, and nothing left held.
+    expect(await used()).toEqual({ n: before.n, held: "0" });
   });
 
   it("takes a full minute of sound, as a phone records it", async () => {
@@ -165,10 +167,13 @@ describe("receipts on records and spoken records (ADR-116)", () => {
     await request(h.http).post(`/api/v1/books/${home}/voice`).set(as("ada")).send(minute).expect(200);
   });
 
-  it("reads a spoken record into fields to check, keeps no sound, and counts it against the day's voice records", async () => {
+  it("reads a spoken record into fields to check, keeps no sound, and pays for it from the month's AI credits", async () => {
     const audio = { mimeType: "audio/webm", data: randomBytes(4000).toString("base64") };
     const read = await request(h.http).post(`/api/v1/books/${home}/voice`).set(as("ada")).send(audio).expect(200);
     const reading = read.body.data.reading;
+    // The fake reader reports 900 tokens sent and 120 back: under one credit, shown as one.
+    expect(reading.credits).toMatchObject({ allowance: 300, state: "ok" });
+    expect(reading.credits.used).toBeGreaterThanOrEqual(1);
     expect(reading.fields).toMatchObject({
       kind: { value: "out", confidence: "sure" },
       amount: { value: "2000000", confidence: "sure" },
@@ -186,11 +191,11 @@ describe("receipts on records and spoken records (ADR-116)", () => {
 
     await request(h.http).post(`/api/v1/books/${home}/voice`).set(as("bola")).send(audio).expect(403);
     await request(h.http).post(`/api/v1/books/${home}/voice`).set(as("ada")).send({ mimeType: "video/mp4", data: "AAAA" }).expect(400);
-    await limit("voice_records_per_day", 1);
+    await limit("ai_credits_per_month", 0);
     try {
-      expect((await request(h.http).post(`/api/v1/books/${home}/voice`).set(as("ada")).send(audio).expect(402)).body.error.code).toBe("PLAN_LIMIT");
+      expect((await request(h.http).post(`/api/v1/books/${home}/voice`).set(as("ada")).send(audio).expect(402)).body.error.code).toBe("AI_CREDITS_USED");
     } finally {
-      await limit("voice_records_per_day", 20);
+      await limit("ai_credits_per_month", 300);
     }
   });
 });

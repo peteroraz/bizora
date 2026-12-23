@@ -94,7 +94,8 @@ const envSchema = z
     // ADR-109: the private bucket for original receipts and other evidence in books and groups. Unset outside
     // production: files are kept in memory for tests and local work. Unset in production: uploads are refused.
     EVIDENCE_BUCKET: optionalText,
-    // Captures each organization may run per day, to keep AI costs predictable.
+    // No longer limits anything: reads are paid for in AI credits a month (ADR-120). Still accepted so the deploy
+    // settings that set it keep working; to be removed with the production environment.
     AI_DAILY_CAPTURE_LIMIT: z.coerce.number().int().min(0).default(100),
   })
   .superRefine((value, ctx) => {

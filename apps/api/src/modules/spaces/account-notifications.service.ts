@@ -3,6 +3,7 @@ import {
   accountNotificationHref,
   accountNotificationsReadSchema,
   accountNotificationTextKey,
+  planNoticeValues,
   pushSubscriptionSchema,
   pushUnsubscribeSchema,
   type AccountNotificationKind,
@@ -150,7 +151,7 @@ export class AccountNotificationsService {
         id: row.id,
         business: (row.space_id ? spaceName.get(row.space_id) : null) ?? (typeof data.spaceName === "string" ? data.spaceName : "Bukzora"),
         key: accountNotificationTextKey(item),
-        values: { number: "", name: row.actor_name, summary: "" },
+        values: { number: "", name: row.actor_name, summary: "", ...planNoticeValues(data) },
         url: accountNotificationHref(item),
       };
       const body = JSON.stringify(payload);

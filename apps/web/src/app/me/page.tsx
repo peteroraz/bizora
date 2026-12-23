@@ -5,6 +5,7 @@ import {
   ACCOUNT_NOTIFICATION_KINDS,
   accountNotificationHref,
   accountNotificationTextKey,
+  planNoticeValues,
 } from "@bizora/contracts";
 import {
   Badge,
@@ -234,7 +235,7 @@ function Updates() {
               ).includes(item.kind)
                 ? kinds(
                     `kind.${accountNotificationTextKey(item as Parameters<typeof accountNotificationTextKey>[0])}`,
-                    { name: item.actorName ?? kinds("someone") },
+                    { name: item.actorName ?? kinds("someone"), ...planNoticeValues(item.data) },
                   )
                 : item.kind;
               return (

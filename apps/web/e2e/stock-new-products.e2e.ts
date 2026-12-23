@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
+import postgres from "postgres";
 import { shop, signIn } from "./voice-helpers";
+
+const databaseUrl = process.env.DATABASE_URL ?? "postgres://bizora:bizora@localhost:5432/bizora";
 
 // ADR-090: deliveries and counts add goods that are not in your products yet; photo and voice reads stop at the
 // day's allowance.
@@ -56,26 +59,31 @@ test("a new business is pointed to Import or snap products from Say or snap stoc
   await expect(page.getByText("Say your products, or snap your price list or stock book")).toBeVisible();
 });
 
-test("photo and voice buttons stop when the day's reads are used up", async ({ page, request }) => {
+test("photo and voice buttons warn when AI credits run low and stop when they are used up (ADR-120)", async ({ page, request }) => {
   const { email, headers } = await shop(request);
-  const status = async () => (await (await request.get("/api/v1/captures/status", { headers })).json()).data as { remainingToday: number };
-  // Use all but one of today's reads through the API.
-  for (let left = (await status()).remainingToday; left > 1; left -= 1) {
-    expect((await request.post("/api/v1/captures", { headers, data: { target: "products", files: [{ mimeType: "image/png", data: PNG.toString("base64") }] } })).ok()).toBeTruthy();
+  // 7 credits this month for this business only; the fake reader's read costs 6.
+  const sql = postgres(databaseUrl, { max: 1 });
+  try {
+    await sql`UPDATE organization_plans SET limit_overrides = '{"ai_monthly_credits": 7}'::jsonb WHERE tenant_id = (SELECT m.tenant_id FROM memberships m JOIN users u ON u.id = m.user_id WHERE u.email = ${email} LIMIT 1)`;
+  } finally {
+    await sql.end();
   }
-  expect((await status()).remainingToday).toBe(1);
+  expect((await request.post("/api/v1/captures", { headers, data: { target: "products", files: [{ mimeType: "image/png", data: PNG.toString("base64") }] } })).ok()).toBeTruthy();
 
   await signIn(page, email);
   await page.goto("/app/stock/import");
-  await expect(page.getByTestId("capture-remaining")).toHaveText("1 read left today");
+  await expect(page.getByTestId("capture-remaining")).toHaveText("Only 1 AI credit left this month.");
   await expect(page.getByTestId("capture-voice")).toBeEnabled();
+  // A credit is left, so the read starts and finishes, a little over.
   await page.locator('input[accept="image/*,application/pdf,audio/*"]').setInputFiles({ name: "price-list.png", mimeType: "image/png", buffer: PNG });
-  await expect(page.getByTestId("capture-remaining")).toHaveText("No reads left today. Type the rows, or try again tomorrow.");
+  await expect(page.getByTestId("capture-remaining")).toContainText("No AI credits left this month. Type the rows, or try again from");
   await expect(page.getByTestId("capture-voice")).toBeDisabled();
   await expect(page.locator('input[accept="image/*,application/pdf,audio/*"]')).toBeDisabled();
 
-  // Opening the screen again says the same.
+  // Opening the screen again says the same, and the plan shows what was used.
   await page.reload();
-  await expect(page.getByTestId("capture-remaining")).toHaveText("No reads left today. Type the rows, or try again tomorrow.");
+  await expect(page.getByTestId("capture-remaining")).toContainText("No AI credits left this month.");
   await expect(page.getByTestId("capture-voice")).toBeDisabled();
+  await page.goto("/app/settings?tab=plan");
+  await expect(page.getByTestId("plan-ai-credits")).toContainText("12 of 7 used. Renews on");
 });

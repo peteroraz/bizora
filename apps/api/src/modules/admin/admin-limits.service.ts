@@ -1,45 +1,46 @@
 import { Inject, Injectable } from "@nestjs/common";
-import type { AppEnv } from "@bizora/config/env";
 import { ADMIN_LIMITS, adminLimitsSchema, planLimitsSchema, uuidSchema, type AdminLimit } from "@bizora/contracts";
 import { eq } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
 import { supportAuditFields, type SupportActor } from "../../common/support-actor.js";
 import type { AppDatabase } from "../../db/database.js";
 import { organizationPlans, plans } from "../../db/schema.js";
-import { APP_ENV, DB } from "../../tokens.js";
+import { DB } from "../../tokens.js";
 import { AuditService } from "../audit/audit.service.js";
 import { EntitlementService } from "../entitlements/entitlement.service.js";
+import { AiCreditsService } from "../credits/ai-credits.service.js";
 import { AdminAuditService } from "./admin-audit.service.js";
 
 /**
- * Limits for one business (ADR-039): shops, staff, shop phones and photo or voice reads a shop a day. The plan gives
+ * Limits for one business (ADR-039): shops, staff, shop phones and AI credits a month (ADR-120). The plan gives
  * the starting numbers; a number set here replaces the plan's for that business only. Clearing it goes back to the plan.
  */
 @Injectable()
 export class AdminLimitsService {
   constructor(
     @Inject(DB) private readonly db: AppDatabase,
-    @Inject(APP_ENV) private readonly env: AppEnv,
     @Inject(EntitlementService) private readonly entitlements: EntitlementService,
     @Inject(AdminAuditService) private readonly adminAudit: AdminAuditService,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(AiCreditsService) private readonly credits: AiCreditsService,
   ) {}
 
   async get(tenantId: string) {
     const row = await this.row(tenantId);
     const base = planLimitsSchema.parse(row.limits);
     const usage = await this.entitlements.usage(tenantId);
-    const serverReads = this.env.AI_DAILY_CAPTURE_LIMIT ?? 100;
+    // ADR-120: credits used this month, with what is in force today (overrides included).
+    const credits = await this.credits.status(await this.credits.forBusiness(tenantId));
     return {
       plan: { code: row.code, name: row.name },
-      // Reads are also capped for the whole service, whatever is set here.
-      serverDailyReads: serverReads,
       limits: ADMIN_LIMITS.map((limit) => ({
         limit,
-        plan: limit === "ai_daily_reads" ? (base.ai_daily_reads ?? serverReads) : base[limit],
+        plan: limit === "ai_monthly_credits" ? (base.ai_monthly_credits ?? 0) : base[limit],
         set: row.overrides[limit] ?? null,
-        used: limit === "ai_daily_reads" ? null : usage[limit],
+        // ADR-120: credits used this month, rounded up.
+        used: limit === "ai_monthly_credits" ? credits.used : usage[limit],
       })),
+      credits,
     };
   }
 

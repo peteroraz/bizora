@@ -20,7 +20,7 @@ describe("Free plan (ADR-084)", () => {
   it("is where every new business starts", async () => {
     const plan = await request(h.http).get("/api/v1/plan").set(auth(owner.token)).expect(200);
     expect(plan.body.data.plan).toMatchObject({ code: "free", name: "Free" });
-    expect(plan.body.data.limits).toMatchObject({ max_branches: 2, max_staff: 1, max_devices: 1, ai_daily_reads: 5 });
+    expect(plan.body.data.limits).toMatchObject({ max_branches: 2, max_staff: 1, max_devices: 1, ai_monthly_credits: 200 });
   });
 
   it("allows 2 shops, 1 staff besides the owner and 1 shop phone, and says how to get more", async () => {
@@ -37,9 +37,9 @@ describe("Free plan (ADR-084)", () => {
     expect(phone.body.error.message).toContain("1 shop phone(s)");
   });
 
-  it("gives 5 photo and voice reads a shop a day", async () => {
+  it("gives 200 AI credits a month for photo and voice reads (ADR-120)", async () => {
     const status = await request(h.http).get("/api/v1/captures/status").set(auth(owner.token)).expect(200);
-    expect(status.body.data.limit).toBe(5);
+    expect(status.body.data.credits).toMatchObject({ allowance: 200, used: 0, left: 200, state: "ok" });
   });
 
   it("lets Bukzora raise one business above the plan", async () => {

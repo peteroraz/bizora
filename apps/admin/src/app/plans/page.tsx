@@ -17,7 +17,7 @@ type Plan = {
   kind: "free" | "paid" | "internal";
   description: string | null;
   retired: boolean;
-  limits: { maxBranches: number; maxStaff: number; maxDevices: number; aiDailyReads: number; productPhotos: number | null; homePhotos: number | null; onlineItems: number | null };
+  limits: { maxBranches: number; maxStaff: number; maxDevices: number; aiMonthlyCredits: number; productPhotos: number | null; homePhotos: number | null; onlineItems: number | null };
   features: Record<Feature, boolean>;
   prices: { months: number; currency: string; priceMinor: string }[];
   subscribers: number;
@@ -29,7 +29,7 @@ type Draft = {
   maxBranches: string;
   maxStaff: string;
   maxDevices: string;
-  aiDailyReads: string;
+  aiMonthlyCredits: string;
   productPhotos: string;
   homePhotos: string;
   onlineItems: string;
@@ -37,7 +37,7 @@ type Draft = {
   retired: boolean;
 };
 
-const NUMBERS = ["maxBranches", "maxStaff", "maxDevices", "aiDailyReads"] as const;
+const NUMBERS = ["maxBranches", "maxStaff", "maxDevices", "aiMonthlyCredits"] as const;
 /** ADR-103: left empty, the plan has the most there is (5 photos a product, 6 welcome photos, every item online). */
 const SHOW_NUMBERS = ["productPhotos", "homePhotos", "onlineItems"] as const;
 const optional = (value: string) => (value.trim() === "" ? null : Number(value));
@@ -51,7 +51,7 @@ function draftOf(plan: Plan | null): Draft {
     maxBranches: String(plan?.limits.maxBranches ?? 1),
     maxStaff: String(plan?.limits.maxStaff ?? 1),
     maxDevices: String(plan?.limits.maxDevices ?? 1),
-    aiDailyReads: String(plan?.limits.aiDailyReads ?? 0),
+    aiMonthlyCredits: String(plan?.limits.aiMonthlyCredits ?? 0),
     productPhotos: plan?.limits.productPhotos == null ? "" : String(plan.limits.productPhotos),
     homePhotos: plan?.limits.homePhotos == null ? "" : String(plan.limits.homePhotos),
     onlineItems: plan?.limits.onlineItems == null ? "" : String(plan.limits.onlineItems),
@@ -67,7 +67,7 @@ function bodyOf(draft: Draft, reason: string) {
     maxBranches: Number(draft.maxBranches),
     maxStaff: Number(draft.maxStaff),
     maxDevices: Number(draft.maxDevices),
-    aiDailyReads: Number(draft.aiDailyReads),
+    aiMonthlyCredits: Number(draft.aiMonthlyCredits),
     productPhotos: optional(draft.productPhotos),
     homePhotos: optional(draft.homePhotos),
     onlineItems: optional(draft.onlineItems),
@@ -255,7 +255,7 @@ export default function PlansPage() {
                     {plan.description ? <p className="mt-1 text-xs text-muted">{plan.description}</p> : null}
                   </TableCell>
                   <TableCell className="text-sm tabular-nums">
-                    {t("numbers", { shops: plan.limits.maxBranches, staff: plan.limits.maxStaff, phones: plan.limits.maxDevices, reads: plan.limits.aiDailyReads })}
+                    {t("numbers", { shops: plan.limits.maxBranches, staff: plan.limits.maxStaff, phones: plan.limits.maxDevices, credits: plan.limits.aiMonthlyCredits })}
                     <div className="text-muted">
                       {t("showNumbers", {
                         photos: plan.limits.productPhotos ?? PRODUCT_PHOTO_MAX,

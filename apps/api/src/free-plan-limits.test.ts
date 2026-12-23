@@ -146,7 +146,7 @@ describe("ADR-103: what the Free plan shows (2 photos a product, 2 welcome photo
   });
 
   it("keeps the limits when a plan is edited in the Admin portal, and changes them when asked", async () => {
-    const base = { name: "Free", maxBranches: 2, maxStaff: 1, maxDevices: 1, aiDailyReads: 5, features: { ai: true, online: true, whatsapp_automation: true }, reason: "Check the plan edit keeps limits" };
+    const base = { name: "Free", maxBranches: 2, maxStaff: 1, maxDevices: 1, aiMonthlyCredits: 200, features: { ai: true, online: true, whatsapp_automation: true }, reason: "Check the plan edit keeps limits" };
     await request(h.http).patch("/api/admin/v1/plans/free").set(as(boss)).send(base).expect(200);
     let plans = (await request(h.http).get("/api/admin/v1/plans").set(as(boss)).expect(200)).body.data.items as { code: string; limits: Record<string, unknown> }[];
     expect(plans.find((plan) => plan.code === "free")?.limits).toMatchObject({ productPhotos: 2, homePhotos: 2, onlineItems: 5 });

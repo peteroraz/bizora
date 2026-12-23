@@ -16,6 +16,8 @@ export type CostActivity = (typeof COST_ACTIVITIES)[number];
 export const COST_RATES = {
   "ai.input": { unit: "1M AI tokens sent", per: 1_000_000 },
   "ai.output": { unit: "1M AI tokens back", per: 1_000_000 },
+  /** Sound sent to the model, which costs more than text (ADR-120). */
+  "ai.audio": { unit: "1M AI audio tokens sent", per: 1_000_000 },
   "server.cpu": { unit: "vCPU-second of server time", per: 1 },
   "server.memory": { unit: "GiB-second of server memory", per: 1 },
   request: { unit: "1M requests", per: 1_000_000 },

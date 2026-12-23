@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import { EVIDENCE_MAX_BYTES, type ReceiptReading } from "@bizora/contracts";
+import { EVIDENCE_MAX_BYTES, type AiCredits, type ReceiptReading } from "@bizora/contracts";
 import { and, count, eq, isNull } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
 import { meter } from "../../common/meter.js";
@@ -11,6 +11,7 @@ import { SpaceDb } from "../spaces/space-db.js";
 import { dayIn, SpaceEntitlementsService } from "../spaces/space-entitlements.service.js";
 import { SpacesService } from "../spaces/spaces.service.js";
 import type { CaptureUsage } from "../capture/capture-model.js";
+import { AiCreditsService } from "../credits/ai-credits.service.js";
 import { cleanReceipt, plainText } from "./clean-receipt.js";
 import { EVIDENCE_STORE, sniffEvidenceType, type EvidenceStore } from "./evidence-store.js";
 import { RECEIPT_READER, type ReceiptReader } from "./receipt-reader.js";
@@ -37,6 +38,7 @@ export class EvidenceService {
     @Inject(SpaceEntitlementsService) private readonly entitlements: SpaceEntitlementsService,
     @Inject(EVIDENCE_STORE) private readonly store: EvidenceStore | null,
     @Inject(RECEIPT_READER) private readonly reader: ReceiptReader | null,
+    @Inject(AiCreditsService) private readonly credits: AiCreditsService,
   ) {}
 
   async upload(space: SpaceContext, body: unknown, fileName: string | undefined) {
@@ -94,16 +96,16 @@ export class EvidenceService {
     return { bytes, contentType: row.contentType };
   }
 
-  /** Reads a transfer receipt into fields to check. Counts one receipt read against the person's daily limit. */
-  async readReceipt(space: SpaceContext, evidenceId: string): Promise<{ id: string; model: string; fields: ReceiptReading }> {
+  /** Reads a transfer receipt into fields to check, paid for from the person's AI credits (ADR-120). */
+  async readReceipt(space: SpaceContext, evidenceId: string): Promise<{ id: string; model: string; fields: ReceiptReading; credits: AiCredits }> {
     if (!this.reader) throw new ApiError("AI_UNAVAILABLE", "Reading receipts is not switched on. Type the details instead.", 503);
     if (space.kind !== "book") {
       throw new ApiError("FEATURE_OFF", "Reading receipts in groups comes with group plans. Type the details instead.", 403);
     }
     const row = await this.row(space, evidenceId);
     const plan = await this.entitlements.myBooksPlan(space.userId);
-    const counted = await this.entitlements.consumeDaily({ scope: "user", scopeId: space.userId, counter: "receipt_scans_per_day", limit: plan.limits.receipt_scans_per_day, timeZone: space.timeZone });
     const { bytes } = await this.file(space, evidenceId);
+    const ticket = await this.credits.start({ scope: "user", scopeId: space.userId, allowance: plan.limits.ai_credits_per_month, timeZone: space.timeZone });
     const today = dayIn(space.timeZone);
 
     const controller = new AbortController();
@@ -119,13 +121,14 @@ export class EvidenceService {
       meter({ activity: "ai_read", detail: "space_receipt_failed", tokensIn: used.tokensIn, tokensOut: used.tokensOut, tenantId: null });
       // Content is never logged, only that the call failed.
       this.logger.warn(`Receipt read failed in space ${space.spaceId}: ${error instanceof Error ? error.name : "error"}`);
-      // A receipt Bukzora couldn't read doesn't use up one of the day's reads.
-      await this.entitlements.giveBack({ scope: "user", scopeId: space.userId, counter: "receipt_scans_per_day", day: counted.day }).catch(() => undefined);
+      // A receipt Bukzora couldn't read costs the person nothing.
+      await this.credits.finish(ticket, null).catch(() => undefined);
       throw new ApiError("AI_FAILED", "The receipt could not be read just now. Try again, or type the details.", 502);
     } finally {
       clearTimeout(timer);
     }
 
+    const credits = await this.credits.finish(ticket, used);
     const fields = cleanReceipt(answer, { today, currency: space.currency });
     const id = newId();
     await this.spaceDb.run(space.spaceId, (tx) =>
@@ -142,7 +145,7 @@ export class EvidenceService {
       }),
     );
     await this.spaces.record(space, space.spaceId, "space.evidence.read", "evidence_extraction", id, { evidenceId: row.id });
-    return { id, model: this.reader.name, fields };
+    return { id, model: this.reader.name, fields, credits };
   }
 
   private async row(space: SpaceContext, evidenceId: string) {

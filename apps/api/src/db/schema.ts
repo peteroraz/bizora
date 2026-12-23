@@ -469,7 +469,7 @@ export const organizationPlans = pgTable("organization_plans", {
     .references(() => plans.code),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
   /** Limits set for this business in the Admin portal (ADR-039); missing keys use the plan. */
-  limitOverrides: jsonb("limit_overrides").$type<Partial<Record<"max_branches" | "max_staff" | "max_devices" | "ai_daily_reads", number>>>().notNull().default({}),
+  limitOverrides: jsonb("limit_overrides").$type<Partial<Record<"max_branches" | "max_staff" | "max_devices" | "ai_monthly_credits", number>>>().notNull().default({}),
 });
 
 /** Switches for one business (migration 0039, ADR-045). No row: the product default. */

@@ -112,28 +112,27 @@ describe("sprint 7g: no plan limits, AI reads per shop, product photos, voice fo
 
   it("lets a starter business open many shops and invite staff for now", async () => {
     const plan = await client.query<{ limits: Record<string, unknown> }>("SELECT limits FROM plans WHERE code = 'starter'");
-    expect(plan.rows[0]?.limits).toMatchObject({ max_branches: 1000, max_staff: 10000, ai_daily_reads: 100 });
+    expect(plan.rows[0]?.limits).toMatchObject({ max_branches: 1000, max_staff: 10000, ai_monthly_credits: 4500 });
     const market = await request(http).post("/api/v1/branches").set(auth(owner)).send({ name: "Market shop", businessId }).expect(201);
     marketId = market.body.data.branch.id as string;
     await request(http).post("/api/v1/branches").set(auth(owner)).send({ name: "Third shop", businessId }).expect(201);
     for (const role of ["SALES", "CASHIER", "INVENTORY"]) await invite(http, owner, `${role.toLowerCase()}@voice.test`, role, mainId, businessId);
   });
 
-  it("counts AI reads per shop: one busy shop does not use up another's", async () => {
+  it("pays for AI reads from the business's monthly credits, by what each read cost, in every shop (ADR-120)", async () => {
     const read = (token: string) => request(http).post("/api/v1/captures").set(auth(token)).send({ target: "cart", files: [{ mimeType: "audio/webm", data: VOICE }] });
-    expect((await read(owner).expect(200)).body.data.remainingToday).toBe(1);
-    expect((await read(owner).expect(200)).body.data.remainingToday).toBe(0);
-    expect((await read(owner).expect(429)).body.error.message).toContain("This shop has used all 2");
+    // The fake model reports 6,000 tokens sent and 3,000 back: $0.006 at Flash-Lite prices, 6 credits.
+    expect((await read(owner).expect(200)).body.data.credits).toMatchObject({ allowance: 4500, used: 6, left: 4494, state: "ok" });
+    expect((await read(owner).expect(200)).body.data.credits).toMatchObject({ used: 12 });
     const inMarket = await inShop(owner, marketId);
     const status = await request(http).get("/api/v1/captures/status").set(auth(inMarket)).expect(200);
-    expect(status.body.data).toMatchObject({ limit: 2, remainingToday: 2 });
+    expect(status.body.data.credits).toMatchObject({ allowance: 4500, used: 12 });
     owner = await inShop(inMarket, mainId);
   });
 
   it("reads a spoken sale into cart rows for sales staff, but not for the store keeper", async () => {
     const sales = (await request(http).post("/api/v1/auth/login").send({ email: "sales@voice.test", password }).expect(201)).body.data.accessToken as string;
     const store = (await request(http).post("/api/v1/auth/login").send({ email: "inventory@voice.test", password }).expect(201)).body.data.accessToken as string;
-    // The main shop's reads are used up; the market shop's are not, so test there with an owner session.
     const inMarket = await inShop(owner, marketId);
     const heard = await request(http).post("/api/v1/captures").set(auth(inMarket)).send({ target: "cart", files: [{ mimeType: "audio/mp4", data: VOICE }] }).expect(200);
     expect(heard.body.data.rows[0]).toMatchObject({ product: "Peak Milk", quantity: "2", payment: "cash" });

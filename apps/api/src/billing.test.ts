@@ -13,7 +13,7 @@ import { fakeGoogle } from "./test-admin-oidc.js";
 import { auth, product, shop, staff, type Shop } from "./test-support.js";
 
 const ADMIN = "http://admin.bizora.test";
-const FREE_ALL_OFF = { name: "Free", maxBranches: 2, maxStaff: 1, maxDevices: 1, aiDailyReads: 5, features: { ai: false, online: false, whatsapp_automation: false }, reason: "Paid features from January" };
+const FREE_ALL_OFF = { name: "Free", maxBranches: 2, maxStaff: 1, maxDevices: 1, aiMonthlyCredits: 200, features: { ai: false, online: false, whatsapp_automation: false }, reason: "Paid features from January" };
 const FREE_ALL_ON = { ...FREE_ALL_OFF, features: { ai: true, online: true, whatsapp_automation: true }, reason: "Back on for tests" };
 const PDF = Buffer.from("%PDF-1.4\n% bank transfer\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF").toString("base64");
 
@@ -92,7 +92,7 @@ describe("ADR-087: plans, payments and subscriptions", () => {
   it("lists Free, the example paid plans without prices, and internal plans; only Finance and super admins change them", async () => {
     const listed = await request(http).get("/api/admin/v1/plans").set(as(helper)).expect(200);
     const byCode = Object.fromEntries(listed.body.data.items.map((item: { code: string }) => [item.code, item]));
-    expect(byCode.free).toMatchObject({ kind: "free", limits: { maxBranches: 2, maxStaff: 1, maxDevices: 1, aiDailyReads: 5 }, features: { ai: true, online: true, whatsapp_automation: true } });
+    expect(byCode.free).toMatchObject({ kind: "free", limits: { maxBranches: 2, maxStaff: 1, maxDevices: 1, aiMonthlyCredits: 200 }, features: { ai: true, online: true, whatsapp_automation: true } });
     expect(byCode.growth).toMatchObject({ kind: "paid", prices: [], limits: { maxBranches: 5, maxStaff: 5 } });
     expect(byCode.business).toMatchObject({ kind: "internal" });
     await request(http).put("/api/admin/v1/plans/growth/prices").set(as(helper)).send({ prices: [{ months: 1, priceMinor: "1500000" }], reason: "Launch prices" }).expect(403);
@@ -176,7 +176,7 @@ describe("ADR-087: plans, payments and subscriptions", () => {
     await request(http)
       .patch("/api/admin/v1/plans/growth")
       .set(as(money))
-      .send({ name: "Growth", maxBranches: 3, maxStaff: growth.limits.maxStaff, maxDevices: growth.limits.maxDevices, aiDailyReads: 30, features: growth.features, reason: "Fewer shops on Growth from now" })
+      .send({ name: "Growth", maxBranches: 3, maxStaff: growth.limits.maxStaff, maxDevices: growth.limits.maxDevices, aiMonthlyCredits: 1500, features: growth.features, reason: "Fewer shops on Growth from now" })
       .expect(200);
     expect((await plan()).limits.max_branches).toBe(5);
   });

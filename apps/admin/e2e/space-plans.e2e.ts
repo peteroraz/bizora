@@ -25,7 +25,7 @@ test("Bukzora staff price a group plan by the year and switch My Books on for on
 
   await signInWithGoogle(page, "lead@bizora.test");
   await page.getByRole("link", { name: "Plans" }).click();
-  await expect(page.getByTestId("space-plans-my_books")).toContainText("20 receipt reads and 20 voice records a day");
+  await expect(page.getByTestId("space-plans-my_books")).toContainText("300 AI credits a month");
   await expect(page.getByTestId("space-plan-groups_20")).toContainText("Up to 20 members");
   await page.getByTestId("space-prices-groups_20").click();
   const prices = page.getByRole("dialog", { name: "Price for Group up to 20 members" });

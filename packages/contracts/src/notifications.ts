@@ -33,6 +33,8 @@ export const NOTIFICATION_KINDS = [
   "plan.ending",
   "plan.ended",
   "bizora.message",
+  "ai.credits_low",
+  "ai.credits_out",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -45,7 +47,7 @@ export function notificationHref(item: NotificationLink) {
   if (item.kind === "online.order") return "/app/enquiries?tab=orders";
   if (item.kind === "support.reply") return "/app/help";
   if (item.kind === "bizora.message") return "/app/notifications";
-  if (item.kind.startsWith("plan.")) return "/app/settings?tab=plan";
+  if (item.kind.startsWith("plan.") || item.kind.startsWith("ai.")) return "/app/settings?tab=plan";
   if (item.kind.startsWith("online.")) return "/app/online";
   if (item.kind.startsWith("stock.")) return "/app/stock";
   return item.saleId ? `/app/sales/${item.saleId}` : "/app";
@@ -110,7 +112,7 @@ export type PushPayload = {
  * Notifications for a person rather than a business (ADR-112): from their books and groups. Shown in the app and sent
  * as phone alerts, never with amounts (ADR-016).
  */
-export const ACCOUNT_NOTIFICATION_KINDS = ["confirmation.answered", "space.joined", "space.removed"] as const;
+export const ACCOUNT_NOTIFICATION_KINDS = ["confirmation.answered", "space.joined", "space.removed", "ai.credits_low", "ai.credits_out"] as const;
 export type AccountNotificationKind = (typeof ACCOUNT_NOTIFICATION_KINDS)[number];
 export type AccountNotificationItem = { kind: string; spaceId: string | null; data?: Record<string, unknown> | null };
 
@@ -120,12 +122,14 @@ export function accountNotificationTextKey(item: AccountNotificationItem) {
     const answer = item.data?.answer;
     return `confirmation_${answer === "not_received" || answer === "different_amount" || answer === "other" ? answer : "received"}`;
   }
+  // A person's own AI credits (ADR-120), worded apart from a business's.
+  if (item.kind === "ai.credits_low" || item.kind === "ai.credits_out") return `books_${item.kind.slice(3)}`;
   return item.kind.replace(".", "_");
 }
 
 /** Where a person's notification opens: the book or group it came from (My Books and Cooperatives screens). */
 export function accountNotificationHref(item: AccountNotificationItem) {
-  if (item.kind === "space.removed" || !item.spaceId) return "/me";
+  if (item.kind === "space.removed" || item.kind.startsWith("ai.") || !item.spaceId) return "/me";
   return `/me/spaces/${item.spaceId}`;
 }
 

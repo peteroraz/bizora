@@ -12,7 +12,7 @@ import { usePlace } from "../lib/access-context";
 import { api } from "../lib/api";
 
 type Price = { months: number; priceMinor: string; currency: string };
-type Option = { code: string; name: string; description: string | null; limits: { maxBranches: number; maxStaff: number; maxDevices: number; aiDailyReads: number }; prices: Price[] };
+type Option = { code: string; name: string; description: string | null; limits: { maxBranches: number; maxStaff: number; maxDevices: number; aiMonthlyCredits: number }; prices: Price[] };
 type Status = "open" | "offered" | "paid_claimed" | "payment_recorded";
 type Current = {
   request: { id: string; reference: string; status: Status; planName: string | null; months: number | null; priceMinor: string | null; currency: string; note: string | null; sentBackReason: string | null } | null;
@@ -138,7 +138,7 @@ export function PlanRequest({ onChanged }: { onChanged?: () => void }) {
                           shops: formatCount(option.limits.maxBranches, locale),
                           staff: formatCount(option.limits.maxStaff, locale),
                           phones: formatCount(option.limits.maxDevices, locale),
-                          reads: formatCount(option.limits.aiDailyReads, locale),
+                          credits: formatCount(option.limits.aiMonthlyCredits, locale),
                         })}
                       </span>
                       <span className="block text-sm">{t("from", { price: money(option.prices[0]?.priceMinor ?? "0", option.prices[0]?.currency), count: option.prices[0]?.months ?? 1 })}</span>

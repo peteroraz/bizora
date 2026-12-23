@@ -187,7 +187,7 @@ function Create({ product, onSaved }: { product: SpaceProduct; onSaved: () => Pr
 
 function limitLine(plan: SpacePlan, t: ReturnType<typeof useTranslations>) {
   return plan.product === "my_books"
-    ? t("numbers.myBooks", { books: plan.limits.books ?? 0, scans: plan.limits.receipt_scans_per_day ?? 0, voice: plan.limits.voice_records_per_day ?? 0, records: plan.limits.records_per_day ?? 0 })
+    ? t("numbers.myBooks", { books: plan.limits.books ?? 0, credits: plan.limits.ai_credits_per_month ?? 0, records: plan.limits.records_per_day ?? 0 })
     : t("numbers.groups", { members: plan.limits.members ?? 0, collectors: plan.limits.collectors ?? 0, scans: plan.limits.receipt_scans_per_day ?? 0 });
 }
 

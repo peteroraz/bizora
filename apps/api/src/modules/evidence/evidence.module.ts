@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { CreditsModule } from "../credits/credits.module.js";
 import type { AppEnv } from "@bizora/config/env";
 import { APP_ENV } from "../../tokens.js";
 import { IdentityModule } from "../identity/identity.module.js";
@@ -11,7 +12,7 @@ import { FakeReceiptReader, RECEIPT_READER, VertexReceiptReader } from "./receip
 
 /** Evidence files and receipt reading for books and groups (ADR-109). */
 @Module({
-  imports: [IdentityModule, TenantModule, SpacesModule],
+  imports: [IdentityModule, TenantModule, SpacesModule, CreditsModule],
   controllers: [EvidenceController],
   exports: [EvidenceService],
   providers: [
