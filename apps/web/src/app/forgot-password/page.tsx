@@ -38,7 +38,7 @@ export default function ForgotPasswordPage() {
           <p className="mt-4 text-sm">{t("sent")}</p>
         ) : (
           <SafeForm className="mt-6 space-y-4" pending={pending} onSubmit={onSubmit}>
-            <FormField id="email" label={t("email")}>
+            <FormField id="email" label={t("email")} hint={t("staffHint")}>
               <EmailInput id="email" name="email" autoComplete="email" required />
             </FormField>
             {error ? <p className="text-sm text-danger">{error}</p> : null}

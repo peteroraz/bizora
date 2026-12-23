@@ -16,6 +16,8 @@ import {
   type SignupIntent,
   type Role,
   type WorkspaceOption,
+  firstPasswordSchema,
+  isStaffUsername,
 } from "@bizora/contracts";
 import { and, eq, isNull, notInArray } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
@@ -289,6 +291,9 @@ export class IdentityService {
 
   async login(raw: unknown, meta: AuthMeta): Promise<AuthPayload> {
     const payload = loginRequestSchema.parse(raw);
+    // ADR-122: staff with no email sign in with a username like ada@vigofoods.
+    const identifier = payload.email.trim().toLowerCase();
+    if (isStaffUsername(identifier)) return this.usernameLogin(identifier, payload.password, meta);
     const user = await this.findUserByEmail(payload.email);
     if (!user?.passwordHash || user.kind !== "person" || !(await verifyPassword(user.passwordHash, payload.password))) {
       throw new ApiError("INVALID_CREDENTIALS", "Email or password is incorrect.", 401);
@@ -302,10 +307,12 @@ export class IdentityService {
     method: "password" | "google",
   ): Promise<AuthPayload> {
     // Shop staff (no email) only ever sign in with a PIN on an enrolled shop device.
-    if (user.kind === "staff" || !user.email) {
+    if (user.kind === "staff" || (!user.email && user.kind !== "username")) {
       throw new ApiError("INVALID_CREDENTIALS", "This account signs in with a PIN on a shop device.", 401);
     }
     const workspaces = await this.listWorkspaces(user.id);
+    // A username login belongs to one business and has no account of its own (ADR-122).
+    if (user.kind === "username" && workspaces.length === 0) await this.assertUsernameMayEnter(user.id);
     if (workspaces.length === 0) {
       // ADR-098: say so plainly when the only business they worked for suspended them. Any membership that is held
       // (not active, not removed) counts, so only people removed from a business, or who never had one, get the
@@ -380,7 +387,7 @@ export class IdentityService {
     const payload = selectContextRequestSchema.parse(raw);
     // A staff PIN session is bound to its shop device; switching context must not mint an unbound session.
     const actor = await this.findUserById(userId);
-    if (!actor || actor.kind !== "person") {
+    if (!actor || actor.kind === "staff") {
       throw new ApiError("FORBIDDEN", "Shop staff cannot switch workspace.", 403);
     }
     const membership = await this.tenants.findMembership(payload.organizationId, userId);
@@ -454,7 +461,7 @@ export class IdentityService {
     if (!user) {
       throw new ApiError("INVALID_CREDENTIALS", "Current password is incorrect.", 401);
     }
-    if (user.kind !== "person") {
+    if (user.kind === "staff") {
       throw new ApiError("FORBIDDEN", "Shop staff use a PIN. Ask the owner to reset it.", 403);
     }
     if (user.passwordHash) {
@@ -480,6 +487,8 @@ export class IdentityService {
             displayName: user.displayName,
             emailVerifiedAt: user.emailVerifiedAt?.toISOString() ?? null,
             kind: user.kind,
+            /** ADR-122: staff who sign in with a username. */
+            username: user.username ?? null,
           }
         : null,
       organization,
@@ -925,6 +934,78 @@ export class IdentityService {
       providerSubject: profile.subject,
       email: profile.email,
     });
+  }
+
+  /**
+   * ADR-122: a username sign-in. A password made by someone else must be replaced first: the person is sent to
+   * choose their own, and nothing opens until they have.
+   */
+  private async usernameLogin(username: string, password: string, meta: AuthMeta): Promise<AuthPayload> {
+    const [user] = await this.db.select().from(users).where(and(eq(users.username, username), eq(users.kind, "username"))).limit(1);
+    if (!user?.passwordHash || !(await verifyPassword(user.passwordHash, password))) {
+      throw new ApiError("INVALID_CREDENTIALS", "Username or password is incorrect.", 401);
+    }
+    await this.assertUsernameMayEnter(user.id);
+    if (user.mustChangePassword) {
+      this.assertTemporaryStillWorks(user);
+      throw new ApiError("PASSWORD_CHANGE_REQUIRED", "Choose your own password to continue.", 403);
+    }
+    return this.establishSession(user, meta, "password");
+  }
+
+  /** ADR-122: the first sign-in with a temporary password, which is replaced by the person's own. */
+  async firstPassword(raw: unknown, meta: AuthMeta): Promise<AuthPayload> {
+    const payload = firstPasswordSchema.parse(raw);
+    const [user] = await this.db.select().from(users).where(and(eq(users.username, payload.username), eq(users.kind, "username"))).limit(1);
+    if (!user?.passwordHash || !(await verifyPassword(user.passwordHash, payload.temporaryPassword))) {
+      throw new ApiError("INVALID_CREDENTIALS", "Username or temporary password is incorrect.", 401);
+    }
+    await this.assertUsernameMayEnter(user.id);
+    if (!user.mustChangePassword) throw new ApiError("CONFLICT", "You already chose your password. Sign in with it.", 409);
+    this.assertTemporaryStillWorks(user);
+    if (payload.newPassword === payload.temporaryPassword) {
+      throw new ApiError("VALIDATION_ERROR", "Choose a password different from the temporary one.", 400, [{ field: "newPassword", message: "Choose a different password." }]);
+    }
+    const passwordHash = await hashPassword(payload.newPassword);
+    // Only the password that was checked is replaced, so a reset made meanwhile is not undone.
+    const changed = await this.db
+      .update(users)
+      .set({ passwordHash, mustChangePassword: false, temporaryPasswordExpiresAt: null, updatedAt: new Date(), updatedBy: user.id })
+      .where(and(eq(users.id, user.id), eq(users.passwordHash, user.passwordHash), eq(users.mustChangePassword, true)))
+      .returning({ id: users.id });
+    if (changed.length === 0) throw new ApiError("CONFLICT", "Your password was just changed. Ask your owner or manager for a new one.", 409);
+    await this.sessions.revokeAllForUser(user.id);
+    await this.audit.record({
+      tenantId: null,
+      actorUserId: user.id,
+      action: "staff_login.password_chosen",
+      entityType: "user",
+      entityId: user.id,
+      correlationId: meta.correlationId ?? "unknown",
+      metadata: {},
+      ip: meta.ip ?? null,
+      userAgent: meta.userAgent ?? null,
+    });
+    return this.establishSession(user, meta, "password");
+  }
+
+  /** A username login works only while its place in the business is active. */
+  private async assertUsernameMayEnter(userId: string) {
+    const rows = await this.db.select({ status: memberships.status }).from(memberships).where(eq(memberships.userId, userId));
+    if (rows.some((row) => row.status === "ACTIVE")) return;
+    if (rows.some((row) => row.status === "PENDING")) {
+      throw new ApiError("LOGIN_WAITING", "Your login is waiting for the owner's approval. Try again once they have approved it.", 403);
+    }
+    if (rows.some((row) => row.status === "INACTIVE")) {
+      throw new ApiError("ACCESS_SUSPENDED", "Your access to this business is suspended. Ask the owner to switch you back on.", 403);
+    }
+    throw new ApiError("ACCESS_ENDED", "This login no longer works. Ask the business owner if you need a new one.", 403);
+  }
+
+  private assertTemporaryStillWorks(user: { temporaryPasswordExpiresAt: Date | null }) {
+    if (user.temporaryPasswordExpiresAt && user.temporaryPasswordExpiresAt.getTime() < Date.now()) {
+      throw new ApiError("PASSWORD_EXPIRED", "This temporary password has expired. Ask your owner or manager for a new one.", 401);
+    }
   }
 
   private async findUserByEmail(email: string) {

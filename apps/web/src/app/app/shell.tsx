@@ -83,7 +83,7 @@ export type ShellBusiness = {
 export type ShellBranch = { id: string; name: string; businessId: string };
 
 export type ShellProfile = {
-  user?: { displayName: string; email: string | null; emailVerifiedAt?: string | null; kind?: string } | null;
+  user?: { displayName: string; email: string | null; emailVerifiedAt?: string | null; kind?: string; username?: string | null } | null;
   organization?: { name: string; isSample?: boolean; bizoraHold?: "none" | "suspended"; holdReasonCode?: string | null } | null;
   /** The owner hid the email check banner this week (ADR-072). */
   verifyBannerHidden?: boolean;
@@ -572,7 +572,7 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
               <AccountMenu
                 trigger={accountTrigger}
                 displayName={profile.user?.displayName}
-                email={profile.user?.email}
+                email={profile.user?.email ?? profile.user?.username}
                 roleText={profile.tenant?.role ? roleLabel(profile.tenant.role) : null}
                 theme={theme}
                 onTheme={setTheme}

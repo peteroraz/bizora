@@ -19,7 +19,7 @@ import { resolveAssignableScope } from "../../common/tenant-scope.js";
 import { supportAuditFields, type SupportActor } from "../../common/support-actor.js";
 import type { TenantContext } from "../../common/tenant-context.js";
 import type { AppDatabase } from "../../db/database.js";
-import { invitations, memberships, userIdentities, users } from "../../db/schema.js";
+import { invitations, memberships, userIdentities, userPhotos, users } from "../../db/schema.js";
 import { APP_ENV, DB, EMAIL, LOGGER } from "../../tokens.js";
 import { AuditService } from "../audit/audit.service.js";
 import { AccountRecoveryService } from "../identity/account-recovery.service.js";
@@ -450,8 +450,12 @@ export class InvitationService {
         userId: membership.userId,
         email: user?.email ?? null,
         displayName: user?.displayName ?? null,
-        /** person: signs in with their own email; staff: a PIN on the shop phone (ADR-077). */
+        /** person: signs in with their own email; staff: a PIN on the shop phone (ADR-077); username: ADR-122. */
         kind: user?.kind ?? "person",
+        username: user?.username ?? null,
+        /** ADR-122: a username login whose person has not yet chosen their own password. */
+        firstSignInWaiting: user?.kind === "username" ? user.mustChangePassword : false,
+        hasPhoto: user?.kind === "username" ? await this.hasPhoto(user.id) : false,
         phoneE164: membership.phoneE164 ?? null,
         role: membership.role,
         businessId: membership.businessId,
@@ -463,6 +467,11 @@ export class InvitationService {
       });
     }
     return result;
+  }
+
+  private async hasPhoto(userId: string) {
+    const [row] = await this.db.select({ userId: userPhotos.userId }).from(userPhotos).where(eq(userPhotos.userId, userId)).limit(1);
+    return Boolean(row);
   }
 
   /**

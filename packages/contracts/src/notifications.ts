@@ -35,6 +35,10 @@ export const NOTIFICATION_KINDS = [
   "bizora.message",
   "ai.credits_low",
   "ai.credits_out",
+  // Staff who sign in with a username (ADR-122): a manager's request waits, and the manager hears the answer.
+  "staff.login_waiting",
+  "staff.login_approved",
+  "staff.login_refused",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -50,6 +54,7 @@ export function notificationHref(item: NotificationLink) {
   if (item.kind.startsWith("plan.") || item.kind.startsWith("ai.")) return "/app/settings?tab=plan";
   if (item.kind.startsWith("online.")) return "/app/online";
   if (item.kind.startsWith("stock.")) return "/app/stock";
+  if (item.kind.startsWith("staff.")) return "/app/staff";
   return item.saleId ? `/app/sales/${item.saleId}` : "/app";
 }
 

@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { AppEnv } from "@bizora/config/env";
 import { planLimitsSchema, planShowLimits, type PlanFeature, type PlanLimit, type PlanLimits, type PlanShowLimits } from "@bizora/contracts";
-import { and, asc, desc, eq, gt, gte, isNull, lte, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNull, lte, ne, sql } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
 import type { AppDatabase } from "../../db/database.js";
 import { billingPayments, branches, invitations, memberships, organizationPlans, plans, shopDevices, subscriptions } from "../../db/schema.js";
@@ -102,7 +102,8 @@ export class EntitlementService {
     const [memberRow] = await this.db
       .select({ total: sql<number>`count(*)::int` })
       .from(memberships)
-      .where(and(eq(memberships.tenantId, tenantId), eq(memberships.status, "ACTIVE"), ne(memberships.role, "OWNER")));
+      // ADR-122: a login waiting for approval holds its place, so approving it never goes over the plan.
+      .where(and(eq(memberships.tenantId, tenantId), inArray(memberships.status, ["ACTIVE", "PENDING"]), ne(memberships.role, "OWNER")));
     const [inviteRow] = await this.db
       .select({ total: sql<number>`count(*)::int` })
       .from(invitations)

@@ -20,7 +20,12 @@ export type Person = {
   membershipId: string;
   displayName: string | null;
   email: string | null;
-  kind: "person" | "staff";
+  kind: "person" | "staff" | "username";
+  /** ADR-122: staff with no email sign in with this, like ada@vigofoods. */
+  username?: string | null;
+  /** ADR-122: they have not yet replaced their temporary password. */
+  firstSignInWaiting?: boolean;
+  hasPhoto?: boolean;
   role: string;
   branchId: string | null;
   defaultBranchId: string | null;
@@ -58,12 +63,15 @@ export function PeopleList({
   people,
   branches,
   pinActions,
+  loginActions,
   onChanged,
 }: {
   people: Person[];
   branches: Branch[];
   /** Reset PIN for PIN staff, from the Staff page. */
   pinActions?: (membershipId: string) => React.ReactNode;
+  /** A new temporary password for staff who sign in with a username (ADR-122). */
+  loginActions?: (person: Person) => React.ReactNode;
   onChanged: (message: string) => Promise<void> | void;
 }) {
   const t = useTranslations("staff");
@@ -122,17 +130,28 @@ export function PeopleList({
       {people.map((person) => (
         <li key={person.membershipId} className="space-y-3 py-3" data-testid="staff-person">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
-              <p className="font-medium">{person.displayName ?? person.email}</p>
-              <p className="text-sm text-muted">
-                {roles(person.role)} · {shopName(person.branchId)}
-              </p>
-              <p className="text-xs text-muted">{person.kind === "staff" ? t("kindPin") : (person.email ?? "")}</p>
+            <div className="flex w-full min-w-0 items-center gap-3 sm:w-auto sm:flex-1">
+              {person.hasPhoto ? (
+                <img src={`/api/v1/staff-logins/${person.membershipId}/photo`} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" data-testid="staff-photo" />
+              ) : null}
+              <div className="min-w-0">
+                <p className="font-medium">{person.displayName ?? person.email}</p>
+                <p className="text-sm text-muted">
+                  {roles(person.role)} · {shopName(person.branchId)}
+                </p>
+                <p className="break-all text-xs text-muted">{person.kind === "staff" ? t("kindPin") : person.kind === "username" ? t("kindUsername", { username: person.username ?? "" }) : (person.email ?? "")}</p>
+              </div>
             </div>
-            {person.status !== "ACTIVE" ? (
+            {person.status === "PENDING" ? (
+              <Badge tone="warning" data-testid="staff-waiting">
+                {t("waitingBadge")}
+              </Badge>
+            ) : person.status !== "ACTIVE" ? (
               <Badge tone="warning" data-testid="staff-suspended">
                 {t("suspendedBadge")}
               </Badge>
+            ) : person.firstSignInWaiting ? (
+              <Badge data-testid="staff-not-signed-in">{t("notSignedInBadge")}</Badge>
             ) : null}
             {canChange(person) && editing !== person.membershipId && person.status === "ACTIVE" ? (
               <Button size="sm" variant="outline" onClick={() => setEditing(person.membershipId)}>
@@ -140,7 +159,8 @@ export function PeopleList({
               </Button>
             ) : null}
             {person.kind === "staff" ? pinActions?.(person.membershipId) : null}
-            {canChange(person) ? <StatusActions person={person} onChanged={onChanged} /> : null}
+            {person.kind === "username" && person.status === "ACTIVE" ? loginActions?.(person) : null}
+            {canChange(person) && person.status !== "PENDING" ? <StatusActions person={person} onChanged={onChanged} /> : null}
           </div>
           {person.kind === "person" && !person.branchId && branches.length > 1 && can(access, Permission.USERS_MANAGE) ? (
             // The shop Bukzora opens in for someone who works in all shops (ADR-032).

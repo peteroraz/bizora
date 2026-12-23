@@ -33,7 +33,7 @@ type Profile = {
   plan: { code: string; name: string; since: string } | null;
   businesses: { id: string; name: string; type: string | null; country: string; currency: string; timezone: string }[];
   shops: { id: string; name: string; business: string | null; status: "open" | "locked" | "closed"; aiReadsToday: number; aiReads30Days: number }[];
-  people: { userId: string; name: string; email: string | null; phone: string | null; signsInWith: "email" | "pin"; role: string; status: string; shop: string | null; emailVerified: boolean; lastSeenAt: string | null }[];
+  people: { userId: string; name: string; email: string | null; phone: string | null; signsInWith: "email" | "pin" | "username"; role: string; status: string; shop: string | null; emailVerified: boolean; lastSeenAt: string | null }[];
   invitations: { id: string; email: string | null; phoneE164?: string | null; role: string; shop: string | null; sentAt: string; expiresAt: string; expired: boolean }[];
   devices: { id: string; name: string; shop: string | null; addedAt: string; lastSeenAt: string | null; status: "active" | "suspended" | "stopped" }[];
   storage: { productPhotos: number; bytes: number };

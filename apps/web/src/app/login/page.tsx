@@ -8,7 +8,12 @@ import { useTranslations } from "next-intl";
 import { OauthButtons } from "../../components/oauth-buttons";
 import { PublicFooter } from "../../components/public-footer";
 import { safeReturnTo } from "../../lib/shop-mode";
-import { EmailInput } from "../../components/typing";
+import dynamic from "next/dynamic";
+
+// ADR-122: the first-password step loads only for staff signing in with a temporary password.
+const FirstPassword = dynamic(() => import("./first-password"), { ssr: false });
+/** name@business-handle (ADR-122); written here so the sign-in page needs none of the shared contracts. */
+const STAFF_USERNAME = /^[a-z0-9](?:[a-z0-9.]{0,28}[a-z0-9])?@[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){2,39}$/;
 
 function LoginForm() {
   const t = useTranslations("login");
@@ -31,23 +36,52 @@ function LoginForm() {
                 : null;
   const [error, setError] = useState<string | null>(reasonMessage);
   const [pending, setPending] = useState(false);
+  // ADR-122: a staff link fills in the username (/login?u=ada@shop).
+  const [identifier, setIdentifier] = useState(() => {
+    const given = params.get("u")?.trim().toLowerCase() ?? "";
+    return STAFF_USERNAME.test(given) ? given : "";
+  });
+  // A temporary password was right: the person chooses their own before anything opens.
+  const [temporary, setTemporary] = useState<string | null>(null);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     setPending(true);
     setError(null);
     const form = new FormData(event.currentTarget);
+    const password = String(form.get("password") ?? "");
     const response = await fetch("/api/v1/auth/login", {
       method: "POST",
       headers: { "content-type": "application/json" },
       credentials: "include",
-      body: JSON.stringify({ email: form.get("email"), password: form.get("password") }),
+      body: JSON.stringify({ email: identifier.trim(), password }),
     });
     const payload = await response.json();
     setPending(false);
     if (!response.ok) {
+      if (payload.error?.code === "PASSWORD_CHANGE_REQUIRED") {
+        setTemporary(password);
+        return;
+      }
       setError(payload.error?.message ?? t("failed"));
       return;
     }
+    await enter(payload);
+  }
+
+  async function chooseOwn(newPassword: string): Promise<string | null> {
+    const response = await fetch("/api/v1/auth/first-password", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ username: identifier.trim().toLowerCase(), temporaryPassword: temporary, newPassword }),
+    });
+    const payload = await response.json().catch(() => null);
+    if (!response.ok) return payload?.error?.message ?? t("failed");
+    await enter(payload);
+    return null;
+  }
+
+  async function enter(payload: { data?: { needsOrganizationSetup?: boolean; needsWorkspaceSelection?: boolean; signupIntent?: string } }) {
     if (payload.data?.needsOrganizationSetup) {
       // A person who came for My Books or a group, with no business, goes there (ADR-113).
       const intent = payload.data?.signupIntent;
@@ -65,13 +99,30 @@ function LoginForm() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4">
       <Card className="w-full">
+        {temporary !== null ? (
+          <FirstPassword username={identifier.trim().toLowerCase()} onChosen={chooseOwn} />
+        ) : (
+        <>
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
         <div className="mt-6">
           <OauthButtons returnTo="/app" />
         </div>
         <SafeForm className="mt-4 space-y-4" pending={pending} onSubmit={onSubmit}>
-          <FormField id="email" label={t("email")}>
-            <EmailInput id="email" name="email" autoComplete="email" required />
+          <FormField id="email" label={t("email")} hint={t("emailHint")}>
+            <Input
+              id="email"
+              name="email"
+              type="text"
+              inputMode="email"
+              autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              value={identifier}
+              // Emails and usernames are both lowercase, without spaces.
+              onChange={(event) => setIdentifier(event.target.value.replace(/\s+/g, "").toLowerCase())}
+              required
+            />
           </FormField>
           <FormField id="password" label={t("password")}>
             <Input id="password" name="password" type="password" autoComplete="current-password" required />
@@ -97,6 +148,8 @@ function LoginForm() {
             {t("create")}
           </Link>
         </p>
+        </>
+        )}
       </Card>
       <PublicFooter />
     </main>

@@ -127,8 +127,14 @@ export const acceptTermsSchema = z.object({
 
 export type RegisterRequest = z.infer<typeof registerRequestSchema>;
 
+/** Email, or the username of staff who sign in without one (ADR-122), like ada@vigofoods. */
 export const loginRequestSchema = z.object({
-  email: z.string().email(),
+  email: z
+    .string()
+    .trim()
+    .min(3)
+    .max(320)
+    .refine((value) => z.string().email().safeParse(value).success || /^[a-z0-9.]+@[a-z0-9-]+$/i.test(value), "Enter your email or username."),
   password: z.string().min(1),
 });
 
