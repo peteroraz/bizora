@@ -1,16 +1,18 @@
 "use client";
 
-import type { CaptureResult, CaptureTarget } from "@bizora/contracts";
+import type { AiCredits, CaptureResult, CaptureTarget } from "@bizora/contracts";
 import { CAPTURE_MAX_AUDIO_SECONDS, CAPTURE_MAX_FILES } from "@bizora/contracts";
 import { Button } from "@bizora/ui";
 import { Camera, Mic, Square } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { useFormatLocale } from "@/i18n/format-locale";
+import { formatDay } from "../i18n/format";
 import { api } from "../lib/api";
 import { fileToCapture, recorderOptions, recordingType, VOICE_INPUT } from "../lib/capture-client";
 import { readCapture } from "../lib/capture-read";
 
-type Status = { enabled: boolean; remainingToday: number; targets: CaptureTarget[] };
+type Status = { enabled: boolean; credits: AiCredits; targets: CaptureTarget[] };
 
 /**
  * Photo, scan and voice note capture (ADR-018). The AI's rows are added to the review table as drafts; nothing is
@@ -20,6 +22,7 @@ type Status = { enabled: boolean; remainingToday: number; targets: CaptureTarget
  */
 export function CaptureBar({ target, onRows, compact = false, streamRows = false }: { target: CaptureTarget; onRows: (result: CaptureResult) => void; compact?: boolean; streamRows?: boolean }) {
   const t = useTranslations("capture");
+  const locale = useFormatLocale();
   const [status, setStatus] = useState<Status | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,8 +49,8 @@ export function CaptureBar({ target, onRows, compact = false, streamRows = false
   }, []);
 
   if (!status?.enabled || !status.targets.includes(target)) return null;
-  // No reads left today: photos and voice notes cannot be read until tomorrow, so the buttons stop (ADR-090).
-  const used = status.remainingToday <= 0;
+  // ADR-120: no AI credits left this month, so photos and voice notes cannot be read until the 1st and the buttons stop.
+  const used = status.credits.state === "out";
 
   async function send(input: { files: { mimeType: string; data: string }[] } | { recording: Blob }) {
     setError(null);
@@ -58,19 +61,19 @@ export function CaptureBar({ target, onRows, compact = false, streamRows = false
       ? (rows: Record<string, string>[]) => {
           shown += rows.length;
           setReadSoFar(shown);
-          onRows({ target, rows, warnings: [], transcript: null, remainingToday: status?.remainingToday ?? 0 });
+          onRows({ target, rows, warnings: [], transcript: null, credits: status!.credits });
         }
       : undefined;
     try {
       const outcome = await readCapture({ target, ...(note.trim() ? { note: note.trim() } : {}), ...input }, early);
       if ("error" in outcome) {
         setError(outcome.error.message ?? t("failed"));
-        if (outcome.error.code === "AI_LIMIT") setStatus((current) => (current ? { ...current, remainingToday: 0 } : current));
+        if (outcome.error.code === "AI_CREDITS_USED") setStatus((current) => (current ? { ...current, credits: { ...current.credits, left: 0, state: "out" } } : current));
         else refresh();
         return;
       }
       const result = outcome.result;
-      setStatus((current) => (current ? { ...current, remainingToday: result.remainingToday } : current));
+      setStatus((current) => (current ? { ...current, credits: result.credits } : current));
       if (result.rows.length === 0) setError(t("nothingRead"));
       // Rows already shown are not added twice.
       onRows(streamRows ? { ...result, rows: result.rows.slice(shown) } : result);
@@ -161,8 +164,8 @@ export function CaptureBar({ target, onRows, compact = false, streamRows = false
             {t("voice")}
           </Button>
         )}
-        <span className={`text-xs ${used ? "text-warning" : "text-muted"}`} data-testid="capture-remaining">
-          {used ? t("noneLeft") : t("remaining", { count: status.remainingToday })}
+        <span className={`text-xs ${status.credits.state === "ok" ? "text-muted" : "text-warning"}`} data-testid="capture-remaining">
+          {used ? t("noneLeft", { date: formatDay(status.credits.resetsOn, locale) }) : t(status.credits.state === "low" ? "creditsLow" : "credits", { count: status.credits.left })}
         </span>
       </div>
       {compact ? null : (

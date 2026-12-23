@@ -1299,7 +1299,11 @@
       "confirmation_received": "{name} talk say dem receive your payment.",
       "confirmation_not_received": "{name} talk say dem no receive your payment.",
       "confirmation_different_amount": "{name} talk say dem receive different amount.",
-      "confirmation_other": "{name} talk say something no correct with your payment."
+      "confirmation_other": "{name} talk say something no correct with your payment.",
+      "ai_credits_low": "Your business don use 80% of this month AI credits for photo and voice reading. E go start again on {endsOn}.",
+      "ai_credits_out": "This month AI credits don finish. Photo and voice reading go stop until {endsOn}; you fit still type. Ask for upgrade for Settings › Plan.",
+      "books_credits_low": "You don use 80% of this month AI credits for receipt and voice record. E go start again on {endsOn}.",
+      "books_credits_out": "This month AI credits don finish. Receipt and voice reading go stop until {endsOn}; you fit still type your records."
     },
     "alertFallback": "Something need you. Open Bukzora to see am.",
     "alerts": {
@@ -1855,13 +1859,12 @@
     "freeTimeEnds": "Free time from Bukzora go end on {date}. {days, plural, one {# day remain} other {# days remain}}.",
     "noEnd": "E no get end date.",
     "allows": "Wetin your plan allow",
-    "perDay": "{count} a day",
     "included": "E dey inside",
     "notIncluded": "E no dey this plan",
     "alwaysFree": "Selling, stock, debtors, sales without network, voice sales and phone alerts dey work for every plan.",
     "limits": {
       "max_branches": "Shops and stores",
-      "ai_daily_reads": "Photo and voice reads"
+      "ai_monthly_credits": "AI credits for photo and voice reading"
     },
     "features": {
       "ai": "Read photos and voice notes",
@@ -1876,13 +1879,15 @@
       "productPhotos": "Photos for one goods",
       "homePhotos": "Photos for your welcome page",
       "onlineItems": "Items online at a time"
-    }
+    },
+    "perMonth": "{count} for one month",
+    "creditsUsed": "You don use {used} out of {limit}. E go start again on {date}."
   },
   "planRequest": {
     "askTitle": "You need more?",
     "askLead": "Ask Bukzora for bigger plan or make dem renew your own. Pick the plan and how long, and you go see the price. Bukzora go answer here with the offer and how to pay.",
     "whichPlan": "Which plan?",
-    "allows": "{shops} shops · {staff} staff · {phones} shop phones · {reads} photo reads a day",
+    "allows": "{shops} shops · {staff} staff · {phones} shop phones · {credits} AI credits every month",
     "howLong": "For how long?",
     "note": "Anything wey Bukzora suppose know? (if you want)",
     "noteHint": "Like: second shop for January, or 3 more staff.",
@@ -2714,7 +2719,6 @@
     },
     "lead": "Snap clear photo, pick scan, PDF or voice note from WhatsApp, or record one now for English or your own language. The rows go show for down make you check dem.",
     "voice": "Record voice note",
-    "remaining": "{count, plural, one {# read remain today} other {# reads remain today}}",
     "noteLabel": "Anything to add? (if you want, like “this one na yesterday”)",
     "reading": "E dey read… e fit take up to one minute.",
     "readingSoFar": "E dey read… {count, plural, one {# row} other {# rows}} don show.",
@@ -2724,7 +2728,9 @@
     "tooManyFiles": "Pick only {max} photos at a time.",
     "noRecording": "This browser no fit record voice notes. Use photo instead.",
     "micDenied": "Allow the microphone to record voice note.",
-    "noneLeft": "No read remain today. Type the rows, or try am again tomorrow."
+    "noneLeft": "AI credits don finish for this month. Type the rows, or try again from {date}.",
+    "credits": "{count, plural, one {# AI credit remain this month} other {# AI credits remain this month}}",
+    "creditsLow": "Na only {count, plural, one {# AI credit} other {# AI credits}} remain this month."
   },
   "catalog": {
     "back": "Go back to stock",

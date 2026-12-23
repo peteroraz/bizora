@@ -137,7 +137,7 @@
       "max_branches": "Shops",
       "max_staff": "Staff (not counting the owner)",
       "max_devices": "Shop phones",
-      "ai_daily_reads": "Photo and voice reads a shop a day"
+      "ai_monthly_credits": "AI credits a month (used this month)"
     },
     "limitColumns": {
       "what": "Limit",
@@ -146,7 +146,6 @@
       "used": "In use"
     },
     "planDefault": "Plan's",
-    "serverCap": "Reads are also capped at {count} a day for the whole service.",
     "changeLimits": "Change limits",
     "supportView": "Support view",
     "supportViewLead": "See this business's sales, stock, customers and money, read-only, for one hour. The owner agreed to this in the Terms of use and sees every page you open.",
@@ -179,7 +178,8 @@
     "featureDefault": "As standard",
     "switchOn": "Switch on",
     "switchOff": "Switch off",
-    "sample": "Sample business, made for demonstrations. Not counted in pilot measures. Remove it with the sample-business script (see the pilot runbook)."
+    "sample": "Sample business, made for demonstrations. Not counted in pilot measures. Remove it with the sample-business script (see the pilot runbook).",
+    "creditsNote": "AI credits are paid for by what each read costs at the prices on Costs, and renew on {date}. A read under way always finishes."
   },
   "person": {
     "back": "Back to search",
@@ -714,7 +714,7 @@
       "internal": "Internal"
     },
     "retired": "No longer sold",
-    "numbers": "{shops} shops · {staff} staff · {phones} shop phones · {reads} reads a day",
+    "numbers": "{shops} shops · {staff} staff · {phones} shop phones · {credits} AI credits a month",
     "features": {
       "ai": "Photo and voice reads",
       "online": "Bukzora Online",
@@ -732,7 +732,6 @@
       "maxBranches": "Shops and stores",
       "maxStaff": "Staff",
       "maxDevices": "Shop phones",
-      "aiDailyReads": "Photo and voice reads a day",
       "features": "Paid features",
       "retired": "Stop selling this plan",
       "productPhotos": "Photos a product",
@@ -740,7 +739,8 @@
       "homePhotos": "Photos on the online welcome page",
       "homePhotosHint": "0 to 6. Empty: 6, the most there is.",
       "onlineItems": "Items online at a time",
-      "onlineItemsHint": "Empty: no limit."
+      "onlineItemsHint": "Empty: no limit.",
+      "aiMonthlyCredits": "AI credits a month (1 credit = $0.001 of AI cost)"
     },
     "edit": {
       "open": "Change",
@@ -1193,7 +1193,8 @@
       "request": "Requests",
       "egress": "Traffic to phones",
       "email": "Emails",
-      "storage": "Data stored"
+      "storage": "Data stored",
+      "ai_audio": "AI: audio tokens sent"
     },
     "per": "per {unit}",
     "since": "Since {day}",
@@ -1309,7 +1310,7 @@
       "prices": "Price"
     },
     "numbers": {
-      "myBooks": "{books} books · {scans} receipt reads and {voice} voice records a day · {records} records a day",
+      "myBooks": "{books} books · {credits} AI credits a month · {records} records a day",
       "groups": "Up to {members} members · {collectors} collectors · {scans} receipt reads a day"
     },
     "kinds": {
@@ -1328,13 +1329,13 @@
       "records_per_day": "Records a day",
       "records_per_book_per_day": "Records a day in one book",
       "receipt_scans_per_day": "Receipt reads a day",
-      "voice_records_per_day": "Voice records a day",
       "confirmation_links_per_month": "Confirmation links a month",
       "people_per_shared_book": "People in a shared book",
       "storage_mb": "Storage (MB)",
       "members": "Members (most)",
       "collectors": "Collectors",
-      "statement_links_per_month": "Statement links a month"
+      "statement_links_per_month": "Statement links a month",
+      "ai_credits_per_month": "AI credits a month"
     },
     "fields": {
       "product": "For",

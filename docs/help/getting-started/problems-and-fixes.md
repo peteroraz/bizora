@@ -58,5 +58,5 @@ Find your problem below. If it isn't here, ask Zora in your own words, or tap **
 
 - **Forgot your password:** on the sign-in screen, tap **Forgot password**.
 - **Phone alerts not coming:** open **Notifications** and tap **Turn on alerts**. On an iPhone, add Bukzora to the Home Screen first.
-- **Photo or voice reads ran out:** each shop has a number of reads a day. Type the rows, or try again tomorrow.
+- **AI credits ran out:** your plan has AI credits a month for photo and voice reads. Type the rows, or try again from the 1st. See them in **Settings › Plan**.
 - **A feature says it is part of paid plans:** see your plan in **Settings › Plan**.

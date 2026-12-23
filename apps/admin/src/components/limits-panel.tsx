@@ -11,7 +11,7 @@ import { Section } from "./section";
 
 type Limits = {
   plan: { code: string; name: string };
-  serverDailyReads: number;
+  credits: { allowance: number; used: number; left: number; resetsOn: string; state: string };
   limits: { limit: AdminLimit; plan: number; set: number | null; used: number | null }[];
 };
 
@@ -21,7 +21,7 @@ export function LimitsPanel({ tenantId }: { tenantId: string }) {
   const reason = useTranslations("reason");
   const canChange = useCan("limits.manage");
   const [limits, setLimits] = useState<Limits | null>(null);
-  const [draft, setDraft] = useState<Record<AdminLimit, string>>({ max_branches: "", max_staff: "", max_devices: "", ai_daily_reads: "" });
+  const [draft, setDraft] = useState<Record<AdminLimit, string>>({ max_branches: "", max_staff: "", max_devices: "", ai_monthly_credits: "" });
 
   const load = useCallback(async () => {
     const data = await adminApi<Limits>(`/businesses/${tenantId}/limits`);
@@ -57,7 +57,7 @@ export function LimitsPanel({ tenantId }: { tenantId: string }) {
           ))}
         </TableBody>
       </Table>
-      <p className="text-xs text-muted">{t("serverCap", { count: limits.serverDailyReads })}</p>
+      <p className="text-xs text-muted">{t("creditsNote", { date: limits.credits.resetsOn })}</p>
       {canChange ? (
         <ReasonDialog
           title={reason("changeLimits.title")}

@@ -98,8 +98,8 @@ export const SPACE_PLAN_LIMITS = {
     "books",
     "records_per_day",
     "records_per_book_per_day",
-    "receipt_scans_per_day",
-    "voice_records_per_day",
+    /** Receipt reads and voice records are paid for in AI credits (ADR-120). */
+    "ai_credits_per_month",
     "confirmation_links_per_month",
     "people_per_shared_book",
     "storage_mb",

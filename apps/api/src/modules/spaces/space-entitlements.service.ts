@@ -10,8 +10,6 @@ import { DB } from "../../tokens.js";
 const COUNTER_MESSAGES: Record<string, string> = {
   records_per_day: "You have added {limit} records today, the most your plan allows. You can add more tomorrow.",
   records_per_book_per_day: "This book has {limit} new records today, the most your plan allows. You can add more tomorrow.",
-  receipt_scans_per_day: "You have read {limit} receipts today, the most your plan allows. You can still attach the receipt and type the details.",
-  voice_records_per_day: "You have used {limit} voice records today, the most your plan allows. You can still type the record.",
   confirmation_links_per_month: "You have made {limit} confirmation links this month, the most your plan allows. You can make more next month.",
 };
 

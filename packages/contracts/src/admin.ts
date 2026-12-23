@@ -96,11 +96,11 @@ export const adminLimitsSchema = z.object({
   max_branches: z.number().int().min(1).max(1000).nullable(),
   max_staff: z.number().int().min(0).max(10000).nullable(),
   max_devices: z.number().int().min(0).max(10000).nullable(),
-  ai_daily_reads: z.number().int().min(0).max(100000).nullable(),
+  ai_monthly_credits: z.number().int().min(0).max(10_000_000).nullable(),
   reason: adminReasonSchema.shape.reason,
 });
 
-export const ADMIN_LIMITS = ["max_branches", "max_staff", "max_devices", "ai_daily_reads"] as const;
+export const ADMIN_LIMITS = ["max_branches", "max_staff", "max_devices", "ai_monthly_credits"] as const;
 export type AdminLimit = (typeof ADMIN_LIMITS)[number];
 
 export type AdminStaffAddInput = z.infer<typeof adminStaffAddSchema>;

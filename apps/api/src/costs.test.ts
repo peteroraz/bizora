@@ -123,6 +123,8 @@ describe("ADR-093: what each business uses, Google's bill, and the costs pages",
     expect(ai.rows.map((row) => [row.key, row.day, Number(row.usd)])).toEqual([
       ["ai.input", "2026-01-01", 0.75],
       ["ai.output", "2026-01-01", 3.75],
+      // ADR-120: sound has its own price, for AI credits.
+      ["ai.audio", today, 0.5],
       ["ai.input", today, 0.25],
       ["ai.output", today, 1.5],
     ]);

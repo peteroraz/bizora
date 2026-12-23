@@ -26,12 +26,14 @@ related: [online-storefront, staff-invite-staff, settings-shops]
 
 **Your plan** shows:
 - the plan and its end date;
-- **What your plan allows**: shops, staff, shop phones, photo and voice reads a day, photos a product, welcome page photos, and items online at a time;
+- **What your plan allows**: shops, staff, shop phones, **AI credits** for photo and voice reads (used this month, and the day they renew), photos a product, welcome page photos, and items online at a time;
 - whether Bukzora Online and WhatsApp sending are included.
 
 **Selling, stock, debtors, offline sales, voice sales and phone alerts work on every plan.**
 
-**The Free plan** has 2 shops, 1 staff member besides you, 1 shop phone and 5 photo reads a day. It also has 2 photos a product, 2 welcome page photos, 5 items on your online page at a time, and the profit and loss report. The other reports are on paid plans.
+**AI credits** pay for reading photos and voice notes. A short voice sale uses about 1 credit, a photo of a list about 2, and a long voice note more. Credits renew on the 1st of each month; unused credits do not carry over. You get a notification when 80% are used and when none are left. A read that has started always finishes; after that, photo and voice reads stop until the 1st, and typing still works.
+
+**The Free plan** has 2 shops, 1 staff member besides you, 1 shop phone and 200 AI credits a month. It also has 2 photos a product, 2 welcome page photos, 5 items on your online page at a time, and the profit and loss report. The other reports are on paid plans.
 
 ## Ask to upgrade or renew
 

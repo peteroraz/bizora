@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { CreditsModule } from "../credits/credits.module.js";
 import { IdentityModule } from "../identity/identity.module.js";
 import { SpacesModule } from "../spaces/spaces.module.js";
 import { TenantModule } from "../tenant/tenant.module.js";
@@ -14,7 +15,7 @@ import { BooksService } from "./books.service.js";
 
 /** Bukzora My Books (ADR-113). Never touches business tables. */
 @Module({
-  imports: [IdentityModule, TenantModule, SpacesModule, ConfirmationsModule],
+  imports: [IdentityModule, TenantModule, SpacesModule, ConfirmationsModule, CreditsModule],
   controllers: [BooksController, BookController, BookEntriesController],
   providers: [
     BooksService,

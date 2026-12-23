@@ -151,7 +151,8 @@ export type CaptureResult = {
   warnings: string[];
   /** What was heard, for voice notes, so the person can compare. */
   transcript: string | null;
-  remainingToday: number;
+  /** The business's AI credits after this read (ADR-120). */
+  credits: AiCredits;
 };
 
 /**
@@ -168,3 +169,15 @@ export type CaptureStreamEvent =
 export const CAPTURE_VOICE_MAX_BYTES = 4 * 1024 * 1024;
 /** Speech stays clear at these rates, and a 3-minute note is about 360 KB (Opus) or 540 KB (AAC on iPhones). */
 export const CAPTURE_VOICE_BITS = { opus: 16_000, aac: 24_000 } as const;
+
+/**
+ * AI credits (ADR-120). Reads are paid for by what they cost: one credit is $0.001 of Google's price for the tokens a
+ * read uses (about ₦1.40), worked out at the prices on Admin › Costs. Plans give credits a month; they renew on the 1st
+ * and do not carry over. Kept in nanodollars on the server.
+ */
+export const AI_CREDIT_NANOS = 1_000_000n;
+/** A warning is sent once a month when this share of the month's credits is used, and again when none are left. */
+export const AI_CREDITS_LOW_PERCENT = 80;
+export type AiCreditsState = "ok" | "low" | "out";
+/** Credits as people see them: whole numbers, used rounded up, left rounded down. */
+export type AiCredits = { allowance: number; used: number; left: number; resetsOn: string; state: AiCreditsState };

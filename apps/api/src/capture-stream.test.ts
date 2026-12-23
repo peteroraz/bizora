@@ -3,7 +3,9 @@ import { PGlite } from "@electric-sql/pglite";
 import type { AppEnv } from "@bizora/config/env";
 import type { INestApplication } from "@nestjs/common";
 import { drizzle } from "drizzle-orm/pglite";
+import { randomUUID } from "node:crypto";
 import request from "supertest";
+import { AiCreditsService } from "./modules/credits/ai-credits.service.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "./bootstrap.js";
 import { schema } from "./db/schema.js";
@@ -28,8 +30,7 @@ const env: AppEnv = {
   // Several staff are invited; plan limits are tested in staff-devices.test.ts.
   DEFAULT_PLAN_CODE: "business",
   AI_PROVIDER: "fake",
-  AI_DAILY_CAPTURE_LIMIT: 6,
-};
+  };
 
 const password = "LocalOnly!Passw0rd";
 
@@ -78,7 +79,7 @@ function lines(text: string) {
   return text
     .split("\n")
     .filter(Boolean)
-    .map((line) => JSON.parse(line) as { type: string; rows?: Record<string, string>[]; data?: { rows: Record<string, string>[]; transcript: string | null; remainingToday: number }; error?: { code: string } });
+    .map((line) => JSON.parse(line) as { type: string; rows?: Record<string, string>[]; data?: { rows: Record<string, string>[]; transcript: string | null; credits: { used: number } }; error?: { code: string } });
 }
 
 /** Supertest gathers a streamed answer whole; the lines are what matter here. */
@@ -133,7 +134,7 @@ describe("Faster voice reads: raw recordings and rows as they are read (ADR-119)
     expect(done?.rows[0]).toMatchObject({ counted: "9", note: "Shelf count" });
     // Only a sale at the counter asks for what was said.
     expect(done?.transcript).toBeNull();
-    expect(done?.remainingToday).toBe(5);
+    expect(done?.credits.used).toBe(6);
 
     const audit = await client.query<{ metadata_json: string }>("SELECT metadata_json FROM audit_events WHERE tenant_id = $1 AND action = 'capture.drafted'", [a.tenantId]);
     const metadata = JSON.parse(audit.rows[0]?.metadata_json ?? "{}");
@@ -163,7 +164,7 @@ describe("Faster voice reads: raw recordings and rows as they are read (ADR-119)
 
   it("refuses a recording that is empty, too big, of an unknown type or for nothing, before any read is counted", async () => {
     const http = app.getHttpServer();
-    const before = (await request(http).get("/api/v1/captures/status").set(auth(a.token)).expect(200)).body.data.remainingToday;
+    const before = (await request(http).get("/api/v1/captures/status").set(auth(a.token)).expect(200)).body.data.credits.used;
     await request(http).post("/api/v1/captures/voice?target=sales").set(auth(a.token)).set("content-type", "audio/webm").send(Buffer.alloc(0)).expect(400);
     await request(http).post("/api/v1/captures/voice?target=sales").set(auth(a.token)).set("content-type", "audio/webm").send(Buffer.alloc(4 * 1024 * 1024 + 1)).expect(413);
     await request(http).post("/api/v1/captures/voice?target=sales").set(auth(a.token)).set("content-type", "audio/x-flac").send(SOUND).expect(415);
@@ -171,18 +172,27 @@ describe("Faster voice reads: raw recordings and rows as they are read (ADR-119)
     // Refused before the stream begins: an ordinary error answer, not a line.
     const refused = await request(http).post("/api/v1/captures/voice").set(auth(a.token)).set("content-type", "audio/webm").set("accept", "application/x-ndjson").send(SOUND).expect(400);
     expect(refused.body.error.code).toBe("VALIDATION_FAILED");
-    expect((await request(http).get("/api/v1/captures/status").set(auth(a.token)).expect(200)).body.data.remainingToday).toBe(before);
+    expect((await request(http).get("/api/v1/captures/status").set(auth(a.token)).expect(200)).body.data.credits.used).toBe(before);
   });
 
-  it("stops at the shop's daily limit with an ordinary error, also when streaming", async () => {
+  it("stops when the month's credits are used up, with an ordinary error, also when streaming (ADR-120)", async () => {
     const http = app.getHttpServer();
-    let left = (await request(http).get("/api/v1/captures/status").set(auth(a.token)).expect(200)).body.data.remainingToday as number;
-    while (left > 0) {
-      await request(http).post("/api/v1/captures/voice?target=sales").set(auth(a.token)).set("content-type", "audio/webm").send(SOUND).expect(200);
-      left -= 1;
-    }
-    const limited = await request(http).post("/api/v1/captures/voice?target=sales").set(auth(a.token)).set("content-type", "audio/webm").set("accept", "application/x-ndjson").send(SOUND).expect(429);
-    expect(limited.body.error.code).toBe("AI_LIMIT");
+    await client.query(`UPDATE organization_plans SET limit_overrides = '{"ai_monthly_credits": 1}' WHERE tenant_id = $1`, [a.tenantId]);
+    const limited = await request(http).post("/api/v1/captures/voice?target=sales").set(auth(a.token)).set("content-type", "audio/webm").set("accept", "application/x-ndjson").send(SOUND).expect(402);
+    expect(limited.body.error.code).toBe("AI_CREDITS_USED");
+  });
+
+  it("never lets reads at the same moment take more than what is left (ADR-120)", async () => {
+    const credits = app.get(AiCreditsService);
+    const owner = { scope: "business" as const, scopeId: randomUUID(), allowance: 10, timeZone: "Africa/Lagos" };
+    // Three credits are held for each read under way: with 10, the fourth may still start, the fifth may not.
+    const started = await Promise.allSettled(Array.from({ length: 10 }, () => credits.start(owner)));
+    const tickets = started.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
+    expect(tickets).toHaveLength(4);
+    expect(started.filter((result) => result.status === "rejected").every((result) => (result as PromiseRejectedResult).reason.code === "AI_CREDITS_USED")).toBe(true);
+    for (const ticket of tickets) await credits.finish(ticket, null);
+    const [row] = (await client.query<{ used: string; held: string }>("SELECT used_nanos::text AS used, reserved_nanos::text AS held FROM ai_credits WHERE scope_id = $1", [owner.scopeId])).rows;
+    expect(row).toEqual({ used: "0", held: "0" });
   });
 
   it("is not open to someone signed out", async () => {

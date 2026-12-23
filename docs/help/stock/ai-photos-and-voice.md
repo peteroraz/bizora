@@ -8,8 +8,9 @@ screens: [/app/stock/import]
 asks:
   - how does the photo reading work
   - bukzora AI did not read my photo well
+  - no AI credits left
+  - how many AI credits do I have
   - no reads left today
-  - how many AI reads do I have
   - can I send a whatsapp voice note
   - does AI work in pidgin or yoruba
 related: [stock-import-products, stock-record-a-delivery, sales-import-past-sales, stock-say-or-snap-stock, sales-say-a-sale]
@@ -34,7 +35,7 @@ Nothing is saved until you check the rows and save them.
 
 ## Good to know
 
-- **Each photo or voice note is one read.** Each shop has a number of reads a day, shown as **reads left today**. When they run out, type the rows or try again tomorrow.
+- **Reads use AI credits.** Each read uses credits for what it cost: a short voice note about 1, a photo of a list about 2, a long voice note more. The credits left this month show under the buttons. When they run out, type the rows or try again from the 1st.
 - **For better reading:**
   - photograph in good light, straight on and close up;
   - speak clearly, away from noise;

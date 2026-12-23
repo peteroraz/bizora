@@ -14,7 +14,7 @@ import { fakeGoogle } from "./test-admin-oidc.js";
 import { auth, password, shop } from "./test-support.js";
 
 const ADMIN = "http://admin.bizora.test";
-const BOOK_LIMITS = { books: 5, records_per_day: 200, records_per_book_per_day: 100, receipt_scans_per_day: 20, voice_records_per_day: 20, confirmation_links_per_month: 30, people_per_shared_book: 5, storage_mb: 500 };
+const BOOK_LIMITS = { books: 5, records_per_day: 200, records_per_book_per_day: 100, ai_credits_per_month: 300, confirmation_links_per_month: 30, people_per_shared_book: 5, storage_mb: 500 };
 
 /** ADR-108: My Books and Cooperatives plans, the per-person pilot switch and daily limits. */
 describe("ADR-108: plans for books and groups, and the pilot switch", () => {
@@ -79,7 +79,7 @@ describe("ADR-108: plans for books and groups, and the pilot switch", () => {
     await google?.close();
   });
 
-  it("starts with free My Books (20 receipt reads and 20 voice records a day) and group plans by members, apart from business plans", async () => {
+  it("starts with free My Books (300 AI credits a month) and group plans by members, apart from business plans", async () => {
     const byCode = await plans();
     expect(byCode.books_free).toMatchObject({ product: "my_books", kind: "free", isDefault: true, limits: BOOK_LIMITS, prices: [] });
     expect(Object.values(byCode).filter((plan) => (plan as { product: string }).product === "cooperatives").map((plan) => (plan as { limits: { members: number } }).limits.members)).toEqual(
@@ -112,10 +112,10 @@ describe("ADR-108: plans for books and groups, and the pilot switch", () => {
     const changed = await request(http)
       .patch("/api/admin/v1/space-plans/books_free")
       .set(as(money))
-      .send({ name: "My Books Free", limits: { ...BOOK_LIMITS, receipt_scans_per_day: 25 }, reason: "More reads for the pilot" })
+      .send({ name: "My Books Free", limits: { ...BOOK_LIMITS, ai_credits_per_month: 400 }, reason: "More reads for the pilot" })
       .expect(200);
-    expect(changed.body.data.items.find((item: { code: string }) => item.code === "books_free").limits.receipt_scans_per_day).toBe(25);
-    expect((await mine()).myBooksPlan.limits.receipt_scans_per_day).toBe(25);
+    expect(changed.body.data.items.find((item: { code: string }) => item.code === "books_free").limits.ai_credits_per_month).toBe(400);
+    expect((await mine()).myBooksPlan.limits.ai_credits_per_month).toBe(400);
     await request(http).patch("/api/admin/v1/space-plans/books_free").set(as(money)).send({ name: "My Books Free", limits: { books: 5 }, reason: "Missing numbers" }).expect(400);
     await request(http).patch("/api/admin/v1/space-plans/books_free").set(as(money)).send({ name: "My Books Free", limits: { ...BOOK_LIMITS, members: 3 }, reason: "Wrong product" }).expect(400);
 
@@ -127,7 +127,7 @@ describe("ADR-108: plans for books and groups, and the pilot switch", () => {
     const made = await request(http)
       .post("/api/admin/v1/space-plans")
       .set(as(money))
-      .send({ code: "books_plus", product: "my_books", name: "My Books Plus", limits: { ...BOOK_LIMITS, books: 20, receipt_scans_per_day: 100 }, reason: "A paid plan for later" })
+      .send({ code: "books_plus", product: "my_books", name: "My Books Plus", limits: { ...BOOK_LIMITS, books: 20, ai_credits_per_month: 1000 }, reason: "A paid plan for later" })
       .expect(201);
     expect(made.body.data.items.find((item: { code: string }) => item.code === "books_plus")).toMatchObject({ kind: "paid", isDefault: false });
     await request(http).put("/api/admin/v1/space-plans/books_plus/prices").set(as(money)).send({ prices: [{ months: 1, priceMinor: "150000" }, { months: 12, priceMinor: "1500000" }], reason: "Prices" }).expect(200);
@@ -156,17 +156,17 @@ describe("ADR-108: plans for books and groups, and the pilot switch", () => {
     const limits = app.get(SpaceEntitlementsService);
     const lateLagos = new Date("2026-12-16T23:30:00Z"); // 00:30 on 17 Dec in Lagos
     expect(dayIn("Africa/Lagos", lateLagos)).toBe("2026-12-17");
-    const use = (now = lateLagos) => limits.consumeDaily({ scope: "user", scopeId: ngozi.id, counter: "receipt_scans_per_day", limit: 3, timeZone: "Africa/Lagos", now });
+    const use = (now = lateLagos) => limits.consumeDaily({ scope: "user", scopeId: ngozi.id, counter: "records_per_day", limit: 3, timeZone: "Africa/Lagos", now });
     expect((await use()).used).toBe(1);
     await use();
     await use();
     await expect(use()).rejects.toMatchObject({ code: "PLAN_LIMIT" });
-    expect(await limits.usedToday("user", ngozi.id, "receipt_scans_per_day", "Africa/Lagos", lateLagos)).toBe(3);
+    expect(await limits.usedToday("user", ngozi.id, "records_per_day", "Africa/Lagos", lateLagos)).toBe(3);
     // The day before in Lagos is its own day.
     expect((await use(new Date("2026-12-16T12:00:00Z"))).used).toBe(1);
     await expect(limits.consumeDaily({ scope: "space", scopeId: ngozi.id, counter: "records_per_book_per_day", limit: 0, timeZone: "Africa/Lagos" })).rejects.toMatchObject({ code: "PLAN_LIMIT" });
     // Ten at once with room for five: exactly five get through.
-    const results = await Promise.allSettled(Array.from({ length: 10 }, () => limits.consumeDaily({ scope: "user", scopeId: ngozi.id, counter: "voice_records_per_day", limit: 5, timeZone: "Africa/Lagos", now: lateLagos })));
+    const results = await Promise.allSettled(Array.from({ length: 10 }, () => limits.consumeDaily({ scope: "user", scopeId: ngozi.id, counter: "records_per_book_per_day", limit: 5, timeZone: "Africa/Lagos", now: lateLagos })));
     expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(5);
   });
 

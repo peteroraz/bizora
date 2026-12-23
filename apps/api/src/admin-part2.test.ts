@@ -257,7 +257,7 @@ describe("ADR-039: Terms of use, support view, limits per business, owner sees B
     const before = await request(http).get(`/api/admin/v1/businesses/${tenantId}/limits`).set("cookie", watcher).expect(200);
     const staffLimit = before.body.data.limits.find((row: { limit: string }) => row.limit === "max_staff");
     expect(staffLimit).toMatchObject({ set: null, used: 1 });
-    const body = { max_branches: null, max_staff: 1, max_devices: null, ai_daily_reads: 5, reason: "Trial business, keep it small" };
+    const body = { max_branches: null, max_staff: 1, max_devices: null, ai_monthly_credits: 50, reason: "Trial business, keep it small" };
     await request(http).put(`/api/admin/v1/businesses/${tenantId}/limits`).set(as(helper)).send(body).expect(403);
     await request(http).put(`/api/admin/v1/businesses/${tenantId}/limits`).set(as(ops)).send({ ...body, reason: "" }).expect(400);
     const set = await request(http).put(`/api/admin/v1/businesses/${tenantId}/limits`).set(as(ops)).send(body).expect(200);
@@ -265,9 +265,9 @@ describe("ADR-039: Terms of use, support view, limits per business, owner sees B
     const me = (await request(http).get("/api/v1/auth/me").set(auth(owner.access)).expect(200)).body.data.tenant as { businessId: string; branchId: string };
     const refused = await request(http).post("/api/v1/invitations").set(auth(owner.access)).send({ email: "second@kanoshop.test", role: "CASHIER", businessId: me.businessId, branchId: me.branchId }).expect(402);
     expect(refused.body.error.code).toBe("PLAN_LIMIT");
-    expect((await request(http).get("/api/v1/captures/status").set(auth(owner.access)).expect(200)).body.data.limit).toBe(5);
+    expect((await request(http).get("/api/v1/captures/status").set(auth(owner.access)).expect(200)).body.data.credits.allowance).toBe(50);
 
-    await request(http).put(`/api/admin/v1/businesses/${tenantId}/limits`).set(as(boss)).send({ max_branches: null, max_staff: null, max_devices: null, ai_daily_reads: null, reason: "Trial over" }).expect(200);
+    await request(http).put(`/api/admin/v1/businesses/${tenantId}/limits`).set(as(boss)).send({ max_branches: null, max_staff: null, max_devices: null, ai_monthly_credits: null, reason: "Trial over" }).expect(200);
     await request(http).post("/api/v1/invitations").set(auth(owner.access)).send({ email: "second@kanoshop.test", role: "CASHIER", businessId: me.businessId, branchId: me.branchId }).expect(201);
     const logged = await client.query<{ actor_type: string }>("SELECT actor_type FROM audit_events WHERE tenant_id = $1 AND action = 'plan.limits_changed'", [tenantId]);
     expect(logged.rows.map((row) => row.actor_type)).toEqual(["BIZORA_SUPPORT", "BIZORA_SUPPORT"]);

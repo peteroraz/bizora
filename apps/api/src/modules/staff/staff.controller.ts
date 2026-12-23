@@ -1,3 +1,4 @@
+import { AiCreditsService } from "../credits/ai-credits.service.js";
 import { Body, Controller, Get, Inject, Param, Post, Req, Res, UseGuards } from "@nestjs/common";
 import { ThrottlerGuard } from "@nestjs/throttler";
 import type { AppEnv } from "@bizora/config/env";
@@ -34,12 +35,15 @@ export class StaffController {
     @Inject(ShopDeviceService) private readonly devices: ShopDeviceService,
     @Inject(EntitlementService) private readonly entitlements: EntitlementService,
     @Inject(SessionService) private readonly sessions: SessionService,
+    @Inject(AiCreditsService) private readonly credits: AiCreditsService,
   ) {}
 
   @Get("plan")
   @RequirePermissions(Permission.TENANT_READ)
   async plan(@CurrentTenant() tenant: TenantContext) {
-    return success(await this.entitlements.summary(tenant.tenantId), tenant.correlationId);
+    // ADR-120: with this month's AI credits, so the owner sees what is used and when they renew.
+    const [summary, credits] = await Promise.all([this.entitlements.summary(tenant.tenantId), this.credits.forBusiness(tenant.tenantId).then((owner) => this.credits.status(owner))]);
+    return success({ ...summary, credits }, tenant.correlationId);
   }
 
   /** The plan history and payments, for the people who run the business (ADR-087). */

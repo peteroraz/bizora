@@ -52,8 +52,8 @@ export const planLimitsSchema = z.object({
   max_branches: z.number().int().positive(),
   max_staff: z.number().int().nonnegative(),
   max_devices: z.number().int().nonnegative(),
-  /** Photo and voice reads a day (6d). Absent: the server's own daily limit applies. */
-  ai_daily_reads: z.number().int().nonnegative().optional(),
+  /** AI credits a month for photo and voice reads (ADR-120). Absent: none. */
+  ai_monthly_credits: z.number().int().nonnegative().optional(),
   /** Photos a product may have (ADR-103). Absent: the most any plan allows (PRODUCT_PHOTO_MAX). */
   max_photos_per_product: z.number().int().min(1).max(PRODUCT_PHOTO_MAX).optional(),
   /** Photos on the Bukzora Online welcome page (ADR-103). Absent: ONLINE_HOME_PHOTO_MAX. */

@@ -107,10 +107,11 @@ describe("AI capture of photos, scans and voice notes", () => {
   it("turns a photo into draft rows only, matched to the shop's product names", async () => {
     const http = app.getHttpServer();
     const status = await request(http).get("/api/v1/captures/status").set(auth(a.token)).expect(200);
-    expect(status.body.data).toMatchObject({ enabled: true, limit: 4, remainingToday: 4, targets: ["products", "sales", "stock_in", "statement", "cart", "stock_count", "stock_change", "stock_move", "job"] });
+    expect(status.body.data).toMatchObject({ enabled: true, credits: { allowance: 4500, used: 0, left: 4500, state: "ok" }, targets: ["products", "sales", "stock_in", "statement", "cart", "stock_count", "stock_change", "stock_move", "job"] });
     const salesBefore = await count("sales", a.tenantId);
     const captured = await request(http).post("/api/v1/captures").set(auth(a.token)).send({ target: "sales", files: [{ mimeType: "image/jpeg", data: PHOTO }] }).expect(200);
-    expect(captured.body.data).toMatchObject({ target: "sales", remainingToday: 3, transcript: null });
+    // ADR-120: paid for in credits by what the read cost: 6 credits for the fake model's 6,000 and 3,000 tokens.
+    expect(captured.body.data).toMatchObject({ target: "sales", transcript: null, credits: { allowance: 4500, used: 6, left: 4494 } });
     expect(captured.body.data.rows[0]).toMatchObject({ product: "Peak Milk", quantity: "2", payment: "cash", ref: "S1" });
     // Unknown fields from the model are dropped; every field is a string.
     expect(Object.keys(captured.body.data.rows[1]).sort()).toEqual(["customer", "date", "payment", "phone", "price", "product", "quantity", "ref", "total", "unit"]);
@@ -164,8 +165,11 @@ describe("AI capture of photos, scans and voice notes", () => {
     expect(movement.rows[0]).toMatchObject({ supplier: "Dangote Distributors", note: "Delivery DN-114" });
   });
 
-  it("checks files, stops at the daily limit, and keeps each organization's usage separate", async () => {
+  it("checks files, lets a read under way finish over the month's credits, then stops, and keeps each organization's credits separate", async () => {
     const http = app.getHttpServer();
+    const before = (await request(http).get("/api/v1/captures/status").set(auth(a.token)).expect(200)).body.data.credits.used as number;
+    // Set for this business only: 4 credits left, less than a read costs.
+    await client.query(`UPDATE organization_plans SET limit_overrides = jsonb_build_object('ai_monthly_credits', $2::int) WHERE tenant_id = $1`, [a.tenantId, before + 4]);
     await request(http).post("/api/v1/captures").set(auth(a.token)).send({ target: "sales", files: [{ mimeType: "image/gif", data: PHOTO }] }).expect(400);
     await request(http).post("/api/v1/captures").set(auth(a.token)).send({ target: "sales", files: [] }).expect(400);
     await request(http)
@@ -173,12 +177,19 @@ describe("AI capture of photos, scans and voice notes", () => {
       .set(auth(a.token))
       .send({ target: "sales", files: [{ mimeType: "audio/webm", data: PHOTO }, { mimeType: "audio/ogg", data: PHOTO }] })
       .expect(400);
-    // Three used so far; the fourth is allowed, the fifth is not.
-    await request(http).post("/api/v1/captures").set(auth(salesToken)).send({ target: "sales", files: [{ mimeType: "image/png", data: PHOTO }] }).expect(200);
-    const over = await request(http).post("/api/v1/captures").set(auth(a.token)).send({ target: "products", files: [{ mimeType: "image/png", data: PHOTO }] }).expect(429);
-    expect(over.body.error.code).toBe("AI_LIMIT");
+    // 4 left: the read may start, and it finishes 2 over: the grace (ADR-120).
+    const last = await request(http).post("/api/v1/captures").set(auth(salesToken)).send({ target: "sales", files: [{ mimeType: "image/png", data: PHOTO }] }).expect(200);
+    expect(last.body.data.credits).toMatchObject({ allowance: before + 4, used: before + 6, left: 0, state: "out" });
+    const over = await request(http).post("/api/v1/captures").set(auth(a.token)).send({ target: "products", files: [{ mimeType: "image/png", data: PHOTO }] }).expect(402);
+    expect(over.body.error).toMatchObject({ code: "AI_CREDITS_USED" });
+    expect(over.body.error.message).toContain("This month's AI credits are used up. They renew on");
+    // Refused reads cost nothing, and the owner was told once, with the day they renew.
+    expect((await request(http).get("/api/v1/captures/status").set(auth(a.token)).expect(200)).body.data.credits).toMatchObject({ used: before + 6, state: "out" });
+    const told = await client.query<{ kind: string; data: { endsOn: string } }>("SELECT kind, data FROM notifications WHERE tenant_id = $1 AND kind LIKE 'ai.%'", [a.tenantId]);
+    expect(told.rows.map((row) => row.kind)).toEqual(["ai.credits_out"]);
+    expect(told.rows[0]?.data.endsOn).toMatch(/^\d{4}-\d{2}-01$/);
     const other = await request(http).post("/api/v1/captures").set(auth(b.token)).send({ target: "products", files: [{ mimeType: "image/png", data: PHOTO }] }).expect(200);
-    expect(other.body.data.remainingToday).toBe(3);
+    expect(other.body.data.credits).toMatchObject({ used: 6 });
     // Organization b's capture never sees organization a's products.
     expect(JSON.stringify(other.body.data.rows)).not.toContain("Peak Milk");
   });
