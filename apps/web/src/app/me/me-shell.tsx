@@ -77,8 +77,8 @@ export function MeShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-bg">
-      <header className="sticky top-0 z-30 border-b border-border bg-card">
+    <div className="min-h-screen bg-bg print:bg-white">
+      <header className="sticky top-0 z-30 border-b border-border bg-card print:hidden">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-2 px-4">
           <nav
             aria-label={t("switcher.label")}

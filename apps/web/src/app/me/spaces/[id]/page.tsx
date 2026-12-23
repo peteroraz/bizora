@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge, Button, buttonVariants, Card, Input, Select, Skeleton } from "@bizora/ui";
-import { ArrowDownLeft, ArrowUpRight, Mic, Settings2, Upload } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, BarChart3, Mic, Settings2, Upload } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -337,9 +337,15 @@ function Records({ book, version }: { book: Book; version: number }) {
 
 function SetupLink({ book }: { book: Book }) {
   const { t } = useRecordText(book.currency);
+  const reports = useTranslations("me.reports");
   return (
-    <Link href={`/me/spaces/${book.id}/settings`} className="inline-flex items-center gap-2 text-sm font-medium text-primary">
-      <Settings2 className="h-4 w-4" aria-hidden="true" /> {t("setup")}
-    </Link>
+    <div className="flex flex-wrap gap-x-6 gap-y-3">
+      <Link href={`/me/spaces/${book.id}/reports`} className="inline-flex items-center gap-2 text-sm font-medium text-primary" data-testid="book-reports-link">
+        <BarChart3 className="h-4 w-4" aria-hidden="true" /> {reports("link")}
+      </Link>
+      <Link href={`/me/spaces/${book.id}/settings`} className="inline-flex items-center gap-2 text-sm font-medium text-primary">
+        <Settings2 className="h-4 w-4" aria-hidden="true" /> {t("setup")}
+      </Link>
+    </div>
   );
 }

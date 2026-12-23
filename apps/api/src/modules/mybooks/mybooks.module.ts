@@ -12,16 +12,20 @@ import { ConfirmationsModule } from "../confirmations/confirmations.module.js";
 import { FakeVoiceRecordReader, VertexVoiceRecordReader, VOICE_RECORD_READER } from "./voice-record-reader.js";
 import { BookController, BookEntriesController, BooksController } from "./books.controller.js";
 import { BooksService } from "./books.service.js";
+import { BookReportsController } from "./book-reports.controller.js";
+import { BookReportsService } from "./book-reports.service.js";
+import { EvidenceModule } from "../evidence/evidence.module.js";
 
 /** Bukzora My Books (ADR-113). Never touches business tables. */
 @Module({
-  imports: [IdentityModule, TenantModule, SpacesModule, ConfirmationsModule, CreditsModule],
-  controllers: [BooksController, BookController, BookEntriesController],
+  imports: [IdentityModule, TenantModule, SpacesModule, ConfirmationsModule, CreditsModule, EvidenceModule],
+  controllers: [BooksController, BookController, BookEntriesController, BookReportsController],
   providers: [
     BooksService,
     BookEntriesService,
     BookVoiceService,
     BookConfirmationsService,
+    BookReportsService,
     {
       provide: VOICE_RECORD_READER,
       inject: [APP_ENV],
