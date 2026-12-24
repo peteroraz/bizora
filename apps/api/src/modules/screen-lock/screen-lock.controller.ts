@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Put, Req, UseGuards } from "@nestjs/common";
+import { ConfirmItsYou } from "./confirm-its-you.js";
 import { ThrottlerGuard } from "@nestjs/throttler";
 import { Permission, success } from "@bizora/contracts";
 import type { Request } from "express";
@@ -86,6 +87,14 @@ export class ScreenLockController {
     return success(await this.lock.removePasskey(identityOf(req), id, body, metaOf(req)), req.correlationId ?? "screen-lock");
   }
 
+  /** Asks "Confirm it's you" before a download the browser fetches by itself, such as the receipts ZIP (ADR-126). */
+  @Post("confirmed")
+  @HttpCode(200)
+  @ConfirmItsYou("download", { alert: false })
+  confirmed() {
+    return success({ confirmed: true }, "screen-lock");
+  }
+
   @Put("minutes")
   async minutes(@Req() req: AuthedRequest, @Body() body: unknown) {
     return success(await this.lock.setPersonalMinutes(identityOf(req), body, metaOf(req)), req.correlationId ?? "screen-lock");
@@ -104,6 +113,8 @@ export class ScreenLockRuleController {
   }
 
   @Put()
+
+  @ConfirmItsYou("change_lock_rule", { href: () => "/app/settings?tab=security" })
   @RequirePermissions(Permission.TENANT_MANAGE)
   async setRule(@CurrentTenant() tenant: TenantContext, @Body() body: unknown, @Req() req: Request) {
     return success(

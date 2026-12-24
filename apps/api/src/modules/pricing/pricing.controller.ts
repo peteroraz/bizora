@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Inject, Param, ParseUUIDPipe, Patch, Post, Put, Query, UseGuards } from "@nestjs/common";
+import { ConfirmItsYou } from "../screen-lock/confirm-its-you.js";
 import { Permission, success } from "@bizora/contracts";
 import { CurrentTenant, type TenantContext } from "../../common/tenant-context.js";
 import { Idempotent } from "../idempotency/idempotency.interceptor.js";
@@ -57,12 +58,16 @@ export class PricingController {
   }
 
   @Put("pricing/lists/:id/prices")
+
+  @ConfirmItsYou("change_price_list", { href: () => "/app/stock/prices" })
   @RequirePermissions(Permission.PRICING_LISTS_MANAGE)
   async setPrices(@CurrentTenant() tenant: TenantContext, @Param("id", ParseUUIDPipe) id: string, @Body() body: unknown) {
     return success(await this.pricing.setPrices(tenant, id, body), tenant.correlationId);
   }
 
   @Delete("pricing/lists/:id/prices/:priceId")
+
+  @ConfirmItsYou("change_price_list", { href: () => "/app/stock/prices" })
   @RequirePermissions(Permission.PRICING_LISTS_MANAGE)
   @HttpCode(200)
   async removePrice(@CurrentTenant() tenant: TenantContext, @Param("id", ParseUUIDPipe) id: string, @Param("priceId", ParseUUIDPipe) priceId: string) {

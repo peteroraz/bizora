@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Inject, Param, ParseUUIDPipe, Post, Query, UseGuards } from "@nestjs/common";
+import { ConfirmItsYou } from "../screen-lock/confirm-its-you.js";
 import { Permission, success } from "@bizora/contracts";
 import { CurrentTenant, type TenantContext } from "../../common/tenant-context.js";
 import { Idempotent } from "../idempotency/idempotency.interceptor.js";
@@ -42,6 +43,8 @@ export class StockOperationsController {
   }
 
   @Post("transfers/:id/approve")
+
+  @ConfirmItsYou("approve", { alert: false })
   @HttpCode(200)
   @RequirePermissions(Permission.STOCK_ADJUST)
   @Idempotent()
@@ -115,6 +118,8 @@ export class StockOperationsController {
   }
 
   @Post("counts/:id/approve")
+
+  @ConfirmItsYou("approve", { alert: false })
   @HttpCode(200)
   @RequirePermissions(Permission.STOCK_ADJUST)
   @Idempotent()

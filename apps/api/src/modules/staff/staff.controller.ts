@@ -1,4 +1,5 @@
 import { AiCreditsService } from "../credits/ai-credits.service.js";
+import { ConfirmItsYou } from "../screen-lock/confirm-its-you.js";
 import { Body, Controller, Get, Inject, Param, Post, Req, Res, UseGuards } from "@nestjs/common";
 import { ThrottlerGuard } from "@nestjs/throttler";
 import type { AppEnv } from "@bizora/config/env";
@@ -60,12 +61,16 @@ export class StaffController {
   }
 
   @Post("staff")
+
+  @ConfirmItsYou("change_staff", { href: () => "/app/staff" })
   @RequirePermissions(Permission.STAFF_MANAGE)
   async create(@CurrentTenant() tenant: TenantContext, @Body() body: unknown, @Req() req: ShopRequest) {
     return success({ staff: await this.staff.create(tenant, body, meta(req)) }, tenant.correlationId);
   }
 
   @Post("staff/:id/pin")
+
+  @ConfirmItsYou("staff_pin", { href: () => "/app/staff" })
   @RequirePermissions(Permission.STAFF_MANAGE)
   async resetPin(
     @CurrentTenant() tenant: TenantContext,
@@ -77,12 +82,16 @@ export class StaffController {
   }
 
   @Post("staff/:id/deactivate")
+
+  @ConfirmItsYou("change_staff", { href: () => "/app/staff" })
   @RequirePermissions(Permission.STAFF_MANAGE)
   async deactivate(@CurrentTenant() tenant: TenantContext, @Param("id") id: string, @Req() req: ShopRequest) {
     return success({ staff: await this.staff.deactivate(tenant, id, meta(req)) }, tenant.correlationId);
   }
 
   @Post("staff/:id/reactivate")
+
+  @ConfirmItsYou("change_staff", { href: () => "/app/staff" })
   @RequirePermissions(Permission.STAFF_MANAGE)
   async reactivate(@CurrentTenant() tenant: TenantContext, @Param("id") id: string, @Req() req: ShopRequest) {
     return success({ staff: await this.staff.reactivate(tenant, id, meta(req)) }, tenant.correlationId);
@@ -96,6 +105,7 @@ export class StaffController {
 
   /** Turn on Shop mode on the device making this request. */
   @Post("shop-devices")
+  @ConfirmItsYou("shop_phone", { href: () => "/app/staff" })
   @RequirePermissions(Permission.DEVICES_MANAGE)
   async enroll(
     @CurrentTenant() tenant: TenantContext,
@@ -129,12 +139,16 @@ export class StaffController {
   }
 
   @Post("shop-devices/:id/revoke")
+
+  @ConfirmItsYou("shop_phone", { href: () => "/app/staff" })
   @RequirePermissions(Permission.DEVICES_MANAGE)
   async revokeDevice(@CurrentTenant() tenant: TenantContext, @Param("id") id: string, @Req() req: ShopRequest) {
     return success({ device: await this.devices.revoke(tenant, id, meta(req)) }, tenant.correlationId);
   }
 
   @Post("shop-devices/:id/approve")
+
+  @ConfirmItsYou("shop_phone", { href: () => "/app/staff" })
   @RequirePermissions(Permission.DEVICES_MANAGE)
   async approveDevice(@CurrentTenant() tenant: TenantContext, @Param("id") id: string, @Req() req: ShopRequest) {
     return success({ device: await this.devices.approve(tenant, id, meta(req)) }, tenant.correlationId);

@@ -50,11 +50,15 @@ async function save(path: string, fallback: string) {
 
 /**
  * Hands a large download (the receipts ZIP) straight to the browser, so it streams to disk instead of filling the
- * phone's memory. A quick call first renews the sign-in if it has run out, since the browser's own request can't.
+ * phone's memory. A quick call first asks "Confirm it's you" (ADR-126) and renews the sign-in if it has run out,
+ * since the browser's own request can do neither.
  */
 async function stream(check: string, path: string) {
-  const response = await api(check).catch(() => null);
-  if (!response?.ok) return "FAILED";
+  const response = await api(check, { method: "POST", body: "{}" }).catch(() => null);
+  if (!response?.ok) {
+    const payload = await response?.json().catch(() => null);
+    return (payload?.error?.code as string | undefined) ?? "FAILED";
+  }
   const link = document.createElement("a");
   link.href = path;
   link.download = "";
@@ -104,10 +108,11 @@ function Reports({ book }: { book: Book }) {
     const code =
       what === "csv"
         ? await save(`/api/v1/books/${book.id}/export.csv?${query}`, "records.csv")
-        : await stream(`/api/v1/books/${book.id}/report?${query}`, `/api/v1/books/${book.id}/receipts.zip?${query}`);
+        : await stream("/api/v1/auth/screen-lock/confirmed", `/api/v1/books/${book.id}/receipts.zip?${query}`);
     setDownloading(null);
     if (code === "NOTHING_TO_DOWNLOAD") setNotice(t("noReceipts"));
     else if (code === "TOO_MANY_RECEIPTS") setNotice(t("tooManyReceipts"));
+    else if (code === "CONFIRM_ITS_YOU") setNotice(t("confirmToDownload"));
     else if (code !== "") setNotice(t("downloadFailed"));
   }
 

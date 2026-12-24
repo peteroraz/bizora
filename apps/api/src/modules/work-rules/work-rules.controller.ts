@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, ParseUUIDPipe, Post, Put, UseGuards } from "@nestjs/common";
+import { ConfirmItsYou } from "../screen-lock/confirm-its-you.js";
 import { success } from "@bizora/contracts";
 import { CurrentTenant, type TenantContext } from "../../common/tenant-context.js";
 import { PermissionGuard } from "../rbac/permission.guard.js";
@@ -39,6 +40,8 @@ export class WorkRulesController {
   }
 
   @Post("work-permits")
+
+  @ConfirmItsYou("work_permit", { href: () => "/app/settings?tab=hours" })
   @HttpCode(200)
   async grant(@CurrentTenant() tenant: TenantContext, @Body() body: unknown) {
     return success(await this.rules.grant(tenant, body), tenant.correlationId);

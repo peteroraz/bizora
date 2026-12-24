@@ -1,4 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { assertNotOwnRequest } from "../../common/own-request.js";
 import {
   quantityToString,
   ROLE_PERMISSIONS,
@@ -864,6 +865,7 @@ export class StockService {
       throw new ApiError("NOT_FOUND", "Count was not found.", 404);
     }
     if (count.status !== "pending") throw new ApiError("ALREADY_DECIDED", "This count has already been approved or rejected.", 409);
+    if (decision === "approved") assertNotOwnRequest(tenant, count.countedBy);
     let movementId: string | null = null;
     if (decision === "approved" && count.difference !== 0n) {
       const context = await this.context(tx, tenant, count.productId, count.branchId, { anyBranchInScope: true });

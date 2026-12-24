@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Header, HttpCode, Inject, Param, ParseUUIDPipe, Post, Query, StreamableFile, UseGuards } from "@nestjs/common";
+import { ConfirmItsYou } from "../screen-lock/confirm-its-you.js";
 import { DEBTOR_FILTERS, Permission, success } from "@bizora/contracts";
 import { CurrentTenant, type TenantContext } from "../../common/tenant-context.js";
 import { Idempotent } from "../idempotency/idempotency.interceptor.js";
@@ -65,6 +66,8 @@ export class PaymentController {
   }
 
   @Post("payments/:id/void")
+
+  @ConfirmItsYou("void_payment", { href: () => "/app/debtors" })
   @Idempotent()
   @HttpCode(200)
   @RequirePermissions(Permission.DEBTORS_MANAGE)

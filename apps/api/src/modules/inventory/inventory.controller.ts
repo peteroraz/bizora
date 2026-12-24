@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Header, HttpCode, Inject, Param, ParseUUIDPipe, Patch, Post, Put, Query, Res, StreamableFile, UseGuards } from "@nestjs/common";
+import { ConfirmItsYou, priceChanges } from "../screen-lock/confirm-its-you.js";
 import type { Response } from "express";
 import { Permission, success } from "@bizora/contracts";
 import { ApiError } from "../../common/errors.js";
@@ -93,6 +94,8 @@ export class InventoryController {
   }
 
   @Post("stock/requests/:id/approve")
+
+  @ConfirmItsYou("approve", { alert: false })
   @HttpCode(200)
   @RequirePermissions(Permission.STOCK_ADJUST)
   @Idempotent()
@@ -215,6 +218,8 @@ export class InventoryController {
   }
 
   @Patch("products/:id")
+
+  @ConfirmItsYou("change_price", { when: priceChanges, href: (req) => `/app/stock/${String(req.params.id)}` })
   @RequirePermissions(Permission.PRODUCTS_MANAGE)
   async update(@CurrentTenant() tenant: TenantContext, @Param("id", ParseUUIDPipe) id: string, @Body() body: unknown) {
     return success({ product: await this.products.update(tenant, id, body) }, tenant.correlationId);
@@ -252,6 +257,7 @@ export class InventoryController {
 
   /** Start one product's stock afresh in this shop: owners and managers only (ADR-110). */
   @Post("stock/reset")
+  @ConfirmItsYou("reset_stock", { href: () => "/app/stock" })
   @RequirePermissions(Permission.STOCK_CORRECT)
   @Idempotent()
   async reset(@CurrentTenant() tenant: TenantContext, @Body() body: unknown) {
@@ -260,6 +266,7 @@ export class InventoryController {
 
   /** Start all stock in this shop afresh (ADR-110). */
   @Post("stock/reset-shop")
+  @ConfirmItsYou("reset_stock", { href: () => "/app/stock" })
   @RequirePermissions(Permission.STOCK_CORRECT)
   @Idempotent()
   async resetShop(@CurrentTenant() tenant: TenantContext, @Body() body: unknown) {
@@ -268,6 +275,7 @@ export class InventoryController {
 
   /** Correct what the stock on hand in this shop cost (ADR-110). */
   @Post("stock/revalue")
+  @ConfirmItsYou("revalue_stock", { href: () => "/app/stock" })
   @RequirePermissions(Permission.STOCK_CORRECT, Permission.PRICES_COST_READ)
   @Idempotent()
   async revalue(@CurrentTenant() tenant: TenantContext, @Body() body: unknown) {
@@ -295,6 +303,8 @@ export class InventoryController {
   }
 
   @Post("stock/counts/:id/approve")
+
+  @ConfirmItsYou("approve", { alert: false })
   @Idempotent()
   @HttpCode(200)
   @RequirePermissions(Permission.STOCK_ADJUST)

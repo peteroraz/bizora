@@ -1,4 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { assertNotOwnRequest } from "../../common/own-request.js";
 import {
   Permission,
   countSessionCreateSchema,
@@ -144,6 +145,7 @@ export class CountSessionService {
     await this.db.transaction(async (tx) => {
       const session = await this.find(tx, tenant, id, { lock: true });
       if (session.status !== "submitted") throw new ApiError("COUNT_NOT_SUBMITTED", "Only a submitted count can be approved.", 409);
+      assertNotOwnRequest(tenant, session.submittedBy ?? session.createdBy);
       const lines = await this.lines(tx, tenant.tenantId, [id]);
       for (const line of lines) {
         if (line.difference === 0n) continue;

@@ -1,4 +1,5 @@
 import { Controller, Get, Inject, Logger, Query, Res, UseGuards } from "@nestjs/common";
+import { ConfirmItsYou } from "../screen-lock/confirm-its-you.js";
 import { success } from "@bizora/contracts";
 import type { Response } from "express";
 import { CurrentSpace, RequireSpacePermission, type SpaceContext } from "../spaces/space-context.js";
@@ -23,12 +24,16 @@ export class BookReportsController {
   }
 
   @Get("statement")
+
+  @ConfirmItsYou("download")
   @RequireSpacePermission("book.export")
   async statement(@CurrentSpace() space: SpaceContext, @Query() query: Record<string, string>) {
     return success(await this.reports.statement(space, query), space.correlationId);
   }
 
   @Get("export.csv")
+
+  @ConfirmItsYou("download")
   @RequireSpacePermission("book.export")
   async csv(@CurrentSpace() space: SpaceContext, @Query() query: Record<string, string>, @Res() res: Response) {
     const file = await this.reports.csv(space, query);
@@ -39,6 +44,8 @@ export class BookReportsController {
   }
 
   @Get("receipts.zip")
+
+  @ConfirmItsYou("download")
   @RequireSpacePermission("book.export")
   async receipts(@CurrentSpace() space: SpaceContext, @Query() query: Record<string, string>, @Res() res: Response) {
     try {

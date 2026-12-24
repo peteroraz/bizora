@@ -20,6 +20,11 @@ export function ExportRecords() {
         setProblem(t("tooOften"));
         return;
       }
+      // Cancelled at "Confirm it's you" (ADR-126).
+      if (response.status === 428) {
+        setProblem(t("confirmNeeded"));
+        return;
+      }
       if (!response.ok) {
         setProblem(t("failed"));
         return;

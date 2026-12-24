@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, ParseUUIDPipe, Post, Put, UseGuards } from "@nestjs/common";
+import { ConfirmItsYou } from "../screen-lock/confirm-its-you.js";
 import { success } from "@bizora/contracts";
 import { CurrentTenant, type TenantContext } from "../../common/tenant-context.js";
 import { PermissionGuard } from "../rbac/permission.guard.js";
@@ -17,6 +18,8 @@ export class ShopController {
   }
 
   @Post("branches/:id/close")
+
+  @ConfirmItsYou("close_shop", { href: () => "/app/settings?tab=shops" })
   @HttpCode(200)
   async close(@CurrentTenant() tenant: TenantContext, @Param("id", ParseUUIDPipe) id: string, @Body() body: unknown) {
     return success(await this.shops.close(tenant, id, body), tenant.correlationId);

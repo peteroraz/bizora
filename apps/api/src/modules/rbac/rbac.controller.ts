@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Inject, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Req, UseGuards } from "@nestjs/common";
+import { ConfirmItsYou } from "../screen-lock/confirm-its-you.js";
 import { ThrottlerGuard } from "@nestjs/throttler";
 import { MEMBERSHIP_STATUS_ACTIONS, Permission, success, type MembershipStatusAction } from "@bizora/contracts";
 import type { Request } from "express";
@@ -26,6 +27,7 @@ export class RbacController {
 
   /** Move someone to another shop, another job, or both (ADR-077). Who may change whom is checked inside. */
   @Patch("memberships/:id")
+  @ConfirmItsYou("change_staff", { href: () => "/app/staff" })
   @UseGuards(TenantGuard, PermissionGuard)
   @RequireAnyPermission(Permission.USERS_MANAGE, Permission.STAFF_MANAGE)
   async updateMembership(@CurrentTenant() tenant: TenantContext, @Param("id", new ParseUUIDPipe()) id: string, @Body() body: unknown) {
@@ -34,6 +36,7 @@ export class RbacController {
 
   /** ADR-098: suspend, switch back on (reactivate) or remove someone. Who may change whom is checked inside. */
   @Post("memberships/:id/:action")
+  @ConfirmItsYou("change_staff", { href: () => "/app/staff" })
   @HttpCode(200)
   @UseGuards(TenantGuard, PermissionGuard)
   @RequireAnyPermission(Permission.USERS_MANAGE, Permission.STAFF_MANAGE)
@@ -70,6 +73,8 @@ export class RbacController {
   }
 
   @Post("invitations")
+
+  @ConfirmItsYou("invite_staff", { href: () => "/app/staff" })
   @UseGuards(TenantGuard, PermissionGuard)
   @RequirePermissions(Permission.USERS_INVITE)
   async invite(@CurrentTenant() tenant: TenantContext, @Body() body: unknown) {

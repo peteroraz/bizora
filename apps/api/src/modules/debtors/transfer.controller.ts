@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, ParseUUIDPipe, Post, UseGuards } from "@nestjs/common";
+import { ConfirmItsYou } from "../screen-lock/confirm-its-you.js";
 import { Permission, TRANSFER_KINDS, success, type TransferKind } from "@bizora/contracts";
 import { ApiError } from "../../common/errors.js";
 import { CurrentTenant, type TenantContext } from "../../common/tenant-context.js";
@@ -26,6 +27,8 @@ export class TransferController {
   }
 
   @Post(":kind/:id/confirm")
+
+  @ConfirmItsYou("approve", { alert: false })
   @HttpCode(200)
   @RequirePermissions(Permission.BANK_RECONCILE)
   @Idempotent()

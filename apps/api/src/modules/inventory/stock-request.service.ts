@@ -1,4 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { assertNotOwnRequest } from "../../common/own-request.js";
 import { supplierReturnSchema, stockAdjustSchema, stockReceiveSchema, stockRequestDecisionSchema, stockRequestRejectSchema, stockTransferSchema } from "@bizora/contracts";
 import { and, desc, eq, inArray, or } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
@@ -48,6 +49,7 @@ export class StockRequestService {
     const { note } = stockRequestDecisionSchema.parse(raw ?? {});
     return this.db.transaction(async (tx) => {
       const row = await this.pending(tx, tenant, id);
+      assertNotOwnRequest(tenant, row.requestedBy);
       const result =
         row.kind === "receive"
           ? await this.stock.receiveIn(tx, tenant, stockReceiveSchema.parse(row.payload))

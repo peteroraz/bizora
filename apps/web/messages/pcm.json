@@ -1342,7 +1342,33 @@
       "books_credits_out": "This month AI credits don finish. Receipt and voice reading go stop until {endsOn}; you fit still type your records.",
       "staff_login_waiting": "{name} ask for staff login or new password. Approve or refuse am for Staff page.",
       "staff_login_approved": "{name} don approve the staff login or password wey you ask for. Send am to the person now.",
-      "staff_login_refused": "{name} refuse the staff login or password wey you ask for."
+      "staff_login_refused": "{name} refuse the staff login or password wey you ask for.",
+      "owner_alert_void_sale": "{name} cancel one sale.",
+      "owner_alert_return_goods": "{name} collect goods back for one sale.",
+      "owner_alert_void_payment": "{name} cancel one customer payment.",
+      "owner_alert_void_expense": "{name} cancel one expense.",
+      "owner_alert_void_money_move": "{name} cancel one money movement.",
+      "owner_alert_void_supplier_entry": "{name} cancel one supplier entry.",
+      "owner_alert_reset_stock": "{name} reset stock.",
+      "owner_alert_revalue_stock": "{name} correct the stock value.",
+      "owner_alert_change_price": "{name} change product price or cost.",
+      "owner_alert_change_price_list": "{name} change price list.",
+      "owner_alert_change_credit": "{name} change customer credit.",
+      "owner_alert_invite_staff": "{name} invite person enter the business.",
+      "owner_alert_change_staff": "{name} change staff or wetin dem fit do.",
+      "owner_alert_staff_pin": "{name} set new staff PIN.",
+      "owner_alert_staff_login": "{name} give or reset staff login.",
+      "owner_alert_shop_phone": "{name} change shop phone.",
+      "owner_alert_change_lock_rule": "{name} change the screen lock for everybody.",
+      "owner_alert_work_permit": "{name} allow person work outside opening hours.",
+      "owner_alert_close_shop": "{name} close one shop.",
+      "owner_alert_change_payment_details": "{name} change the words for receipts and invoices, where customers dey see how to pay. Check the account number.",
+      "owner_alert_download": "{name} download the business records.",
+      "owner_alert_approve": "{name} approve something.",
+      "owner_alert_correct_record": "{name} correct one record.",
+      "owner_alert_move_record": "{name} move one record.",
+      "owner_alert_delete_book": "{name} delete one book.",
+      "owner_alert_other": "{name} do one big change."
     },
     "alertFallback": "Something need you. Open Bukzora to see am.",
     "alerts": {
@@ -1501,7 +1527,8 @@
       "working": "E dey prepare…",
       "failed": "The download no ready. Try am again after one minute.",
       "tooOften": "You don download many times in the last few minutes. Try am again after 10 minutes.",
-      "offline": "Network no dey. Connect to internet to download your records."
+      "offline": "Network no dey. Connect to internet to download your records.",
+      "confirmNeeded": "Confirm say na you to download the records."
     },
     "warehouse": "This one na store: e dey keep stock but e no dey sell for counter",
     "returnsDays": "Goods fit come back within (days)",
@@ -3407,7 +3434,8 @@
       "noReceipts": "No receipt dey for records for this time.",
       "tooManyReceipts": "Receipts too plenty for one download. Choose shorter time.",
       "receiptsCount": "{count, plural, one {# receipt} other {# receipts}}, {size}.",
-      "downloadFailed": "The download no start. Check your network make you try again."
+      "downloadFailed": "The download no start. Check your network make you try again.",
+      "confirmToDownload": "Confirm say na you to download the receipts, then try again."
     },
     "statement": {
       "back": "Go back to reports",
@@ -3537,6 +3565,43 @@
       "passwordAlways": "Person password still fit open am, so phone wey no get fingerprint no go lock anybody out.",
       "saved": "E don save. E go work the next time each screen lock.",
       "failed": "E no save. Try again."
+    },
+    "confirm": {
+      "title": "Confirm say na you",
+      "lead": "Before you {what}, make sure say na really you.",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "staffPin": "Your staff PIN",
+      "needsNetwork": "To confirm need network. Try again when network come.",
+      "footnote": "Bukzora dey ask before big changes, so nobody go do am for your name for open phone. E no go ask again for 2 minutes.",
+      "actions": {
+        "approve": "approve this",
+        "void_sale": "cancel this sale",
+        "return_goods": "collect goods back",
+        "void_payment": "cancel this payment",
+        "void_expense": "cancel this expense",
+        "void_money_move": "cancel this money movement",
+        "void_supplier_entry": "cancel this supplier entry",
+        "reset_stock": "reset stock",
+        "revalue_stock": "correct the stock value",
+        "change_price": "change the price",
+        "change_price_list": "change price list",
+        "change_credit": "change this customer credit",
+        "correct_record": "correct or remove this record",
+        "move_record": "move this record",
+        "delete_book": "delete this book",
+        "invite_staff": "invite person enter the business",
+        "change_staff": "change who fit do wetin",
+        "staff_pin": "set new staff PIN",
+        "staff_login": "give or reset staff login",
+        "shop_phone": "change shop phone",
+        "change_lock_rule": "change the screen lock for everybody",
+        "work_permit": "allow person work outside opening hours",
+        "close_shop": "close this shop",
+        "change_payment_details": "change the words for receipts and invoices, where customers dey see how to pay",
+        "download": "download these records",
+        "other": "do am"
+      }
     }
   }
 }

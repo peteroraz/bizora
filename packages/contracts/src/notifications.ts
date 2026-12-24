@@ -39,13 +39,16 @@ export const NOTIFICATION_KINDS = [
   "staff.login_waiting",
   "staff.login_approved",
   "staff.login_refused",
+  // Something that needed "Confirm it's you" was done by someone else (ADR-126): the owner hears of it.
+  "owner.alert",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
-type NotificationLink = { kind: string; saleId: string | null; data?: { reason?: unknown } | null };
+type NotificationLink = { kind: string; saleId: string | null; data?: { reason?: unknown; action?: unknown; href?: unknown } | null };
 
 /** Where a notification opens: transfers to check go to the transfers (ADR-031), stock changes to Stock (ADR-034). */
 export function notificationHref(item: NotificationLink) {
+  if (item.kind === "owner.alert") return typeof item.data?.href === "string" && /^\/app(\/|$)/.test(item.data.href) ? item.data.href : "/app/notifications";
   if (item.kind === "transfer.waiting") return "/app/money/transfers";
   if (item.kind === "online.enquiry") return "/app/enquiries";
   if (item.kind === "online.order") return "/app/enquiries?tab=orders";
@@ -64,6 +67,7 @@ export function notificationTextKey(item: NotificationLink) {
     const reason = item.data?.reason === "over_limit" || item.data?.reason === "both" ? item.data.reason : "not_approved";
     return `credit_offline_${reason}`;
   }
+  if (item.kind === "owner.alert") return `owner_alert_${typeof item.data?.action === "string" && /^[a-z_]+$/.test(item.data.action) ? item.data.action : "other"}`;
   return item.kind.startsWith("sale.") ? item.kind.slice(5) : item.kind.replace(".", "_");
 }
 
