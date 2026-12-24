@@ -22,7 +22,8 @@ test("the owner sets up fingerprint and a PIN, locks, and opens it again with ea
   await signIn(page, email);
   await fingerprintReader(page);
 
-  // Just signed in: a note offers to set it up.
+  // Just signed in: once they start using the page, a note offers to set it up.
+  await page.locator("main").click({ position: { x: 4, y: 4 } });
   await expect(page.getByTestId("screen-lock-note")).toContainText("Protect Bukzora when you step away");
   await page.getByTestId("screen-lock-note").getByRole("link", { name: "Set up" }).click();
   await expect(page).toHaveURL(/\/app\/settings\?tab=security#screen-lock$/);

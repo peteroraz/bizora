@@ -199,7 +199,9 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
   const [ScreenLock, setScreenLock] = useState<ComponentType<{ userId?: string | null; settingsHref: string }> | null>(null);
   useEffect(() => {
     if (staffModeAtStart) return;
-    void import("../../components/screen-lock").then((module) => setScreenLock(() => module.ScreenLock));
+    const load = () => void import("../../components/screen-lock").then((module) => setScreenLock(() => module.ScreenLock));
+    if (document.readyState === "complete") window.setTimeout(load, 0);
+    else window.addEventListener("load", () => window.setTimeout(load, 0), { once: true });
   }, [staffModeAtStart]);
 
   // Keep a copy of products and this shop's stock on the phone for looking up with no network.

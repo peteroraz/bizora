@@ -48,6 +48,17 @@ export function ScreenLock({ userId: knownUser, settingsHref, gate = false }: { 
   const [locked, setLocked] = useState(gate);
   const missed = useRef(gate);
   const userId = status?.user.id ?? knownUser ?? null;
+  // The set-up note waits until the person starts using the page, so it never holds up what they came to see.
+  const [started, setStarted] = useState(false);
+  useEffect(() => {
+    const start = () => setStarted(true);
+    window.addEventListener("pointerdown", start, { once: true, passive: true });
+    window.addEventListener("keydown", start, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", start);
+      window.removeEventListener("keydown", start);
+    };
+  }, []);
   const applies = status ? status.applies : Boolean(knownUser);
 
   const load = useCallback(async () => {
@@ -148,7 +159,7 @@ export function ScreenLock({ userId: knownUser, settingsHref, gate = false }: { 
   }, [userId]);
 
   if (!applies && !gate) return null;
-  const note = !locked && status && userId && status.applies && status.passkeys.length === 0 && !status.hasPin && !setUpHidden(userId);
+  const note = started && !locked && status && userId && status.applies && status.passkeys.length === 0 && !status.hasPin && !setUpHidden(userId);
   return (
     <>
       {note ? <SetUpNote status={status} settingsHref={settingsHref} onLater={() => (setUpLater(userId), setStatus({ ...status }))} /> : null}
@@ -160,7 +171,11 @@ export function ScreenLock({ userId: knownUser, settingsHref, gate = false }: { 
 function SetUpNote({ status, settingsHref, onLater }: { status: ScreenLockStatus; settingsHref: string; onLater: () => void }) {
   const t = useTranslations("screenLock.note");
   return (
-    <div className="flex flex-wrap items-center gap-3 border-b border-info bg-info-bg px-4 py-3 text-sm text-info print:hidden" role="note" data-testid="screen-lock-note">
+    <div
+      className="fixed inset-x-3 bottom-20 z-40 mx-auto flex max-w-md flex-wrap items-center gap-3 rounded-card border border-info bg-info-bg px-4 py-3 text-sm text-info shadow-lg lg:bottom-4 print:hidden"
+      role="note"
+      data-testid="screen-lock-note"
+    >
       <ShieldCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
       <p className="min-w-0 flex-1">{status.method === "passkey" ? t("passkeyRequired") : status.method === "pin" ? t("pinRequired") : t("text", { minutes: status.minutes })}</p>
       <Link href={`${settingsHref}#screen-lock`} className="font-medium underline underline-offset-2">

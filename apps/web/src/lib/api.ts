@@ -1,6 +1,6 @@
 import { takeEarly } from "./early-requests";
 import { isSignedOutError, REFRESH_PATH } from "./session-pass";
-import { LOCKED_EVENT } from "./screen-lock";
+import { LOCKED_EVENT } from "./screen-lock-event";
 import { isShopMode } from "./shop-mode";
 
 type Renewal = "renewed" | "signed-out" | "offline";

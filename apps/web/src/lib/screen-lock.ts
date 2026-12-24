@@ -6,8 +6,7 @@ import type { ScreenLockStatus } from "@bizora/contracts";
  * phone is locked, and what opens it with no network.
  */
 
-/** Sent by api() when the API answers 423: the sign-in was locked, here or on another tab. */
-export const LOCKED_EVENT = "bukzora:screen-locked";
+export { LOCKED_EVENT } from "./screen-lock-event";
 
 const ACTIVE = (userId: string) => `bukzora.lock.active.${userId}`;
 const LOCKED = (userId: string) => `bukzora.lock.locked.${userId}`;
