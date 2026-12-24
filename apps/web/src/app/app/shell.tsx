@@ -42,6 +42,7 @@ import type { AccountMenuProps } from "./account-menu";
 import { setShopMode } from "../../lib/shop-mode";
 import { navAllowed } from "../../lib/access";
 import { AccessProvider } from "../../lib/access-context";
+import { SCREEN_LOCK_NOTE_SLOT } from "../../lib/screen-lock-event";
 import { finishSignOut, signOutEverywhere, signOutPending, warmPages } from "../../lib/offline/sw-client";
 import { offlineScreens } from "../../lib/offline/screens";
 import { useAlertTexts } from "../../lib/push-texts";
@@ -643,6 +644,8 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
           ) : suspended && !ownerView ? null : (
             <AccessProvider value={access}>{children}</AccessProvider>
           )}
+          {/* The screen lock's set-up note goes here, after the page, where it covers and moves nothing (ADR-125). */}
+          <div id={SCREEN_LOCK_NOTE_SLOT} className="mt-6 empty:hidden" />
         </main>
         <nav
           className="fixed inset-x-0 bottom-0 z-30 grid border-t border-border bg-card md:hidden print:hidden"

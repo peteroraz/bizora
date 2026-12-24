@@ -5,6 +5,7 @@ import { PlanBanner, type PlanState } from "../../components/plan-banner";
 import { WorkBanner, type WorkStatus } from "../../components/work-banner";
 import { VERIFY_BANNER_COOKIE } from "../../lib/verify-banner";
 import { LockedGate } from "../../components/locked-gate";
+import { isScreenLocked } from "../../lib/screen-lock-event";
 import { AppShell, type ShellProfile } from "./shell";
 
 const origin = process.env.API_ORIGIN ?? "http://localhost:3001";
@@ -20,7 +21,7 @@ export default async function AppShellLayout({ children }: { children: React.Rea
   // A shop device goes back to the staff PIN screen, everyone else to the sign-in page.
   if (meResponse.status === 401) redirect(jar.has("bizora_device") ? "/shop" : "/login?reason=session");
   // Locked (ADR-125): only the lock screen, with nothing of the business underneath. Opening it loads the page.
-  if (meResponse.status === 423) return <LockedGate settingsHref="/app/settings?tab=security" />;
+  if (await isScreenLocked(meResponse)) return <LockedGate settingsHref="/app/settings?tab=security" />;
   if (!meResponse.ok) redirect("/login");
   const me = (await meResponse.json()) as { data: Omit<ShellProfile, "businesses" | "branches"> & { termsRequired?: boolean } };
   // Owners accept the Terms of use before anything else (ADR-039).

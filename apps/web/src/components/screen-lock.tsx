@@ -9,6 +9,7 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom";
 import { api } from "../lib/api";
 import { signOutEverywhere } from "../lib/offline/sw-client";
+import { SCREEN_LOCK_NOTE_SLOT } from "../lib/screen-lock-event";
 import {
   forgetLock,
   hasOfflinePin,
@@ -158,11 +159,12 @@ export function ScreenLock({ userId: knownUser, settingsHref, gate = false }: { 
     if (missed.current) window.location.reload();
   }, [userId]);
 
+  const noteSlot = typeof document === "undefined" ? null : document.getElementById(SCREEN_LOCK_NOTE_SLOT);
   if (!applies && !gate) return null;
   const note = started && !locked && status && userId && status.applies && status.passkeys.length === 0 && !status.hasPin && !setUpHidden(userId);
   return (
     <>
-      {note ? <SetUpNote status={status} settingsHref={settingsHref} onLater={() => (setUpLater(userId), setStatus({ ...status }))} /> : null}
+      {note && noteSlot ? createPortal(<SetUpNote status={status} settingsHref={settingsHref} onLater={() => (setUpLater(userId), setStatus({ ...status }))} />, noteSlot) : null}
       {locked ? <LockCover status={status} userId={userId} onOpened={opened} onRetryStatus={load} /> : null}
     </>
   );
@@ -171,11 +173,7 @@ export function ScreenLock({ userId: knownUser, settingsHref, gate = false }: { 
 function SetUpNote({ status, settingsHref, onLater }: { status: ScreenLockStatus; settingsHref: string; onLater: () => void }) {
   const t = useTranslations("screenLock.note");
   return (
-    <div
-      className="fixed inset-x-3 bottom-20 z-40 mx-auto flex max-w-md flex-wrap items-center gap-3 rounded-card border border-info bg-info-bg px-4 py-3 text-sm text-info shadow-lg lg:bottom-4 print:hidden"
-      role="note"
-      data-testid="screen-lock-note"
-    >
+    <div className="flex flex-wrap items-center gap-3 rounded-card border border-info bg-info-bg px-4 py-3 text-sm text-info print:hidden" role="note" data-testid="screen-lock-note">
       <ShieldCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
       <p className="min-w-0 flex-1">{status.method === "passkey" ? t("passkeyRequired") : status.method === "pin" ? t("pinRequired") : t("text", { minutes: status.minutes })}</p>
       <Link href={`${settingsHref}#screen-lock`} className="font-medium underline underline-offset-2">

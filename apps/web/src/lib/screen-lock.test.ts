@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { isScreenLocked } from "./screen-lock-event";
 import { deviceLabel, forgetAllLocks, forgetLock, hasOfflinePin, lastActive, lockedHere, markActive, offlineTry, pinMatchesOffline, rememberPin, setLockedHere, setUpHidden, setUpLater } from "./screen-lock";
 
 // ADR-125: what the phone keeps for the screen lock.
@@ -71,6 +72,16 @@ describe("the screen lock on the phone", () => {
     setUpLater("u1", Date.now() + 60_000);
     forgetAllLocks();
     expect(storage.keys()).toEqual(["bukzora.lock.set-up-later.u1"]);
+  });
+
+  it("tells the screen lock apart from other refusals that also answer 423", async () => {
+    const answer = (code: string, status = 423) => new Response(JSON.stringify({ error: { code } }), { status });
+    expect(await isScreenLocked(answer("SCREEN_LOCKED"))).toBe(true);
+    // Opening hours (ADR-034) and a shop phone held for wrong PINs (ADR-010) are not the screen lock.
+    expect(await isScreenLocked(answer("OUTSIDE_OPENING_HOURS"))).toBe(false);
+    expect(await isScreenLocked(answer("DEVICE_SUSPENDED"))).toBe(false);
+    expect(await isScreenLocked(answer("SCREEN_LOCKED", 403))).toBe(false);
+    expect(await isScreenLocked(new Response("not json", { status: 423 }))).toBe(false);
   });
 
   it("hides the set-up note for a week after Later", () => {

@@ -53,7 +53,7 @@ test("registers, finishes setup, toggles theme, and chooses a workspace", async 
   await expect(page.getByText("Verify your email to finish securing this account.")).toBeVisible();
   await page.goto("/app/settings?tab=security");
   await expect(page.getByRole("heading", { name: "Sign-in methods" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Log out other devices" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Where you're signed in" })).toBeVisible();
   await expect(page.getByText("Password: Set")).toBeVisible();
 
   // Sign-in options come with the page (7f), so the login page makes no call of its own for them.

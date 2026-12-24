@@ -15,6 +15,7 @@ import { sendToBook } from "../../lib/offline/books-send";
 import { api } from "../../lib/api";
 import { signOutEverywhere, signOutPending, warmPages } from "../../lib/offline/sw-client";
 import { ScreenLock } from "../../components/screen-lock";
+import { isScreenLocked, SCREEN_LOCK_NOTE_SLOT } from "../../lib/screen-lock-event";
 import { type MeAccount, MeProvider } from "./me-context";
 
 /**
@@ -54,7 +55,7 @@ export function MeShell({ children }: { children: ReactNode }) {
         api("/api/v1/auth/account").catch(() => null),
         api("/api/v1/spaces").catch(() => null),
       ]);
-      if (person?.status === 423 || spaces?.status === 423) {
+      if ((person && (await isScreenLocked(person))) || (spaces && (await isScreenLocked(spaces)))) {
         setLockedAtStart(true);
         return;
       }
@@ -144,6 +145,7 @@ export function MeShell({ children }: { children: ReactNode }) {
             <Skeleton className="h-24 w-full" />
           </div>
         )}
+        <div id={SCREEN_LOCK_NOTE_SLOT} className="empty:hidden" />
       </main>
     </div>
   );
