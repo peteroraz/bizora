@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Skeleton } from "@bizora/ui";
-import { BookOpen, Store } from "lucide-react";
+import { BookOpen, Store, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -14,6 +14,8 @@ import { startBooksSync } from "../../lib/offline/books-outbox";
 import { sendToBook } from "../../lib/offline/books-send";
 import { api } from "../../lib/api";
 import { signOutEverywhere, signOutPending, warmPages } from "../../lib/offline/sw-client";
+import { ScreenLock } from "../../components/screen-lock";
+import { isScreenLocked, SCREEN_LOCK_NOTE_SLOT } from "../../lib/screen-lock-event";
 import { type MeAccount, MeProvider } from "./me-context";
 
 /**
@@ -25,6 +27,8 @@ export function MeShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [account, setAccount] = useState<MeAccount | null>(null);
   const [failed, setFailed] = useState(false);
+  // Opened while the sign-in is locked (ADR-125): the lock screen alone, and opening it loads the page.
+  const [lockedAtStart, setLockedAtStart] = useState(false);
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const pathname = usePathname();
   const locale = useFormatLocale();
@@ -51,6 +55,10 @@ export function MeShell({ children }: { children: ReactNode }) {
         api("/api/v1/auth/account").catch(() => null),
         api("/api/v1/spaces").catch(() => null),
       ]);
+      if ((person && (await isScreenLocked(person))) || (spaces && (await isScreenLocked(spaces)))) {
+        setLockedAtStart(true);
+        return;
+      }
       if (!person?.ok || !spaces?.ok) {
         // Staff and shop phones have no My Books; everyone else here was signed out and is sent to sign in by api().
         if (person?.status === 403 || spaces?.status === 403)
@@ -76,6 +84,7 @@ export function MeShell({ children }: { children: ReactNode }) {
     window.location.assign("/login");
   }
 
+  if (lockedAtStart) return <ScreenLock gate settingsHref="/me/account" />;
   return (
     <div className="min-h-screen bg-bg print:bg-white">
       <header className="sticky top-0 z-30 border-b border-border bg-card print:hidden">
@@ -86,7 +95,7 @@ export function MeShell({ children }: { children: ReactNode }) {
           >
             <Link
               href="/me"
-              aria-current="page"
+              aria-current={pathname === "/me/account" ? undefined : "page"}
               className="inline-flex h-10 items-center gap-2 rounded-control bg-secondary px-3 text-sm font-semibold"
             >
               <BookOpen className="h-4 w-4" aria-hidden="true" />{" "}
@@ -102,11 +111,22 @@ export function MeShell({ children }: { children: ReactNode }) {
               </Link>
             ) : null}
           </nav>
-          <Button size="sm" variant="ghost" onClick={() => void signOut()}>
-            {t("signOut")}
-          </Button>
+          <div className="flex items-center gap-1">
+            <Link
+              href="/me/account"
+              aria-current={pathname === "/me/account" ? "page" : undefined}
+              className="inline-flex h-10 items-center gap-2 rounded-control px-3 text-sm font-medium text-muted hover:bg-secondary"
+              data-testid="me-account-link"
+            >
+              <UserRound className="h-4 w-4" aria-hidden="true" /> <span className="sr-only sm:not-sr-only">{t("account.link")}</span>
+            </Link>
+            <Button size="sm" variant="ghost" onClick={() => void signOut()}>
+              {t("signOut")}
+            </Button>
+          </div>
         </div>
       </header>
+      <ScreenLock userId={userId} settingsHref="/me/account" />
       <main className="mx-auto max-w-3xl space-y-6 px-4 py-6">
         {savedAt ? (
           <p className="rounded-card border border-warning bg-warning-bg px-4 py-3 text-sm text-warning" role="status" data-testid="saved-copy">
@@ -125,6 +145,7 @@ export function MeShell({ children }: { children: ReactNode }) {
             <Skeleton className="h-24 w-full" />
           </div>
         )}
+        <div id={SCREEN_LOCK_NOTE_SLOT} className="empty:hidden" />
       </main>
     </div>
   );

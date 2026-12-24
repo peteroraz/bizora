@@ -1,7 +1,7 @@
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
 
 // A shop with rice and a customer allowed credit, for the offline voice tests (ADR-040).
-const password = "LocalOnly!Passw0rd";
+export const password = "LocalOnly!Passw0rd";
 
 export async function shop(request: APIRequestContext) {
   const suffix = `${Date.now()}-${Math.random().toString(16).slice(2)}`;

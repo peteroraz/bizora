@@ -17,6 +17,7 @@ import { FormEvent, Suspense, useEffect, useState } from "react";
 import { CloseShop } from "../../../components/close-shop";
 import { AddressFields } from "../../../components/address-fields";
 import { SecurityPanel } from "../../../components/security-panel";
+import { BusinessScreenLockRule } from "../../../components/screen-lock-settings";
 import { SupportActivity } from "../../../components/support-activity";
 import { PlanPanel } from "../../../components/plan-panel";
 import { VoiceSettings } from "../../../components/voice-settings";
@@ -743,7 +744,10 @@ function SettingsScreen() {
           {access.offlineVoice !== false ? <VoiceSettings /> : null}
         </TabPanel>
         <TabPanel value="security">
-          <SecurityPanel />
+          <div className="space-y-4">
+            {can(access, Permission.TENANT_MANAGE) && !access.staffSession ? <BusinessScreenLockRule /> : null}
+            <SecurityPanel />
+          </div>
         </TabPanel>
       </TabsRoot>
     </div>

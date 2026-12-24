@@ -42,6 +42,7 @@ import type { AccountMenuProps } from "./account-menu";
 import { setShopMode } from "../../lib/shop-mode";
 import { navAllowed } from "../../lib/access";
 import { AccessProvider } from "../../lib/access-context";
+import { SCREEN_LOCK_NOTE_SLOT } from "../../lib/screen-lock-event";
 import { finishSignOut, signOutEverywhere, signOutPending, warmPages } from "../../lib/offline/sw-client";
 import { offlineScreens } from "../../lib/offline/screens";
 import { useAlertTexts } from "../../lib/push-texts";
@@ -83,7 +84,7 @@ export type ShellBusiness = {
 export type ShellBranch = { id: string; name: string; businessId: string };
 
 export type ShellProfile = {
-  user?: { displayName: string; email: string | null; emailVerifiedAt?: string | null; kind?: string; username?: string | null } | null;
+  user?: { id?: string; displayName: string; email: string | null; emailVerifiedAt?: string | null; kind?: string; username?: string | null } | null;
   organization?: { name: string; isSample?: boolean; bizoraHold?: "none" | "suspended"; holdReasonCode?: string | null } | null;
   /** The owner hid the email check banner this week (ADR-072). */
   verifyBannerHidden?: boolean;
@@ -184,6 +185,7 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
       currentBusiness?.staffFeaturesEnabled,
     ],
   );
+  const staffModeAtStart = Boolean(profile.tenant?.deviceId);
   // Waiting sales load after the screen has opened, so they are not part of the first script (quick sale budget).
   const syncSlot = useRef<HTMLSpanElement>(null);
   const [SyncStatus, setSyncStatus] = useState<ComponentType<{ owner: { tenantId: string; membershipId: string } | null; isSample: boolean; buttonHost: HTMLElement | null }> | null>(null);
@@ -192,6 +194,16 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
     if (document.readyState === "complete") window.setTimeout(load, 0);
     else window.addEventListener("load", () => window.setTimeout(load, 0), { once: true });
   }, []);
+
+  // The screen lock (ADR-125) for everyone but shop phones, which lock to the staff list. Loaded after the screen
+  // opens, like the waiting sales, so it is not part of the first script.
+  const [ScreenLock, setScreenLock] = useState<ComponentType<{ userId?: string | null; settingsHref: string }> | null>(null);
+  useEffect(() => {
+    if (staffModeAtStart) return;
+    const load = () => void import("../../components/screen-lock").then((module) => setScreenLock(() => module.ScreenLock));
+    if (document.readyState === "complete") window.setTimeout(load, 0);
+    else window.addEventListener("load", () => window.setTimeout(load, 0), { once: true });
+  }, [staffModeAtStart]);
 
   // Keep a copy of products and this shop's stock on the phone for looking up with no network.
   const currentBranchId = profile.tenant?.branchId ?? null;
@@ -602,6 +614,7 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
           <span ref={syncSlot} className="contents" />
         </header>
         {SyncStatus ? <SyncStatus owner={access.owner ?? null} isSample={profile.organization?.isSample === true} buttonHost={syncSlot.current} /> : null}
+        {ScreenLock ? <ScreenLock userId={profile.user?.id ?? null} settingsHref="/app/settings?tab=security" /> : null}
         {savedAt ? (
           <p className="border-b border-info bg-info-bg px-4 py-2 text-sm text-info" role="note" aria-live="polite" data-testid="saved-copy">
             {t("savedCopy", { time: savedTime(savedAt, formatLocaleName, access.timezone) })}
@@ -631,6 +644,8 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
           ) : suspended && !ownerView ? null : (
             <AccessProvider value={access}>{children}</AccessProvider>
           )}
+          {/* The screen lock's set-up note goes here, after the page, where it covers and moves nothing (ADR-125). */}
+          <div id={SCREEN_LOCK_NOTE_SLOT} className="mt-6 empty:hidden" />
         </main>
         <nav
           className="fixed inset-x-0 bottom-0 z-30 grid border-t border-border bg-card md:hidden print:hidden"

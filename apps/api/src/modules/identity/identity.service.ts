@@ -432,6 +432,8 @@ export class IdentityService {
     if (!user) {
       throw new ApiError("UNAUTHENTICATED", "User was not found.", 401);
     }
+    // The sign-in goes on in the chosen workspace (ADR-125): when it began, and when it was last opened, carry over.
+    const continuesFrom = await this.sessions.familyOf(sessionId, userId);
     await this.sessions.revoke(sessionId, userId);
     return this.issueWorkspaceSession({
       userId: user.id,
@@ -443,6 +445,7 @@ export class IdentityService {
       membershipId: membership.id,
       role: membership.role,
       meta,
+      continuesFrom,
     });
   }
 
@@ -578,7 +581,7 @@ export class IdentityService {
       );
   }
 
-  async createOrganization(userId: string, raw: unknown, meta: AuthMeta): Promise<AuthPayload> {
+  async createOrganization(userId: string, raw: unknown, meta: AuthMeta, fromSessionId?: string): Promise<AuthPayload> {
     const payload = createOrganizationSchema.parse(raw);
     const user = await this.findUserById(userId);
     if (!user) throw new ApiError("UNAUTHENTICATED", "User was not found.", 401);
@@ -658,6 +661,8 @@ export class IdentityService {
       membershipId,
       role: "OWNER",
       meta,
+      // The sign-in goes on in the new business (ADR-125).
+      continuesFrom: fromSessionId ? await this.sessions.familyOf(fromSessionId, userId) : null,
     });
   }
 
@@ -759,6 +764,7 @@ export class IdentityService {
     if (!user) throw new ApiError("UNAUTHENTICATED", "User was not found.", 401);
     const identities = await this.db.select().from(userIdentities).where(eq(userIdentities.userId, userId));
     const [active, currentFamily] = await Promise.all([this.sessions.listActive(userId), this.sessions.familyOf(sessionId, userId)]);
+    const began = await this.sessions.beganAt(userId);
     return {
       hasPassword: Boolean(user.passwordHash),
       emailVerifiedAt: user.emailVerifiedAt?.toISOString() ?? null,
@@ -772,13 +778,34 @@ export class IdentityService {
         })),
       sessions: active.map((item) => ({
         id: item.id,
-        createdAt: item.createdAt.toISOString(),
-        lastUsedAt: item.lastUsedAt.toISOString(),
+        // When the sign-in began; each renewal is a new row, so the newest row's time is when it was last used.
+        createdAt: (began.get(item.familyId) ?? item.createdAt).toISOString(),
+        lastUsedAt: item.createdAt.toISOString(),
         userAgent: item.userAgent,
         ip: item.ip,
         current: item.id === sessionId || item.familyId === currentFamily,
       })),
     };
+  }
+
+  /** Ends one of the person's other sign-ins. Their own current one is signed out with Sign out, not here. */
+  async revokeSession(userId: string, currentSessionId: string, targetId: string, meta: AuthMeta) {
+    if (!/^[0-9a-f-]{36}$/i.test(targetId)) throw new ApiError("NOT_FOUND", "That sign-in was not found.", 404);
+    const [target, currentFamily] = await Promise.all([this.sessions.familyOf(targetId, userId), this.sessions.familyOf(currentSessionId, userId)]);
+    if (!target) throw new ApiError("NOT_FOUND", "That sign-in was not found.", 404);
+    if (target === currentFamily) throw new ApiError("CURRENT_SIGN_IN", "This is the sign-in you are using. Use Sign out instead.", 400);
+    await this.sessions.revoke(targetId, userId);
+    await this.audit.record({
+      actorUserId: userId,
+      action: "identity.sign_in_ended",
+      entityType: "user",
+      entityId: userId,
+      correlationId: meta.correlationId,
+      metadata: { signIn: target },
+      ip: meta.ip,
+      userAgent: meta.userAgent,
+    });
+    return { ok: true };
   }
 
   async revokeOtherSessions(userId: string, sessionId: string) {
@@ -796,8 +823,11 @@ export class IdentityService {
     membershipId: string;
     role: string;
     meta: AuthMeta;
+    /** The sign-in this one goes on from, when someone moves to a workspace (ADR-125). */
+    continuesFrom?: string | null;
   }): Promise<AuthPayload> {
     const tokens: IssuedTokens = await this.sessions.issue({
+      continuesFrom: input.continuesFrom ?? null,
       userId: input.userId,
       tenantId: input.tenantId,
       membershipId: input.membershipId,

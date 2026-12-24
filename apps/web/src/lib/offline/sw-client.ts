@@ -60,6 +60,8 @@ export async function signOutEverywhere(options: { locked?: boolean } = {}) {
   await import("./customers").then((module) => module.clearSavedLists()).catch(() => undefined);
   // The next person on this phone must not get this person's alerts (ADR-083). Before sign-out, while still allowed.
   await import("../push").then((module) => module.forgetAlerts()).catch(() => undefined);
+  // The screen lock's last tap, lock and PIN check belong to this sign-in (ADR-125).
+  await import("../screen-lock").then((module) => module.forgetAllLocks()).catch(() => undefined);
   remember(true);
   await finishSignOut();
 }
