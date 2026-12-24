@@ -1,5 +1,6 @@
 import { takeEarly } from "./early-requests";
 import { isSignedOutError, REFRESH_PATH } from "./session-pass";
+import { LOCKED_EVENT } from "./screen-lock";
 import { isShopMode } from "./shop-mode";
 
 type Renewal = "renewed" | "signed-out" | "offline";
@@ -126,6 +127,8 @@ export async function api(
   const early = !init.method && !init.body && !init.headers ? takeEarly(path) : null;
   const response = (early ? await early.catch(() => null) : null) ?? (await send(path, init, options.waitMs));
   if (!options.background) announce(response);
+  // The sign-in is locked (ADR-125): the lock screen shows, and opening it sends the person back to their work.
+  if (response.status === 423 && typeof window !== "undefined") window.dispatchEvent(new Event(LOCKED_EVENT));
   if (!response.ok && !options.background) rememberError(response);
   if (typeof window === "undefined" || path.startsWith(REFRESH_PATH) || !(await signedOut(response))) return response;
   const outcome = await renewSession();

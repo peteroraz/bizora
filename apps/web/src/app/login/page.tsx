@@ -33,7 +33,9 @@ function LoginForm() {
               ? t("emailUnconfirmed")
               : reason === "suspended"
                 ? t("suspended")
-                : null;
+                : reason === "tries"
+                  ? t("tooManyTries")
+                  : null;
   const [error, setError] = useState<string | null>(reasonMessage);
   const [pending, setPending] = useState(false);
   // ADR-122: a staff link fills in the username (/login?u=ada@shop).

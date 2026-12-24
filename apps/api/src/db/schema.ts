@@ -95,6 +95,9 @@ export const organizations = pgTable(
     bizoraHold: varchar("bizora_hold", { length: 12 }).$type<"none" | "suspended">().notNull().default("none"),
     holdReasonCode: varchar("hold_reason_code", { length: 24 }),
     holdSince: timestamp("hold_since", { withTimezone: true }),
+    /** ADR-125: the screen lock for everyone in the business: minutes without a tap, and how it may be opened. */
+    screenLockMinutes: smallint("screen_lock_minutes").notNull().default(5),
+    unlockMethod: varchar("unlock_method", { length: 8 }).$type<"any" | "passkey" | "pin">().notNull().default("any"),
     ...timestamps,
   },
   (table) => [
@@ -126,6 +129,8 @@ export const users = pgTable(
     /** A password made for them by someone else: they choose their own before anything opens. */
     mustChangePassword: boolean("must_change_password").notNull().default(false),
     temporaryPasswordExpiresAt: timestamp("temporary_password_expires_at", { withTimezone: true }),
+    /** ADR-125: minutes before the screen locks on a sign-in with no business (My Books). Null means 5. */
+    screenLockMinutes: smallint("screen_lock_minutes"),
     ...timestamps,
   },
   (table) => [
@@ -3152,4 +3157,39 @@ export const staffLoginRequests = pgTable("staff_login_requests", {
   decidedBy: uuid("decided_by"),
   decidedAt: timestamp("decided_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** ADR-125: the Bukzora PIN that opens the screen lock, as an argon2id hash. */
+export const userUnlockPins = pgTable("user_unlock_pins", {
+  userId: uuid("user_id").primaryKey(),
+  pinHash: varchar("pin_hash", { length: 255 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** ADR-125: fingerprint or face, as a passkey on the person's device. Only its public key is kept. */
+export const userPasskeys = pgTable("user_passkeys", {
+  id: uuid("id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  credentialId: varchar("credential_id", { length: 1024 }).notNull(),
+  publicKey: bytea("public_key").notNull(),
+  counter: bigint("counter", { mode: "number" }).notNull().default(0),
+  transports: varchar("transports", { length: 120 }),
+  label: varchar("label", { length: 120 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+  removedAt: timestamp("removed_at", { withTimezone: true }),
+});
+
+/** ADR-125: whether a sign-in (a session family) is locked, its wrong tries, and the passkey challenge it waits on. */
+export const signInLocks = pgTable("sign_in_locks", {
+  familyId: uuid("family_id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  signedInAt: timestamp("signed_in_at", { withTimezone: true }),
+  lockedAt: timestamp("locked_at", { withTimezone: true }),
+  failures: smallint("failures").notNull().default(0),
+  openedAt: timestamp("opened_at", { withTimezone: true }),
+  challenge: varchar("challenge", { length: 128 }),
+  challengeExpiresAt: timestamp("challenge_expires_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

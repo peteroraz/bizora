@@ -451,7 +451,8 @@
       "lead": "You signed in as {username} with a temporary password. Choose your own now; you will use it every time.",
       "submit": "Save and continue",
       "mismatch": "The two passwords are not the same."
-    }
+    },
+    "tooManyTries": "Bukzora signed you out after 5 wrong tries to open the screen lock. Sign in again."
   },
   "register": {
     "title": "Create your business",
@@ -549,16 +550,21 @@
     "google": "Google: {email}",
     "unlink": "Unlink",
     "unlinked": "{provider} was unlinked.",
-    "devices": "Devices",
+    "devices": "Where you're signed in",
     "thisDevice": "This device",
     "otherDevice": "Other device",
-    "unknownBrowser": "Unknown browser",
+    "unknownBrowser": "Unknown device",
     "unknownAddress": "Unknown address",
-    "logoutOthers": "Log out other devices",
-    "loggedOut": "Other devices were logged out.",
+    "logoutOthers": "Sign out everywhere else",
+    "loggedOut": "You were signed out everywhere else.",
     "loadFailed": "Could not load security settings.",
     "unlinkFailed": "Could not unlink that sign-in method.",
-    "logoutFailed": "Could not log out the other devices."
+    "logoutFailed": "Could not log out the other devices.",
+    "devicesLead": "Sign out a phone or computer you left signed in, or one you lost.",
+    "signedInAt": "Signed in {when}",
+    "lastUsed": "last used {when}",
+    "signOutDevice": "Sign out",
+    "loggedOutOne": "That device was signed out."
   },
   "workspaces": {
     "kicker": "Bukzora",
@@ -5029,6 +5035,108 @@
       "balance": "Balance",
       "broughtForward": "Brought forward",
       "footnote": "{count, plural, one {# record} other {# records}}. All money in and out includes lending, borrowing and paying back. Made from the records in this book. It is not a bank statement."
+    },
+    "account": {
+      "link": "Account",
+      "title": "Your account",
+      "lead": "How you sign in, the screen lock, your password and where you're signed in."
+    }
+  },
+  "screenLock": {
+    "note": {
+      "text": "Protect Bukzora when you step away: it locks after {minutes, plural, one {# minute} other {# minutes}} without a tap. Set up fingerprint, face or a PIN to open it quickly.",
+      "passkeyRequired": "Your business opens the screen lock with fingerprint or face. Set it up on this device.",
+      "pinRequired": "Your business opens the screen lock with a Bukzora PIN. Set yours now.",
+      "setUp": "Set up",
+      "later": "Later",
+      "laterLabel": "Remind me later"
+    },
+    "cover": {
+      "title": "Bukzora is locked",
+      "lead": "{name}, open it to carry on where you left off.",
+      "leadNoName": "Open it to carry on where you left off.",
+      "passkey": "Use fingerprint or face",
+      "pinLabel": "Bukzora PIN",
+      "open": "Open",
+      "passwordLabel": "Your password",
+      "usePin": "Use your PIN",
+      "usePassword": "Use your password",
+      "signOut": "Sign out",
+      "signInAgain": "Sign in again",
+      "signInAgainLead": "Nothing is set up to open the lock on this device. Sign in again, then set up fingerprint, face or a PIN in your account.",
+      "passkeyRequiredLead": "Your business opens the lock with fingerprint or face, which isn't set up for you yet. Use your password, then set it up in Settings › Security.",
+      "footnote": "Bukzora locks when nobody taps it for a while, so nobody else can use it in your name. What you were doing is still here.",
+      "failed": "That didn't work. Try again.",
+      "pinShape": "Type your 4 to 6 number PIN.",
+      "pinNeedsNetwork": "There's no network, and this device hasn't checked your PIN before. Use fingerprint or face, or wait for the network.",
+      "pinWrong": "That PIN is wrong. {left, plural, one {# try} other {# tries}} left.",
+      "passwordNeedsNetwork": "Your password needs the network. Use your PIN or fingerprint, or wait for the network.",
+      "passkeyCancelled": "Fingerprint or face didn't finish. Try again, or use another way."
+    },
+    "settings": {
+      "title": "Screen lock",
+      "lead": "Bukzora locks after {minutes, plural, one {# minute} other {# minutes}} without a tap, so nobody can use it in your name while you're away.",
+      "rule": {
+        "any": "You choose how to open it.",
+        "passkey": "Your business opens it with fingerprint or face, or your password.",
+        "pin": "Your business opens it with a Bukzora PIN, or your password."
+      },
+      "passkeys": "Fingerprint or face",
+      "noPasskeys": "Not set up on any device yet.",
+      "passkeyUsed": "Last used {when}",
+      "passkeyAdded": "Added {when}",
+      "remove": "Remove",
+      "addPasskey": "Set up on this device",
+      "noPasskeySupport": "This browser can't use fingerprint or face. Use a PIN instead.",
+      "thisDevice": "This device",
+      "pin": "Bukzora PIN",
+      "pinSet": "Your PIN is set. It only opens the screen lock; it can't sign anyone in.",
+      "pinNotSet": "A short PIN, 4 to 6 numbers, to open the screen lock. It only opens the lock; it can't sign anyone in.",
+      "pinNew": "New PIN",
+      "pinAgain": "Type it again",
+      "pinRules": "4 to 6 numbers. Not all the same number, and not numbers in a row like 1234.",
+      "pinSave": "Save PIN",
+      "cancel": "Cancel",
+      "pinChange": "Change PIN",
+      "pinSetUp": "Set a PIN",
+      "pinMismatch": "The two PINs are not the same.",
+      "pinSaved": "PIN saved.",
+      "pinRemoved": "PIN removed.",
+      "minutes": "Lock after",
+      "minutesValue": "{count, plural, one {# minute} other {# minutes}}",
+      "minutesSaved": "Saved.",
+      "confirmPassword": "Type your password to change how the lock opens",
+      "confirm": "Confirm",
+      "confirmSignIn": "To change how the lock opens, sign in again first. It keeps someone who finds your phone open from setting their own PIN.",
+      "signInAgain": "Sign in again",
+      "lockNow": "Lock now",
+      "passwordAlways": "Your password always opens the lock too.",
+      "loadFailed": "The screen lock didn't load. Try again.",
+      "network": "No network. Try again when you're online.",
+      "failed": "That didn't work. Try again.",
+      "passkeyCancelled": "Fingerprint or face wasn't set up. Try again.",
+      "passkeySaved": "Fingerprint or face is set up on this device.",
+      "passkeyRemoved": "Removed."
+    },
+    "business": {
+      "title": "Screen lock for everyone",
+      "lead": "Bukzora locks on every phone and computer signed in to this business after a few minutes without a tap. Shop phones keep locking to the staff list.",
+      "minutes": "Lock after",
+      "minutesValue": "{count, plural, one {# minute} other {# minutes}}",
+      "method": "How the lock opens",
+      "methods": {
+        "any": "Each person chooses",
+        "passkey": "Fingerprint or face only",
+        "pin": "Bukzora PIN only"
+      },
+      "methodsHelp": {
+        "any": "Fingerprint, face or a Bukzora PIN, whichever each person sets up.",
+        "passkey": "The strongest: only the person's own finger or face opens it.",
+        "pin": "For phones without fingerprint or face. Everyone sets a PIN."
+      },
+      "passwordAlways": "A person's password always opens it too, so nobody is shut out by a phone without a fingerprint reader.",
+      "saved": "Saved. It applies the next time each screen locks.",
+      "failed": "That wasn't saved. Try again."
     }
   }
 }

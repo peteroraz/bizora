@@ -122,7 +122,7 @@ export class IdentityController {
   @UseGuards(SessionGuard)
   async createOrganization(@Body() body: unknown, @Req() req: AuthedRequest, @Res({ passthrough: true }) res: Response) {
     const identity = this.actor(req);
-    const session = await this.identity.createOrganization(identity.userId, body, this.meta(req));
+    const session = await this.identity.createOrganization(identity.userId, body, this.meta(req), identity.sessionId);
     applySession(res, this.env, session);
     return success(session, req.correlationId ?? "unknown");
   }
@@ -140,6 +140,14 @@ export class IdentityController {
     const identity = this.actor(req);
     await this.identity.unlinkIdentity(identity.userId, provider, this.meta(req));
     return success({ ok: true }, req.correlationId ?? "auth");
+  }
+
+  /** Signs out one sign-in from another device, such as a phone left behind (ADR-125). */
+  @Post("sessions/:id/revoke")
+  @UseGuards(SessionGuard)
+  async revokeOne(@Param("id") id: string, @Req() req: AuthedRequest) {
+    const identity = this.actor(req);
+    return success(await this.identity.revokeSession(identity.userId, identity.sessionId, id, this.meta(req)), req.correlationId ?? "auth");
   }
 
   @Post("sessions/revoke-others")

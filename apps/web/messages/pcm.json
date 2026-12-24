@@ -33,7 +33,8 @@
       "lead": "You don sign in as {username} with temporary password. Choose your own now; na am you go dey use every time.",
       "submit": "Save and continue",
       "mismatch": "The two passwords no be the same."
-    }
+    },
+    "tooManyTries": "Bukzora sign you out after 5 wrong tries to open the screen lock. Sign in again."
   },
   "register": {
     "name": "Your name",
@@ -1640,15 +1641,21 @@
   },
   "security": {
     "methods": "How you dey sign in",
-    "devices": "Phones and computers",
+    "devices": "Where you don sign in",
     "thisDevice": "This phone",
     "otherDevice": "Another phone",
-    "logoutOthers": "Sign out the other phones",
-    "loggedOut": "The other phones don sign out.",
+    "logoutOthers": "Sign out for everywhere else",
+    "loggedOut": "You don sign out for everywhere else.",
     "loadFailed": "Sign-in settings no load. Try am again.",
     "unlinkFailed": "E no unlink that sign-in. Try am again.",
     "logoutFailed": "E no sign out the other phones. Try am again.",
-    "unlinked": "{provider} don unlink."
+    "unlinked": "{provider} don unlink.",
+    "devicesLead": "Sign out phone or computer wey you leave signed in, or wey you lose.",
+    "signedInAt": "Sign in {when}",
+    "lastUsed": "last use {when}",
+    "signOutDevice": "Sign out",
+    "loggedOutOne": "That device don sign out.",
+    "unknownBrowser": "Device wey we no know"
   },
   "access": {
     "noPageTitle": "This page no be for your work",
@@ -3428,6 +3435,108 @@
       "balance": "Balance",
       "broughtForward": "Wetin carry come",
       "footnote": "{count, plural, one {# record} other {# records}}. All money wey enter and comot join lend, borrow and payback. Na from the records for this book we take make am. E no be bank statement."
+    },
+    "account": {
+      "link": "Account",
+      "title": "Your account",
+      "lead": "How you dey sign in, the screen lock, your password and where you don sign in."
+    }
+  },
+  "screenLock": {
+    "note": {
+      "text": "Protect Bukzora when you waka comot: e go lock after {minutes, plural, one {# minute} other {# minutes}} wey nobody touch am. Set fingerprint, face or PIN make you fit open am quick.",
+      "passkeyRequired": "Your business dey use fingerprint or face open the screen lock. Set am for this phone.",
+      "pinRequired": "Your business dey use Bukzora PIN open the screen lock. Set your own now.",
+      "setUp": "Set am",
+      "later": "Later",
+      "laterLabel": "Remind me later"
+    },
+    "cover": {
+      "title": "Bukzora don lock",
+      "lead": "{name}, open am make you continue where you stop.",
+      "leadNoName": "Open am make you continue where you stop.",
+      "passkey": "Use fingerprint or face",
+      "pinLabel": "Bukzora PIN",
+      "open": "Open",
+      "passwordLabel": "Your password",
+      "usePin": "Use your PIN",
+      "usePassword": "Use your password",
+      "signOut": "Sign out",
+      "signInAgain": "Sign in again",
+      "signInAgainLead": "Nothing dey this phone wey fit open the lock. Sign in again, then set fingerprint, face or PIN for your account.",
+      "passkeyRequiredLead": "Your business dey use fingerprint or face open the lock, but you never set am. Use your password, then set am for Settings › Security.",
+      "footnote": "Bukzora dey lock when nobody touch am for some time, so nobody go use am for your name. Wetin you dey do still dey here.",
+      "failed": "E no work. Try again.",
+      "pinShape": "Type your PIN wey get 4 to 6 numbers.",
+      "pinNeedsNetwork": "Network no dey, and this phone never check your PIN before. Use fingerprint or face, or wait for network.",
+      "pinWrong": "That PIN no correct. {left, plural, one {# try} other {# tries}} remain.",
+      "passwordNeedsNetwork": "Your password need network. Use your PIN or fingerprint, or wait for network.",
+      "passkeyCancelled": "Fingerprint or face no finish. Try again, or use another way."
+    },
+    "settings": {
+      "title": "Screen lock",
+      "lead": "Bukzora go lock after {minutes, plural, one {# minute} other {# minutes}} wey nobody touch am, so nobody go use am for your name when you no dey.",
+      "rule": {
+        "any": "Na you go choose how to open am.",
+        "passkey": "Your business dey open am with fingerprint or face, or your password.",
+        "pin": "Your business dey open am with Bukzora PIN, or your password."
+      },
+      "passkeys": "Fingerprint or face",
+      "noPasskeys": "You never set am for any phone.",
+      "passkeyUsed": "Last use {when}",
+      "passkeyAdded": "Added {when}",
+      "remove": "Remove",
+      "addPasskey": "Set am for this phone",
+      "noPasskeySupport": "This browser no fit use fingerprint or face. Use PIN instead.",
+      "thisDevice": "This phone",
+      "pin": "Bukzora PIN",
+      "pinSet": "Your PIN don set. Na only screen lock e dey open; e no fit sign anybody in.",
+      "pinNotSet": "Short PIN, 4 to 6 numbers, to open the screen lock. Na only the lock e dey open; e no fit sign anybody in.",
+      "pinNew": "New PIN",
+      "pinAgain": "Type am again",
+      "pinRules": "4 to 6 numbers. No use the same number everywhere, and no use numbers wey follow each other like 1234.",
+      "pinSave": "Save PIN",
+      "cancel": "Cancel",
+      "pinChange": "Change PIN",
+      "pinSetUp": "Set PIN",
+      "pinMismatch": "The two PIN no be the same.",
+      "pinSaved": "PIN don save.",
+      "pinRemoved": "PIN don comot.",
+      "minutes": "Lock after",
+      "minutesValue": "{count, plural, one {# minute} other {# minutes}}",
+      "minutesSaved": "E don save.",
+      "confirmPassword": "Type your password to change how the lock dey open",
+      "confirm": "Confirm",
+      "confirmSignIn": "To change how the lock dey open, sign in again first. E dey stop person wey see your open phone from setting im own PIN.",
+      "signInAgain": "Sign in again",
+      "lockNow": "Lock am now",
+      "passwordAlways": "Your password still fit open the lock.",
+      "loadFailed": "The screen lock no load. Try again.",
+      "network": "Network no dey. Try again when network come.",
+      "failed": "E no work. Try again.",
+      "passkeyCancelled": "Fingerprint or face no set. Try again.",
+      "passkeySaved": "Fingerprint or face don set for this phone.",
+      "passkeyRemoved": "E don comot."
+    },
+    "business": {
+      "title": "Screen lock for everybody",
+      "lead": "Bukzora go lock for every phone and computer wey sign in to this business after some minutes wey nobody touch am. Shop phones still dey lock go back to staff list.",
+      "minutes": "Lock after",
+      "minutesValue": "{count, plural, one {# minute} other {# minutes}}",
+      "method": "How the lock go open",
+      "methods": {
+        "any": "Each person go choose",
+        "passkey": "Only fingerprint or face",
+        "pin": "Only Bukzora PIN"
+      },
+      "methodsHelp": {
+        "any": "Fingerprint, face or Bukzora PIN, anyone wey each person set.",
+        "passkey": "The strongest: na only the person finger or face fit open am.",
+        "pin": "For phones wey no get fingerprint or face. Everybody go set PIN."
+      },
+      "passwordAlways": "Person password still fit open am, so phone wey no get fingerprint no go lock anybody out.",
+      "saved": "E don save. E go work the next time each screen lock.",
+      "failed": "E no save. Try again."
     }
   }
 }

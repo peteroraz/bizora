@@ -16,6 +16,7 @@ import { AuditModule } from "./modules/audit/audit.module.js";
 import { EmailModule } from "./modules/email/email.module.js";
 import { HealthModule } from "./modules/health/health.module.js";
 import { IdentityModule } from "./modules/identity/identity.module.js";
+import { ScreenLockModule } from "./modules/screen-lock/screen-lock.module.js";
 import { SpacesModule } from "./modules/spaces/spaces.module.js";
 import { EvidenceModule } from "./modules/evidence/evidence.module.js";
 import { ConfirmationsModule } from "./modules/confirmations/confirmations.module.js";
@@ -80,6 +81,7 @@ export class AppModule {
         CostsModule,
         TenantModule,
         IdentityModule,
+        ScreenLockModule,
         RbacModule,
         ReferenceModule,
         AddressModule,

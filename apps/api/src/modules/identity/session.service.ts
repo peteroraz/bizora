@@ -14,13 +14,25 @@ import {
 import type { AppEnv } from "@bizora/config/env";
 import { ttlToMs } from "@bizora/config/env";
 import type { Role } from "@bizora/contracts";
-import { and, desc, eq, gt, isNull, ne } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, ne, sql } from "drizzle-orm";
 import type { Request } from "express";
 import { ApiError } from "../../common/errors.js";
 import { newId } from "../../common/ids.js";
 import type { AppDatabase } from "../../db/database.js";
-import { sessions, shopDevices } from "../../db/schema.js";
+import { sessions, shopDevices, signInLocks } from "../../db/schema.js";
 import { APP_ENV, DB } from "../../tokens.js";
+
+/** What a locked sign-in may still do (ADR-125): see the lock, open it, lock it, and sign out. */
+const OPEN_WHILE_LOCKED = new Set([
+  "GET /api/v1/auth/screen-lock",
+  "POST /api/v1/auth/screen-lock/lock",
+  "POST /api/v1/auth/screen-lock/unlock",
+  "POST /api/v1/auth/screen-lock/unlock/options",
+  "POST /api/v1/auth/logout",
+]);
+function openWhileLocked(request: Request) {
+  return OPEN_WHILE_LOCKED.has(`${request.method} ${request.path.replace(/\/$/, "")}`);
+}
 
 /** How long a just-swapped refresh token is still accepted from the same live sign-in (ADR-026). */
 export const REFRESH_REUSE_GRACE_MS = 30_000;
@@ -51,6 +63,12 @@ export class SessionService {
     ip?: string | null;
     /** Set for staff PIN sessions: the session only works together with that device's cookie. */
     deviceId?: string | null;
+    /**
+     * The sign-in (session family) this one goes on from, when someone moves into a workspace. It is a new family, so a
+     * late request from the old page can't end it, but the screen lock carries over (ADR-125): when the sign-in began,
+     * when it was last opened, and whether it is locked.
+     */
+    continuesFrom?: string | null;
   }): Promise<IssuedTokens> {
     const sessionId = newId();
     const familyId = input.familyId ?? newId();
@@ -70,6 +88,7 @@ export class SessionService {
       ip: input.ip ?? null,
       deviceId: input.deviceId ?? null,
     });
+    if (input.continuesFrom) await this.carryLock(input.continuesFrom, familyId, input.userId);
     const accessToken = await signAccessToken(
       {
         sub: input.userId,
@@ -86,6 +105,17 @@ export class SessionService {
     return { sessionId, accessToken, refreshToken };
   }
 
+  /** The screen lock of one sign-in, given to the sign-in it goes on as (ADR-125). */
+  private async carryLock(fromFamily: string, toFamily: string, userId: string) {
+    await this.db.execute(sql`
+      INSERT INTO sign_in_locks (family_id, user_id, signed_in_at, locked_at, failures, opened_at)
+      SELECT ${toFamily}::uuid, ${userId}::uuid,
+        coalesce(l.signed_in_at, (SELECT min(s.created_at) FROM sessions s WHERE s.family_id = ${fromFamily}::uuid), now()),
+        l.locked_at, coalesce(l.failures, 0), l.opened_at
+      FROM (SELECT 1) one LEFT JOIN sign_in_locks l ON l.family_id = ${fromFamily}::uuid
+      ON CONFLICT (family_id) DO NOTHING`);
+  }
+
   /** Live sessions, one per sign-in: renewals and their brief siblings share a family, so only the newest shows. */
   async listActive(userId: string) {
     const rows = await this.db
@@ -95,6 +125,16 @@ export class SessionService {
       .orderBy(desc(sessions.createdAt));
     const seen = new Set<string>();
     return rows.filter((row) => (seen.has(row.familyId) ? false : (seen.add(row.familyId), true)));
+  }
+
+  /** When each of a person's sign-ins began: its first session, or, if it moved into a workspace, the first one before that (ADR-125). */
+  async beganAt(userId: string) {
+    const rows = await this.db.execute<{ family_id: string; began: string }>(sql`
+      SELECT s.family_id::text, coalesce(min(l.signed_in_at), min(s.created_at))::text AS began
+      FROM sessions s LEFT JOIN sign_in_locks l ON l.family_id = s.family_id
+      WHERE s.user_id = ${userId} GROUP BY s.family_id`);
+    const list = (Array.isArray(rows) ? rows : ((rows as { rows?: { family_id: string; began: string }[] }).rows ?? [])) as { family_id: string; began: string }[];
+    return new Map(list.map((row) => [row.family_id, new Date(row.began.replace(" ", "T").replace(/([+-]\d\d)$/, "$1:00"))]));
   }
 
   /** Signs a person out of one workspace only, so a new shop or job takes effect cleanly (ADR-077). */
@@ -282,6 +322,14 @@ export class SessionService {
     }
     if (session.deviceId) {
       await this.assertDeviceBinding(session.deviceId, session.tenantId, this.readDeviceToken(request));
+    } else if (!openWhileLocked(request)) {
+      // ADR-125: while the screen is locked, the sign-in can only open the lock or sign out.
+      const [lock] = await this.db
+        .select({ lockedAt: signInLocks.lockedAt })
+        .from(signInLocks)
+        .where(eq(signInLocks.familyId, session.familyId))
+        .limit(1);
+      if (lock?.lockedAt) throw new ApiError("SCREEN_LOCKED", "Bukzora is locked. Open it with your fingerprint, face, PIN or password.", 423);
     }
     return { claims, userId: claims.sub, sessionId: session.id, session };
   }

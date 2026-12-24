@@ -50,6 +50,7 @@ Tap the business and shop name at the top of the screen (**Business and shop**).
 
 - **"Your session expired or was revoked":** you were signed out, or the owner signed everyone out. Sign in again.
 - **Shop staff?** On a shop phone, tap **Shop staff? Go to the PIN screen**, then tap your name and enter your PIN.
-- **Bukzora stays signed in while you work.** On a shop phone it locks after a few minutes of no use. Tap your name to carry on.
+- **Bukzora stays signed in while you work.** After a few minutes with no tap it locks: open it with your fingerprint, face, Bukzora PIN or password. On a shop phone it goes back to the staff list: tap your name to carry on.
+- **"Signed you out after 5 wrong tries":** too many wrong tries to open the screen lock. Sign in again with your password.
 - **"Your access to this business is suspended":** the owner has suspended you. Ask them to switch you back on.
 - **Can't sign in with Google, but the email is yours?** Sign in with your password, then link Google from **Settings**.
