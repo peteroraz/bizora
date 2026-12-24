@@ -7,6 +7,9 @@ import { DB } from "../../tokens.js";
 import { costDay, nanosToMicros } from "./cost-math.js";
 import { NO_TENANT } from "./meter.service.js";
 
+/** AI reads for people's books (ADR-116, ADR-124): no business, so measured under Bukzora's own row, with these details. */
+const MY_BOOKS_READ = sql.raw(`(u.tenant_id = '${NO_TENANT}' AND u.activity = 'ai_read' AND u.detail IN ('space_receipt', 'space_receipt_failed', 'space_voice', 'space_voice_failed'))`);
+
 const rowsOf = <T>(result: unknown) => (Array.isArray(result) ? result : ((result as { rows?: unknown[] }).rows ?? [])) as T[];
 const big = (value: unknown) => BigInt(String(value ?? "0").split(".")[0] || "0");
 
@@ -197,10 +200,14 @@ export class CostReportService {
     }));
   }
 
+  /**
+   * My Books has no business, so its AI reads would land in Bukzora's own row. They get a row of their own (ADR-124);
+   * the cost per person is on Pilot measures › My Books.
+   */
   private async businesses(from: Day, to: Day, shared: bigint): Promise<CostBusinessLine[]> {
     const rows = rowsOf<Record<string, string | null>>(
       await this.db.execute(sql`
-        SELECT u.tenant_id::text AS tenant_id, o.name,
+        SELECT (CASE WHEN ${MY_BOOKS_READ} THEN 'my_books' ELSE u.tenant_id::text END) AS tenant_id, o.name,
           coalesce(sum(u.count) FILTER (WHERE u.activity = 'ai_read'), 0)::text AS ai_reads,
           coalesce(sum(u.count) FILTER (WHERE u.activity = 'request'), 0)::text AS requests,
           coalesce(sum(u.count) FILTER (WHERE u.activity = 'email'), 0)::text AS emails,
@@ -209,15 +216,16 @@ export class CostReportService {
         FROM cost_usage_daily u
         LEFT JOIN organizations o ON o.id = u.tenant_id
         WHERE u.day BETWEEN ${from}::date AND ${to}::date
-        GROUP BY u.tenant_id, o.name`),
+        GROUP BY 1, o.name`),
     );
     const total = rows.reduce((sum, row) => sum + nanosToMicros(big(row.nanos)), 0n);
     const lines = rows.map((row) => {
       const measured = nanosToMicros(big(row.nanos));
       const share = total > 0n ? (maxZero(shared) * measured) / total : 0n;
       return {
-        tenantId: row.tenant_id === NO_TENANT ? null : (row.tenant_id as string),
-        name: row.tenant_id === NO_TENANT ? "Bukzora itself (sign-in, admin, jobs)" : (row.name ?? "Removed business"),
+        tenantId: row.tenant_id === NO_TENANT || row.tenant_id === "my_books" ? null : (row.tenant_id as string),
+        kind: row.tenant_id === NO_TENANT ? ("bukzora" as const) : row.tenant_id === "my_books" ? ("my_books" as const) : ("business" as const),
+        name: row.tenant_id === NO_TENANT ? "Bukzora itself (sign-in, admin, jobs)" : row.tenant_id === "my_books" ? "My Books (AI reads of people's receipts and voice)" : (row.name ?? "Removed business"),
         aiReads: row.ai_reads ?? "0",
         requests: row.requests ?? "0",
         emails: row.emails ?? "0",

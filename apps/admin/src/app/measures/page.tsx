@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useCan } from "@/components/admin-shell";
 import { adminApi } from "@/lib/admin-api";
 import { when } from "@/lib/format";
+import { MeasuresTabs } from "./tabs";
 
 type Business = {
   id: string;
@@ -83,6 +84,7 @@ export default function MeasuresPage() {
           </Select>
         </label>
       </div>
+      <MeasuresTabs />
       {!data ? (
         <Skeleton className="h-64 w-full" />
       ) : (

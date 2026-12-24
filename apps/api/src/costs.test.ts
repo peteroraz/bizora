@@ -215,6 +215,11 @@ describe("ADR-093: what each business uses, Google's bill, and the costs pages",
       .set(as(money))
       .send({ name: "Cloud SQL estimate", provider: "google", monthlyUsd: "30", startsOn: "2026-01-01" })
       .expect(201);
+    // Two My Books receipt reads: they have no business, so they get a row of their own, not Bukzora's (ADR-124).
+    await client.query(
+      "INSERT INTO cost_usage_daily (day, tenant_id, activity, detail, count, tokens_in, tokens_out, cost_nanos) VALUES ($1, $2, 'ai_read', 'space_receipt', 2, 3600, 800, 1500000)",
+      [today, NO_TENANT],
+    );
     const day = (await request(http).get(`/api/admin/v1/costs?period=day&ending=${today}`).set(as(money)).expect(200)).body.data;
     expect(day.series).toHaveLength(30);
     // Google's own bill replaces the Google estimate on a billed day.
@@ -225,12 +230,13 @@ describe("ADR-093: what each business uses, Google's bill, and the costs pages",
     expect(github).toBe(300_000_000n / BigInt(new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 0)).getUTCDate()));
     expect(BigInt(day.totals.totalMicros)).toBe(1_634_567n + github);
     // Every business's measured activity plus its share of the rest adds up to the whole.
-    const lines = day.businesses as { tenantId: string | null; name: string; totalMicros: string; measuredMicros: string; aiReads: string }[];
+    const lines = day.businesses as { tenantId: string | null; kind: string; name: string; totalMicros: string; measuredMicros: string; aiReads: string }[];
     const sum = lines.reduce((total, line) => total + BigInt(line.totalMicros), 0n);
     expect(Number(BigInt(day.totals.totalMicros) - sum)).toBeLessThanOrEqual(lines.length);
     const adaLine = lines.find((line) => line.tenantId === ada.tenantId);
     expect(adaLine).toMatchObject({ name: "Ada Fabrics", aiReads: "1" });
-    expect(lines.find((line) => line.tenantId === null)?.name).toBe("Bukzora itself (sign-in, admin, jobs)");
+    expect(lines.find((line) => line.kind === "bukzora")).toMatchObject({ tenantId: null, name: "Bukzora itself (sign-in, admin, jobs)", aiReads: "0" });
+    expect(lines.find((line) => line.kind === "my_books")).toMatchObject({ tenantId: null, aiReads: "2", measuredMicros: "1500" });
     expect(day.activities.some((line: { activity: string; detail: string }) => line.activity === "ai_read" && line.detail === "products")).toBe(true);
 
     // One business, by activity.

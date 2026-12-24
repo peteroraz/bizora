@@ -11,6 +11,7 @@ import { ShopDeviceService } from "../staff/shop-device.service.js";
 import { AdminAuditService } from "./admin-audit.service.js";
 import { AdminDirectoryService } from "./admin-directory.service.js";
 import { AdminMeasuresService } from "./admin-measures.service.js";
+import { AdminMyBooksMeasuresService } from "./admin-my-books-measures.service.js";
 import { AdminCan, AdminGuard, CurrentAdmin, requestMeta, type AdminRequest } from "./admin.guard.js";
 import type { AdminStaffMember } from "./admin-session.service.js";
 
@@ -35,6 +36,7 @@ export class AdminController {
     @Inject(SessionService) private readonly sessions: SessionService,
     @Inject(AccountRecoveryService) private readonly recovery: AccountRecoveryService,
     @Inject(AdminMeasuresService) private readonly measures: AdminMeasuresService,
+    @Inject(AdminMyBooksMeasuresService) private readonly bookMeasures: AdminMyBooksMeasuresService,
   ) {}
 
   /** Pilot measures across businesses (ADR-045). Sample businesses are listed but left out of the totals. */
@@ -42,6 +44,13 @@ export class AdminController {
   @AdminCan("businesses.read")
   async pilotMeasures(@Query("days") days: string | undefined, @Req() req: AdminRequest) {
     return success(await this.measures.overview(days), req.correlationId ?? "admin");
+  }
+
+  /** My Books pilot measures (ADR-124): per person, so it needs people.read rather than businesses.read. */
+  @Get("pilot/measures/my-books")
+  @AdminCan("people.read")
+  async myBooksMeasures(@Query("days") days: string | undefined, @Req() req: AdminRequest) {
+    return success(await this.bookMeasures.overview(days), req.correlationId ?? "admin");
   }
 
   @Get("businesses")
