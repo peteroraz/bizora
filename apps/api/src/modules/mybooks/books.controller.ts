@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards } from "@nestjs/common";
+import { ConfirmItsYou } from "../screen-lock/confirm-its-you.js";
 import { success } from "@bizora/contracts";
 import type { Request } from "express";
 import type { AppDatabase } from "../../db/database.js";
@@ -77,6 +78,8 @@ export class BookController {
   }
 
   @Post("delete")
+
+  @ConfirmItsYou("delete_book")
   @HttpCode(200)
   @RequireSpacePermission("book.manage")
   async remove(@CurrentSpace() space: SpaceContext) {
@@ -167,6 +170,8 @@ export class BookEntriesController {
   }
 
   @Post("entries/:entryId/correct")
+
+  @ConfirmItsYou("correct_record")
   @HttpCode(200)
   @RequireSpacePermission("book.record")
   async correct(@CurrentSpace() space: SpaceContext, @Param("entryId", new ParseUUIDPipe()) entryId: string, @Body() body: unknown) {
@@ -174,6 +179,8 @@ export class BookEntriesController {
   }
 
   @Post("entries/:entryId/move")
+
+  @ConfirmItsYou("move_record")
   @HttpCode(200)
   @RequireSpacePermission("book.correct")
   async move(@CurrentSpace() space: SpaceContext, @Param("entryId", new ParseUUIDPipe()) entryId: string, @Body() body: unknown) {

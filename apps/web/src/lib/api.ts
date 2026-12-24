@@ -1,6 +1,6 @@
 import { takeEarly } from "./early-requests";
 import { isSignedOutError, REFRESH_PATH } from "./session-pass";
-import { isScreenLocked, LOCKED_EVENT } from "./screen-lock-event";
+import { askToConfirm, confirmAction, isScreenLocked, LOCKED_EVENT } from "./screen-lock-event";
 import { isShopMode } from "./shop-mode";
 
 type Renewal = "renewed" | "signed-out" | "offline";
@@ -125,7 +125,12 @@ export async function api(
 ) {
   // A plain GET the page's HTML already started (ADR-072). If it failed, ask as usual.
   const early = !init.method && !init.body && !init.headers ? takeEarly(path) : null;
-  const response = (early ? await early.catch(() => null) : null) ?? (await send(path, init, options.waitMs));
+  let response = (early ? await early.catch(() => null) : null) ?? (await send(path, init, options.waitMs));
+  // An important action asks "Confirm it's you" first (ADR-126): the person confirms, and it is sent once more.
+  if (response.status === 428 && typeof window !== "undefined") {
+    const action = await confirmAction(response);
+    if (action !== null && (await askToConfirm(action))) response = await send(path, init, options.waitMs);
+  }
   if (!options.background) announce(response);
   // The sign-in is locked (ADR-125): the lock screen shows, and opening it sends the person back to their work.
   // Other refusals also answer 423 (a shop phone held for wrong PINs, opening hours), so the code decides.

@@ -934,7 +934,8 @@
       "working": "Preparing…",
       "failed": "The download could not be prepared. Try again in a minute.",
       "tooOften": "You have downloaded several times in the last few minutes. Try again in 10 minutes.",
-      "offline": "You are offline. Connect to the internet to download your records."
+      "offline": "You are offline. Connect to the internet to download your records.",
+      "confirmNeeded": "Confirm it's you to download the records."
     },
     "warehouse": "This is a warehouse: it keeps stock but does not sell at the counter",
     "returnsTitle": "Returns",
@@ -2308,7 +2309,33 @@
       "books_credits_out": "This month's AI credits are used up. Reading receipts and voice records stops until {endsOn}; you can still type records.",
       "staff_login_waiting": "{name} asked for a staff login or a new password. Approve or refuse it on the Staff page.",
       "staff_login_approved": "{name} approved the staff login or password you asked for. Send it to the person now.",
-      "staff_login_refused": "{name} refused the staff login or password you asked for."
+      "staff_login_refused": "{name} refused the staff login or password you asked for.",
+      "owner_alert_void_sale": "{name} cancelled a sale.",
+      "owner_alert_return_goods": "{name} took goods back on a sale.",
+      "owner_alert_void_payment": "{name} cancelled a customer's payment.",
+      "owner_alert_void_expense": "{name} cancelled an expense.",
+      "owner_alert_void_money_move": "{name} cancelled a money movement.",
+      "owner_alert_void_supplier_entry": "{name} cancelled a supplier entry.",
+      "owner_alert_reset_stock": "{name} reset stock.",
+      "owner_alert_revalue_stock": "{name} corrected the stock value.",
+      "owner_alert_change_price": "{name} changed a product's price or cost.",
+      "owner_alert_change_price_list": "{name} changed a price list.",
+      "owner_alert_change_credit": "{name} changed a customer's credit.",
+      "owner_alert_invite_staff": "{name} invited someone to the business.",
+      "owner_alert_change_staff": "{name} changed staff or what they can do.",
+      "owner_alert_staff_pin": "{name} set a new staff PIN.",
+      "owner_alert_staff_login": "{name} gave or reset a staff login.",
+      "owner_alert_shop_phone": "{name} changed a shop phone.",
+      "owner_alert_change_lock_rule": "{name} changed the screen lock for everyone.",
+      "owner_alert_work_permit": "{name} let someone work outside opening hours.",
+      "owner_alert_close_shop": "{name} closed a shop.",
+      "owner_alert_change_payment_details": "{name} changed the words on receipts and invoices, where customers see how to pay. Check the account number.",
+      "owner_alert_download": "{name} downloaded the business's records.",
+      "owner_alert_approve": "{name} approved something.",
+      "owner_alert_correct_record": "{name} corrected a record.",
+      "owner_alert_move_record": "{name} moved a record.",
+      "owner_alert_delete_book": "{name} deleted a book.",
+      "owner_alert_other": "{name} made an important change."
     },
     "alertFallback": "Something needs you. Open Bukzora to see it.",
     "alerts": {
@@ -5007,7 +5034,8 @@
       "noReceipts": "No receipts on records in this period.",
       "tooManyReceipts": "Too many receipts for one download. Choose a shorter period.",
       "receiptsCount": "{count, plural, one {# receipt} other {# receipts}}, {size}.",
-      "downloadFailed": "The download didn't start. Check your connection and try again."
+      "downloadFailed": "The download didn't start. Check your connection and try again.",
+      "confirmToDownload": "Confirm it's you to download the receipts, then try again."
     },
     "statement": {
       "back": "Back to reports",
@@ -5137,6 +5165,43 @@
       "passwordAlways": "A person's password always opens it too, so nobody is shut out by a phone without a fingerprint reader.",
       "saved": "Saved. It applies the next time each screen locks.",
       "failed": "That wasn't saved. Try again."
+    },
+    "confirm": {
+      "title": "Confirm it's you",
+      "lead": "Before you {what}, check it's really you.",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "staffPin": "Your staff PIN",
+      "needsNetwork": "Confirming needs the network. Try again when you're online.",
+      "footnote": "Bukzora asks before important changes, so nobody can make them in your name on an open phone. It won't ask again for 2 minutes.",
+      "actions": {
+        "approve": "approve this",
+        "void_sale": "cancel this sale",
+        "return_goods": "take goods back",
+        "void_payment": "cancel this payment",
+        "void_expense": "cancel this expense",
+        "void_money_move": "cancel this money movement",
+        "void_supplier_entry": "cancel this supplier entry",
+        "reset_stock": "reset stock",
+        "revalue_stock": "correct the stock value",
+        "change_price": "change the price",
+        "change_price_list": "change a price list",
+        "change_credit": "change this customer's credit",
+        "correct_record": "correct or remove this record",
+        "move_record": "move this record",
+        "delete_book": "delete this book",
+        "invite_staff": "invite someone to the business",
+        "change_staff": "change who can do what",
+        "staff_pin": "set a new staff PIN",
+        "staff_login": "give or reset a staff login",
+        "shop_phone": "change a shop phone",
+        "change_lock_rule": "change the screen lock for everyone",
+        "work_permit": "let someone work outside opening hours",
+        "close_shop": "close this shop",
+        "change_payment_details": "change the words on receipts and invoices, where customers see how to pay",
+        "download": "download these records",
+        "other": "do this"
+      }
     }
   }
 }

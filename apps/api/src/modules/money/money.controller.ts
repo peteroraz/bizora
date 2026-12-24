@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, ParseUUIDPipe, Post, Query, UseGuards } from "@nestjs/common";
+import { ConfirmItsYou } from "../screen-lock/confirm-its-you.js";
 import { Permission, success } from "@bizora/contracts";
 import { CurrentTenant, type TenantContext } from "../../common/tenant-context.js";
 import { Idempotent } from "../idempotency/idempotency.interceptor.js";
@@ -47,6 +48,8 @@ export class MoneyController {
   }
 
   @Post("expenses/:id/approve")
+
+  @ConfirmItsYou("approve", { alert: false })
   @Idempotent()
   @HttpCode(200)
   @RequirePermissions(Permission.EXPENSES_APPROVE)
@@ -55,6 +58,8 @@ export class MoneyController {
   }
 
   @Post("expenses/:id/void")
+
+  @ConfirmItsYou("void_expense", { href: () => "/app/money" })
   @Idempotent()
   @HttpCode(200)
   @RequireAnyPermission(Permission.EXPENSES_RECORD, Permission.EXPENSES_APPROVE)
@@ -88,6 +93,8 @@ export class MoneyController {
   }
 
   @Post("movements/:id/void")
+
+  @ConfirmItsYou("void_money_move", { href: () => "/app/money" })
   @Idempotent()
   @HttpCode(200)
   @RequirePermissions(Permission.EXPENSES_APPROVE)

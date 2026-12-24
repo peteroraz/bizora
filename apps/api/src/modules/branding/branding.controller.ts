@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Header, Inject, Param, Patch, Put, Query, Res, StreamableFile, UseGuards } from "@nestjs/common";
+import { ConfirmItsYou, changesPaymentWords } from "../screen-lock/confirm-its-you.js";
 import { Permission, success } from "@bizora/contracts";
 import type { Response } from "express";
 import { ApiError } from "../../common/errors.js";
@@ -20,6 +21,8 @@ export class BrandingController {
   }
 
   @Patch("branding")
+
+  @ConfirmItsYou("change_payment_details", { when: changesPaymentWords, href: () => "/app/settings?tab=branding" })
   @RequirePermissions(Permission.BRANDING_MANAGE)
   async update(@CurrentTenant() tenant: TenantContext, @Body() body: unknown) {
     return success({ branding: await this.branding.update(tenant, body) }, tenant.correlationId);

@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Inject, Param, ParseUUIDPipe, Patch, Post, Req, UseGuards } from "@nestjs/common";
+import { ConfirmItsYou } from "../screen-lock/confirm-its-you.js";
 import { ThrottlerGuard } from "@nestjs/throttler";
 import { success } from "@bizora/contracts";
 import type { Request } from "express";
@@ -57,6 +58,8 @@ export class SpacesController {
   }
 
   @Patch("spaces/:spaceId/members/:memberId")
+
+  @ConfirmItsYou("change_staff")
   @UseGuards(SpaceGuard)
   @RequireSpacePermission("space.members.manage")
   async changeRole(@CurrentSpace() space: SpaceContext, @Param("memberId", new ParseUUIDPipe()) memberId: string, @Body() body: unknown) {
@@ -64,6 +67,8 @@ export class SpacesController {
   }
 
   @Post("spaces/:spaceId/members/:memberId/remove")
+
+  @ConfirmItsYou("change_staff")
   @UseGuards(SpaceGuard)
   @RequireSpacePermission("space.members.manage")
   async remove(@CurrentSpace() space: SpaceContext, @Param("memberId", new ParseUUIDPipe()) memberId: string) {

@@ -9,7 +9,7 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom";
 import { api } from "../lib/api";
 import { signOutEverywhere } from "../lib/offline/sw-client";
-import { SCREEN_LOCK_NOTE_SLOT } from "../lib/screen-lock-event";
+import { CONFIRM_EVENT, type ConfirmRequest, SCREEN_LOCK_NOTE_SLOT } from "../lib/screen-lock-event";
 import {
   forgetLock,
   hasOfflinePin,
@@ -165,7 +165,7 @@ export function ScreenLock({ userId: knownUser, settingsHref, gate = false }: { 
   return (
     <>
       {note && noteSlot ? createPortal(<SetUpNote status={status} settingsHref={settingsHref} onLater={() => (setUpLater(userId), setStatus({ ...status }))} />, noteSlot) : null}
-      {locked ? <LockCover status={status} userId={userId} onOpened={opened} onRetryStatus={load} /> : null}
+      {locked ? <LockCover status={status} userId={userId} onOpened={opened} onRetryStatus={load} /> : <ConfirmHost userId={userId} />}
     </>
   );
 }
@@ -186,8 +186,26 @@ function SetUpNote({ status, settingsHref, onLater }: { status: ScreenLockStatus
   );
 }
 
-function LockCover({ status, userId, onOpened, onRetryStatus }: { status: ScreenLockStatus | null; userId: string | null; onOpened: () => void; onRetryStatus: () => Promise<ScreenLockStatus | null> }) {
+/** "Confirm it's you" (ADR-126): the same screen, asked before an important action, with Cancel instead of Sign out. */
+type Purpose = { action: string; onCancel: () => void } | null;
+
+function LockCover({
+  status,
+  userId,
+  onOpened,
+  onRetryStatus,
+  purpose = null,
+}: {
+  status: ScreenLockStatus | null;
+  userId: string | null;
+  onOpened: () => void;
+  onRetryStatus: () => Promise<ScreenLockStatus | null>;
+  purpose?: Purpose;
+}) {
   const t = useTranslations("screenLock.cover");
+  const tc = useTranslations("screenLock.confirm");
+  const confirming = purpose !== null;
+  const shopPhone = Boolean(status?.shopPhone);
   const [host, setHost] = useState<HTMLElement | null>(null);
   const [mode, setMode] = useState<Way | null>(null);
   const [busy, setBusy] = useState(false);
@@ -216,13 +234,16 @@ function LockCover({ status, userId, onOpened, onRetryStatus }: { status: Screen
     void onRetryStatus();
   }, [onRetryStatus]);
 
-  const passkeyAllowed = Boolean(status && status.passkeys.length > 0 && status.method !== "pin" && typeof window !== "undefined" && "PublicKeyCredential" in window);
-  const pinAllowed = Boolean(status && status.hasPin && status.method !== "passkey");
-  const passwordAllowed = Boolean(status?.hasPassword);
+  // A shop phone is shared: there, only the staff PIN of whoever is signed in confirms it's them.
+  const passkeyAllowed = !shopPhone && Boolean(status && status.passkeys.length > 0 && status.method !== "pin" && typeof window !== "undefined" && "PublicKeyCredential" in window);
+  const pinAllowed = !shopPhone && Boolean(status && status.hasPin && status.method !== "passkey");
+  const passwordAllowed = !shopPhone && Boolean(status?.hasPassword);
   const way: Way | null = mode ?? (pinAllowed ? "pin" : passwordAllowed && !passkeyAllowed ? "password" : null);
 
   /** "tries": 5 wrong tries ended the sign-in; "again": nothing here can open it; "plain": they chose to sign out. */
   async function signOut(reason: "tries" | "again" | "plain") {
+    // On a shop phone the staff sign-in ended; the phone goes back to the staff list.
+    if (shopPhone) return window.location.assign("/shop");
     if (userId) forgetLock(userId);
     await signOutEverywhere();
     const here = encodeURIComponent(`${window.location.pathname}${window.location.search}`);
@@ -252,7 +273,8 @@ function LockCover({ status, userId, onOpened, onRetryStatus }: { status: Screen
     if (result === "open") {
       await rememberPin(userId, pin);
       onOpened();
-    } else if (result === "offline") {
+    } else if (result === "offline" && confirming) setMessage(tc("needsNetwork"));
+    else if (result === "offline") {
       // No network: the check kept on this phone decides, and wrong tries still count.
       if (!hasOfflinePin(userId)) setMessage(t("pinNeedsNetwork"));
       else if (await pinMatchesOffline(userId, pin)) onOpened();
@@ -262,6 +284,18 @@ function LockCover({ status, userId, onOpened, onRetryStatus }: { status: Screen
         else setMessage(t("pinWrong", { left: TRIES - tries }));
       }
     }
+    setPin("");
+    setBusy(false);
+  }
+
+  async function confirmWithStaffPin(event: FormEvent) {
+    event.preventDefault();
+    if (!/^\d{4,6}$/.test(pin)) return setMessage(t("pinShape"));
+    setBusy(true);
+    setMessage(null);
+    const result = await send({ way: "staff_pin", pin });
+    if (result === "open") onOpened();
+    else if (result === "offline") setMessage(tc("needsNetwork"));
     setPin("");
     setBusy(false);
   }
@@ -287,6 +321,8 @@ function LockCover({ status, userId, onOpened, onRetryStatus }: { status: Screen
         const { startAuthentication } = await import("@simplewebauthn/browser");
         const response = await startAuthentication({ optionsJSON: (await options.json()).data });
         if ((await send({ way: "passkey", response })) === "open") onOpened();
+      } else if (!options && confirming) {
+        setMessage(tc("needsNetwork"));
       } else if (!options) {
         // No network: the phone itself checks the fingerprint or face, against a key only it holds.
         const challenge = crypto.getRandomValues(new Uint8Array(32));
@@ -319,9 +355,11 @@ function LockCover({ status, userId, onOpened, onRetryStatus }: { status: Screen
             <Lock className="h-7 w-7" aria-hidden="true" />
           </span>
           <h1 id="screen-lock-title" className="text-xl font-semibold">
-            {t("title")}
+            {confirming ? tc("title") : t("title")}
           </h1>
-          <p className="text-sm text-muted">{status ? t("lead", { name: status.user.displayName }) : t("leadNoName")}</p>
+          <p className="text-sm text-muted" data-testid="screen-lock-lead">
+            {purpose ? tc("lead", { what: tc.has(`actions.${purpose.action}`) ? tc(`actions.${purpose.action}`) : tc("actions.other") }) : status ? t("lead", { name: status.user.displayName }) : t("leadNoName")}
+          </p>
         </div>
 
         {passkeyAllowed ? (
@@ -329,6 +367,31 @@ function LockCover({ status, userId, onOpened, onRetryStatus }: { status: Screen
             <Fingerprint className="mr-2 h-5 w-5" aria-hidden="true" />
             {t("passkey")}
           </Button>
+        ) : null}
+
+        {shopPhone ? (
+          <form className="space-y-2" onSubmit={(event) => void confirmWithStaffPin(event)}>
+            <label htmlFor="confirm-staff-pin" className="block text-sm font-medium">
+              {tc("staffPin")}
+            </label>
+            <div className="flex gap-2">
+              <Input
+                id="confirm-staff-pin"
+                type="password"
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={6}
+                value={pin}
+                onChange={(event) => setPin(event.target.value.replace(/\D/g, ""))}
+                className="text-center text-lg tracking-[0.4em]"
+                autoFocus
+                data-testid="confirm-staff-pin"
+              />
+              <Button type="submit" disabled={busy || pin.length < 4}>
+                {tc("confirm")}
+              </Button>
+            </div>
+          </form>
         ) : null}
 
         {way === "pin" && pinAllowed ? (
@@ -350,7 +413,7 @@ function LockCover({ status, userId, onOpened, onRetryStatus }: { status: Screen
                 data-testid="unlock-pin"
               />
               <Button type="submit" disabled={busy || pin.length < 4}>
-                {t("open")}
+                {confirming ? tc("confirm") : t("open")}
               </Button>
             </div>
           </form>
@@ -364,7 +427,7 @@ function LockCover({ status, userId, onOpened, onRetryStatus }: { status: Screen
             <div className="flex gap-2">
               <Input id="unlock-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} autoFocus data-testid="unlock-password" />
               <Button type="submit" disabled={busy || password.length === 0}>
-                {t("open")}
+                {confirming ? tc("confirm") : t("open")}
               </Button>
             </div>
           </form>
@@ -390,11 +453,17 @@ function LockCover({ status, userId, onOpened, onRetryStatus }: { status: Screen
               {t("usePassword")}
             </button>
           ) : null}
-          <button type="button" className="font-medium text-primary" onClick={() => void signOut(status && !passkeyAllowed && !pinAllowed && !passwordAllowed ? "again" : "plain")} data-testid="lock-sign-out">
-            {status && !passkeyAllowed && !pinAllowed && !passwordAllowed ? t("signInAgain") : t("signOut")}
-          </button>
+          {purpose ? (
+            <button type="button" className="font-medium text-primary" onClick={purpose.onCancel} data-testid="confirm-cancel">
+              {tc("cancel")}
+            </button>
+          ) : (
+            <button type="button" className="font-medium text-primary" onClick={() => void signOut(status && !passkeyAllowed && !pinAllowed && !passwordAllowed ? "again" : "plain")} data-testid="lock-sign-out">
+              {status && !passkeyAllowed && !pinAllowed && !passwordAllowed ? t("signInAgain") : t("signOut")}
+            </button>
+          )}
         </div>
-        <p className="text-center text-xs text-muted">{t("footnote")}</p>
+        <p className="text-center text-xs text-muted">{confirming ? tc("footnote") : t("footnote")}</p>
       </div>
     </div>,
     host,
@@ -404,4 +473,45 @@ function LockCover({ status, userId, onOpened, onRetryStatus }: { status: Screen
 function fromBase64Url(value: string) {
   const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
   return Uint8Array.from(atob(base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=")), (char) => char.charCodeAt(0));
+}
+
+/**
+ * Answers "Confirm it's you" (ADR-126) wherever the app runs, shop phones included: api() asks, this shows the
+ * screen, and the action is sent again once the person has confirmed.
+ */
+export function ConfirmHost({ userId: knownUser }: { userId?: string | null }) {
+  const [asked, setAsked] = useState<{ action: string; waiting: ((confirmed: boolean) => void)[] } | null>(null);
+  const [status, setStatus] = useState<ScreenLockStatus | null>(() => (knownUser ? savedStatus(knownUser) : null));
+
+  const load = useCallback(async () => {
+    const response = await api("/api/v1/auth/screen-lock", {}, { background: true }).catch(() => null);
+    if (!response?.ok) return null;
+    const next = (await response.json()).data as ScreenLockStatus;
+    setStatus(next);
+    if (!next.shopPhone) rememberStatus(next);
+    return next;
+  }, []);
+
+  useEffect(() => {
+    const onAsk = (event: Event) => {
+      const detail = (event as CustomEvent<ConfirmRequest>).detail;
+      detail.taken = true;
+      // Two actions asking at once share one confirmation.
+      setAsked((current) => (current ? { ...current, waiting: [...current.waiting, detail.resolve] } : { action: detail.action, waiting: [detail.resolve] }));
+    };
+    window.addEventListener(CONFIRM_EVENT, onAsk);
+    return () => window.removeEventListener(CONFIRM_EVENT, onAsk);
+  }, []);
+
+  const finish = useCallback(
+    (confirmed: boolean) => {
+      asked?.waiting.forEach((resolve) => resolve(confirmed));
+      setAsked(null);
+      if (confirmed && status && !status.shopPhone) markActive(status.user.id);
+    },
+    [asked, status],
+  );
+
+  if (!asked) return null;
+  return <LockCover status={status} userId={status?.user.id ?? knownUser ?? null} onOpened={() => finish(true)} onRetryStatus={load} purpose={{ action: asked.action, onCancel: () => finish(false) }} />;
 }

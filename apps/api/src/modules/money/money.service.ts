@@ -1,4 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { assertNotOwnRequest } from "../../common/own-request.js";
 import {
   CASH_FLOW_KINDS,
   cashCountSchema,
@@ -303,6 +304,7 @@ export class MoneyService {
       if (expense.status !== "awaiting_approval") {
         throw new ApiError("NOT_WAITING", expense.status === "voided" ? "This expense was rejected." : "This expense is already approved.", 409);
       }
+      assertNotOwnRequest(tenant, expense.createdBy);
       await tx
         .update(expenses)
         .set({ status: "approved", approvedAt: new Date(), approvedBy: tenant.userId })

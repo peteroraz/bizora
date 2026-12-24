@@ -1,4 +1,5 @@
 import { Controller, Get, Inject, Res, StreamableFile, UseGuards } from "@nestjs/common";
+import { ConfirmItsYou } from "../screen-lock/confirm-its-you.js";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import { Permission } from "@bizora/contracts";
 import type { Response } from "express";
@@ -15,6 +16,8 @@ export class ExportsController {
   constructor(@Inject(BusinessExportService) private readonly exports: BusinessExportService) {}
 
   @Get("business")
+
+  @ConfirmItsYou("download")
   @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 5, ttl: 600_000 } })
   @RequireAnyPermission(Permission.TENANT_MANAGE)

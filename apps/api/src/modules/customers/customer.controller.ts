@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Inject, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from "@nestjs/common";
+import { ConfirmItsYou } from "../screen-lock/confirm-its-you.js";
 import { Permission, success } from "@bizora/contracts";
 import { CurrentTenant, type TenantContext } from "../../common/tenant-context.js";
 import { Idempotent } from "../idempotency/idempotency.interceptor.js";
@@ -97,6 +98,7 @@ export class CustomersController {
 
   /** Approve a customer for credit, or change their limit (managers and owners). */
   @Patch("customers/:id/credit")
+  @ConfirmItsYou("change_credit", { href: (req) => `/app/customers/${String(req.params.id)}` })
   @RequirePermissions(Permission.DEBTORS_MANAGE)
   async credit(@CurrentTenant() tenant: TenantContext, @Param("id") id: string, @Body() body: unknown) {
     return success({ customer: await this.customers.setCredit(tenant, id, body) }, tenant.correlationId);

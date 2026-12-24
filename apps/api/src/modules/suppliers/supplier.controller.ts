@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from "@nestjs/common";
+import { ConfirmItsYou } from "../screen-lock/confirm-its-you.js";
 import { Permission, success } from "@bizora/contracts";
 import { CurrentTenant, type TenantContext } from "../../common/tenant-context.js";
 import { Idempotent } from "../idempotency/idempotency.interceptor.js";
@@ -68,6 +69,8 @@ export class SupplierController {
   }
 
   @Post("entries/:entryId/void")
+
+  @ConfirmItsYou("void_supplier_entry", { href: () => "/app/suppliers" })
   @Idempotent()
   @HttpCode(200)
   @RequirePermissions(Permission.EXPENSES_APPROVE)

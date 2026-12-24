@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Inject, NotFoundException, Param, ParseUUIDPipe, Post, Req, Res, UseGuards } from "@nestjs/common";
+import { ConfirmItsYou } from "../screen-lock/confirm-its-you.js";
 import { Permission, success } from "@bizora/contracts";
 import type { Request, Response } from "express";
 import { CurrentTenant, type TenantContext } from "../../common/tenant-context.js";
@@ -16,6 +17,8 @@ export class StaffLoginController {
   constructor(@Inject(StaffLoginService) private readonly logins: StaffLoginService) {}
 
   @Post()
+
+  @ConfirmItsYou("staff_login", { href: () => "/app/staff" })
   @RequireAnyPermission(Permission.USERS_MANAGE, Permission.STAFF_MANAGE)
   async create(@CurrentTenant() tenant: TenantContext, @Body() body: unknown, @Req() req: Request) {
     return success({ login: await this.logins.create(tenant, body, meta(req)) }, tenant.correlationId);
@@ -28,6 +31,8 @@ export class StaffLoginController {
   }
 
   @Post("requests/:id/:decision")
+
+  @ConfirmItsYou("approve", { alert: false })
   @HttpCode(200)
   @RequirePermissions(Permission.USERS_MANAGE)
   async decide(@CurrentTenant() tenant: TenantContext, @Param("id", new ParseUUIDPipe()) id: string, @Param("decision") decision: string, @Req() req: Request) {
@@ -36,6 +41,8 @@ export class StaffLoginController {
   }
 
   @Post(":membershipId/reset")
+
+  @ConfirmItsYou("staff_login", { href: () => "/app/staff" })
   @HttpCode(200)
   @RequireAnyPermission(Permission.USERS_MANAGE, Permission.STAFF_MANAGE)
   async reset(@CurrentTenant() tenant: TenantContext, @Param("membershipId", new ParseUUIDPipe()) membershipId: string, @Req() req: Request) {

@@ -1,3 +1,4 @@
+import { assertNotOwnRequest } from "../../common/own-request.js";
 import { Inject, Injectable } from "@nestjs/common";
 import {
   Permission,
@@ -123,6 +124,7 @@ export class TransferService {
     await this.db.transaction(async (tx) => {
       const transfer = await this.find(tx, tenant, id, { lock: true });
       if (transfer.status !== "requested") throw new ApiError("TRANSFER_NOT_WAITING", "This transfer is not waiting for approval.", 409);
+      assertNotOwnRequest(tenant, transfer.requestedBy);
       this.assertAt(tenant, transfer.fromBranchId, "send");
       await tx.update(stockTransfers).set({ status: "approved", approvedBy: tenant.userId, approvedAt: new Date(), updatedAt: new Date() }).where(eq(stockTransfers.id, id));
       await this.record(tx, tenant, transfer.businessId, transfer.fromBranchId, "stock.transfer_approved", id, { note: note ?? null });

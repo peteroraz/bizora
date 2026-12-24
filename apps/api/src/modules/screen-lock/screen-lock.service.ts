@@ -25,7 +25,7 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
 import { newId } from "../../common/ids.js";
 import type { AppDatabase } from "../../db/database.js";
-import { organizations, signInLocks, userPasskeys, userUnlockPins, users } from "../../db/schema.js";
+import { organizations, signInLocks, staffCredentials, userPasskeys, userUnlockPins, users } from "../../db/schema.js";
 import { APP_ENV, DB } from "../../tokens.js";
 import { AuditService } from "../audit/audit.service.js";
 import type { SessionService } from "../identity/session.service.js";
@@ -70,7 +70,21 @@ export class ScreenLockService {
       triesLeft: Math.max(0, SCREEN_LOCK.tries - (row?.failures ?? 0)),
       fresh: await this.isFresh(identity, row),
       signedInAt: (row?.signedInAt ?? (await this.signedInAt(identity.session.familyId))).toISOString(),
+      shopPhone: Boolean(identity.session.deviceId),
     };
+  }
+
+  /**
+   * "Confirm it's you" (ADR-126): the lock was opened, or the person confirmed or signed in (a staff PIN sign-in on a
+   * shop phone), in the last 2 minutes. One confirmation covers a short burst, such as approving three counts.
+   */
+  async confirmedRecently(identity: Identity) {
+    const row = await this.row(identity);
+    const now = Date.now();
+    const window = SCREEN_LOCK.confirmMinutes * MINUTE;
+    if (row?.openedAt && now - row.openedAt.getTime() <= window) return true;
+    const began = row?.signedInAt ?? (await this.signedInAt(identity.session.familyId));
+    return now - began.getTime() <= window;
   }
 
   /** The phone saw no tap for the business's minutes, or the person pressed Lock. Shop phones have their own lock. */
@@ -106,15 +120,25 @@ export class ScreenLockService {
    * works, so a phone with no fingerprint reader never shuts anyone out of their work.
    */
   async unlock(identity: Identity, raw: unknown, meta: Meta) {
-    if (identity.session.deviceId) throw new ApiError("NOT_FOR_SHOP_PHONES", "Shop phones open with the staff PIN.", 403);
     const input = unlockSchema.parse(raw);
+    // A shop phone is shared: whoever is signed in confirms with their own staff PIN, and only that (ADR-126).
+    const shopPhone = Boolean(identity.session.deviceId);
+    if (shopPhone !== (input.way === "staff_pin")) {
+      throw new ApiError("UNLOCK_METHOD", shopPhone ? "On a shop phone, type your staff PIN." : "Use your fingerprint, face, Bukzora PIN or password.", 403);
+    }
     const rule = await this.rule(identity);
     if (input.way === "pin" && rule.method === "passkey") throw new ApiError("UNLOCK_METHOD", "This business opens the lock with fingerprint or face, or your password.", 403);
     if (input.way === "passkey" && rule.method === "pin") throw new ApiError("UNLOCK_METHOD", "This business opens the lock with a Bukzora PIN, or your password.", 403);
     const row = await this.row(identity);
 
     let right = false;
-    if (input.way === "pin") {
+    if (input.way === "staff_pin") {
+      const [credential] = identity.session.membershipId
+        ? await this.db.select({ pinHash: staffCredentials.pinHash }).from(staffCredentials).where(eq(staffCredentials.membershipId, identity.session.membershipId)).limit(1)
+        : [];
+      if (!credential) throw new ApiError("NO_PIN", "You have no staff PIN. Ask the owner to set one.", 404);
+      right = await verifyPassword(credential.pinHash, input.pin).catch(() => false);
+    } else if (input.way === "pin") {
       const pin = await this.pinOf(identity.userId);
       if (!pin) throw new ApiError("NO_PIN", "You have no Bukzora PIN yet. Use your password.", 404);
       right = await verifyPassword(pin.pinHash, input.pin).catch(() => false);
@@ -138,7 +162,7 @@ export class ScreenLockService {
         throw new ApiError("TOO_MANY_TRIES", "Too many wrong tries. Sign in again.", 401);
       }
       const left = SCREEN_LOCK.tries - failures;
-      const what = input.way === "passkey" ? "That fingerprint or face didn't match." : input.way === "pin" ? "That PIN is wrong." : "That password is wrong.";
+      const what = input.way === "passkey" ? "That fingerprint or face didn't match." : input.way === "password" ? "That password is wrong." : "That PIN is wrong.";
       throw new ApiError("WRONG_UNLOCK", `${what} ${left === 1 ? "1 try" : `${left} tries`} left.`, 400);
     }
     const wasLocked = Boolean(row?.lockedAt);

@@ -197,10 +197,11 @@ export function AppShell({ profile, children, banner }: { profile: ShellProfile;
 
   // The screen lock (ADR-125) for everyone but shop phones, which lock to the staff list. Loaded after the screen
   // opens, like the waiting sales, so it is not part of the first script.
+  // Shop phones get only "Confirm it's you" (ADR-126), answered with the staff PIN.
   const [ScreenLock, setScreenLock] = useState<ComponentType<{ userId?: string | null; settingsHref: string }> | null>(null);
   useEffect(() => {
-    if (staffModeAtStart) return;
-    const load = () => void import("../../components/screen-lock").then((module) => setScreenLock(() => module.ScreenLock));
+    const load = () =>
+      void import("../../components/screen-lock").then((module) => setScreenLock(() => (staffModeAtStart ? module.ConfirmHost : module.ScreenLock) as ComponentType<{ userId?: string | null; settingsHref: string }>));
     if (document.readyState === "complete") window.setTimeout(load, 0);
     else window.addEventListener("load", () => window.setTimeout(load, 0), { once: true });
   }, [staffModeAtStart]);

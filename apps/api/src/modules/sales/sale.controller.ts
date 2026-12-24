@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Header, HttpCode, Inject, Param, ParseUUIDPipe, Post, Query, Res, StreamableFile, UseGuards } from "@nestjs/common";
+import { ConfirmItsYou } from "../screen-lock/confirm-its-you.js";
 import { ThrottlerGuard } from "@nestjs/throttler";
 import { Permission, success } from "@bizora/contracts";
 import { ApiError } from "../../common/errors.js";
@@ -160,6 +161,7 @@ export class SaleController {
 
   /** Managers cancel any sale; a sales person may cancel their own while it still waits for payment. */
   @Post(":id/void")
+  @ConfirmItsYou("void_sale", { href: (req) => `/app/sales/${String(req.params.id)}` })
   @Idempotent()
   @HttpCode(200)
   @RequireAnyPermission(Permission.SALES_VOID, Permission.SALES_CREATE)
@@ -178,6 +180,7 @@ export class SaleController {
 
   /** Goods a customer brings back (ADR-030): those who may cancel sales record returns. */
   @Post(":id/returns")
+  @ConfirmItsYou("return_goods", { href: (req) => `/app/sales/${String(req.params.id)}` })
   @RequirePermissions(Permission.SALES_VOID)
   @Idempotent()
   async returnGoods(@CurrentTenant() tenant: TenantContext, @Param("id", ParseUUIDPipe) id: string, @Body() body: unknown) {
