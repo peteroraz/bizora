@@ -96,10 +96,13 @@ test("it locks by itself after the business's minutes, and the owner can require
   await page.reload();
   await expect(page.getByTestId("screen-lock-settings")).toContainText("Your business opens it with fingerprint or face, or your password.");
 
-  // Two minutes and a little more without a tap.
-  await page.clock.fastForward("02:15");
+  // Two minutes and a little more without a tap. The lock loads just after the page, and a jump made before it
+  // started counting is lost, so jump again until it locks.
   const cover = page.getByTestId("screen-lock");
-  await expect(cover.getByRole("heading", { name: "Bukzora is locked" })).toBeVisible();
+  await expect(async () => {
+    await page.clock.fastForward("02:15");
+    await expect(cover.getByRole("heading", { name: "Bukzora is locked" })).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
   // No fingerprint set up yet, and a PIN isn't allowed: the password opens it.
   await expect(cover).toContainText("Your business opens the lock with fingerprint or face");
   await expect(cover.getByTestId("unlock-pin")).toHaveCount(0);
