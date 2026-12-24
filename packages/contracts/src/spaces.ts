@@ -401,6 +401,47 @@ export const BOOK_STATEMENT_MAX_RECORDS = 2000;
 export const BOOK_RECEIPTS_ZIP_MAX_FILES = 1000;
 export const BOOK_RECEIPTS_ZIP_MAX_BYTES = 1024 * 1024 * 1024;
 
+/**
+ * My Books pilot measures for Bukzora staff (ADR-124). Counts per person and accuracy of AI reads: no amounts, nothing
+ * anyone typed. AI cost is in micros (millionths of a dollar), as text.
+ */
+export type MyBooksMeasures = {
+  days: number;
+  since: string;
+  month: string;
+  totals: {
+    people: number;
+    withBook: number;
+    activeInPeriod: number;
+    /** Records people added (corrections and moves not counted again); how many began from a receipt or voice read is `saved` below. */
+    records: { added: number; corrected: number; removed: number };
+    /** People who added records in 3 of the last 4 weeks, out of those who have had a book for 4 weeks or more. Target ≥ 50%. */
+    steady: { people: number; of: number };
+    receipts: { reads: number; saved: number; noneWrong: number; fields: number; wrong: number; checked: number; checkedRight: number };
+    voice: { reads: number; saved: number; noneWrong: number; fields: number; wrong: number; checked: number; checkedRight: number };
+    /** Links made at least 3 days ago, and how many were answered within 3 days. Target ≥ 40%. */
+    links: { made: number; answered: number; due: number; answeredIn3Days: number };
+    ai: { usedMicros: string; activePeople: number; perActivePersonMicros: string };
+  };
+  calls: { id: string; name: string; reason: "noBook" | "noRecord" | "quiet"; days: number; lastRecordAt: string | null }[];
+  people: {
+    id: string;
+    name: string;
+    email: string | null;
+    switchedOn: boolean;
+    startedAt: string | null;
+    books: number;
+    records: number;
+    weeksActive: number;
+    lastRecordAt: string | null;
+    receiptReads: number;
+    voiceReads: number;
+    linksMade: number;
+    linksAnswered: number;
+    aiMicros: string;
+  }[];
+};
+
 /** A printable statement of a book's records (ADR-123): opening balance, each record with a running balance, closing balance. */
 export type BookStatement = {
   book: { name: string; currency: string; owner: string | null };

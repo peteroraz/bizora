@@ -33,6 +33,7 @@ import { RbacModule } from "../rbac/rbac.module.js";
 import { StaffModule } from "../staff/staff.module.js";
 import { TenantModule } from "../tenant/tenant.module.js";
 import { AdminMeasuresService } from "./admin-measures.service.js";
+import { AdminMyBooksMeasuresService } from "./admin-my-books-measures.service.js";
 import { AdminLifecycleService } from "./admin-lifecycle.service.js";
 import { AdminStorefrontService } from "./admin-storefront.service.js";
 import { AdminMessagesService } from "./admin-messages.service.js";
@@ -51,6 +52,6 @@ import { AdminStaffService } from "./admin-staff.service.js";
 @Module({
   imports: [BillingModule, NotificationsModule, IdentityModule, RbacModule, StaffModule, TenantModule, EntitlementsModule, SalesModule, InventoryModule, CustomersModule, DebtorsModule, MoneyModule, ZoraModule, StaffInboxModule, SpacesModule, CreditsModule],
   controllers: [AdminCostsController, AdminZoraController, AdminBillingReportsController, AdminBillingController, AdminPlanRequestsController, AdminCasesController, AdminSupportToolsController, AdminAuthController, AdminController, AdminStaffController, AdminBusinessController, SupportActivityController, AdminSpacePlansController],
-  providers: [AdminBillingReportsService, AdminBillingService, AdminPlanRequestsService, AdminUpgradesService, AdminCasesService, AdminSupportToolsService, AdminLifecycleService, AdminStorefrontService, AdminMessagesService, AdminMeasuresService, AdminAuditService, AdminSessionService, AdminDirectoryService, AdminStaffService, AdminRecordsService, AdminLimitsService, AdminGuard, PermissionGuard, AdminSpacePlansService],
+  providers: [AdminBillingReportsService, AdminBillingService, AdminPlanRequestsService, AdminUpgradesService, AdminCasesService, AdminSupportToolsService, AdminLifecycleService, AdminStorefrontService, AdminMessagesService, AdminMeasuresService, AdminMyBooksMeasuresService, AdminAuditService, AdminSessionService, AdminDirectoryService, AdminStaffService, AdminRecordsService, AdminLimitsService, AdminGuard, PermissionGuard, AdminSpacePlansService],
 })
 export class AdminModule {}

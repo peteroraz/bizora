@@ -453,6 +453,82 @@
         "noSale": "Products added {days, plural, one {# day} other {# days}} ago, no sale yet",
         "quiet": "Nobody has used Bukzora for {days, plural, one {# day} other {# days}}"
       }
+    },
+    "tabs": {
+      "label": "Measures for",
+      "businesses": "Businesses",
+      "myBooks": "My Books"
+    },
+    "myBooks": {
+      "lead": "How people in the My Books pilot are using it. Counts only: no amounts, no book names, nothing anyone typed or said.",
+      "failed": "The My Books measures didn't load. Try again.",
+      "targets": {
+        "title": "Pilot targets",
+        "steady": "Add records in 3 of 4 weeks (target 50%)",
+        "steadyDetail": "{people} of {of} people who have had a book for 4 weeks or more",
+        "receipts": "Receipts with no field wrong (target 95%)",
+        "receiptsDetail": "{right} of {saved} receipts saved after reading",
+        "links": "Links answered within 3 days (target 40%)",
+        "linksDetail": "{answered} of {due} links made at least 3 days ago",
+        "cost": "AI cost per active person, {month}",
+        "costDetail": "{total} in all, {people, plural, one {# active person} other {# active people}}. The owner sets the target before the pilot.",
+        "met": "Met",
+        "notYet": "Not yet"
+      },
+      "tiles": {
+        "people": "People with a book",
+        "peopleValue": "{withBook} of {people}",
+        "active": "People who added records",
+        "records": "Records added",
+        "corrected": "Corrected / removed",
+        "correctedValue": "{corrected} / {removed}",
+        "receipts": "Receipts read",
+        "voice": "Spoken records read",
+        "readsValue": "{reads} read, {saved} saved",
+        "links": "Confirmation links",
+        "linksValue": "{answered} of {made} answered"
+      },
+      "accuracy": {
+        "title": "How right the AI reads are",
+        "lead": "Compares what was read with what the person saved. A field read as sure but changed is wrong; wrong is worse than empty. \"Please check\" fields kept as read show whether we ask too often.",
+        "reading": "Reading",
+        "receipts": "Receipts",
+        "voice": "Spoken records",
+        "saved": "Saved",
+        "noneWrong": "No field wrong",
+        "wrongFields": "Fields wrong",
+        "checkedRight": "\"Please check\" fields that were right",
+        "ofFields": "{count} of {fields}",
+        "ofChecked": "{right} of {checked}"
+      },
+      "calls": {
+        "lead": "People who may need a call or a WhatsApp message: switched on 2 days ago with no book, a book for 2 days with no record, or no record for 7 days. Longest wait first.",
+        "reason": {
+          "noBook": "Switched on {days, plural, one {# day} other {# days}} ago, no book yet",
+          "noRecord": "Book made {days, plural, one {# day} other {# days}} ago, no record yet",
+          "quiet": "No record for {days, plural, one {# day} other {# days}}"
+        }
+      },
+      "columns": {
+        "person": "Person",
+        "books": "Books",
+        "records": "Records",
+        "weeks": "Weeks active",
+        "lastRecord": "Last record",
+        "reads": "Reads",
+        "links": "Links answered",
+        "ai": "AI this month"
+      },
+      "people": {
+        "title": "People in the pilot",
+        "lead": "Everyone switched on for My Books, and anyone with a book. Records, reads and links are for the period; weeks active are of the last 4; AI cost is for {month}.",
+        "none": "Nobody is in the My Books pilot yet. Switch it on for someone on their page in People.",
+        "switchedOff": "Switched off",
+        "weeksValue": "{weeks} of 4",
+        "readsValue": "{receipts, plural, one {# receipt} other {# receipts}}, {voice} spoken",
+        "linksValue": "{answered} of {made}"
+      },
+      "note": "Records count what people added, not corrections or moves. Readings started but not saved count as read, not saved. AI cost is what Google charges, from each person's AI credits."
     }
   },
   "health": {
@@ -1226,7 +1302,8 @@
     "remove": "Remove",
     "removeTitle": "Remove {name}?",
     "removeDescription": "It is left out of every period, past ones too. To stop it from a day instead, change it and set Until.",
-    "removed": "Removed."
+    "removed": "Removed.",
+    "myBooksPerPerson": "Cost per person on Pilot measures › My Books"
   },
   "zora": {
     "title": "What people ask Zora",

@@ -63,6 +63,8 @@ export type CostBucket = { start: string; end: string; googleMicros: CostMoney |
 export type CostActivityLine = { activity: CostActivity; detail: string; count: string; tokensIn: string; tokensOut: string; serverMs: string; bytes: string; costMicros: CostMoney };
 export type CostBusinessLine = {
   tenantId: string | null;
+  /** A business; Bukzora's own work (sign-in, admin, jobs); or AI reads for people's books, which have no business (ADR-124). */
+  kind: "business" | "bukzora" | "my_books";
   name: string;
   aiReads: string;
   requests: string;

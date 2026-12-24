@@ -86,12 +86,19 @@ export default function CostsPage() {
                 </TableHeader>
                 <TableBody>
                   {data.businesses.map((line) => (
-                    <TableRow key={line.tenantId ?? "bizora"}>
+                    <TableRow key={line.tenantId ?? line.kind} data-testid={`cost-line-${line.tenantId ?? line.kind}`}>
                       <TableCell>
                         {line.tenantId ? (
                           <Link href={`/costs/${line.tenantId}?period=${data.period}&ending=${data.ending}`} className="font-medium text-primary underline-offset-2 hover:underline">
                             {line.name}
                           </Link>
+                        ) : line.kind === "my_books" ? (
+                          <>
+                            <span className="font-medium">{line.name}</span>
+                            <Link href="/measures/my-books" className="block text-xs text-primary underline-offset-2 hover:underline">
+                              {t("myBooksPerPerson")}
+                            </Link>
+                          </>
                         ) : (
                           <span className="text-muted">{line.name}</span>
                         )}
