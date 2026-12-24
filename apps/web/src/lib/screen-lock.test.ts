@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { isScreenLocked } from "./screen-lock-event";
+import { askToConfirm, CONFIRM_EVENT, type ConfirmRequest, isScreenLocked } from "./screen-lock-event";
 import { deviceLabel, forgetAllLocks, forgetLock, hasOfflinePin, lastActive, lockedHere, markActive, offlineTry, pinMatchesOffline, rememberPin, setLockedHere, setUpHidden, setUpLater } from "./screen-lock";
 
 // ADR-125: what the phone keeps for the screen lock.
@@ -82,6 +82,24 @@ describe("the screen lock on the phone", () => {
     expect(await isScreenLocked(answer("DEVICE_SUSPENDED"))).toBe(false);
     expect(await isScreenLocked(answer("SCREEN_LOCKED", 403))).toBe(false);
     expect(await isScreenLocked(new Response("not json", { status: 423 }))).toBe(false);
+  });
+
+  it("waits a moment for the confirm screen to load, and gives up when nothing answers", async () => {
+    const target = new EventTarget();
+    Object.assign(globalThis, { window: Object.assign(target, { setTimeout: globalThis.setTimeout.bind(globalThis) }), CustomEvent: globalThis.CustomEvent });
+    const later = askToConfirm("void_sale", 2_000);
+    // The screen arrives after 300 ms and the person confirms.
+    setTimeout(() => target.addEventListener(CONFIRM_EVENT, (event) => {
+      const detail = (event as CustomEvent<ConfirmRequest>).detail;
+      detail.taken = true;
+      detail.resolve(["void_sale", "download"].includes(detail.action));
+    }), 300);
+    expect(await later).toBe(true);
+    expect(await askToConfirm("download", 0)).toBe(true);
+    const lonely = new EventTarget();
+    Object.assign(globalThis, { window: Object.assign(lonely, { setTimeout: globalThis.setTimeout.bind(globalThis) }) });
+    expect(await askToConfirm("download", 300)).toBe(false);
+    Reflect.deleteProperty(globalThis, "window");
   });
 
   it("hides the set-up note for a week after Later", () => {

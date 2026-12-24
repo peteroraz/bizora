@@ -27,12 +27,21 @@ export async function confirmAction(response: Pick<Response, "status" | "clone">
   return typeof action === "string" && /^[a-z_]+$/.test(action) ? action : "other";
 }
 
-/** Shows the confirm screen and waits for the person. False when they cancel, or when no screen is there to ask. */
-export function askToConfirm(action: string) {
+/**
+ * Shows the confirm screen and waits for the person. False when they cancel, or when no screen is there to ask. The
+ * screen loads just after the page, so a tap in the first moments waits up to 5 seconds for it.
+ */
+export function askToConfirm(action: string, waitMs = 5_000) {
   return new Promise<boolean>((resolve) => {
     if (typeof window === "undefined") return resolve(false);
-    const detail: ConfirmRequest = { action, resolve, taken: false };
-    window.dispatchEvent(new CustomEvent(CONFIRM_EVENT, { detail }));
-    if (!detail.taken) resolve(false);
+    const started = Date.now();
+    const ask = () => {
+      const detail: ConfirmRequest = { action, resolve, taken: false };
+      window.dispatchEvent(new CustomEvent(CONFIRM_EVENT, { detail }));
+      if (detail.taken) return;
+      if (Date.now() - started >= waitMs) resolve(false);
+      else window.setTimeout(ask, 200);
+    };
+    ask();
   });
 }

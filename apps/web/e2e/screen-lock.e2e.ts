@@ -23,7 +23,11 @@ test("the owner sets up fingerprint and a PIN, locks, and opens it again with ea
   await fingerprintReader(page);
 
   // Just signed in: once they start using the page, a note offers to set it up.
-  await page.locator("main").click({ position: { x: 4, y: 4 } });
+  // The lock loads after the page, so a key pressed before then isn't seen: press until the note shows.
+  await expect(async () => {
+    await page.keyboard.press("Shift");
+    await expect(page.getByTestId("screen-lock-note")).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   await expect(page.getByTestId("screen-lock-note")).toContainText("Protect Bukzora when you step away");
   await page.getByTestId("screen-lock-note").getByRole("link", { name: "Set up" }).click();
   await expect(page).toHaveURL(/\/app\/settings\?tab=security#screen-lock$/);
