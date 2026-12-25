@@ -10,7 +10,8 @@ import { api, FRESH_HEADERS } from "../../../../lib/api";
 import { BookHeader, BookMissing, type Book, type Totals, useBook } from "./book-setup";
 import { removeRefused, type WaitingRecord } from "../../../../lib/offline/books-outbox";
 import { useMe } from "../../me-context";
-import { useWaiting } from "../../waiting";
+import { KeptReceipts } from "../../kept-receipts";
+import { useKeptReceipts, useWaiting } from "../../waiting";
 import { comesIn, type Entry, type EntryKind, useRecordText } from "./records/shared";
 
 const KINDS = ["in", "out", "lend", "borrow", "repay_in", "repay_out"] as const;
@@ -21,6 +22,7 @@ export default function BookPage() {
   const me = useMe();
   const { loaded, load } = useBook(id);
   const waiting = useWaiting(me.user.id, id);
+  const receipts = useKeptReceipts(me.user.id, id);
   // When a waiting record reaches the book, the totals and records are read again.
   const [version, setVersion] = useState(0);
   const sentCount = useRef<number | null>(null);
@@ -33,6 +35,14 @@ export default function BookPage() {
     }
     sentCount.current = pending;
   }, [waiting, load]);
+  // When a kept receipt reaches the book (ADR-128), the network is back: the book is read again, fresh.
+  const uploadedCount = useRef<number | null>(null);
+  useEffect(() => {
+    if (!receipts) return;
+    const uploaded = receipts.filter((item) => item.status !== "waiting").length;
+    if (uploadedCount.current !== null && uploaded > uploadedCount.current) void load(true);
+    uploadedCount.current = uploaded;
+  }, [receipts, load]);
   if (loaded === null) return <Skeleton className="h-40 w-full" />;
   if (loaded === "missing") return <BookMissing />;
   const { book, totals } = loaded;
@@ -42,6 +52,7 @@ export default function BookPage() {
       {book.description ? <p className="text-sm">{book.description}</p> : null}
       <TotalsCard book={book} totals={totals} />
       <AddButtons book={book} totals={totals} />
+      {receipts && receipts.length > 0 ? <KeptReceipts items={receipts} /> : null}
       {waiting && waiting.length > 0 ? <Waiting book={book} items={waiting} /> : null}
       <WaitingLinks book={book} version={version} />
       <Records book={book} version={version} />

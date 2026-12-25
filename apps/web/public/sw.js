@@ -29,8 +29,9 @@ const SHARE_CACHE = "bizora-share";
 const SHARED_RECEIPT = "/__bizora/shared-receipt";
 
 /**
- * Screens kept for use with no network: the shop's main screens (lib/offline/screens.ts), the shop PIN screen and the
- * My Books home (ADR-115). Pages of one record, and a book's pages, are kept once opened (OFFLINE_RECORDS).
+ * Screens kept for use with no network: the shop's main screens (lib/offline/screens.ts), the shop PIN screen, the
+ * My Books home (ADR-115) and its receipt screen, where a receipt goes to pick its book (ADR-128). Pages of one
+ * record, and a book's pages, are kept once opened or warmed (OFFLINE_RECORDS).
  */
 const OFFLINE_PAGES = [
   "/app",
@@ -46,6 +47,7 @@ const OFFLINE_PAGES = [
   "/app/money",
   "/app/notifications",
   "/me",
+  "/me/share",
   "/shop",
 ];
 const ID = "[0-9a-fA-F-]{36}";
