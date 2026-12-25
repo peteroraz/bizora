@@ -528,7 +528,20 @@
         "readsValue": "{receipts, plural, one {# receipt} other {# receipts}}, {voice} spoken",
         "linksValue": "{answered} of {made}"
       },
-      "note": "Records count what people added, not corrections or moves. Readings started but not saved count as read, not saved. AI cost is what Google charges, from each person's AI credits."
+      "note": "Records count what people added, not corrections or moves. Readings started but not saved count as read, not saved. AI cost is what Google charges, from each person's AI credits.",
+      "feedback": {
+        "title": "What people said",
+        "lead": "The one question My Books asks after 2 and 4 weeks with a book: how useful it is. Not now counts, so nobody is asked twice. Comments were written for Bukzora's team.",
+        "week": "When",
+        "weekN": "Week {week}",
+        "answers": {
+          "very": "Very useful",
+          "somewhat": "Somewhat",
+          "not_yet": "Not yet",
+          "skipped": "Not now"
+        },
+        "noComments": "No comments yet."
+      }
     }
   },
   "health": {

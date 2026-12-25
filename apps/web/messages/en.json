@@ -5100,6 +5100,22 @@
       "couldntKeep": "This phone couldn't keep the receipt. Try again when you have network.",
       "gone": "This receipt is no longer on this phone. Its record may already be saved.",
       "back": "Back to the book"
+    },
+    "pilotQuestion": {
+      "title": "How is My Books going?",
+      "lead": "You've used My Books for {weeks} weeks. One question, and you're done. Bukzora's team reads every answer.",
+      "choices": {
+        "very": "Very useful",
+        "somewhat": "Somewhat useful",
+        "not_yet": "Not useful yet"
+      },
+      "comment": "What would make it better? (you can leave it empty)",
+      "send": "Send",
+      "notNow": "Not now",
+      "thanks": "Thank you.",
+      "thanksBody": "Bukzora's team reads every answer, and it shapes what comes next.",
+      "failed": "That didn't send. Try again.",
+      "needsNetwork": "This needs the network. Try again when you're back online."
     }
   },
   "screenLock": {

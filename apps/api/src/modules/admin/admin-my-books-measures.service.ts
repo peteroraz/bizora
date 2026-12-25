@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import type { MyBooksMeasures } from "@bizora/contracts";
+import type { MyBooksMeasures, PilotFeedbackAnswer, PilotFeedbackTally } from "@bizora/contracts";
 import { sql } from "drizzle-orm";
 import type { AppDatabase } from "../../db/database.js";
 import { DB } from "../../tokens.js";
@@ -30,7 +30,8 @@ const ADDED = sql`e.reverses_entry_id IS NULL AND e.replaces_entry_id IS NULL AN
 /**
  * My Books pilot measures for Bukzora staff (ADR-124): who is using it, how often, how right the AI reads are, how
  * many confirmation links are answered, and what the reads cost. Counts and names of the people only: no amounts, no
- * book contents, nothing anyone typed.
+ * book contents, nothing anyone typed in their books. The one exception is what people wrote to Bukzora in answer to
+ * the pilot question (ADR-129), which says the team reads it.
  */
 @Injectable()
 export class AdminMyBooksMeasuresService {
@@ -143,6 +144,22 @@ export class AdminMyBooksMeasuresService {
       .slice(0, 100)
       .map((call) => ({ id: call.person.id, name: call.person.name, reason: call.reason, days: call.days, lastRecordAt: call.person.lastRecordAt }));
 
+    // The week-2 and week-4 question (ADR-129): answers counted, the latest comments to read.
+    const tally = (): PilotFeedbackTally => ({ very: 0, somewhat: 0, not_yet: 0, skipped: 0 });
+    const feedback = { week2: tally(), week4: tally(), comments: [] as MyBooksMeasures["feedback"]["comments"] };
+    for (const row of rowsOf(await this.db.execute(sql`SELECT week, answer, count(*) AS n FROM pilot_feedback WHERE product = 'my_books' GROUP BY week, answer`))) {
+      const week = Number(row.week) === 4 ? feedback.week4 : feedback.week2;
+      const answer = String(row.answer) as PilotFeedbackAnswer;
+      if (answer in week) week[answer] = count(row.n);
+    }
+    feedback.comments = rowsOf(
+      await this.db.execute(sql`
+        SELECT f.id::text AS id, f.user_id::text AS user_id, u.display_name AS name, f.week, f.answer, f.comment, f.created_at::text AS at
+        FROM pilot_feedback f JOIN users u ON u.id = f.user_id
+        WHERE f.product = 'my_books' AND f.comment IS NOT NULL
+        ORDER BY f.created_at DESC LIMIT 50`),
+    ).map((row) => ({ id: String(row.id), userId: String(row.user_id), name: String(row.name), week: Number(row.week) === 4 ? 4 : 2, answer: String(row.answer) as PilotFeedbackAnswer, comment: String(row.comment), at: iso(row.at) ?? "" }));
+
     const longEnough = list.filter((person) => person.startedAt !== null && new Date(person.startedAt).getTime() <= now.getTime() - 28 * DAY_MS);
     const used = list.reduce((sum, person) => sum + BigInt(person.aiMicros), 0n);
     const activePeople = list.filter((person) => person.activeThisMonth).length;
@@ -163,6 +180,7 @@ export class AdminMyBooksMeasuresService {
         ai: { usedMicros: used.toString(), activePeople, perActivePersonMicros: activePeople ? (used / BigInt(activePeople)).toString() : "0" },
       },
       calls,
+      feedback,
       people: list.map(({ switchedAt: _switchedAt, activeThisMonth: _active, ...person }) => person),
     };
   }

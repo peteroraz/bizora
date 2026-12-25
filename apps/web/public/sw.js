@@ -75,6 +75,7 @@ const NOT_KEPT = [
   "/api/v1/sync/",
   "/api/v1/push/",
   "/api/v1/me/push/",
+  "/api/v1/me/pilot-feedback",
   "/api/v1/telemetry/",
   "/api/v1/zora/",
   "/api/v1/captures",

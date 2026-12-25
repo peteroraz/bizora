@@ -71,6 +71,9 @@ export default function MyBooksMeasuresPage() {
   );
 }
 
+/** The answers to the week-2 and week-4 question (ADR-129), in the order shown. */
+const FEEDBACK_ANSWERS = ["very", "somewhat", "not_yet", "skipped"] as const;
+
 function Measures({ data }: { data: MyBooksMeasures }) {
   const t = useTranslations("measures.myBooks");
   const shared = useTranslations("measures");
@@ -197,6 +200,55 @@ function Measures({ data }: { data: MyBooksMeasures }) {
               ))}
             </TableBody>
           </Table>
+        )}
+      </section>
+
+      <section className="space-y-2" aria-labelledby="book-feedback" data-testid="book-measures-feedback">
+        <h2 id="book-feedback" className="text-lg font-semibold">
+          {t("feedback.title")}
+        </h2>
+        <p className="text-sm text-muted">{t("feedback.lead")}</p>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("feedback.week")}</TableHead>
+              {FEEDBACK_ANSWERS.map((answer) => (
+                <TableHead key={answer} className="text-right">
+                  {t(`feedback.answers.${answer}`)}
+                </TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {([2, 4] as const).map((week) => (
+              <TableRow key={week}>
+                <TableCell>{t("feedback.weekN", { week })}</TableCell>
+                {FEEDBACK_ANSWERS.map((answer) => (
+                  <TableCell key={answer} className="text-right tabular-nums">
+                    {data.feedback[week === 2 ? "week2" : "week4"][answer]}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        {data.feedback.comments.length === 0 ? (
+          <p className="text-sm">{t("feedback.noComments")}</p>
+        ) : (
+          <ul className="divide-y divide-border rounded-card border border-border">
+            {data.feedback.comments.map((item) => (
+              <li key={item.id} className="space-y-1 p-3">
+                <p className="whitespace-pre-line text-sm">{item.comment}</p>
+                <p className="text-xs text-muted">
+                  <Link href={`/people/${item.userId}`} className="underline-offset-2 hover:underline">
+                    {item.name}
+                  </Link>
+                  {" · "}
+                  {t("feedback.weekN", { week: item.week })} · {t(`feedback.answers.${item.answer}`)} · {when(item.at)}
+                </p>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 

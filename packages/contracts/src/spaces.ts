@@ -405,6 +405,20 @@ export const BOOK_RECEIPTS_ZIP_MAX_BYTES = 1024 * 1024 * 1024;
  * My Books pilot measures for Bukzora staff (ADR-124). Counts per person and accuracy of AI reads: no amounts, nothing
  * anyone typed. AI cost is in micros (millionths of a dollar), as text.
  */
+/** The pilot's short question at week 2 and week 4 (ADR-129, plan 6.2). */
+export const PILOT_FEEDBACK_WEEKS = [2, 4] as const;
+export const PILOT_FEEDBACK_ANSWERS = ["very", "somewhat", "not_yet", "skipped"] as const;
+export type PilotFeedbackAnswer = (typeof PILOT_FEEDBACK_ANSWERS)[number];
+export const PILOT_FEEDBACK_COMMENT_MAX = 500;
+export const pilotFeedbackSchema = z
+  .object({
+    week: z.union([z.literal(2), z.literal(4)]),
+    answer: z.enum(PILOT_FEEDBACK_ANSWERS),
+    comment: z.string().max(PILOT_FEEDBACK_COMMENT_MAX).optional().nullable(),
+  })
+  .strict();
+export type PilotFeedbackTally = Record<PilotFeedbackAnswer, number>;
+
 export type MyBooksMeasures = {
   days: number;
   since: string;
@@ -424,6 +438,8 @@ export type MyBooksMeasures = {
     ai: { usedMicros: string; activePeople: number; perActivePersonMicros: string };
   };
   calls: { id: string; name: string; reason: "noBook" | "noRecord" | "quiet"; days: number; lastRecordAt: string | null }[];
+  /** Answers to the week-2 and week-4 question, and the latest comments (ADR-129). */
+  feedback: { week2: PilotFeedbackTally; week4: PilotFeedbackTally; comments: { id: string; userId: string; name: string; week: 2 | 4; answer: PilotFeedbackAnswer; comment: string; at: string }[] };
   people: {
     id: string;
     name: string;

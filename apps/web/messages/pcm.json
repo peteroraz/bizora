@@ -3499,6 +3499,22 @@
       "couldntKeep": "This phone no fit keep the receipt. Try again when you get network.",
       "gone": "This receipt no dey this phone again. Maybe you don save im record already.",
       "back": "Go back to the book"
+    },
+    "pilotQuestion": {
+      "title": "How My Books dey go for you?",
+      "lead": "You don use My Books for {weeks} weeks. Just one question, then you don finish. Bukzora team dey read every answer.",
+      "choices": {
+        "very": "E dey help me well well",
+        "somewhat": "E dey help small",
+        "not_yet": "E never help me"
+      },
+      "comment": "Wetin go make am better? (you fit leave am empty)",
+      "send": "Send",
+      "notNow": "No be now",
+      "thanks": "Thank you.",
+      "thanksBody": "Bukzora team dey read every answer, and e dey show us wetin to do next.",
+      "failed": "E no send. Try again.",
+      "needsNetwork": "This one need network. Try again when network come back."
     }
   },
   "screenLock": {

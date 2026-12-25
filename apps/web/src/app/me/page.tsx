@@ -28,6 +28,7 @@ import { signOutPending, warmPages } from "../../lib/offline/sw-client";
 import { useMe } from "./me-context";
 import { PROOF_ACCEPT, PROOF_MAX_BYTES } from "./proof";
 import { KeptReceipts } from "./kept-receipts";
+import { PilotQuestion } from "./pilot-question";
 import { useKeptReceipts, useWaiting } from "./waiting";
 
 type BookItem = {
@@ -135,6 +136,7 @@ function MeHome() {
           )
         }
       />
+      {archived ? null : <PilotQuestion />}
       {keptPending > 0 ? (
         <p className="text-sm text-muted" role="status" data-testid="me-waiting">
           {offline("waitingAll", { count: keptPending })}

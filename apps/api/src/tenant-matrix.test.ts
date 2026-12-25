@@ -189,6 +189,9 @@ const ACCOUNT_ONLY_ALLOWED: Record<string, number[]> = {
   "GET /api/v1/me/push/key": [200],
   "POST /api/v1/me/push/subscriptions": [400],
   "DELETE /api/v1/me/push/subscriptions": [400],
+  // The pilot question (ADR-129): theirs alone. Not due for someone with no book, and its body is checked first.
+  "GET /api/v1/me/pilot-feedback": [200],
+  "POST /api/v1/me/pilot-feedback": [400, 409],
   "GET /api/v1/spaces/:spaceId/members": [404],
   "POST /api/v1/spaces/:spaceId/invites": [404],
   "POST /api/v1/spaces/:spaceId/invites/:inviteId/revoke": [404],
