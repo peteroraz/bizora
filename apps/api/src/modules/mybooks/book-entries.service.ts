@@ -405,8 +405,10 @@ export class BookEntriesService {
     if (occurredAt.getTime() > Date.now() + 10 * 60_000) throw new ApiError("VALIDATION_FAILED", "The date can't be in the future.", 400, [{ field: "occurredAt", message: "In the future." }]);
     const evidenceIds = [...new Set(input.evidenceIds ?? [])];
     if (evidenceIds.length) await this.checkReceipts(tx, space, evidenceIds, input.allowRepeatReceipt === true);
+    const source = input.readingId ? await this.sourceOf(tx, space, input.readingId) : "typed";
     await tx.insert(bookEntries).values({
       id: input.id,
+      source,
       spaceId: space.spaceId,
       kind: input.kind,
       amountMinor: BigInt(input.amountMinor),
@@ -448,6 +450,19 @@ export class BookEntriesService {
       const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: space.timeZone }).format(new Date(used.occurred_at));
       throw new ApiError("RECEIPT_REPEATED", `This receipt is already on a record from ${day}. Add anyway?`, 409, [{ field: "evidenceIds", message: day }]);
     }
+  }
+
+  /**
+   * How the record was filled: from a receipt or a spoken record, when it was saved from this person's own reading in
+   * this book; otherwise typed. Proof attached to a typed record doesn't make it a receipt record.
+   */
+  private async sourceOf(tx: DbExecutor, space: SpaceContext, readingId: string): Promise<"typed" | "receipt" | "voice"> {
+    const [reading] = await tx
+      .select({ target: evidenceExtractions.target })
+      .from(evidenceExtractions)
+      .where(and(eq(evidenceExtractions.id, readingId), eq(evidenceExtractions.spaceId, space.spaceId), eq(evidenceExtractions.createdByUserId, space.userId)))
+      .limit(1);
+    return reading?.target === "money_record_voice" ? "voice" : reading?.target === "transfer_receipt" ? "receipt" : "typed";
   }
 
   /** Keeps what the person saved next to what was read, so reading accuracy can be measured. Once per reading. */

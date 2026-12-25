@@ -53,3 +53,7 @@ Uploading and reading need the network and say so. A record that already has its
 
 - **Failed reads give the count back:** a receipt or recording Bukzora couldn't read (the model failed or timed out) returns its count to the day's receipt reads or voice records.
 - **Still open from the plan:** keeping the receipt's banks and masked account numbers on the record (today they stay in the reading and on the receipt itself). Receipt files saved on the phone with no network, "to be read" later, are done in ADR-128.
+
+## Amended 25 Dec 2026 (how a record was filled)
+
+A record saved from a reading now keeps where it came from: `source` is `receipt` or `voice` when the record carries the person's own reading from this book, and `typed` otherwise (a receipt attached as proof doesn't count). Until now every record was saved as `typed`, found in MB6 (#158). Records saved before this stay `typed`: records are never changed after saving (ADR-114), and the pilot had not started.
