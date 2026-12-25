@@ -39,3 +39,7 @@ People keep books where the network comes and goes. After MB2, a record typed wi
 - A record typed offline appears in the book only once it arrives. Until then it shows as waiting, on this phone only.
 - A waiting record that pays back a debt is checked when it arrives. If the debt was paid meanwhile, it is refused and shown, not applied twice.
 - The F6 note "offline saving for spaces" is done for records. Groups (CO1 onwards) can use the same list for their own record types.
+
+## Amended 25 Dec 2026 (screen lock)
+
+A locked screen (423, ADR-125) is passing trouble, like a sign-in that ran out: waiting records stay waiting and go once the person opens Bukzora. Before this, a record sent in the background while the screen was locked was marked refused, with "Bukzora is locked" as the reason.
