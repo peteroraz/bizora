@@ -83,5 +83,10 @@ describe("My Books records kept with no network (ADR-115)", () => {
     const signedOut: SendRecord = async () => ({ status: 401 });
     expect(await flush(ADA, signedOut, 10_000_000, { force: true })).toMatchObject({ failed: true });
     expect((await waiting(ADA))[0]).toMatchObject({ status: "pending", attempts: 2 });
+
+    // So does a locked screen (ADR-125): never refused, sent once the person opens it.
+    const locked: SendRecord = async () => ({ status: 423, error: { code: "SCREEN_LOCKED", message: "Bukzora is locked. Open it to go on." } });
+    expect(await flush(ADA, locked, 20_000_000, { force: true })).toMatchObject({ refused: 0, failed: true });
+    expect((await waiting(ADA))[0]).toMatchObject({ status: "pending", attempts: 3 });
   });
 });

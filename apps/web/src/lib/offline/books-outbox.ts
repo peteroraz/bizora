@@ -125,10 +125,11 @@ export async function removeRefused(userId: string, id: string) {
 
 /**
  * Whether an answer is passing trouble (try again later) rather than the book's answer (kept as refused). A sign-in
- * that has run out (401) and the plan's daily limit (402, which resets tomorrow) are passing: the record waits.
+ * that has run out (401), the plan's daily limit (402, which resets tomorrow) and a locked screen (423, ADR-125: the
+ * record goes once the person opens it) are passing: the record waits.
  */
 function passing(status: number) {
-  return status === 401 || status === 402 || status === 408 || status === 425 || status === 429 || status >= 500;
+  return status === 401 || status === 402 || status === 408 || status === 423 || status === 425 || status === 429 || status >= 500;
 }
 
 /** Sends this person's waiting records, oldest first. Stops at the first network failure or passing trouble and backs off. */
