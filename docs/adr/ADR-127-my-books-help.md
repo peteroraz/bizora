@@ -30,6 +30,7 @@ My Books had no help. Its screens were left out of the help check, so each chang
 ### The Help screen in My Books
 
 - `/me/help`, linked from the My Books header next to the account.
+- On a phone under 640 px wide, the header's shop link shows only its icon (the name stays for screen readers and as a tooltip), so **My books**, the shop, Help, Account and **Sign out** fit on one line at 360 px.
 - A search in the person's own words, with Zora's search, and every guide to open in place.
 - Nothing is sent to Bukzora. The business Zora records questions against a business, and a person in My Books may have none. Recording My Books questions can come later if the pilot shows a need.
 - The articles come with the app, so the screen works with no network once it has been opened.
