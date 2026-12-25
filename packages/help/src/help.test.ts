@@ -94,6 +94,17 @@ describe("Help articles (ADR-095)", () => {
     ]);
   });
 
+  it("needs every My Books screen explained too, and not the public pages (ADR-127)", () => {
+    const problems = checkHelp({
+      articles: [{ ...article("books", ["/me"]), module: "my-books" }],
+      loadProblems: [],
+      routes: ["/", "/guide", "/me", "/me/spaces/[id]", "/media"],
+      changedFiles: [],
+      waiver: null,
+    });
+    expect(problems).toEqual(["/me/spaces/[id] has no help article. Add one under docs/help, or add the screen to an article's screens."]);
+  });
+
   it("needs a changed screen's help changed too, unless a commit says why not", () => {
     const articles = [article("sales-record", ["/app/sales/new"], "sales/record.md"), article("money-cash", ["/app/money"], "money/cash.md")];
     const base = { articles, loadProblems: [], routes: ["/app/sales/new", "/app/money"], waiver: null };

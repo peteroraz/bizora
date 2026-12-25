@@ -18,6 +18,19 @@ export type HelpAsker = {
   modules?: readonly (TraderModule | string)[] | null;
 };
 
+/**
+ * Where help is asked from (ADR-127). In a business, help about My Books is left out; in My Books, only its own help
+ * and the help about screens it shares with the business app, like the account and the screen lock.
+ */
+export type HelpPlace = "business" | "my-books";
+
+const inMyBooks = (screen: string) => screen === "/me" || screen.startsWith("/me/");
+
+/** The articles to answer from in a place. Build the index from these, so the other place's words don't count. */
+export function helpFor<T extends Pick<HelpEntry, "module" | "screens">>(entries: readonly T[], place: HelpPlace): T[] {
+  return entries.filter((entry) => (place === "my-books" ? entry.module === "my-books" || entry.screens.some(inMyBooks) : entry.module !== "my-books"));
+}
+
 export type HelpSection = { heading: string | null; markdown: string };
 
 export type HelpAnswer = {
@@ -212,9 +225,16 @@ export function searchHelp(index: HelpIndex, question: string, asker: HelpAsker 
   });
 }
 
-/** The screen to open for an article: its first screen in the app, with a list instead of one record ("/app/sales/[id]" → "/app/sales"). */
-export function screenToOpen(entry: Pick<HelpEntry, "screens">): string | null {
+/**
+ * The screen to open for an article: its first screen in the app, with a list instead of one record ("/app/sales/[id]" →
+ * "/app/sales"). For My Books, a screen that needs no book or record ("/me/books/new"); the others need one.
+ */
+export function screenToOpen(entry: Pick<HelpEntry, "screens">, place: HelpPlace = "business"): string | null {
   for (const screen of entry.screens) {
+    if (place === "my-books") {
+      if (inMyBooks(screen) && !screen.includes("[")) return screen;
+      continue;
+    }
     if (!screen.startsWith("/app")) continue;
     const parts = screen.split("/");
     while (parts.length > 2 && /^\[.*\]$/.test(parts.at(-1) ?? "")) parts.pop();

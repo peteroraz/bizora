@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Skeleton } from "@bizora/ui";
-import { BookOpen, Store, UserRound } from "lucide-react";
+import { BookOpen, CircleHelp, Store, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -95,7 +95,7 @@ export function MeShell({ children }: { children: ReactNode }) {
           >
             <Link
               href="/me"
-              aria-current={pathname === "/me/account" ? undefined : "page"}
+              aria-current={pathname === "/me/account" || pathname === "/me/help" ? undefined : "page"}
               className="inline-flex h-10 items-center gap-2 rounded-control bg-secondary px-3 text-sm font-semibold"
             >
               <BookOpen className="h-4 w-4" aria-hidden="true" />{" "}
@@ -112,6 +112,14 @@ export function MeShell({ children }: { children: ReactNode }) {
             ) : null}
           </nav>
           <div className="flex items-center gap-1">
+            <Link
+              href="/me/help"
+              aria-current={pathname === "/me/help" ? "page" : undefined}
+              className="inline-flex h-10 items-center gap-2 rounded-control px-3 text-sm font-medium text-muted hover:bg-secondary"
+              data-testid="me-help-link"
+            >
+              <CircleHelp className="h-4 w-4" aria-hidden="true" /> <span className="sr-only sm:not-sr-only">{t("help.link")}</span>
+            </Link>
             <Link
               href="/me/account"
               aria-current={pathname === "/me/account" ? "page" : undefined}

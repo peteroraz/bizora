@@ -3468,6 +3468,17 @@
       "link": "Account",
       "title": "Your account",
       "lead": "How you dey sign in, the screen lock, your password and where you don sign in."
+    },
+    "help": {
+      "link": "Help",
+      "title": "Help for My Books",
+      "lead": "How to do tins for My Books, one by one. Search with your own words, or open one guide for down.",
+      "search": "Wetin you wan do?",
+      "searchPlaceholder": "Like: person borrow money from me",
+      "noHits": "Nothing match those words. Try another words, or check the guides for down.",
+      "failed": "The help no load. Check your network and try again.",
+      "open": "Open am",
+      "allGuides": "All Bukzora guides"
     }
   },
   "screenLock": {

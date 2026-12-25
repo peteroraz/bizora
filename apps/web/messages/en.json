@@ -4337,7 +4337,8 @@
       "online": "Bukzora Online",
       "enquiries": "Enquiries",
       "reports": "Reports",
-      "settings": "Settings"
+      "settings": "Settings",
+      "my-books": "My Books"
     }
   },
   "reports": {
@@ -5068,6 +5069,17 @@
       "link": "Account",
       "title": "Your account",
       "lead": "How you sign in, the screen lock, your password and where you're signed in."
+    },
+    "help": {
+      "link": "Help",
+      "title": "Help with My Books",
+      "lead": "How to do things in My Books, step by step. Search in your own words, or open a guide below.",
+      "search": "What do you want to do?",
+      "searchPlaceholder": "For example: someone borrowed money from me",
+      "noHits": "Nothing matches those words. Try other words, or look through the guides below.",
+      "failed": "The help didn't load. Check your connection and try again.",
+      "open": "Open it",
+      "allGuides": "All Bukzora guides"
     }
   },
   "screenLock": {

@@ -22,7 +22,7 @@ export default async function GuidePage({ params }: { params: Promise<{ id: stri
   const entry = guide((await params).id);
   if (!entry) notFound();
   const t = await getTranslations("guide");
-  const screen = screenToOpen(entry);
+  const screen = screenToOpen(entry, entry.module === "my-books" ? "my-books" : "business");
   const related = entry.related.map((id) => guide(id)).filter((item): item is NonNullable<typeof item> => item !== null);
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col px-4 py-10" data-testid="guide">

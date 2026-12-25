@@ -7,8 +7,8 @@ import type { HelpEntry } from "@bizora/help/search";
  */
 export const GUIDES: HelpEntry[] = (bundle as { articles: HelpEntry[] }).articles;
 
-/** Parts of the app, in the order a trader learns them. */
-export const GUIDE_GROUPS = ["home", "sales", "jobs", "stock", "customers", "debtors", "money", "staff", "online", "enquiries", "reports", "settings"] as const;
+/** Parts of the app, in the order a trader learns them, then My Books (ADR-127), which needs no business. */
+export const GUIDE_GROUPS = ["home", "sales", "jobs", "stock", "customers", "debtors", "money", "staff", "online", "enquiries", "reports", "settings", "my-books"] as const;
 
 export type GuideGroup = (typeof GUIDE_GROUPS)[number];
 
@@ -21,7 +21,17 @@ export function guidesByGroup() {
 }
 
 /** Getting started reads best in this order. */
-const FIRST = ["getting-started-first-week", "getting-started-create-your-business", "getting-started-sign-in", "getting-started-home"];
+const FIRST = [
+  "getting-started-first-week",
+  "getting-started-create-your-business",
+  "getting-started-sign-in",
+  "getting-started-home",
+  "my-books-start",
+  "my-books-record",
+  "my-books-receipt-voice",
+  "my-books-correct",
+  "my-books-confirmation",
+];
 const order = (guide: HelpEntry) => {
   const index = FIRST.indexOf(guide.id);
   return index === -1 ? FIRST.length : index;

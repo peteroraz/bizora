@@ -1,0 +1,35 @@
+---
+id: my-books-start
+title: Start My Books and your first book
+short: "Open My books and tap Start a book. Give it a name, choose what it is for and the money it counts in, then tap Start the book."
+module: my-books
+roles: all
+screens: [/me, /me/books/new, /me/help]
+asks:
+  - what is my books
+  - how do I start a book
+  - keep track of money for my family
+  - how I go start book for my house money
+  - can I use bukzora without a business
+  - archive a book
+  - delete a book
+related: [my-books-record, my-books-categories-people, my-books-reports]
+---
+**My Books** keeps track of money for your home, your family, your church or anything else. You don't need a business. Each book is one thing you keep track of, like a household budget, school fees or money you lent.
+
+## Steps
+
+1. Open **My books**, then tap **Start a book**.
+2. Type the **Name of the book**, like "House money 2027".
+3. Under **What is it for?**, choose the closest kind, like **Household budget**, **School fees** or **Money I lent or borrowed**. The usual categories for that kind of book are added for you.
+4. Choose the **Money** the book counts in.
+5. Tap **Start the book**.
+
+## Good to know
+
+- Your plan says how many books you can have, shown as "2 of 5 books on your plan".
+- Books someone else shared with you are under **Shared with you**.
+- **Archive book** (in **Categories, people and book details**) hides a book you no longer use. **Bring it back** shows it again.
+- **Delete book** only works for a book with nothing in it. Otherwise, archive it.
+- If you also have a business on Bukzora, switch between **My books** and **My shop** at the top.
+- The totals in a book come from the records you add. They are not a bank balance.

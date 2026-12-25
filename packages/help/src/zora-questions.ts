@@ -225,3 +225,26 @@ export const ZORA_HOLDOUT: { question: string; answers: string[] }[] = [
   { question: "first steps after creating my account", answers: ["getting-started-first-week", "getting-started-create-your-business"] },
   { question: "can i read the guide on my laptop", answers: ["getting-started-guides-and-manual"] },
 ];
+
+/**
+ * Questions people ask in My Books (ADR-127), in their own words and not copied from the articles' "asks" lines. My
+ * Books help answers from its own articles only, so every one of these must be answered first by the right one.
+ */
+export const MY_BOOKS_QUESTIONS: { question: string; answers: string[] }[] = [
+  { question: "how do i make a new book for school fees", answers: ["my-books-start"] },
+  { question: "i dont have business can i still use this", answers: ["my-books-start"] },
+  { question: "remove a book i no longer need", answers: ["my-books-start"] },
+  { question: "i spent 5000 on fuel how do i add it", answers: ["my-books-record"] },
+  { question: "my brother borrowed 20k from me", answers: ["my-books-record"] },
+  { question: "no network can i still write it", answers: ["my-books-record"] },
+  { question: "make bukzora read my transfer slip", answers: ["my-books-receipt-voice"] },
+  { question: "i want to talk instead of typing", answers: ["my-books-receipt-voice"] },
+  { question: "i typed the wrong amount", answers: ["my-books-correct"] },
+  { question: "the record is in the wrong book", answers: ["my-books-correct"] },
+  { question: "how will the person say they collected the money", answers: ["my-books-confirmation"] },
+  { question: "send link on whatsapp to confirm payment", answers: ["my-books-confirmation"] },
+  { question: "create new category for transport", answers: ["my-books-categories-people"] },
+  { question: "how much did i spend last month", answers: ["my-books-reports"] },
+  { question: "download my book to excel", answers: ["my-books-reports"] },
+  { question: "lock the app when i leave my phone", answers: ["settings-screen-lock"] },
+];

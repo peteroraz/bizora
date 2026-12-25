@@ -1,6 +1,6 @@
 "use client";
 
-import { buildHelpIndex, screenToOpen, searchHelp, type HelpAnswer, type HelpEntry, type HelpIndex } from "@bizora/help/search";
+import { buildHelpIndex, helpFor, screenToOpen, searchHelp, type HelpAnswer, type HelpEntry, type HelpIndex } from "@bizora/help/search";
 import { Button, Card, Input } from "@bizora/ui";
 import { ExternalLink, Sparkles, ThumbsDown, ThumbsUp } from "lucide-react";
 import Link from "next/link";
@@ -48,7 +48,7 @@ export function Zora({ from, onAskSupport }: { from?: string | undefined; onAskS
       .then((bundle) => {
         if (cancelled) return;
         const articles = ((bundle as { default?: { articles: HelpEntry[] } }).default ?? (bundle as unknown as { articles: HelpEntry[] })).articles;
-        setIndex(buildHelpIndex(articles));
+        setIndex(buildHelpIndex(helpFor(articles, "business")));
       })
       .catch(() => !cancelled && setFailed(true));
     return () => {

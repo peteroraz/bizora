@@ -1,7 +1,7 @@
 ---
 id: settings-account-security
 title: Your sign-in and devices
-short: "Settings › Security shows how you sign in and where you're signed in. Lost a phone? Tap Sign out next to it, then change your password."
+short: "Settings › Security (Account in My Books) shows how you sign in and where you're signed in. Lost a phone? Tap Sign out next to it, then change your password."
 module: settings
 roles: all
 screens: [/app/settings, /me/account]
