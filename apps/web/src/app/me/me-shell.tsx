@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Skeleton } from "@bizora/ui";
-import { BookOpen, Store, UserRound } from "lucide-react";
+import { BookOpen, CircleHelp, Store, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -95,8 +95,8 @@ export function MeShell({ children }: { children: ReactNode }) {
           >
             <Link
               href="/me"
-              aria-current={pathname === "/me/account" ? undefined : "page"}
-              className="inline-flex h-10 items-center gap-2 rounded-control bg-secondary px-3 text-sm font-semibold"
+              aria-current={pathname === "/me/account" || pathname === "/me/help" ? undefined : "page"}
+              className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-control bg-secondary px-3 text-sm font-semibold"
             >
               <BookOpen className="h-4 w-4" aria-hidden="true" />{" "}
               {t("switcher.books")}
@@ -104,14 +104,23 @@ export function MeShell({ children }: { children: ReactNode }) {
             {account && account.workspaces.length > 0 ? (
               <Link
                 href="/select-workspace"
-                className="inline-flex h-10 items-center gap-2 rounded-control px-3 text-sm font-medium text-muted hover:bg-secondary"
+                title={t("switcher.shop")}
+                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-control px-3 text-sm font-medium text-muted hover:bg-secondary"
               >
-                <Store className="h-4 w-4" aria-hidden="true" />{" "}
-                {t("switcher.shop")}
+                {/* On a small phone the shop is an icon, so My books, Help, Account and Sign out fit on one line. */}
+                <Store className="h-4 w-4" aria-hidden="true" /> <span className="sr-only sm:not-sr-only">{t("switcher.shop")}</span>
               </Link>
             ) : null}
           </nav>
           <div className="flex items-center gap-1">
+            <Link
+              href="/me/help"
+              aria-current={pathname === "/me/help" ? "page" : undefined}
+              className="inline-flex h-10 items-center gap-2 rounded-control px-3 text-sm font-medium text-muted hover:bg-secondary"
+              data-testid="me-help-link"
+            >
+              <CircleHelp className="h-4 w-4" aria-hidden="true" /> <span className="sr-only sm:not-sr-only">{t("help.link")}</span>
+            </Link>
             <Link
               href="/me/account"
               aria-current={pathname === "/me/account" ? "page" : undefined}
@@ -120,7 +129,7 @@ export function MeShell({ children }: { children: ReactNode }) {
             >
               <UserRound className="h-4 w-4" aria-hidden="true" /> <span className="sr-only sm:not-sr-only">{t("account.link")}</span>
             </Link>
-            <Button size="sm" variant="ghost" onClick={() => void signOut()}>
+            <Button size="sm" variant="ghost" className="whitespace-nowrap" onClick={() => void signOut()}>
               {t("signOut")}
             </Button>
           </div>

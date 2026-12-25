@@ -1,7 +1,7 @@
 ---
 id: settings-screen-lock
 title: The screen lock, fingerprint, face and Bukzora PIN
-short: "Bukzora locks after a few minutes without a tap. Open it with your fingerprint or face, your Bukzora PIN, or your password. Set them up in Settings › Security."
+short: "Bukzora locks after a few minutes without a tap. Open it with your fingerprint or face, your Bukzora PIN, or your password. Set them up in Settings › Security, or Account in My Books."
 module: settings
 roles: all
 screens: [/app, /app/settings, /me/account]

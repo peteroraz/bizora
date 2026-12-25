@@ -2,9 +2,9 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { loadArticles } from "./load.js";
-import { buildHelpIndex, screenToOpen, searchHelp, type HelpEntry, type HelpIndex } from "./search.js";
+import { buildHelpIndex, helpFor, screenToOpen, searchHelp, type HelpEntry, type HelpIndex } from "./search.js";
 import { editDistance, stem, words } from "./words.js";
-import { OFF_TOPIC_QUESTIONS, ZORA_HOLDOUT, ZORA_QUESTIONS } from "./zora-questions.js";
+import { MY_BOOKS_QUESTIONS, OFF_TOPIC_QUESTIONS, ZORA_HOLDOUT, ZORA_QUESTIONS } from "./zora-questions.js";
 
 const entry = (id: string, more: Partial<HelpEntry> = {}): HelpEntry => ({
   id,
@@ -79,11 +79,31 @@ describe("Zora's search (ADR-096)", () => {
   });
 });
 
+describe("Help in its place (ADR-127)", () => {
+  const books = entry("books", { module: "my-books", screens: ["/me/spaces/[id]", "/me/books/new"] });
+  const lock = entry("lock", { module: "settings", screens: ["/app/settings", "/me/account"] });
+  const sale = entry("sale");
+
+  it("keeps My Books help out of the business, and business help out of My Books", () => {
+    expect(helpFor([books, lock, sale], "business").map((one) => one.id)).toEqual(["lock", "sale"]);
+    expect(helpFor([books, lock, sale], "my-books").map((one) => one.id)).toEqual(["books", "lock"]);
+  });
+
+  it("opens a My Books screen only when it needs no book or record", () => {
+    expect(screenToOpen(books, "my-books")).toBe("/me/books/new");
+    expect(screenToOpen(lock, "my-books")).toBe("/me/account");
+    expect(screenToOpen(entry("record", { module: "my-books", screens: ["/me/spaces/[id]/records/new"] }), "my-books")).toBeNull();
+    expect(screenToOpen(books)).toBeNull();
+  });
+});
+
 describe("Zora on Bukzora's own articles (ADR-096)", () => {
   let index: HelpIndex;
+  let all: HelpEntry[];
   beforeAll(async () => {
     const { articles } = await loadArticles(join(import.meta.dirname, "../../../docs/help"));
-    index = buildHelpIndex(articles);
+    all = articles;
+    index = buildHelpIndex(helpFor(articles, "business"));
   });
 
   const measure = (questions: { question: string; answers: string[] }[]) => {
@@ -124,6 +144,15 @@ describe("Zora on Bukzora's own articles (ADR-096)", () => {
 
   it("bundles the same articles the app searches", async () => {
     const bundle = JSON.parse(await readFile(join(import.meta.dirname, "../dist/articles.json"), "utf8")) as { articles: HelpEntry[] };
-    expect(bundle.articles.map((article) => article.id).sort()).toEqual(index.docs.map((doc) => doc.entry.id).sort());
+    expect(bundle.articles.map((article) => article.id).sort()).toEqual(all.map((article) => article.id).sort());
+  });
+});
+
+describe("My Books help on its own articles (ADR-127)", () => {
+  it("answers how people ask about their books", async () => {
+    const { articles } = await loadArticles(join(import.meta.dirname, "../../../docs/help"));
+    const index = buildHelpIndex(helpFor(articles, "my-books"));
+    const missed = MY_BOOKS_QUESTIONS.filter(({ question, answers }) => !answers.includes(searchHelp(index, question)[0]?.article.id ?? ""));
+    expect(missed).toEqual([]);
   });
 });

@@ -2,10 +2,13 @@ import type { HelpArticle } from "./article.js";
 import { routeOfFile } from "./routes.js";
 
 /**
- * Screens that need no article, with the reason. Everything else under /app must be explained by at least one
- * article, so a new screen cannot ship without help (ADR-095).
+ * Screens that need no article, with the reason. Everything else under /app, and under /me for My Books (ADR-127),
+ * must be explained by at least one article, so a new screen cannot ship without help (ADR-095).
  */
 export const ROUTES_WITHOUT_HELP: Record<string, string> = {};
+
+/** The business app and My Books; the public pages are explained by the pages themselves. */
+const needsHelp = (route: string) => /^\/(app|me)(\/|$)/.test(route);
 
 /** Where the articles live, from the repository root. */
 export const HELP_DIR = "docs/help";
@@ -38,7 +41,7 @@ export function checkHelp({ articles, loadProblems, routes, changedFiles, waiver
 
   const covered = new Set(articles.flatMap((article) => article.screens));
   for (const route of routes) {
-    if (route.startsWith("/app") && !covered.has(route) && !(route in ROUTES_WITHOUT_HELP)) {
+    if (needsHelp(route) && !covered.has(route) && !(route in ROUTES_WITHOUT_HELP)) {
       problems.push(`${route} has no help article. Add one under ${HELP_DIR}, or add the screen to an article's screens.`);
     }
   }
