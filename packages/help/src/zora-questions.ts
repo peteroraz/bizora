@@ -247,4 +247,6 @@ export const MY_BOOKS_QUESTIONS: { question: string; answers: string[] }[] = [
   { question: "how much did i spend last month", answers: ["my-books-reports"] },
   { question: "download my book to excel", answers: ["my-books-reports"] },
   { question: "lock the app when i leave my phone", answers: ["settings-screen-lock"] },
+  { question: "i uploaded a receipt but there was no network", answers: ["my-books-receipt-voice"] },
+  { question: "when will bukzora read the receipt on my phone", answers: ["my-books-receipt-voice"] },
 ];

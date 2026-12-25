@@ -3,12 +3,15 @@
 import { amountText, type ReceiptReading, type VoiceRecordReading } from "@bizora/contracts";
 import { Button, Card } from "@bizora/ui";
 import { Mic, Square, Upload } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../../../../../../lib/api";
 import { blobToCapture, recorderOptions, recordingType, VOICE_INPUT } from "../../../../../../lib/capture-client";
+import { keepReceipt, type KeptReceipt } from "../../../../../../lib/offline/books-receipts";
 import { SHARE_CACHE, SHARED_RECEIPT } from "../../../../../../lib/offline/share";
-import { PROOF_ACCEPT, uploadProof } from "../../../../proof";
+import { useMe } from "../../../../me-context";
+import { PROOF_ACCEPT, PROOF_MAX_BYTES, uploadProof } from "../../../../proof";
 import type { Book } from "../../book-setup";
 import type { EntryKind } from "../shared";
 import { whenFrom } from "./when";
@@ -30,20 +33,44 @@ const VOICE_MAX_SECONDS = 60;
 
 const errorOf = async (response: Response | null) => ((await response?.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null)?.error ?? null;
 
-/** Upload a receipt (photo, screenshot or PDF), keep it unchanged, and read it if the day's reads allow. */
+/**
+ * Upload a receipt (photo, screenshot or PDF), keep it unchanged, and read it if the day's reads allow. With no
+ * network, the file is kept on this phone and read when the network is back (ADR-128); the book's page shows it.
+ */
 export function ReceiptStep({ book, onReady }: { book: Book; onReady: (prefill: Prefill) => void }) {
   const t = useTranslations("me.prefill");
+  const kept = useTranslations("me.keptReceipts");
+  const me = useMe();
+  const router = useRouter();
   const [busy, setBusy] = useState<"upload" | "read" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const started = useRef(false);
 
+  async function keepOnPhone(file: Blob, name: string) {
+    const saved = await keepReceipt({ id: crypto.randomUUID(), userId: me.user.id, spaceId: book.id, bookName: book.name, currency: book.currency, name, file }).catch(() => null);
+    setBusy(null);
+    if (!saved) {
+      setError(kept("couldntKeep"));
+      return;
+    }
+    router.push(`/me/spaces/${book.id}`);
+  }
+
   async function use(file: Blob, name: string) {
     setError(null);
+    if (file.size > PROOF_MAX_BYTES) {
+      setError(t("tooBig"));
+      return;
+    }
     setBusy("upload");
-    const uploaded = await uploadProof(book.id, file, name);
+    const uploaded = typeof navigator !== "undefined" && navigator.onLine === false ? ({ error: "network" } as const) : await uploadProof(book.id, file, name);
+    if ("error" in uploaded && uploaded.error === "network") {
+      await keepOnPhone(file, name);
+      return;
+    }
     if ("error" in uploaded) {
       setBusy(null);
-      setError(uploaded.error === "tooBig" ? t("tooBig") : uploaded.error === "network" ? t("needsNetwork") : uploaded.error || t("uploadFailed"));
+      setError(uploaded.error === "tooBig" ? t("tooBig") : uploaded.error || t("uploadFailed"));
       return;
     }
     const evidence = uploaded.proof;
@@ -103,6 +130,14 @@ export function ReceiptStep({ book, onReady }: { book: Book; onReady: (prefill: 
       ) : null}
     </Card>
   );
+}
+
+/** The form for a receipt kept on the phone (ADR-128): filled from its reading, or typed with the receipt attached. */
+export function prefillFromKept(item: KeptReceipt, currency: string, t: ReturnType<typeof useTranslations>): Prefill {
+  const evidenceIds = item.evidenceId ? [item.evidenceId] : [];
+  const used = item.usedOn > 0 ? [t("alreadyUsed")] : [];
+  if (item.reading) return { ...fromReceipt(item.reading.fields, currency), evidenceIds, readingId: item.reading.id, notices: [...used, ...receiptNotices(item.reading.fields, currency, t)] };
+  return { mode: "out", values: {}, check: [], evidenceIds, readingId: null, source: "receipt", notices: [...used, item.reason?.message || t("readFailed")] };
 }
 
 function fromReceipt(fields: ReceiptReading, currency: string): Omit<Prefill, "evidenceIds" | "readingId" | "notices"> {

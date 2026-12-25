@@ -3263,7 +3263,7 @@
       "receiptTitle": "Upload receipt",
       "voiceTitle": "Talk the record",
       "typeInstead": "Type am instead",
-      "receiptLead": "Choose photo, screenshot or PDF of transfer receipt or invoice. Bukzora go read am and fill the record make you check am. The file go stay for the record as e be.",
+      "receiptLead": "Choose photo, screenshot or PDF of transfer receipt or invoice. Bukzora go read am and fill the record make you check am. The file go stay for the record as e be. If network no dey, we go keep am for this phone and read am when network come back.",
       "pick": "Choose receipt or invoice",
       "uploading": "E dey upload…",
       "reading": "E dey read the receipt…",
@@ -3479,6 +3479,26 @@
       "failed": "The help no load. Check your network and try again.",
       "open": "Open am",
       "allGuides": "All Bukzora guides"
+    },
+    "keptReceipts": {
+      "title": "Receipts wey dey this phone",
+      "lead": "We keep am when network no dey. When network come back, Bukzora go upload and read each one. Then check the record and save am; nothing go enter the book until you do am.",
+      "saved": "Kept {when}",
+      "waiting": "E dey wait for network",
+      "uploaded": "E don upload, e dey wait make Bukzora read am",
+      "notReadYet": "Bukzora never read am: {reason}",
+      "ready": "E ready make you check am",
+      "refused": "Bukzora no fit collect am: {reason}",
+      "refusedNoReason": "Bukzora no fit collect this receipt.",
+      "check": "Check am and save",
+      "typeIt": "Type am yourself",
+      "remove": "Comot am",
+      "removeConfirm": "Comot this receipt from the phone? Nothing from am dey your book.",
+      "removeYes": "Yes, comot am",
+      "removeNo": "Leave am",
+      "couldntKeep": "This phone no fit keep the receipt. Try again when you get network.",
+      "gone": "This receipt no dey this phone again. Maybe you don save im record already.",
+      "back": "Go back to the book"
     }
   },
   "screenLock": {

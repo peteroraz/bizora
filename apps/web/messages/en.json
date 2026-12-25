@@ -4864,7 +4864,7 @@
       "receiptTitle": "Upload a receipt",
       "voiceTitle": "Speak a record",
       "typeInstead": "Type it instead",
-      "receiptLead": "Choose a photo, screenshot or PDF of a transfer receipt or an invoice. Bukzora reads it and fills the record for you to check. The file is kept unchanged on the record.",
+      "receiptLead": "Choose a photo, screenshot or PDF of a transfer receipt or an invoice. Bukzora reads it and fills the record for you to check. The file is kept unchanged on the record. With no network, it is kept on this phone and read when the network is back.",
       "pick": "Choose a receipt or invoice",
       "uploading": "Uploading…",
       "reading": "Reading the receipt…",
@@ -5080,6 +5080,26 @@
       "failed": "The help didn't load. Check your connection and try again.",
       "open": "Open it",
       "allGuides": "All Bukzora guides"
+    },
+    "keptReceipts": {
+      "title": "Receipts on this phone",
+      "lead": "Saved with no network. When the network is back, Bukzora uploads and reads each one. Then check the record and save it; nothing goes into the book before you do.",
+      "saved": "Saved {when}",
+      "waiting": "Waiting for network",
+      "uploaded": "Uploaded, waiting to be read",
+      "notReadYet": "Not read yet: {reason}",
+      "ready": "Ready to check",
+      "refused": "Bukzora couldn't take it: {reason}",
+      "refusedNoReason": "Bukzora couldn't take this receipt.",
+      "check": "Check and save",
+      "typeIt": "Type it yourself",
+      "remove": "Remove",
+      "removeConfirm": "Remove this receipt from the phone? Nothing from it is in your book.",
+      "removeYes": "Yes, remove it",
+      "removeNo": "Keep it",
+      "couldntKeep": "This phone couldn't keep the receipt. Try again when you have network.",
+      "gone": "This receipt is no longer on this phone. Its record may already be saved.",
+      "back": "Back to the book"
     }
   },
   "screenLock": {

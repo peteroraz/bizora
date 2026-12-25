@@ -24,9 +24,11 @@ import { PhoneAlerts } from "../../components/phone-alerts";
 import { formatWhen } from "../../i18n/format";
 import { api } from "../../lib/api";
 import { SHARE_CACHE, SHARED_RECEIPT } from "../../lib/offline/share";
+import { signOutPending, warmPages } from "../../lib/offline/sw-client";
 import { useMe } from "./me-context";
 import { PROOF_ACCEPT, PROOF_MAX_BYTES } from "./proof";
-import { useWaiting } from "./waiting";
+import { KeptReceipts } from "./kept-receipts";
+import { useKeptReceipts, useWaiting } from "./waiting";
 
 type BookItem = {
   id: string;
@@ -58,6 +60,7 @@ function MeHome() {
   const me = useMe();
   const offline = useTranslations("me.offline");
   const kept = useWaiting(me.user.id);
+  const receipts = useKeptReceipts(me.user.id);
   const keptPending = (kept ?? []).filter((item) => item.status === "pending").length;
   const keptRefused = (kept ?? []).filter((item) => item.status === "rejected").length;
   const archived = useSearchParams().get("archived") === "1";
@@ -72,6 +75,19 @@ function MeHome() {
       )
       .catch(() => setBooks([]));
   }, [archived, me.features.my_books]);
+
+  // A receipt shared or picked with no network goes to a book's new record screen, then back to the book (ADR-128):
+  // those screens are saved on the phone for the books someone can record in, the first few only.
+  useEffect(() => {
+    if (!books || archived || signOutPending()) return;
+    const pages = books
+      .filter((book) => book.role !== "viewer" && book.role !== "auditor")
+      .slice(0, 5)
+      .flatMap((book) => [`/me/spaces/${book.id}`, `/me/spaces/${book.id}/records/new`]);
+    if (pages.length === 0) return;
+    const timer = window.setTimeout(() => warmPages(pages), 4_000);
+    return () => window.clearTimeout(timer);
+  }, [books, archived]);
 
   if (!me.features.my_books) {
     return (
@@ -129,6 +145,7 @@ function MeHome() {
           {offline("refusedAll", { count: keptRefused })}
         </p>
       ) : null}
+      {!archived && receipts && receipts.length > 0 ? <KeptReceipts items={receipts} showBook /> : null}
       {books === null ? <Skeleton className="h-24 w-full" /> : null}
       {books && books.length === 0 ? (
         archived ? (

@@ -11,7 +11,8 @@ import { useFormatLocale } from "@/i18n/format-locale";
 import { formatWhen } from "@/i18n/format";
 import { ANSWER_EVENT } from "../../lib/api";
 import { startBooksSync } from "../../lib/offline/books-outbox";
-import { sendToBook } from "../../lib/offline/books-send";
+import { startReceiptSync } from "../../lib/offline/books-receipts";
+import { receiptIo, sendToBook } from "../../lib/offline/books-send";
 import { api } from "../../lib/api";
 import { signOutEverywhere, signOutPending, warmPages } from "../../lib/offline/sw-client";
 import { ScreenLock } from "../../components/screen-lock";
@@ -36,10 +37,14 @@ export function MeShell({ children }: { children: ReactNode }) {
 
   // Records kept with no network are sent when it is back (ADR-115).
   useEffect(() => (userId ? startBooksSync(userId, sendToBook) : undefined), [userId]);
+  useEffect(() => (userId ? startReceiptSync(userId, receiptIo) : undefined), [userId]);
   // The screen is saved on the phone, so it opens next time with no network (ADR-105).
   useEffect(() => {
     if (!userId || signOutPending()) return;
-    const timer = window.setTimeout(() => warmPages([pathname]), 2_000);
+    // With it, the screens a receipt goes through with no network (ADR-128): from the home, the screen that picks its
+    // book; from a book, its new record screen.
+    const pages = [pathname, ...(pathname === "/me" ? ["/me/share"] : []), ...(/^\/me\/spaces\/[0-9a-f-]{36}$/i.test(pathname) ? [`${pathname}/records/new`] : [])];
+    const timer = window.setTimeout(() => warmPages(pages), 2_000);
     return () => window.clearTimeout(timer);
   }, [pathname, userId]);
   // Says when what is shown is the phone's saved copy.

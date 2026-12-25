@@ -1,3 +1,4 @@
+import { available, OUTBOX_STORE, withBooksDb } from "./books-db";
 import { backoffDelay } from "./outbox";
 
 /**
@@ -30,9 +31,7 @@ export type WaitingRecord = {
 /** Sends one record. Returns the HTTP status and, when refused, the reason; throws when the network is down. */
 export type SendRecord = (spaceId: string, payload: WaitingRecord["payload"]) => Promise<{ status: number; error?: { code: string; message: string } }>;
 
-const DB_NAME = "bukzora-books";
-const STORE = "outbox";
-const DB_VERSION = 1;
+const STORE = OUTBOX_STORE;
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -54,39 +53,22 @@ export function subscribe(listener: Listener) {
   };
 }
 
-export function available() {
-  return typeof indexedDB !== "undefined";
-}
-
-function open(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = () => {
-      if (!request.result.objectStoreNames.contains(STORE)) request.result.createObjectStore(STORE, { keyPath: "id" });
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
+export { available };
 
 async function all(): Promise<WaitingRecord[]> {
   if (!available()) return [];
-  const db = await open();
-  try {
+  return withBooksDb(async (db) => {
     const request = db.transaction(STORE, "readonly").objectStore(STORE).getAll();
     const items = await new Promise<WaitingRecord[]>((resolve, reject) => {
       request.onsuccess = () => resolve(request.result as WaitingRecord[]);
       request.onerror = () => reject(request.error);
     });
     return items.sort((a, b) => a.savedAt.localeCompare(b.savedAt) || a.id.localeCompare(b.id));
-  } finally {
-    db.close();
-  }
+  });
 }
 
 async function write(change: (store: IDBObjectStore) => void) {
-  const db = await open();
-  try {
+  await withBooksDb(async (db) => {
     const transaction = db.transaction(STORE, "readwrite");
     change(transaction.objectStore(STORE));
     await new Promise<void>((resolve, reject) => {
@@ -94,9 +76,7 @@ async function write(change: (store: IDBObjectStore) => void) {
       transaction.onerror = () => reject(transaction.error);
       transaction.onabort = () => reject(transaction.error);
     });
-  } finally {
-    db.close();
-  }
+  });
   notify();
 }
 

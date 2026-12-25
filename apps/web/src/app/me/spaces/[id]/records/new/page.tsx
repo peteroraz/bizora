@@ -8,12 +8,13 @@ import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { api } from "../../../../../../lib/api";
 import { keep } from "../../../../../../lib/offline/books-outbox";
+import { keptReceipt, removeReceipt } from "../../../../../../lib/offline/books-receipts";
 import { useMe } from "../../../../me-context";
 import { type Book, BookMissing, type Category, type Person, useBook } from "../../book-setup";
 import { type Entry, type EntryKind, nowLocal, toLocal, useRecordText } from "../shared";
 import type { UploadedProof } from "../../../../proof";
 import { ProofPicker } from "../../../../proof-picker";
-import { type CheckField, type Mode, type Prefill, ReceiptStep, VoiceStep } from "./prefill";
+import { type CheckField, type Mode, type Prefill, prefillFromKept, ReceiptStep, VoiceStep } from "./prefill";
 
 const MODES: Mode[] = ["in", "out", "lend", "borrow", "repay"];
 const modeOf = (kind: EntryKind): Mode => (kind === "repay_in" || kind === "repay_out" ? "repay" : kind);
@@ -31,6 +32,22 @@ function RecordForm() {
   const from = corrects ? null : search.get("from");
   const [prefill, setPrefill] = useState<Prefill | null>(null);
   const prefillT = useTranslations("me.prefill");
+  const keptT = useTranslations("me.keptReceipts");
+  const me = useMe();
+  // A receipt kept on this phone with no network, now uploaded (and read, when it could be): ADR-128.
+  const keptId = from === "kept" ? search.get("receipt") : null;
+  const [keptGone, setKeptGone] = useState(false);
+  const book = loaded && loaded !== "missing" ? loaded.book : null;
+  useEffect(() => {
+    if (!keptId || !book) return;
+    void keptReceipt(me.user.id, keptId)
+      .then((item) => {
+        if (!item || item.spaceId !== book.id || !item.evidenceId) setKeptGone(true);
+        else setPrefill(prefillFromKept(item, book.currency, prefillT));
+      })
+      .catch(() => setKeptGone(true));
+    // prefillT is stable; the book is read once it has loaded.
+  }, [keptId, book?.id, me.user.id]);
 
   useEffect(() => {
     if (!corrects) return;
@@ -45,6 +62,18 @@ function RecordForm() {
   if (loaded === null || (corrects && old === null)) return <Skeleton className="h-60 w-full" />;
   if (loaded === "missing" || (corrects && old === "missing")) return <BookMissing />;
   const correcting = corrects && old && old !== "missing" ? old : null;
+  if (keptId && !prefill) {
+    return keptGone ? (
+      <Card className="space-y-3">
+        <p className="text-sm">{keptT("gone")}</p>
+        <Link href={`/me/spaces/${loaded.book.id}`} className={buttonVariants({ variant: "secondary" })}>
+          {keptT("back")}
+        </Link>
+      </Card>
+    ) : (
+      <Skeleton className="h-60 w-full" />
+    );
+  }
   // Upload Receipt and Speak a record fill the same form, to be checked before saving (ADR-116).
   if ((from === "receipt" || from === "voice") && !prefill) {
     return (
@@ -57,10 +86,38 @@ function RecordForm() {
       </>
     );
   }
-  return <Form key={prefill?.readingId ?? prefill?.evidenceIds[0] ?? "typed"} book={loaded.book} categories={loaded.categories} people={loaded.people} initialMode={mode} correcting={correcting} prefill={prefill} />;
+  return (
+    <Form
+      key={prefill?.readingId ?? prefill?.evidenceIds[0] ?? "typed"}
+      book={loaded.book}
+      categories={loaded.categories}
+      people={loaded.people}
+      initialMode={mode}
+      correcting={correcting}
+      prefill={prefill}
+      keptId={keptId && prefill ? keptId : null}
+    />
+  );
 }
 
-function Form({ book, categories, people, initialMode, correcting, prefill }: { book: Book; categories: Category[]; people: Person[]; initialMode: Mode; correcting: Entry | null; prefill: Prefill | null }) {
+function Form({
+  book,
+  categories,
+  people,
+  initialMode,
+  correcting,
+  prefill,
+  keptId,
+}: {
+  book: Book;
+  categories: Category[];
+  people: Person[];
+  initialMode: Mode;
+  correcting: Entry | null;
+  prefill: Prefill | null;
+  /** The kept receipt this record is from; it leaves the phone once the record is saved (ADR-128). */
+  keptId: string | null;
+}) {
   const [mode, setMode] = useState<Mode>(initialMode);
   const [owed, setOwed] = useState<Entry[] | null>(null);
   useEffect(() => {
@@ -149,6 +206,8 @@ function Form({ book, categories, people, initialMode, correcting, prefill }: { 
         setError(t("failed"));
         return;
       }
+      // The record waits on the phone with the receipt attached, so the kept receipt itself is done.
+      if (keptId) await removeReceipt(me.user.id, keptId).catch(() => undefined);
       router.push(`/me/spaces/${book.id}`);
       return;
     }
@@ -164,6 +223,7 @@ function Form({ book, categories, people, initialMode, correcting, prefill }: { 
       setError(payload?.error?.message ?? t("failed"));
       return;
     }
+    if (keptId) await removeReceipt(me.user.id, keptId).catch(() => undefined);
     router.push(correcting ? `/me/spaces/${book.id}/records/${newId.current}` : `/me/spaces/${book.id}`);
   }
 

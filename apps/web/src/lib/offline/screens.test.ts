@@ -19,7 +19,7 @@ describe("ADR-105: screens kept on the phone for use with no network", () => {
     const worker = readFileSync(new URL("../../../public/sw.js", import.meta.url), "utf8");
     const kept = JSON.parse(worker.slice(worker.indexOf("const OFFLINE_PAGES = [") + "const OFFLINE_PAGES = ".length, worker.indexOf("];", worker.indexOf("const OFFLINE_PAGES")) + 1).replace(/,\s*]$/, "]")) as string[];
     const all = offlineScreens(["sales", "stock", "customers", "debtors", "money"], [Permission.PRODUCTS_MANAGE, Permission.STOCK_COUNT, Permission.STOCK_RECEIVE, Permission.PURCHASES_MANAGE]);
-    // Besides the shop's screens: the shop PIN screen and the My Books home (ADR-115).
-    expect([...all, "/shop", "/me"].sort()).toEqual([...kept].sort());
+    // Besides the shop's screens: the shop PIN screen, the My Books home (ADR-115) and its receipt screen (ADR-128).
+    expect([...all, "/shop", "/me", "/me/share"].sort()).toEqual([...kept].sort());
   });
 });
