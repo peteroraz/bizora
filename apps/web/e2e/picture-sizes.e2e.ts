@@ -59,7 +59,8 @@ test("a full-size phone photo is accepted for a product, the welcome page and a 
   const helpReady = page.waitForResponse((response) => response.url().endsWith("/api/v1/support/reports") && response.request().method() === "GET");
   await page.goto("/app/help");
   await helpReady;
-  await page.getByLabel("Add a screenshot").setInputFiles(photo);
+  // Within the page itself: on a slow machine a second copy of the screen can be on the page for a moment.
+  await page.getByRole("main").getByLabel("Add a screenshot").setInputFiles(photo);
   await expect(page.getByText("Screenshot added")).toBeVisible();
   await page.getByTestId("help-message").fill("The receipt did not print after a cash sale.");
   const sentReport = page.waitForResponse((response) => response.url().endsWith("/api/v1/support/reports") && response.request().method() === "POST");

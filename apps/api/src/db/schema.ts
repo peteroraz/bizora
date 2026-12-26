@@ -2920,6 +2920,21 @@ export const userPlans = pgTable("user_plans", {
 });
 
 /** The pilot switch for one person (ADR-108). No row: off. */
+/** The pilot's week-2 and week-4 question (ADR-129): one answer per person, product and week. */
+export const pilotFeedback = pgTable(
+  "pilot_feedback",
+  {
+    id: uuid("id").primaryKey(),
+    userId: uuid("user_id").notNull(),
+    product: varchar("product", { length: 16 }).$type<"my_books" | "cooperatives">().notNull(),
+    week: smallint("week").$type<2 | 4>().notNull(),
+    answer: varchar("answer", { length: 10 }).$type<"very" | "somewhat" | "not_yet" | "skipped">().notNull(),
+    comment: text("comment"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("pilot_feedback_user_product_week_key").on(table.userId, table.product, table.week)],
+);
+
 export const userFeatures = pgTable(
   "user_features",
   {

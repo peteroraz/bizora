@@ -40,6 +40,24 @@
 | MB6 | Pilot measures for My Books | MB2 | S | Admin measures section: active people, records, scans, links and answer rates; Costs page per space | Admin e2e |
 | MB7 (2b) | Shared books | MB2 | M | Invite by email or link; roles; who-added-what | Isolation tests per role; contributor same-day correction rule |
 
+### Phase 2 review (25 Dec 2026)
+
+Every item in the My Books MVP list (document 6, section 6.1) is delivered, in #145–#164:
+
+- **More than planned:**
+  - receipts kept on the phone with no network (#164, ADR-128), which MB3 had left for later;
+  - AI credits per month (#154, ADR-120) in place of the daily receipt and voice limits;
+  - the screen lock and "Confirm it's you" (#159, #160), which cover My Books too.
+- **Changed from the plan:**
+  - help is its own My Books guide and Help screen (#162, ADR-127), not part of MB2;
+  - `source` on records is set from the reading only from #165 on.
+- **One gap the pilot needed:** the short in-app question at week 2 and week 4 (section 6.2, "Feedback"). Added as MB8.
+- **Not done, as planned:** MB7 shared books (2b). The invite API exists, with no screens.
+
+| ID | Task | Depends on | Size | Deliverable | Acceptance and tests |
+|---|---|---|---|---|---|
+| MB8 | Pilot question | MB6 | S | One question after 2 and 4 weeks with a book, "How is My Books going?", with an optional comment; Not now counts as an answer; answers and comments in Admin › Pilot measures (ADR-129) | API: due at day 14 and 28 only, once each, latest week only, only with My Books on; e2e: the card, answered once |
+
 ## Phase 3: Cooperatives
 
 | ID | Task | Depends on | Size | Deliverable | Acceptance and tests |
