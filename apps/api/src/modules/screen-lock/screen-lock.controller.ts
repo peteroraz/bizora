@@ -1,6 +1,5 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Put, Req, UseGuards } from "@nestjs/common";
 import { ConfirmItsYou } from "./confirm-its-you.js";
-import { ThrottlerGuard } from "@nestjs/throttler";
 import { Permission, success } from "@bizora/contracts";
 import type { Request } from "express";
 import { CurrentTenant, type TenantContext } from "../../common/tenant-context.js";
@@ -30,9 +29,13 @@ function metaOf(req: AuthedRequest) {
 /**
  * The person's screen lock (ADR-125). While a sign-in is locked, only the status, unlock, lock and sign-out routes
  * answer (SessionService.requireIdentity); setting up a PIN or a fingerprint needs the lock open and proof it's them.
+ *
+ * Not behind the sign-in rate limit (ThrottlerGuard, per network address): the status is read on every page load, and
+ * the phones of a shop often share one address, so they used up the limit and could not unlock. Every route here needs
+ * a sign-in already, and guessing is stopped by the lock itself: 5 wrong tries end the sign-in.
  */
 @Controller("api/v1/auth/screen-lock")
-@UseGuards(ThrottlerGuard, SessionGuard)
+@UseGuards(SessionGuard)
 export class ScreenLockController {
   constructor(@Inject(ScreenLockService) private readonly lock: ScreenLockService) {}
 
