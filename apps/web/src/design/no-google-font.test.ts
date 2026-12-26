@@ -12,7 +12,14 @@ describe("fonts", () => {
     expect(layout).not.toContain("next/font/google");
     expect(preview).not.toContain("next/font/google");
     expect(layout).toContain("geist/font/sans");
-    expect(layout).toContain("geist/font/mono");
     expect(preview).toContain("geist/font/sans");
+  });
+
+  it("loads Geist Mono from the package's own file, only on screens that show it", () => {
+    const layout = readFileSync(path.join(webSrc, "app/layout.tsx"), "utf8");
+    const fonts = readFileSync(path.join(webSrc, "app/fonts.ts"), "utf8");
+    expect(layout).toContain('import { GeistMono } from "./fonts"');
+    expect(fonts).toContain("geist/dist/fonts/geist-mono/GeistMono-Variable.woff2");
+    expect(fonts).toContain("preload: false");
   });
 });

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "./fonts";
 import { ThemeProvider, ToastProvider, themeBootScript, themeColor, themeColorDark } from "@bizora/ui";
 import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
