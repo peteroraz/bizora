@@ -74,10 +74,13 @@ describe("receipts on records and spoken records (ADR-116)", () => {
     expect(saved.body.data.entry.receipts).toEqual([{ id: receipt, contentType: "image/jpeg", originalName: null, bytes: 2052, uploadedBy: "ada" }]);
     const { rows } = await h.client.query("SELECT accepted_fields FROM evidence_extractions WHERE id = $1", [reading.id]);
     expect(rows[0].accepted_fields).toMatchObject({ kind: "out", amountMinor: "2500000", personName: "Emeka Hardware", categoryId: food, reference: "100004" });
+    // Saved from a receipt's reading: the record says so. One typed with the same receipt attached as proof is typed.
+    expect((await h.client.query("SELECT source FROM book_entries WHERE id = $1", [saved.body.data.entry.id])).rows[0].source).toBe("receipt");
 
     const again = await add("ada", home, { evidenceIds: [receipt] }).expect(409);
     expect(again.body.error).toMatchObject({ code: "RECEIPT_REPEATED", message: "This receipt is already on a record from 12 Dec. Add anyway?" });
-    await add("ada", home, { evidenceIds: [receipt], allowRepeatReceipt: true }).expect(201);
+    const proof = await add("ada", home, { evidenceIds: [receipt], allowRepeatReceipt: true }).expect(201);
+    expect((await h.client.query("SELECT source FROM book_entries WHERE id = $1", [proof.body.data.entry.id])).rows[0].source).toBe("typed");
     // A receipt from another book can't be attached here.
     const elsewhere = (await upload("ada", shop, jpeg()).expect(201)).body.data.evidence.id as string;
     await add("ada", home, { evidenceIds: [elsewhere] }).expect(400);
@@ -186,7 +189,11 @@ describe("receipts on records and spoken records (ADR-116)", () => {
     expect(rows[0]).toMatchObject({ target: "money_record_voice", evidence_id: null });
     expect(JSON.stringify(rows[0].fields)).not.toContain(audio.data.slice(0, 40));
 
-    await add("ada", home, { readingId: reading.id, amountMinor: "2000000", personName: "Emeka", note: "Cement" }).expect(201);
+    const spoken = await add("ada", home, { readingId: reading.id, amountMinor: "2000000", personName: "Emeka", note: "Cement" }).expect(201);
+    expect((await h.client.query("SELECT source FROM book_entries WHERE id = $1", [spoken.body.data.entry.id])).rows[0].source).toBe("voice");
+    // Someone else's reading, or one from another book, doesn't count: typed.
+    const typed = await add("ada", shop, { readingId: reading.id, amountMinor: "100" }).expect(201);
+    expect((await h.client.query("SELECT source FROM book_entries WHERE id = $1", [typed.body.data.entry.id])).rows[0].source).toBe("typed");
     expect((await h.client.query("SELECT accepted_fields FROM evidence_extractions WHERE id = $1", [reading.id])).rows[0].accepted_fields).toMatchObject({ amountMinor: "2000000" });
 
     await request(h.http).post(`/api/v1/books/${home}/voice`).set(as("bola")).send(audio).expect(403);
