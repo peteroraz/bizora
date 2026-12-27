@@ -53,7 +53,8 @@ test("the owner sets up fingerprint and a PIN, locks, and opens it again with ea
   const cover = page.getByTestId("screen-lock");
   await expect(cover.getByRole("heading", { name: "Bukzora is locked" })).toBeVisible();
   await expect(cover).toContainText("Ngozi Owner, open it to carry on where you left off.");
-  expect((await page.request.get("/api/v1/products")).status()).toBe(423);
+  // The cover shows at once; the API hears about it a moment later, in the background.
+  await expect.poll(async () => (await page.request.get("/api/v1/products")).status()).toBe(423);
   await page.screenshot({ path: test.info().outputPath("locked.png") });
   await cover.getByTestId("unlock-passkey").click();
   await expect(cover).toBeHidden();

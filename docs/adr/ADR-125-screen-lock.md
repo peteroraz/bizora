@@ -104,3 +104,7 @@ The offline PIN check can be attacked by someone with the phone's browser storag
 - New tables `user_unlock_pins`, `user_passkeys` and `sign_in_locks`, with columns on `organizations` and `users` (migration 0087).
 - New dependencies: `@simplewebauthn/server` and `@simplewebauthn/browser`, which is loaded only when fingerprint or face is used.
 - **Next part:** "Confirm it's you" before important actions. It will reuse the same unlock check, and `opened_at` as the proof for a short burst of approvals.
+
+## Amended 25 Dec 2026 (rate limit)
+
+The screen lock's routes (`/api/v1/auth/screen-lock/*`) are no longer behind the sign-in rate limit, which is counted per network address (20 a minute in production). The status is read on every page load, and the phones of a shop often share one address, so a busy shop could use up the limit: people couldn't unlock for up to a minute, and sign-ins failed. Every route needs a sign-in already, and guessing is stopped by the lock itself (5 wrong tries end the sign-in). Signing in, signing up and password resets stay limited.
