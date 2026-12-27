@@ -1,11 +1,12 @@
 "use client";
 
 import { buildHelpIndex, helpFor, screenToOpen, searchHelp, type HelpEntry, type HelpIndex } from "@bizora/help/search";
-import { Input, Skeleton } from "@bizora/ui";
+import { Button, Input, Skeleton } from "@bizora/ui";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { HelpMarkdown } from "../../../components/help-markdown";
+import { MessageSupport, type MessageSupportHandle } from "./message-support";
 
 /** My Books help reads best in this order: starting, recording, then the rest. */
 const FIRST = ["my-books-start", "my-books-record", "my-books-receipt-voice", "my-books-correct", "my-books-confirmation", "my-books-categories-people", "my-books-reports"];
@@ -16,8 +17,8 @@ const order = (entry: HelpEntry) => {
 
 /**
  * Help in My Books (ADR-127): search in your own words, with the same search as Zora, and every My Books guide to
- * read here. Only My Books help, and the account help its screens share with the business app. Nothing is sent: the
- * articles come with the app, so it works with no network once opened.
+ * read here. Only My Books help, and the account help its screens share with the business app. The search sends
+ * nothing: the articles come with the app, so it works with no network once opened. Below, Message Bukzora (ADR-130).
  */
 export default function MeHelpPage() {
   const t = useTranslations("me.help");
@@ -26,6 +27,7 @@ export default function MeHelpPage() {
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<string | null>(null);
+  const support = useRef<MessageSupportHandle>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -75,7 +77,12 @@ export default function MeHelpPage() {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted">{t("noHits")}</p>
+            <div className="space-y-2">
+              <p className="text-sm text-muted">{t("noHits")}</p>
+              <Button type="button" size="sm" variant="outline" onClick={() => support.current?.ask(query.trim())}>
+                {t("askSupport")}
+              </Button>
+            </div>
           )
         ) : null}
       </div>
@@ -111,6 +118,8 @@ export default function MeHelpPage() {
           })}
         </ul>
       )}
+
+      <MessageSupport ref={support} />
 
       <p className="text-sm">
         <Link href="/guide" className="font-medium text-primary underline-offset-2 hover:underline">

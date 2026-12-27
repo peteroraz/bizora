@@ -678,8 +678,8 @@
     "notedBy": "Note by {name}, {when}",
     "repliedBy": "Reply to the trader by {name}, {when}",
     "noteLabel": "Note for Bukzora staff",
-    "replyLabel": "Reply to the trader",
-    "toTrader": "Send this to the trader as a reply (they see it in the app)",
+    "replyLabel": "Reply to whoever wrote",
+    "toTrader": "Send this as a reply (they see it in the app: in the business, or in My Books)",
     "toTraderNone": "Replies need a report from the app; contact this business directly",
     "addNote": "Add note",
     "sendReply": "Send reply",
@@ -694,7 +694,9 @@
     "removeTag": "Remove the tag {tag}",
     "cases": "Cases",
     "noCases": "No cases.",
-    "businessNotes": "Notes on this business"
+    "businessNotes": "Notes on this business",
+    "myBooksPerson": "{name} (My Books)",
+    "reportFromMyBooks": "{name}, from My Books, {when}"
   },
   "lookup": {
     "code": "Support code {code}",

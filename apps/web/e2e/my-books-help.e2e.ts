@@ -36,6 +36,17 @@ test("Ada finds how to record money she lent, in My Books help, without the shop
   await expect(article).toContainText("I lent");
   await page.screenshot({ path: test.info().outputPath("my-books-help.png"), fullPage: true });
 
+  // Nothing in the guides: the question goes to Bukzora instead (ADR-130), and comes back with the reply.
+  await page.getByLabel("What do you want to do?").fill("zxqv flibber");
+  await page.getByRole("button", { name: "Ask Bukzora instead" }).click();
+  const message = page.getByLabel("What happened?");
+  await expect(message).toHaveValue(/I looked for help with: zxqv flibber/);
+  await message.fill("I looked for help with: zxqv flibber. How do I share a book with my wife?");
+  await page.getByRole("button", { name: "Send to Bukzora" }).click();
+  const mine = page.getByTestId("me-support-message");
+  await expect(mine).toContainText("How do I share a book with my wife?");
+  await expect(mine).toContainText("Received");
+
   // A guide whose screen needs no book opens it.
   await page.locator("#help-my-books-start summary").click();
   await page.getByTestId("me-help-my-books-start").getByRole("link", { name: "Open it" }).click();

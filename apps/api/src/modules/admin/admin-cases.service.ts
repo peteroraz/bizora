@@ -7,6 +7,7 @@ import type { AppDatabase } from "../../db/database.js";
 import { adminStaff, branches, businessTags, memberships, organizations, supportCases, supportNotes, supportReports, users } from "../../db/schema.js";
 import { DB } from "../../tokens.js";
 import { NotificationService } from "../notifications/notification.service.js";
+import { AccountNotificationsService } from "../spaces/account-notifications.service.js";
 import { AdminAuditService } from "./admin-audit.service.js";
 import type { AdminStaffMember } from "./admin-session.service.js";
 
@@ -19,6 +20,9 @@ const CASE_ROLES = ADMIN_ABILITIES["cases.act"] as readonly string[];
 /**
  * The support inbox in the Admin portal (ADR-085): cases from traders' reports or opened by staff, notes, replies
  * to the trader, and tags on businesses. Every change is in the Staff log; replies also reach the trader.
+ *
+ * A case from My Books (ADR-130) belongs to a person, with no business: it shows their name instead, and a reply
+ * reaches them as a My Books notification.
  */
 @Injectable()
 export class AdminCasesService {
@@ -26,6 +30,7 @@ export class AdminCasesService {
     @Inject(DB) private readonly db: AppDatabase,
     @Inject(AdminAuditService) private readonly audit: AdminAuditService,
     @Inject(NotificationService) private readonly notifications: NotificationService,
+    @Inject(AccountNotificationsService) private readonly accountNotifications: AccountNotificationsService,
   ) {}
 
   async list(raw: unknown, admin: AdminStaffMember) {
@@ -47,6 +52,8 @@ export class AdminCasesService {
         source: supportCases.source,
         businessId: supportCases.tenantId,
         business: organizations.name,
+        personId: supportCases.userId,
+        person: users.displayName,
         owner: adminStaff.name,
         updatedAt: supportCases.updatedAt,
         createdAt: supportCases.createdAt,
@@ -54,7 +61,8 @@ export class AdminCasesService {
         screenshot: sql<boolean>`exists(select 1 from support_reports r where r.case_id = ${supportCases.id} and r.screenshot is not null)`,
       })
       .from(supportCases)
-      .innerJoin(organizations, eq(organizations.id, supportCases.tenantId))
+      .leftJoin(organizations, eq(organizations.id, supportCases.tenantId))
+      .leftJoin(users, eq(users.id, supportCases.userId))
       .leftJoin(adminStaff, eq(adminStaff.id, supportCases.ownerStaffId))
       .where(conditions.length > 0 ? and(...conditions) : undefined)
       .orderBy(desc(supportCases.updatedAt))
@@ -74,9 +82,10 @@ export class AdminCasesService {
 
   async get(id: string) {
     const [found] = await this.db
-      .select({ case: supportCases, business: organizations.name, owner: adminStaff.name })
+      .select({ case: supportCases, business: organizations.name, person: users.displayName, owner: adminStaff.name })
       .from(supportCases)
-      .innerJoin(organizations, eq(organizations.id, supportCases.tenantId))
+      .leftJoin(organizations, eq(organizations.id, supportCases.tenantId))
+      .leftJoin(users, eq(users.id, supportCases.userId))
       .leftJoin(adminStaff, eq(adminStaff.id, supportCases.ownerStaffId))
       .where(eq(supportCases.id, id))
       .limit(1);
@@ -103,7 +112,7 @@ export class AdminCasesService {
         })
         .from(supportReports)
         .innerJoin(users, eq(users.id, supportReports.userId))
-        .innerJoin(memberships, and(eq(memberships.tenantId, supportReports.tenantId), eq(memberships.id, supportReports.membershipId)))
+        .leftJoin(memberships, and(eq(memberships.tenantId, supportReports.tenantId), eq(memberships.id, supportReports.membershipId)))
         .leftJoin(branches, and(eq(branches.tenantId, supportReports.tenantId), eq(branches.id, supportReports.branchId)))
         .where(eq(supportReports.caseId, item.id))
         .orderBy(asc(supportReports.createdAt)),
@@ -124,6 +133,7 @@ export class AdminCasesService {
         source: item.source,
         businessId: item.tenantId,
         business: found.business,
+        person: item.userId ? { id: item.userId, name: found.person ?? "" } : null,
         owner: item.ownerStaffId ? { id: item.ownerStaffId, name: found.owner } : null,
         createdAt: item.createdAt.toISOString(),
         updatedAt: item.updatedAt.toISOString(),
@@ -187,6 +197,17 @@ export class AdminCasesService {
       await tx.insert(supportNotes).values({ id: newId(), tenantId: current.tenantId, caseId: id, authorStaffId: actor.staffId, body: input.body, toTrader: input.toTrader });
       await tx.update(supportCases).set({ updatedAt: new Date() }).where(eq(supportCases.id, id));
       if (!input.toTrader) return;
+      if (current.userId) {
+        // A person's case from My Books: the reply reaches them there (ADR-130).
+        await this.accountNotifications.notify(tx, {
+          userIds: [current.userId],
+          spaceId: null,
+          kind: "support.reply",
+          actorName: "Bukzora support",
+          data: { number: reference(current.number), summary: input.body.slice(0, 300) },
+        });
+        return;
+      }
       const reporters = await tx
         .select({ membershipId: supportReports.membershipId })
         .from(supportReports)
@@ -195,7 +216,7 @@ export class AdminCasesService {
       if (reporters.length === 0) throw new ApiError("NO_REPORTER", "Nobody reported this case from the app, so a reply has no one to reach. Keep it as a note, or contact the business directly.", 409);
       await this.notifications.notify(
         tx,
-        current.tenantId,
+        current.tenantId!,
         reporters.map((row) => row.membershipId),
         { kind: "support.reply", saleId: null, actorName: "Bukzora support", data: { number: reference(current.number), summary: input.body.slice(0, 300) } },
       );
@@ -289,8 +310,8 @@ export class AdminCasesService {
     if (!row) throw new ApiError("NOT_FOUND", "Business not found.", 404);
   }
 
-  private async log(actor: Actor, action: string, caseId: string | null, tenantId: string, metadata: Record<string, unknown>) {
-    await this.audit.record({ staffId: actor.staffId, staffEmail: actor.staffEmail, action, targetType: caseId ? "support_case" : "organization", targetId: caseId ?? tenantId, tenantId, metadata, ip: actor.ip });
+  private async log(actor: Actor, action: string, caseId: string | null, tenantId: string | null, metadata: Record<string, unknown>) {
+    await this.audit.record({ staffId: actor.staffId, staffEmail: actor.staffEmail, action, targetType: caseId ? "support_case" : "organization", targetId: caseId ?? tenantId ?? "", tenantId, metadata, ip: actor.ip });
   }
 }
 

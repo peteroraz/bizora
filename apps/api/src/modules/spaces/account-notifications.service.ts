@@ -151,7 +151,8 @@ export class AccountNotificationsService {
         id: row.id,
         business: (row.space_id ? spaceName.get(row.space_id) : null) ?? (typeof data.spaceName === "string" ? data.spaceName : "Bukzora"),
         key: accountNotificationTextKey(item),
-        values: { number: "", name: row.actor_name, summary: "", ...planNoticeValues(data) },
+        // A support reply (ADR-130) carries its case number and the start of the reply, as for a business.
+        values: { number: typeof data.number === "string" ? data.number : "", name: row.actor_name, summary: typeof data.summary === "string" ? data.summary.slice(0, 300) : "", ...planNoticeValues(data) },
         url: accountNotificationHref(item),
       };
       const body = JSON.stringify(payload);

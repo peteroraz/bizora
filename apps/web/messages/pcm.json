@@ -3478,7 +3478,43 @@
       "noHits": "Nothing match those words. Try another words, or check the guides for down.",
       "failed": "The help no load. Check your network and try again.",
       "open": "Open am",
-      "allGuides": "All Bukzora guides"
+      "allGuides": "All Bukzora guides",
+      "askSupport": "Ask Bukzora instead",
+      "support": {
+        "title": "Send message to Bukzora",
+        "lead": "Something no dey work, or you get idea? Bukzora team dey read every message and dem go reply here.",
+        "kindLabel": "Wetin e concern?",
+        "kind": {
+          "problem": "Something no correct",
+          "idea": "I get idea"
+        },
+        "messageLabel": {
+          "problem": "Wetin happen?",
+          "idea": "Wetin go help you?"
+        },
+        "messageHint": {
+          "problem": "Wetin you dey do, wetin you expect, and wetin happen instead. Up to 1,000 letters.",
+          "idea": "Wetin you want make My Books do, and how e go help you. Up to 1,000 letters."
+        },
+        "fromSearch": "I find help for: {question}\n\n",
+        "addPicture": "Add screenshot",
+        "pictureAdded": "Screenshot don enter",
+        "removePicture": "Comot the screenshot",
+        "pictureFailed": "We no fit read that picture. Try another one.",
+        "whatWeSee": "With your message, Bukzora team go see your name and email, whether this phone get network, and how many records dey wait to send. Dem no go see your books. Screenshot fit show your records: only add am if you dey okay make the team see am.",
+        "send": "Send am to Bukzora",
+        "sent": "E don send. Bukzora go reply here.",
+        "failed": "E no send. Try again.",
+        "offline": "E no send: e be like say network no dey. Try again when network come back.",
+        "mine": "Your messages",
+        "none": "Anything you send go show here, with Bukzora reply.",
+        "status": {
+          "open": "We don receive am",
+          "waiting": "E dey wait for you",
+          "solved": "E don solve"
+        },
+        "reply": "Bukzora, {when}"
+      }
     },
     "keptReceipts": {
       "title": "Receipts wey dey this phone",

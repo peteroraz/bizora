@@ -2486,7 +2486,9 @@ export const supportCases = pgTable("support_cases", {
   id: uuid("id").primaryKey(),
   // A short number for people (C-1042); the database gives it.
   number: bigint("number", { mode: "number" }).notNull().default(sql`nextval('support_cases_number_seq')`),
-  tenantId: uuid("tenant_id").notNull(),
+  /** The business, or (for My Books, ADR-130) null with userId set: exactly one. */
+  tenantId: uuid("tenant_id"),
+  userId: uuid("user_id"),
   title: varchar("title", { length: 160 }).notNull(),
   status: varchar("status", { length: 10 }).$type<"open" | "waiting" | "solved">().notNull().default("open"),
   source: varchar("source", { length: 10 }).$type<"report" | "staff">().notNull(),
@@ -2500,9 +2502,10 @@ export const supportCases = pgTable("support_cases", {
 /** What a trader reported, with what the app knew (ADR-085). */
 export const supportReports = pgTable("support_reports", {
   id: uuid("id").primaryKey(),
-  tenantId: uuid("tenant_id").notNull(),
+  /** Null for a person writing from My Books (ADR-130), with membershipId. */
+  tenantId: uuid("tenant_id"),
   caseId: uuid("case_id").notNull(),
-  membershipId: uuid("membership_id").notNull(),
+  membershipId: uuid("membership_id"),
   userId: uuid("user_id").notNull(),
   branchId: uuid("branch_id"),
   kind: varchar("kind", { length: 10 }).$type<"problem" | "idea">().notNull(),
@@ -2522,7 +2525,8 @@ export const supportReports = pgTable("support_reports", {
 /** Notes by Bukzora staff on a case or a business; a reply also reaches the trader (ADR-085). */
 export const supportNotes = pgTable("support_notes", {
   id: uuid("id").primaryKey(),
-  tenantId: uuid("tenant_id").notNull(),
+  /** Null on a person's case (ADR-130). */
+  tenantId: uuid("tenant_id"),
   caseId: uuid("case_id"),
   authorStaffId: uuid("author_staff_id").notNull(),
   body: text("body").notNull(),

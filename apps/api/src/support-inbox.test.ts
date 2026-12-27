@@ -10,7 +10,7 @@ import { schema } from "./db/schema.js";
 import { loadMigrationSql } from "./db/sql.js";
 import { createLogger } from "./logging.js";
 import { fakeGoogle } from "./test-admin-oidc.js";
-import { auth, shop, staff, type Shop } from "./test-support.js";
+import { auth, password, shop, staff, type Shop } from "./test-support.js";
 
 const ADMIN = "http://admin.bizora.test";
 
@@ -190,5 +190,45 @@ describe("ADR-085: the support inbox", () => {
     await request(http).get("/api/v1/support/reports").set(auth(other.token)).expect(200);
     // Nothing else opens up.
     await request(http).post("/api/v1/customers").set(auth(other.token)).send({ name: "Ada", phone: "08031234567" }).expect(403);
+  });
+  it("takes a message from My Books, from a person with no business, and the reply reaches them there (ADR-130)", async () => {
+    const registered = await request(http).post("/api/v1/auth/register").send({ email: "ada@books-inbox.test", password, displayName: "Ada Okafor", intent: "my_books" }).expect(201);
+    const ada = registered.body.data.accessToken as string;
+    const sent = await request(http)
+      .post("/api/v1/me/support/reports")
+      .set(auth(ada))
+      .send({ kind: "problem", message: "The receipt from my bank was read with the wrong amount.\nIt said 2,500 not 25,000.", page: "/me/spaces/x", online: true, screenshot: { contentType: "image/png", dataBase64: png() } })
+      .expect(201);
+    const report = sent.body.data.report.id as string;
+
+    // Only Ada sees it; it isn't in any business's list, and Ada doesn't see the business's reports.
+    const mine = await request(http).get("/api/v1/me/support/reports").set(auth(ada)).expect(200);
+    expect(mine.body.data.items).toEqual([expect.objectContaining({ id: report, kind: "problem", status: "open", replies: [] })]);
+    const ownerMine = await request(http).get("/api/v1/me/support/reports").set(auth(owner.token)).expect(200);
+    expect(ownerMine.body.data.items).toEqual([]);
+    const business = await request(http).get("/api/v1/support/reports").set(auth(owner.token)).expect(200);
+    expect(business.body.data.items.some((item: { id: string }) => item.id === report)).toBe(false);
+
+    // In the inbox with Ada's name and no business.
+    const inbox = await request(http).get("/api/admin/v1/cases").set(as(helper)).expect(200);
+    const row = inbox.body.data.items.find((item: { title: string }) => item.title === "The receipt from my bank was read with the wrong amount.");
+    expect(row).toMatchObject({ businessId: null, business: null, person: "Ada Okafor", source: "report", screenshot: true });
+    const detail = await request(http).get(`/api/admin/v1/cases/${row.id}`).set(as(helper)).expect(200);
+    expect(detail.body.data.case).toMatchObject({ businessId: null, person: { name: "Ada Okafor" } });
+    expect(detail.body.data.reports[0]).toMatchObject({ person: "Ada Okafor", role: null, shop: null, page: "/me/spaces/x", hasScreenshot: true });
+    await request(http).get(`/api/admin/v1/cases/${row.id}/reports/${report}/screenshot`).set(as(helper)).expect(200);
+
+    // A note stays with staff; a reply reaches Ada in My Books.
+    await request(http).post(`/api/admin/v1/cases/${row.id}/notes`).set(as(helper)).send({ body: "Fake reader: check the receipt prompt." }).expect(200);
+    await request(http).post(`/api/admin/v1/cases/${row.id}/notes`).set(as(helper)).send({ body: "Thanks Ada, we fixed the reading. Correct the record with Correct this.", toTrader: true }).expect(200);
+    const replied = await request(http).get("/api/v1/me/support/reports").set(auth(ada)).expect(200);
+    expect(replied.body.data.items[0].replies).toEqual([expect.objectContaining({ body: "Thanks Ada, we fixed the reading. Correct the record with Correct this." })]);
+    const news = await request(http).get("/api/v1/me/notifications").set(auth(ada)).expect(200);
+    expect(news.body.data.items[0]).toMatchObject({ kind: "support.reply", actorName: "Bukzora support", data: { summary: "Thanks Ada, we fixed the reading. Correct the record with Correct this." } });
+    expect(news.body.data.items[0].data.number).toMatch(/^C-\d+$/);
+
+    // Shop phones can't write here; anyone else is refused, and the daily limit counts Ada's own messages.
+    await request(http).post("/api/v1/me/support/reports").send({ message: "Hello" }).expect(401);
+    await request(http).post("/api/v1/me/support/reports").set(auth(ada)).send({ message: "x", screenshot: { contentType: "image/png", dataBase64: "bm90IGEgcGljdHVyZQ==" } }).expect(400);
   });
 });

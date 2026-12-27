@@ -121,7 +121,7 @@ export type PushPayload = {
  * Notifications for a person rather than a business (ADR-112): from their books and groups. Shown in the app and sent
  * as phone alerts, never with amounts (ADR-016).
  */
-export const ACCOUNT_NOTIFICATION_KINDS = ["confirmation.answered", "space.joined", "space.removed", "ai.credits_low", "ai.credits_out"] as const;
+export const ACCOUNT_NOTIFICATION_KINDS = ["confirmation.answered", "space.joined", "space.removed", "ai.credits_low", "ai.credits_out", "support.reply"] as const;
 export type AccountNotificationKind = (typeof ACCOUNT_NOTIFICATION_KINDS)[number];
 export type AccountNotificationItem = { kind: string; spaceId: string | null; data?: Record<string, unknown> | null };
 
@@ -138,6 +138,8 @@ export function accountNotificationTextKey(item: AccountNotificationItem) {
 
 /** Where a person's notification opens: the book or group it came from (My Books and Cooperatives screens). */
 export function accountNotificationHref(item: AccountNotificationItem) {
+  // A reply from Bukzora support to a message sent from My Books (ADR-130).
+  if (item.kind === "support.reply") return "/me/help#messages";
   if (item.kind === "space.removed" || item.kind.startsWith("ai.") || !item.spaceId) return "/me";
   return `/me/spaces/${item.spaceId}`;
 }
