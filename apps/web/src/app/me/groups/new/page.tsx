@@ -84,7 +84,8 @@ export default function NewGroupPage() {
       setError(payload?.error?.message ?? t("new.failed"));
       return;
     }
-    router.push(`/me/groups/${payload.data.group.id}`);
+    // Straight to inviting the second officer: a group needs one before it records money (ADR-132).
+    router.push(`/me/groups/${payload.data.group.id}/officers?first=1`);
   }
 
   return (

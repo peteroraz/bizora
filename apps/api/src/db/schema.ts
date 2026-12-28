@@ -3111,7 +3111,38 @@ export const coopGroups = pgTable("coop_groups", {
   contactPhone: varchar("contact_phone", { length: 32 }),
   registrationNo: varchar("registration_no", { length: 60 }),
   showMemberNames: boolean("show_member_names").notNull().default(false),
+  keepPrivateDetails: boolean("keep_private_details").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A group's member (ADR-132): a name in its register, with or without an account. Never deleted. */
+export const coopMembers = pgTable(
+  "coop_members",
+  {
+    id: uuid("id").primaryKey(),
+    spaceId: uuid("space_id").notNull(),
+    memberNo: integer("member_no").notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
+    phone: varchar("phone", { length: 20 }),
+    userId: uuid("user_id"),
+    status: varchar("status", { length: 10 }).$type<"active" | "on_hold" | "left">().notNull().default("active"),
+    joinedOn: date("joined_on").notNull(),
+    leftOn: date("left_on"),
+    contributionMinor: bigint("contribution_minor", { mode: "bigint" }),
+    payoutPosition: integer("payout_position"),
+    createdByUserId: uuid("created_by_user_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("coop_members_space_id_member_no_key").on(table.spaceId, table.memberNo)],
+);
+
+/** A member's next of kin (ADR-132), where the group keeps private details. */
+export const coopMemberPrivate = pgTable("coop_member_private", {
+  memberId: uuid("member_id").primaryKey(),
+  spaceId: uuid("space_id").notNull(),
+  nextOfKin: jsonb("next_of_kin").$type<{ name: string; phone?: string | null; relationship?: string | null } | null>(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

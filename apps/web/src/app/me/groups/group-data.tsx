@@ -1,6 +1,6 @@
 "use client";
 
-import type { GroupKind, GroupLabel, GroupRules } from "@bizora/contracts";
+import type { CoopMemberStatus, GroupKind, GroupLabel, GroupRules } from "@bizora/contracts";
 import { useFormatLocale } from "@/i18n/format-locale";
 import { formatCurrency, formatDay } from "@/i18n/format";
 import { useTranslations } from "next-intl";
@@ -22,9 +22,28 @@ export type Group = {
   contactPhone: string | null;
   registrationNo: string | null;
   showMemberNames: boolean;
+  keepPrivateDetails: boolean;
+  officersReady: boolean;
+  members: MemberCounts;
   role: string;
   permissions: string[];
 };
+export type MemberCounts = { active: number; on_hold: number; left: number };
+export type Member = {
+  id: string;
+  memberNo: number;
+  name: string;
+  phone: string | null;
+  linked: boolean;
+  status: CoopMemberStatus;
+  joinedOn: string;
+  leftOn: string | null;
+  contributionMinor: string | null;
+  payoutPosition: number | null;
+};
+export type NextOfKin = { name: string; phone?: string | null; relationship?: string | null };
+export type Plan = { code: string; name: string; members: number; collectors: number };
+export type MembersView = { items: Member[]; counts: MemberCounts; plan: Plan | null; largest: number | null };
 export type GroupView = { group: Group; today: string; rules: RuleVersion | null; upcoming: RuleVersion[]; versions: RuleVersion[] };
 
 /** One group's profile and rules (ADR-131); "missing" when it isn't the person's or doesn't exist. */

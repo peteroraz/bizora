@@ -34,6 +34,9 @@ function idFor(path: string, param: string): string {
   if (param === "photoId" || param === "entryId") return randomUUID();
   if (param === "spaceId") return ids.space!;
   if (param === "memberId" && has("spaces")) return ids.spaceMember!;
+  // A group member (ADR-132): the space is B's, so any member id must come back as not found.
+  if (param === "memberId" && has("groups")) return randomUUID();
+  if (param === "officerId") return ids.spaceMember!;
   if (param === "inviteId") return ids.spaceInvite!;
   if (param === "evidenceId") return ids.evidence!;
   if (param === "confirmationId") return ids.confirmation!;
@@ -212,6 +215,15 @@ const ACCOUNT_ONLY_ALLOWED: Record<string, number[]> = {
   "GET /api/v1/groups/:spaceId": [404],
   "PATCH /api/v1/groups/:spaceId": [404],
   "POST /api/v1/groups/:spaceId/rules": [404],
+  // Members and officers (ADR-132): someone else's group doesn't exist.
+  "GET /api/v1/groups/:spaceId/members": [404],
+  "POST /api/v1/groups/:spaceId/members": [404],
+  "POST /api/v1/groups/:spaceId/members/import": [404],
+  "GET /api/v1/groups/:spaceId/members/:memberId": [404],
+  "PATCH /api/v1/groups/:spaceId/members/:memberId": [404],
+  "GET /api/v1/groups/:spaceId/officers": [404],
+  "POST /api/v1/groups/:spaceId/officers/invites": [404],
+  "PATCH /api/v1/groups/:spaceId/officers/:officerId": [404],
   // My Books (ADR-113): a sign-in without the pilot switch may not make one, but sees its own (empty) list.
   "GET /api/v1/books": [200],
   "POST /api/v1/books": [400, 403],

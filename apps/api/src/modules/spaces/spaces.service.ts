@@ -89,8 +89,9 @@ export class SpacesService {
   }
 
   /** Makes an invite link. The token is shown once; only its hash is kept. */
-  async invite(space: SpaceContext, raw: unknown) {
+  async invite(space: SpaceContext, raw: unknown, options: { collectorsChecked?: boolean } = {}) {
     const input = spaceInviteRequestSchema.parse(raw ?? {});
+    this.assertCollectorsChecked(space, input.role, options.collectorsChecked);
     if (!invitableRoles(space.kind).includes(input.role as SpaceRole)) {
       throw new ApiError("VALIDATION_FAILED", "Choose a role for this person.", 400, [{ field: "role", message: "Choose a role for this person." }]);
     }
@@ -179,8 +180,9 @@ export class SpacesService {
     return { spaceId: invite.spaceId, ...result };
   }
 
-  async changeRole(space: SpaceContext, memberId: string, raw: unknown) {
+  async changeRole(space: SpaceContext, memberId: string, raw: unknown, options: { collectorsChecked?: boolean } = {}) {
     const input = spaceMemberChangeSchema.parse(raw ?? {});
+    this.assertCollectorsChecked(space, input.role, options.collectorsChecked);
     if (!rolesFor(space.kind).includes(input.role as SpaceRole) || input.role === "member") {
       throw new ApiError("VALIDATION_FAILED", "Choose a role for this person.", 400, [{ field: "role", message: "Choose a role for this person." }]);
     }
@@ -193,6 +195,16 @@ export class SpacesService {
     });
     await this.record(space, space.spaceId, "space.member.role_changed", "space_member", memberId, { from: "from" in changed ? changed.from : changed.role, to: input.role });
     return { id: memberId, role: input.role };
+  }
+
+  /**
+   * A group's collectors are limited by its plan band (ADR-132), which the group's officer routes check. Here they are
+   * refused, so this general route can't add one past the limit.
+   */
+  private assertCollectorsChecked(space: SpaceContext, role: string, checked: boolean | undefined) {
+    if (space.kind === "group" && role === "collector" && !checked) {
+      throw new ApiError("VALIDATION_FAILED", "Add collectors from the group's Officers page.", 400, [{ field: "role", message: "Add collectors from the group's Officers page." }]);
+    }
   }
 
   async remove(space: SpaceContext, memberId: string) {

@@ -20,6 +20,12 @@ export function isShopMode(): boolean {
 }
 
 /** Only same-site paths inside the app are allowed as a post-login destination. */
+/** A place in My Books, groups or an invite to join one, to come back to after signing in (ADR-132). */
+export function safePersonalReturn(value: string | null): string | null {
+  if (!value || value.startsWith("//") || value.includes("\\")) return null;
+  return /^\/(me|join)(\/|\?|$)/.test(value) ? value : null;
+}
+
 export function safeReturnTo(value: string | null): string | null {
   if (!value || !value.startsWith("/app") || value.startsWith("//") || value.includes("\\")) return null;
   return value;

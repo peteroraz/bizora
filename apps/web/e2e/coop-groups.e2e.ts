@@ -46,8 +46,12 @@ test("Mama Nkechi starts her Friday ajo, sets its rules, and changes them from n
   await page.getByLabel("Other rules").fill("Pay by Friday 6pm.");
   await page.getByLabel("Area, market or workplace").fill("Balogun market, Line 4");
   await page.getByRole("button", { name: "Start the group" }).click();
+  // Straight to inviting the second officer (ADR-132), then back to the group.
+  await expect(page.getByTestId("officers-not-ready")).toContainText("Group started. Now invite your second officer");
+  await page.getByRole("link", { name: "Back to Balogun Friday ajo" }).click();
 
   await expect(page.getByRole("heading", { name: "Balogun Friday ajo" })).toBeVisible();
+  await expect(page.getByTestId("group-needs-officer")).toContainText("Add a treasurer or chairman");
   const now = page.getByTestId("group-rules-now");
   await expect(now).toContainText("₦5,000.00 every week.");
   await expect(now).toContainText("The group's first round:");

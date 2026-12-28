@@ -7,7 +7,7 @@ import { Suspense, useState } from "react";
 import { useTranslations } from "next-intl";
 import { OauthButtons } from "../../components/oauth-buttons";
 import { PublicFooter } from "../../components/public-footer";
-import { safeReturnTo } from "../../lib/shop-mode";
+import { safePersonalReturn, safeReturnTo } from "../../lib/shop-mode";
 import dynamic from "next/dynamic";
 
 // ADR-122: the first-password step loads only for staff signing in with a temporary password.
@@ -87,7 +87,13 @@ function LoginForm() {
     if (payload.data?.needsOrganizationSetup) {
       // A person who came for My Books or a group, with no business, goes there (ADR-113).
       const intent = payload.data?.signupIntent;
-      router.push(intent === "groups" ? "/me/groups" : intent === "my_books" ? "/me" : "/setup");
+      // Back to the invite or the screen they came from, if it was in My Books or a group (ADR-132).
+      router.push(safePersonalReturn(params.get("returnTo")) ?? (intent === "groups" ? "/me/groups" : intent === "my_books" ? "/me" : "/setup"));
+      return;
+    }
+    const personal = safePersonalReturn(params.get("returnTo"));
+    if (personal) {
+      router.push(personal);
       return;
     }
     if (payload.data?.needsWorkspaceSelection) {

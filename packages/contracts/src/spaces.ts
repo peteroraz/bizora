@@ -50,6 +50,10 @@ export const SPACE_PERMISSIONS = [
   "coop.read",
   "coop.profile.manage",
   "coop.rules.manage",
+  // Members (ADR-132): see the register; add and change members; see and keep their private details (next of kin).
+  "coop.members.read",
+  "coop.members.manage",
+  "coop.members.private",
 ] as const;
 export type SpacePermission = (typeof SPACE_PERMISSIONS)[number];
 
@@ -64,12 +68,13 @@ const ROLE_PERMISSIONS: Record<SpaceKind, Partial<Record<SpaceRole, readonly Spa
   },
   group: {
     // The owner changes the rules; the owner and secretary keep the profile (section 1.4, roles). Officers see both.
-    owner: ["space.members.read", "space.members.manage", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "coop.read", "coop.profile.manage", "coop.rules.manage"],
-    chairman: ["space.members.read", "space.evidence.read", "space.confirmations.read", "coop.read"],
-    treasurer: ["space.members.read", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "coop.read"],
-    secretary: ["space.members.read", "coop.read", "coop.profile.manage"],
-    collector: ["space.members.read", "space.evidence.read", "space.evidence.add", "coop.read"],
-    auditor: ["space.members.read", "space.evidence.read", "space.confirmations.read", "coop.read"],
+    owner: ["space.members.read", "space.members.manage", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "coop.read", "coop.profile.manage", "coop.rules.manage", "coop.members.read", "coop.members.manage", "coop.members.private"],
+    chairman: ["space.members.read", "space.evidence.read", "space.confirmations.read", "coop.read", "coop.members.read"],
+    treasurer: ["space.members.read", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "coop.read", "coop.members.read", "coop.members.private"],
+    // The secretary keeps the register (section 1.4, roles); the collector sees members to collect from them.
+    secretary: ["space.members.read", "coop.read", "coop.profile.manage", "coop.members.read", "coop.members.manage"],
+    collector: ["space.members.read", "space.evidence.read", "space.evidence.add", "coop.read", "coop.members.read"],
+    auditor: ["space.members.read", "space.evidence.read", "space.confirmations.read", "coop.read", "coop.members.read"],
     // A plain member sees only their own records (document 1, section 1.4); evidence on them comes with CO10.
     member: [],
   },
