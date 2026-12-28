@@ -25,7 +25,7 @@ related: [groups-rules, groups-officers, groups-members, my-books-start]
    - **Savings:** each member saves into their own balance and withdraws by the group's rules. Daily collection, thrift, cooperative societies and welfare funds work this way.
    - **Something else:** you choose rotating or savings yourself.
 3. Type the **Name of the group** and choose the **Money**.
-4. Set the **Rules**: the **Contribution each round**, **How often**, the **First round**, and the rest. See "A group's rules and details".
+4. Set the **Rules**: the **Contribution each round**, **How often** (or **On the group's own dates**, with each **Round date**), the **First round**, and the rest. See "A group's rules and details".
 5. Fill in **About the group** if you like: what it's for, the area or market, and a contact person.
 6. Tap **Start the group**. You are its owner, and Bukzora takes you to **Officers** to invite your treasurer or chairman. See "A group's officers and invite links".
 
@@ -33,5 +33,5 @@ related: [groups-rules, groups-officers, groups-members, my-books-start]
 
 - Starting a group is open to the pilot only for now. When someone adds you to their group, it shows in **My groups**.
 - Add your members from the group's **Members** page. See "Add and manage a group's members".
-- Rounds and collections come in the next steps of the pilot.
+- Each round appears under **Rounds** on its day, with what every member owes. See "Rounds and who is behind". Recording contributions comes in the next step of the pilot.
 - Groups need the network for now. With no network, **My groups** says so; tap **Try again** when you're back online.

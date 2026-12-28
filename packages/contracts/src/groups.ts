@@ -11,7 +11,9 @@ import { BOOK_CURRENCIES } from "./spaces.js";
 export const GROUP_KINDS = ["rotating", "savings"] as const;
 export type GroupKind = (typeof GROUP_KINDS)[number];
 
-export const GROUP_FREQUENCIES = ["daily", "weekly", "every_2_weeks", "monthly"] as const;
+/** "custom": the group's own list of dates (ADR-134), such as market days or the end of each harvest. */
+export const GROUP_FREQUENCIES = ["daily", "weekly", "every_2_weeks", "monthly", "custom"] as const;
+export const GROUP_CUSTOM_DATES_MAX = 400;
 export type GroupFrequency = (typeof GROUP_FREQUENCIES)[number];
 
 /**
@@ -49,6 +51,8 @@ export const groupRulesSchema = z
     contributionMinor: positiveMinor,
     frequency: z.enum(GROUP_FREQUENCIES),
     startOn: day,
+    /** Custom rounds only: the dates, in any order (they are sorted, and the first is the first round). */
+    customDates: z.array(day).max(GROUP_CUSTOM_DATES_MAX, `At most ${GROUP_CUSTOM_DATES_MAX} dates.`).nullable().default(null),
     /** Rotating groups: how the payout order is decided, and how many collect each round. */
     payoutOrder: z.enum(GROUP_PAYOUT_ORDERS).nullable().default(null),
     payoutsPerRound: z.number().int().min(1).max(10).default(1),
@@ -72,7 +76,16 @@ export function rulesProblems(kind: GroupKind, rules: GroupRules): { field: stri
   if (kind === "rotating" && rules.withdrawal) problems.push({ field: "withdrawal", message: "Withdrawal rules are for savings groups." });
   if (kind === "savings" && !rules.withdrawal) problems.push({ field: "withdrawal", message: "Set the withdrawal rules." });
   if (kind === "savings" && rules.payoutOrder) problems.push({ field: "payoutOrder", message: "A payout order is for rotating groups." });
+  if (rules.frequency === "custom" && !rules.customDates?.length) problems.push({ field: "customDates", message: "Add the dates of the rounds." });
+  if (rules.frequency !== "custom" && rules.customDates?.length) problems.push({ field: "customDates", message: "Dates are only for rounds on the group's own dates." });
   return problems;
+}
+
+/** Custom dates sorted with no repeats, and the first round set to the first of them; other rules unchanged. */
+export function normalizeRules<T extends { frequency: string; startOn: string; customDates?: string[] | null }>(rules: T): T {
+  if (rules.frequency !== "custom") return { ...rules, customDates: null };
+  const dates = [...new Set(rules.customDates ?? [])].sort();
+  return { ...rules, customDates: dates, startOn: dates[0] ?? rules.startOn };
 }
 
 const optionalText = (max: number) => z.string().trim().max(max).nullable().optional();
@@ -156,7 +169,8 @@ export const coopMemberUpdateSchema = z
   .strict();
 
 export const COOP_IMPORT_MAX_LINES = 500;
-export const coopMemberImportSchema = z.object({ text: z.string().max(40_000), dryRun: z.boolean().optional() }).strict();
+/** joinedOn: the day everyone on the list joined (the group's first round, say); today when not given. */
+export const coopMemberImportSchema = z.object({ text: z.string().max(40_000), dryRun: z.boolean().optional(), joinedOn: day.optional() }).strict();
 
 export type PastedMember = { line: number; name: string; phone: string | null };
 /** duplicate: the same member twice in this list; already_in: already in the group (checked by the server). */

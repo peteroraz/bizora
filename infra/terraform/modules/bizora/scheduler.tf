@@ -65,3 +65,35 @@ resource "google_cloud_scheduler_job" "plan_reminders" {
 
   depends_on = [google_project_service.required]
 }
+
+# ADR-134: groups' rounds, made just after midnight each day, so a round exists on its due date even when nobody opens
+# the group. Opening a group also makes any that are missing, so a late or missed run changes nothing.
+resource "google_cloud_scheduler_job" "group_rounds" {
+  project     = var.project_id
+  region      = var.region
+  name        = "bizora-group-rounds"
+  description = "Daily: makes each group's rounds that fell due, with what members owe (ADR-134)."
+  schedule    = "15 0 * * *"
+  time_zone   = "Africa/Lagos"
+
+  attempt_deadline = "300s"
+
+  retry_config {
+    retry_count          = 3
+    min_backoff_duration = "60s"
+    max_backoff_duration = "600s"
+  }
+
+  http_target {
+    http_method = "POST"
+    uri         = "${google_cloud_run_v2_service.api.uri}/api/internal/v1/group-rounds/run"
+    body        = base64encode("{}")
+
+    headers = {
+      "x-bizora-cron" = random_password.cron.result
+      "Content-Type"  = "application/json"
+    }
+  }
+
+  depends_on = [google_project_service.required]
+}

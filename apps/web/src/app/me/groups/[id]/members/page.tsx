@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatPhone } from "@/i18n/format";
 import { api } from "../../../../../lib/api";
-import { GroupOffline, type Group, type MembersView, useGroup } from "../../group-data";
+import { defaultJoinDay, GroupOffline, type Group, type MembersView, useGroup } from "../../group-data";
 import { readMemberAmount, statusTone } from "./member-fields";
 
 type Filter = CoopMemberStatus | "all";
@@ -119,7 +119,7 @@ export default function GroupMembersPage() {
       {manage ? (
         <>
           <AddMember group={group} today={view.today} onAdded={changed} />
-          <PasteList group={group} onAdded={changed} />
+          <PasteList group={group} today={view.today} onAdded={changed} />
         </>
       ) : null}
     </>
@@ -196,8 +196,8 @@ function AddMember({ group, today, onAdded }: { group: Group; today: string; onA
             <FormField id="member-phone" label={t("phone")} hint={t("phoneHint")}>
               <Input id="member-phone" name="phone" type="tel" inputMode="tel" maxLength={32} autoComplete="off" />
             </FormField>
-            <FormField id="member-joined" label={t("joinedOn")}>
-              <Input id="member-joined" name="joinedOn" type="date" defaultValue={today} max={today} />
+            <FormField id="member-joined" label={t("joinedOn")} hint={t("joinedOnHint")}>
+              <Input id="member-joined" name="joinedOn" type="date" defaultValue={defaultJoinDay(group, today)} max={today} />
             </FormField>
             {moneyTerms && group.kind === "rotating" ? (
               <FormField id="member-position" label={t("payoutPosition")} hint={t("payoutPositionHint")}>
@@ -230,9 +230,10 @@ function AddMember({ group, today, onAdded }: { group: Group; today: string; onA
 }
 
 /** Paste a list from WhatsApp or a note: see what Bukzora read first, then add the lines that are right. */
-function PasteList({ group, onAdded }: { group: Group; onAdded: () => void }) {
+function PasteList({ group, today, onAdded }: { group: Group; today: string; onAdded: () => void }) {
   const t = useTranslations("me.groups.members");
   const [text, setText] = useState("");
+  const [joinedOn, setJoinedOn] = useState(() => defaultJoinDay(group, today));
   const [preview, setPreview] = useState<{ members: PastedMember[]; problems: PastedProblem[] } | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -242,7 +243,7 @@ function PasteList({ group, onAdded }: { group: Group; onAdded: () => void }) {
     setPending(true);
     setError(null);
     setDone(null);
-    const response = await api(`/api/v1/groups/${group.id}/members/import`, { method: "POST", body: JSON.stringify({ text, dryRun }) }).catch(() => null);
+    const response = await api(`/api/v1/groups/${group.id}/members/import`, { method: "POST", body: JSON.stringify({ text, dryRun, ...(joinedOn ? { joinedOn } : {}) }) }).catch(() => null);
     const payload = await response?.json().catch(() => null);
     setPending(false);
     if (!response?.ok) {
@@ -279,6 +280,9 @@ function PasteList({ group, onAdded }: { group: Group; onAdded: () => void }) {
             }}
             placeholder={t("pastePlaceholder")}
           />
+        </FormField>
+        <FormField id="paste-joined" label={t("pasteJoinedOn")} hint={t("pasteJoinedOnHint")}>
+          <Input id="paste-joined" type="date" value={joinedOn} max={today} onChange={(event) => setJoinedOn(event.target.value)} className="max-w-xs" />
         </FormField>
         {preview ? (
           <div className="space-y-3" data-testid="paste-preview">

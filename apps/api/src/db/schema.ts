@@ -3112,6 +3112,8 @@ export const coopGroups = pgTable("coop_groups", {
   registrationNo: varchar("registration_no", { length: 60 }),
   showMemberNames: boolean("show_member_names").notNull().default(false),
   keepPrivateDetails: boolean("keep_private_details").notNull().default(false),
+  /** Rounds are counted from this day (ADR-134). */
+  roundsFrom: date("rounds_from").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -3144,6 +3146,34 @@ export const coopMemberPrivate = pgTable("coop_member_private", {
   spaceId: uuid("space_id").notNull(),
   nextOfKin: jsonb("next_of_kin").$type<{ name: string; phone?: string | null; relationship?: string | null } | null>(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A group's round (ADR-134): a due date, under the rules then in force. Immutable. */
+export const coopRounds = pgTable(
+  "coop_rounds",
+  {
+    id: uuid("id").primaryKey(),
+    spaceId: uuid("space_id").notNull(),
+    number: integer("number").notNull(),
+    dueOn: date("due_on").notNull(),
+    ruleVersionId: uuid("rule_version_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("coop_rounds_space_id_number_key").on(table.spaceId, table.number), uniqueIndex("coop_rounds_space_id_due_on_key").on(table.spaceId, table.dueOn)],
+);
+
+/** What a member owes for a round (ADR-134). Immutable: a cancelled charge is a new row with the opposite amount. */
+export const coopObligations = pgTable("coop_obligations", {
+  id: uuid("id").primaryKey(),
+  spaceId: uuid("space_id").notNull(),
+  roundId: uuid("round_id").notNull(),
+  memberId: uuid("member_id").notNull(),
+  kind: varchar("kind", { length: 16 }).$type<"contribution">().notNull().default("contribution"),
+  amountMinor: bigint("amount_minor", { mode: "bigint" }).notNull(),
+  cancelsObligationId: uuid("cancels_obligation_id"),
+  reason: varchar("reason", { length: 200 }),
+  createdByUserId: uuid("created_by_user_id"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 /** A group's rules from a date (ADR-131). Immutable: a change is a new version. */

@@ -5227,7 +5227,8 @@
           "daily": "Every day",
           "weekly": "Every week",
           "every_2_weeks": "Every 2 weeks",
-          "monthly": "Every month"
+          "monthly": "Every month",
+          "custom": "On the group's own dates"
         },
         "startOn": "First round",
         "payoutOrder": "Who collects first",
@@ -5274,17 +5275,24 @@
           "adminFee": "Enter the admin fee as an amount, or leave it empty.",
           "penalty": "Enter the penalty as an amount, or leave it empty.",
           "minBalance": "Enter the balance that must stay as an amount, or leave it empty.",
-          "withdrawalFee": "Enter the withdrawal fee as an amount, or leave it empty."
+          "withdrawalFee": "Enter the withdrawal fee as an amount, or leave it empty.",
+          "customDates": "Add at least one round date."
         },
         "keepPrivateDetails": "Keep members' next of kin",
-        "keepPrivateDetailsHint": "Only you and the treasurer see it. Leave it off if the group doesn't need it."
+        "keepPrivateDetailsHint": "Only you and the treasurer see it. Leave it off if the group doesn't need it.",
+        "customDates": "Round dates",
+        "customDatesHint": "Add each day a contribution is due, such as market days. The first date is the first round.",
+        "customDateLabel": "Round date {number}",
+        "customDateAdd": "Add another date",
+        "customDateRemove": "Remove"
       },
       "rules": {
         "each": {
           "daily": "{amount} every day.",
           "weekly": "{amount} every week.",
           "every_2_weeks": "{amount} every 2 weeks.",
-          "monthly": "{amount} every month."
+          "monthly": "{amount} every month.",
+          "custom": "{amount} on the group's own dates."
         },
         "order": {
           "fixed": "Payout order: a fixed list agreed by members.",
@@ -5302,7 +5310,9 @@
           "corrections": "Corrections need {count, plural, one {one officer} other {two officers}} to approve."
         },
         "other": "Other rules: {text}",
-        "firstRound": "The group's first round: {start}."
+        "firstRound": "The group's first round: {start}.",
+        "dates": "Round dates: {dates}.",
+        "datesMore": "Round dates: {dates}, and {more} more."
       },
       "changeRules": "Change the rules",
       "changeDetails": "Change the details",
@@ -5413,7 +5423,10 @@
         "kinName": "Their name",
         "kinRelationship": "Relationship",
         "saveKin": "Save next of kin",
-        "noKin": "None kept."
+        "noKin": "None kept.",
+        "joinedOnHint": "They owe each round from this day.",
+        "pasteJoinedOn": "They joined on",
+        "pasteJoinedOnHint": "Everyone on the list owes each round from this day."
       },
       "officers": {
         "title": "Officers",
@@ -5450,7 +5463,52 @@
       },
       "offlineTitle": "No network",
       "offlineLead": "Groups need the network for now. Check your connection, then try again.",
-      "tryAgain": "Try again"
+      "tryAgain": "Try again",
+      "rounds": {
+        "title": "Rounds",
+        "round": "Round {number}",
+        "today": "Today",
+        "collects": "{names} collects",
+        "collectsLabel": "Collects",
+        "comingTitle": "Coming rounds",
+        "comingLead": "What each should bring in, from today's members at their amounts.",
+        "madeTitle": "Rounds so far",
+        "emptyTitle": "No rounds yet",
+        "emptyLead": "Rounds start on {date}. Each round appears here on its day, with what every member owes.",
+        "owing": "{count, plural, =0 {nobody owes} one {# member owes} other {# members owe}}",
+        "older": "Show older rounds",
+        "paidLater": "Recording contributions comes next. Until then, Bukzora shows what is owed, and nothing as paid.",
+        "missing": "This round isn't in the group, or the group isn't one of yours.",
+        "back": "Back to rounds",
+        "expected": "Should bring in",
+        "received": "Received",
+        "rules": "Rules",
+        "rulesVersion": "Version {version}",
+        "whoOwes": "What each member owes",
+        "nobody": "Nobody owed this round: no members had joined by its day.",
+        "cancelled": "Not owed: they left the group",
+        "next": "Next: round {number} on {date}",
+        "noneComing": "No more rounds set. Change the rules to add dates.",
+        "arrearsTitle": "{amount} owed for past rounds",
+        "arrearsLead": "{count, plural, one {# member is} other {# members are}} behind. See who to call.",
+        "arrearsShort": "{amount} owed by {count, plural, one {# member} other {# members}}",
+        "noArrears": "Nobody is behind.",
+        "memberTitle": "Their rounds",
+        "expectedSoFar": "Expected so far",
+        "stillOwed": "Owed for past rounds",
+        "nextLabel": "Next round",
+        "nextShort": "Round {number}, {date}"
+      },
+      "arrears": {
+        "title": "Who is behind",
+        "emptyTitle": "Nobody is behind",
+        "emptyLead": "Every member's past rounds are covered.",
+        "total": "{amount} owed for past rounds, by {count, plural, one {# member} other {# members}}.",
+        "rounds": "{count, plural, one {# round} other {# rounds}}, the first due {date}",
+        "call": "Call {phone}",
+        "lead": "Worked out from the rounds and the money received. A penalty is never added by itself.",
+        "graceLead": "Worked out from the rounds and the money received. The rules give {days, plural, one {# day} other {# days}} of grace; a penalty is never added by itself."
+      }
     },
     "startGroups": {
       "title": "Run your group on Bukzora",

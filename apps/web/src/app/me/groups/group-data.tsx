@@ -26,10 +26,23 @@ export type Group = {
   keepPrivateDetails: boolean;
   officersReady: boolean;
   members: MemberCounts;
+  /** Rounds are counted from this day (ADR-134). */
+  roundsFrom: string;
+  rounds: RoundsSummary;
   role: string;
   permissions: string[];
 };
 export type MemberCounts = { active: number; on_hold: number; left: number };
+export type Arrears = { outstandingMinor: string; members: number };
+export type ComingRound = { number: number; dueOn: string; expectedMinor: string; collectors?: Collector[] };
+export type Collector = { memberNo: number; name: string };
+export type RoundsSummary = { last: { id: string; number: number; dueOn: string } | null; next: ComingRound | null; arrears: Arrears };
+export type MemberRounds = { expectedMinor: string; paidMinor: string; outstandingMinor: string; next: ComingRound | null };
+
+/** The day members join by default: the group's first counted round, when that has come; otherwise today. */
+export function defaultJoinDay(group: Pick<Group, "roundsFrom">, today: string) {
+  return group.roundsFrom <= today ? group.roundsFrom : today;
+}
 export type Member = {
   id: string;
   memberNo: number;
@@ -80,6 +93,11 @@ export function useRuleSentences(currency: string) {
   const sentences = useCallback(
     (kind: GroupKind, rules: GroupRules) => {
       const lines = [t(`each.${rules.frequency}`, { amount: money(rules.contributionMinor) }), t("firstRound", { start: day(rules.startOn) })];
+      // Custom rounds (ADR-134): the dates themselves, the first few.
+      if (rules.frequency === "custom" && rules.customDates?.length) {
+        const shown = rules.customDates.slice(0, 6).map(day).join(", ");
+        lines.push(rules.customDates.length > 6 ? t("datesMore", { dates: shown, more: rules.customDates.length - 6 }) : t("dates", { dates: shown }));
+      }
       if (kind === "rotating") {
         lines.push(t(`order.${rules.payoutOrder ?? "organiser"}`));
         lines.push(t("collect", { count: rules.payoutsPerRound }));

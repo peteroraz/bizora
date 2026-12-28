@@ -4,7 +4,9 @@ import { Badge, buttonVariants, Card, PageHeader, Skeleton } from "@bizora/ui";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { GroupOffline, type RuleVersion, useGroup, useRuleSentences } from "../group-data";
+import { useFormatLocale } from "@/i18n/format-locale";
+import { formatCurrency, formatDay } from "@/i18n/format";
+import { type Group, GroupOffline, type RuleVersion, useGroup, useRuleSentences } from "../group-data";
 
 /**
  * A group's page (ADR-131): its profile, the rules that apply today in plain sentences, any change still to come, and
@@ -81,6 +83,7 @@ export default function GroupPage() {
           ) : null}
         </Card>
       ) : null}
+      {can("coop.members.read") ? <RoundsCard id={id} group={group} /> : null}
       <div className="grid gap-3 sm:grid-cols-2">
         {can("coop.members.read") ? (
           <Link href={`/me/groups/${id}/members`} className="block rounded-card border border-border bg-card p-4 hover:bg-secondary" data-testid="group-members-link">
@@ -150,5 +153,24 @@ export default function GroupPage() {
       ) : null}
 
     </>
+  );
+}
+
+/** The rounds in short (ADR-134): the next round, and arrears if any, with a way to the rounds. */
+function RoundsCard({ id, group }: { id: string; group: Group }) {
+  const t = useTranslations("me.groups");
+  const locale = useFormatLocale();
+  const { next, last, arrears } = group.rounds;
+  const owed = BigInt(arrears.outstandingMinor) > 0n;
+  return (
+    <Link href={`/me/groups/${id}/rounds`} className="block space-y-1 rounded-card border border-border bg-card p-4 hover:bg-secondary" data-testid="group-rounds">
+      <span className="block font-medium">{t("rounds.title")}</span>
+      {next ? <span className="block text-sm">{t("rounds.next", { number: next.number, date: formatDay(next.dueOn, locale) })}</span> : last ? <span className="block text-sm">{t("rounds.noneComing")}</span> : null}
+      {owed ? (
+        <span className="block text-sm text-warning">{t("rounds.arrearsShort", { amount: formatCurrency(BigInt(arrears.outstandingMinor), group.currency, locale), count: arrears.members })}</span>
+      ) : last ? (
+        <span className="block text-sm text-muted">{t("rounds.noArrears")}</span>
+      ) : null}
+    </Link>
   );
 }

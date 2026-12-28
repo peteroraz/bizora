@@ -37,6 +37,7 @@ function idFor(path: string, param: string): string {
   // A group member (ADR-132): the space is B's, so any member id must come back as not found.
   if (param === "memberId" && has("groups")) return randomUUID();
   if (param === "officerId") return ids.spaceMember!;
+  if (param === "roundId") return randomUUID();
   if (param === "inviteId") return ids.spaceInvite!;
   if (param === "evidenceId") return ids.evidence!;
   if (param === "confirmationId") return ids.confirmation!;
@@ -225,6 +226,9 @@ const ACCOUNT_ONLY_ALLOWED: Record<string, number[]> = {
   "GET /api/v1/groups/:spaceId/officers": [404],
   "POST /api/v1/groups/:spaceId/officers/invites": [404],
   "PATCH /api/v1/groups/:spaceId/officers/:officerId": [404],
+  "GET /api/v1/groups/:spaceId/rounds": [404],
+  "GET /api/v1/groups/:spaceId/rounds/:roundId": [404],
+  "GET /api/v1/groups/:spaceId/arrears": [404],
   // My Books (ADR-113): a sign-in without the pilot switch may not make one, but sees its own (empty) list.
   "GET /api/v1/books": [200],
   "POST /api/v1/books": [400, 403],
