@@ -87,7 +87,7 @@ function LoginForm() {
     if (payload.data?.needsOrganizationSetup) {
       // A person who came for My Books or a group, with no business, goes there (ADR-113).
       const intent = payload.data?.signupIntent;
-      router.push(intent === "my_books" || intent === "groups" ? "/me" : "/setup");
+      router.push(intent === "groups" ? "/me/groups" : intent === "my_books" ? "/me" : "/setup");
       return;
     }
     if (payload.data?.needsWorkspaceSelection) {

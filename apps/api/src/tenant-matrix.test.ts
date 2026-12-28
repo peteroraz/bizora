@@ -206,6 +206,12 @@ const ACCOUNT_ONLY_ALLOWED: Record<string, number[]> = {
   "GET /api/v1/spaces/:spaceId/confirmations": [404],
   "GET /api/v1/spaces/:spaceId/confirmations/:confirmationId": [404],
   "POST /api/v1/spaces/:spaceId/confirmations/:confirmationId/revoke": [404],
+  // Cooperatives (ADR-131): as for books. Without the pilot switch no group is made; someone else's group doesn't exist.
+  "GET /api/v1/groups": [200],
+  "POST /api/v1/groups": [400, 403],
+  "GET /api/v1/groups/:spaceId": [404],
+  "PATCH /api/v1/groups/:spaceId": [404],
+  "POST /api/v1/groups/:spaceId/rules": [404],
   // My Books (ADR-113): a sign-in without the pilot switch may not make one, but sees its own (empty) list.
   "GET /api/v1/books": [200],
   "POST /api/v1/books": [400, 403],

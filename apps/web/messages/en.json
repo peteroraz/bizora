@@ -2335,7 +2335,8 @@
       "owner_alert_correct_record": "{name} corrected a record.",
       "owner_alert_move_record": "{name} moved a record.",
       "owner_alert_delete_book": "{name} deleted a book.",
-      "owner_alert_other": "{name} made an important change."
+      "owner_alert_other": "{name} made an important change.",
+      "owner_alert_change_group_rules": "{name} changed a group's rules."
     },
     "alertFallback": "Something needs you. Open Bukzora to see it.",
     "alerts": {
@@ -4338,7 +4339,8 @@
       "enquiries": "Enquiries",
       "reports": "Reports",
       "settings": "Settings",
-      "my-books": "My Books"
+      "my-books": "My Books",
+      "cooperatives": "Groups"
     }
   },
   "reports": {
@@ -4602,10 +4604,11 @@
     "title": "My Books",
     "loading": "Loading…",
     "switcher": {
-      "label": "Switch between My books and your shop",
+      "label": "Switch between My books, My groups and your shop",
       "books": "My books",
       "shop": "My shop",
-      "addBusiness": "Add a business"
+      "addBusiness": "Add a business",
+      "groups": "My groups"
     },
     "signOut": "Sign out",
     "off": {
@@ -5152,6 +5155,179 @@
       "thanksBody": "Bukzora's team reads every answer, and it shapes what comes next.",
       "failed": "That didn't send. Try again.",
       "needsNetwork": "This needs the network. Try again when you're back online."
+    },
+    "groups": {
+      "title": "My groups",
+      "lead": "Groups you run or belong to: ajo, esusu, daily collection, thrift and more. Bukzora keeps the records; the money stays with the group.",
+      "start": "Start a group",
+      "emptyTitle": "No groups yet",
+      "emptyLead": "Start your group here, then add its members.",
+      "offTitle": "Groups are in a pilot",
+      "offLead": "Starting a group is open to the pilot only for now. When someone adds you to their group, it shows here.",
+      "missing": "This group isn't one of yours, or it no longer exists.",
+      "back": "Back to my groups",
+      "labels": {
+        "ajo": "Ajo",
+        "esusu": "Esusu",
+        "adashe": "Adashe",
+        "alajo": "Daily collection (alajo)",
+        "thrift": "Thrift",
+        "cooperative": "Cooperative society",
+        "welfare": "Welfare fund",
+        "other": "Something else"
+      },
+      "labelLeads": {
+        "ajo": "Everyone pays the same amount each round, and one member collects the pot in turn.",
+        "esusu": "Everyone pays each month, and the pot goes to one member at a time.",
+        "adashe": "Weekly contributions; the pot goes round the members in an agreed order.",
+        "alajo": "A collector takes small amounts each day; each member saves into their own balance, settled at month end.",
+        "thrift": "Members save into their own balance and take it out by the group's rules.",
+        "cooperative": "A registered society: members save and withdraw by the rules; loans come later.",
+        "welfare": "Members pay in to support each other when something happens.",
+        "other": "Choose how the money works yourself."
+      },
+      "kinds": {
+        "rotating": "Rotating",
+        "savings": "Savings"
+      },
+      "kindLeads": {
+        "rotating": "Rotating: everyone pays each round and one or more members collect the pot.",
+        "savings": "Savings: each member saves into their own balance and withdraws by the rules."
+      },
+      "roles": {
+        "owner": "Owner",
+        "chairman": "Chairman",
+        "treasurer": "Treasurer",
+        "secretary": "Secretary",
+        "collector": "Collector",
+        "auditor": "Auditor",
+        "member": "Member"
+      },
+      "new": {
+        "title": "Start a group",
+        "chooseLead": "What kind of group is it? This sets how the money works and the usual rules; you can change them.",
+        "titleWith": "Start a group: {label}",
+        "submit": "Start the group",
+        "pending": "Starting…",
+        "failed": "The group wasn't started. Try again.",
+        "back": "Choose another kind",
+        "cancel": "Cancel"
+      },
+      "form": {
+        "name": "Name of the group",
+        "nameHint": "As members call it, like \"Balogun Friday ajo\".",
+        "currency": "Money",
+        "kind": "How the money works",
+        "rulesTitle": "Rules",
+        "contribution": "Contribution each round ({currency})",
+        "frequency": "How often",
+        "frequencies": {
+          "daily": "Every day",
+          "weekly": "Every week",
+          "every_2_weeks": "Every 2 weeks",
+          "monthly": "Every month"
+        },
+        "startOn": "First round",
+        "payoutOrder": "Who collects first",
+        "orders": {
+          "fixed": "A fixed list, agreed by members",
+          "lot": "By lot (drawing names)",
+          "organiser": "Chosen by the organiser"
+        },
+        "payoutsPerRound": "Members who collect each round",
+        "payoutsPerRoundHint": "Usually 1.",
+        "adminFeeRotating": "Admin fee from each payout",
+        "adminFeeSavings": "Admin fee each round",
+        "emptyIsNone": "Leave empty if none.",
+        "penalty": "Penalty for a missed payment",
+        "graceDays": "Days of grace before the penalty",
+        "noticeDays": "Days' notice to withdraw",
+        "minBalance": "Balance that must stay",
+        "withdrawalFee": "Fee for a withdrawal",
+        "approvalsTitle": "Who must approve",
+        "approvalsLead": "Besides whoever asks. Two officers is safer for bigger groups.",
+        "approve": {
+          "payouts": "Payouts",
+          "withdrawals": "Withdrawals",
+          "corrections": "Corrections"
+        },
+        "approvers": {
+          "one": "One officer",
+          "two": "Two officers"
+        },
+        "otherRules": "Other rules",
+        "otherRulesHint": "Anything else members agreed, in your own words.",
+        "profileTitle": "About the group",
+        "description": "What the group is for",
+        "state": "State",
+        "area": "Area, market or workplace",
+        "areaHint": "Like \"Balogun market, Line 4\".",
+        "contactName": "Contact person",
+        "contactPhone": "Contact phone",
+        "registrationNo": "Registration number",
+        "showMemberNames": "Let members see each other's names",
+        "showMemberNamesHint": "For members who link their account. Off: each member sees only their own records.",
+        "problems": {
+          "contribution": "Enter the contribution: an amount more than 0.",
+          "adminFee": "Enter the admin fee as an amount, or leave it empty.",
+          "penalty": "Enter the penalty as an amount, or leave it empty.",
+          "minBalance": "Enter the balance that must stay as an amount, or leave it empty.",
+          "withdrawalFee": "Enter the withdrawal fee as an amount, or leave it empty."
+        }
+      },
+      "rules": {
+        "each": {
+          "daily": "{amount} every day.",
+          "weekly": "{amount} every week.",
+          "every_2_weeks": "{amount} every 2 weeks.",
+          "monthly": "{amount} every month."
+        },
+        "order": {
+          "fixed": "Payout order: a fixed list agreed by members.",
+          "lot": "Payout order: by lot.",
+          "organiser": "Payout order: chosen by the organiser."
+        },
+        "collect": "{count, plural, one {One member collects} other {# members collect}} each round.",
+        "fee": "Admin fee: {amount}.",
+        "penalty": "Missed payment: {amount} penalty after {days, plural, =0 {no days} one {# day} other {# days}} of grace.",
+        "noPenalty": "No penalty for a missed payment.",
+        "withdrawal": "Withdrawals: {days, plural, =0 {no notice} one {# day's notice} other {# days' notice}}; keep at least {min}; fee {fee}.",
+        "approvals": {
+          "payouts": "Payouts need {count, plural, one {one officer} other {two officers}} to approve.",
+          "withdrawals": "Withdrawals need {count, plural, one {one officer} other {two officers}} to approve.",
+          "corrections": "Corrections need {count, plural, one {one officer} other {two officers}} to approve."
+        },
+        "other": "Other rules: {text}",
+        "firstRound": "The group's first round: {start}."
+      },
+      "changeRules": "Change the rules",
+      "changeDetails": "Change the details",
+      "rulesNow": "Rules now",
+      "rulesComing": "Rules coming",
+      "versionFrom": "Version {version}, from {date}",
+      "versionBy": "Version {version}, from {date}, by {name}",
+      "history": "All rule versions ({count})",
+      "nextTitle": "Next: members",
+      "nextLead": "Adding members, rounds and collections come in the next steps of the pilot.",
+      "settings": {
+        "title": "Group details",
+        "submit": "Save details",
+        "pending": "Saving…",
+        "failed": "The details weren't saved. Try again."
+      },
+      "change": {
+        "title": "Change the rules",
+        "lead": "The new rules apply from the date you choose. What applied before stays on record, and past rounds keep their rules.",
+        "effectiveFrom": "New rules start on",
+        "effectiveHint": "Today or later.",
+        "submit": "Save the new rules",
+        "pending": "Saving…",
+        "failed": "The rules weren't saved. Try again."
+      }
+    },
+    "startGroups": {
+      "title": "Run your group on Bukzora",
+      "lead": "Make your account to start your ajo, esusu, thrift or daily collection. You don't need a business."
     }
   },
   "screenLock": {
@@ -5284,7 +5460,8 @@
         "close_shop": "close this shop",
         "change_payment_details": "change the words on receipts and invoices, where customers see how to pay",
         "download": "download these records",
-        "other": "do this"
+        "other": "do this",
+        "change_group_rules": "change the group's rules"
       }
     }
   }

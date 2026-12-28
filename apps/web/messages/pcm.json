@@ -1368,7 +1368,8 @@
       "owner_alert_correct_record": "{name} correct one record.",
       "owner_alert_move_record": "{name} move one record.",
       "owner_alert_delete_book": "{name} delete one book.",
-      "owner_alert_other": "{name} do one big change."
+      "owner_alert_other": "{name} do one big change.",
+      "owner_alert_change_group_rules": "{name} change group rules."
     },
     "alertFallback": "Something need you. Open Bukzora to see am.",
     "alerts": {
@@ -3001,10 +3002,11 @@
     "title": "My Books",
     "loading": "E dey load…",
     "switcher": {
-      "label": "Change between My books and your shop",
+      "label": "Change between My books, My groups and your shop",
       "books": "My books",
       "shop": "My shop",
-      "addBusiness": "Add business"
+      "addBusiness": "Add business",
+      "groups": "My groups"
     },
     "signOut": "Comot",
     "off": {
@@ -3551,6 +3553,179 @@
       "thanksBody": "Bukzora team dey read every answer, and e dey show us wetin to do next.",
       "failed": "E no send. Try again.",
       "needsNetwork": "This one need network. Try again when network come back."
+    },
+    "groups": {
+      "title": "My groups",
+      "lead": "Groups wey you dey run or join: ajo, esusu, daily collection, thrift and more. Bukzora dey keep the records; the money dey with the group.",
+      "start": "Start group",
+      "emptyTitle": "No group yet",
+      "emptyLead": "Start your group here, then add the members.",
+      "offTitle": "Groups still dey pilot",
+      "offLead": "For now, na only people for the pilot fit start group. When person add you to their group, e go show here.",
+      "missing": "This group no be your own, or e no dey again.",
+      "back": "Go back to my groups",
+      "labels": {
+        "ajo": "Ajo",
+        "esusu": "Esusu",
+        "adashe": "Adashe",
+        "alajo": "Daily collection (alajo)",
+        "thrift": "Thrift",
+        "cooperative": "Cooperative society",
+        "welfare": "Welfare fund",
+        "other": "Another kind"
+      },
+      "labelLeads": {
+        "ajo": "Everybody dey pay the same money every round, and one member go collect the pot one by one.",
+        "esusu": "Everybody dey pay every month, and the pot go reach one member at a time.",
+        "adashe": "Weekly contribution; the pot go round the members for the order wey una agree.",
+        "alajo": "Collector dey collect small money every day; each member dey save for their own balance, and dem go settle month end.",
+        "thrift": "Members dey save for their own balance and dem fit comot am by the group rules.",
+        "cooperative": "Society wey register: members dey save and comot money by the rules; loan go come later.",
+        "welfare": "Members dey pay in to support each other when something happen.",
+        "other": "Choose yourself how the money go work."
+      },
+      "kinds": {
+        "rotating": "Rotating",
+        "savings": "Savings"
+      },
+      "kindLeads": {
+        "rotating": "Rotating: everybody dey pay every round and one or more members go collect the pot.",
+        "savings": "Savings: each member dey save for their own balance and comot am by the rules."
+      },
+      "roles": {
+        "owner": "Owner",
+        "chairman": "Chairman",
+        "treasurer": "Treasurer",
+        "secretary": "Secretary",
+        "collector": "Collector",
+        "auditor": "Auditor",
+        "member": "Member"
+      },
+      "new": {
+        "title": "Start group",
+        "chooseLead": "Which kind group be this? E go set how the money go work and the normal rules; you fit change dem.",
+        "titleWith": "Start group: {label}",
+        "submit": "Start the group",
+        "pending": "E dey start…",
+        "failed": "The group no start. Try again.",
+        "back": "Choose another kind",
+        "cancel": "Cancel"
+      },
+      "form": {
+        "name": "Group name",
+        "nameHint": "As members dey call am, like \"Balogun Friday ajo\".",
+        "currency": "Money",
+        "kind": "How the money go work",
+        "rulesTitle": "Rules",
+        "contribution": "Contribution every round ({currency})",
+        "frequency": "How often",
+        "frequencies": {
+          "daily": "Every day",
+          "weekly": "Every week",
+          "every_2_weeks": "Every 2 weeks",
+          "monthly": "Every month"
+        },
+        "startOn": "First round",
+        "payoutOrder": "Who go collect first",
+        "orders": {
+          "fixed": "List wey members agree",
+          "lot": "By lot (draw names)",
+          "organiser": "Na organiser go choose"
+        },
+        "payoutsPerRound": "Members wey go collect every round",
+        "payoutsPerRoundHint": "Normally 1.",
+        "adminFeeRotating": "Admin fee from each payout",
+        "adminFeeSavings": "Admin fee every round",
+        "emptyIsNone": "Leave am empty if e no dey.",
+        "penalty": "Penalty if person no pay",
+        "graceDays": "Days of grace before penalty",
+        "noticeDays": "Days of notice before withdrawal",
+        "minBalance": "Balance wey must remain",
+        "withdrawalFee": "Fee for withdrawal",
+        "approvalsTitle": "Who must approve",
+        "approvalsLead": "Apart from the person wey ask. Two officers safe pass for big group.",
+        "approve": {
+          "payouts": "Payouts",
+          "withdrawals": "Withdrawals",
+          "corrections": "Corrections"
+        },
+        "approvers": {
+          "one": "One officer",
+          "two": "Two officers"
+        },
+        "otherRules": "Other rules",
+        "otherRulesHint": "Any other thing wey members agree, for your own words.",
+        "profileTitle": "About the group",
+        "description": "Wetin the group dey for",
+        "state": "State",
+        "area": "Area, market or work place",
+        "areaHint": "Like \"Balogun market, Line 4\".",
+        "contactName": "Contact person",
+        "contactPhone": "Contact phone",
+        "registrationNo": "Registration number",
+        "showMemberNames": "Make members see each other names",
+        "showMemberNamesHint": "For members wey link their account. If e off: each member go see only their own records.",
+        "problems": {
+          "contribution": "Enter the contribution: money wey pass 0.",
+          "adminFee": "Enter the admin fee as money, or leave am empty.",
+          "penalty": "Enter the penalty as money, or leave am empty.",
+          "minBalance": "Enter the balance wey must remain as money, or leave am empty.",
+          "withdrawalFee": "Enter the withdrawal fee as money, or leave am empty."
+        }
+      },
+      "rules": {
+        "each": {
+          "daily": "{amount} every day.",
+          "weekly": "{amount} every week.",
+          "every_2_weeks": "{amount} every 2 weeks.",
+          "monthly": "{amount} every month."
+        },
+        "order": {
+          "fixed": "Payout order: list wey members agree.",
+          "lot": "Payout order: by lot.",
+          "organiser": "Payout order: na organiser dey choose."
+        },
+        "collect": "{count, plural, one {One member dey collect} other {# members dey collect}} every round.",
+        "fee": "Admin fee: {amount}.",
+        "penalty": "If person no pay: {amount} penalty after {days, plural, =0 {no day} one {# day} other {# days}} of grace.",
+        "noPenalty": "No penalty if person no pay.",
+        "withdrawal": "Withdrawal: {days, plural, =0 {no notice} one {# day notice} other {# days notice}}; at least {min} must remain; fee {fee}.",
+        "approvals": {
+          "payouts": "Payouts need {count, plural, one {one officer} other {two officers}} to approve.",
+          "withdrawals": "Withdrawals need {count, plural, one {one officer} other {two officers}} to approve.",
+          "corrections": "Corrections need {count, plural, one {one officer} other {two officers}} to approve."
+        },
+        "other": "Other rules: {text}",
+        "firstRound": "The group first round: {start}."
+      },
+      "changeRules": "Change the rules",
+      "changeDetails": "Change the details",
+      "rulesNow": "Rules now",
+      "rulesComing": "Rules wey dey come",
+      "versionFrom": "Version {version}, from {date}",
+      "versionBy": "Version {version}, from {date}, by {name}",
+      "history": "All rule versions ({count})",
+      "nextTitle": "Next: members",
+      "nextLead": "To add members, rounds and collections go come for the next steps of the pilot.",
+      "settings": {
+        "title": "Group details",
+        "submit": "Save details",
+        "pending": "E dey save…",
+        "failed": "The details no save. Try again."
+      },
+      "change": {
+        "title": "Change the rules",
+        "lead": "The new rules go start from the date wey you choose. Wetin dey before go remain for record, and past rounds go keep their rules.",
+        "effectiveFrom": "New rules go start on",
+        "effectiveHint": "Today or later.",
+        "submit": "Save the new rules",
+        "pending": "E dey save…",
+        "failed": "The rules no save. Try again."
+      }
+    },
+    "startGroups": {
+      "title": "Run your group for Bukzora",
+      "lead": "Make your account to start your ajo, esusu, thrift or daily collection. You no need business."
     }
   },
   "screenLock": {
@@ -3683,7 +3858,8 @@
         "close_shop": "close this shop",
         "change_payment_details": "change the words for receipts and invoices, where customers dey see how to pay",
         "download": "download these records",
-        "other": "do am"
+        "other": "do am",
+        "change_group_rules": "change the group rules"
       }
     }
   }

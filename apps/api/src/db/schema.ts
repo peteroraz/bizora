@@ -3099,6 +3099,37 @@ export const accountPushSubscriptions = pgTable("account_push_subscriptions", {
 });
 
 /** A personal book (ADR-113): the space's type and what its total means. */
+/** A group's profile (ADR-131): one per space of kind "group". */
+export const coopGroups = pgTable("coop_groups", {
+  spaceId: uuid("space_id").primaryKey(),
+  kind: varchar("kind", { length: 10 }).$type<"rotating" | "savings">().notNull(),
+  label: varchar("label", { length: 16 }).$type<"ajo" | "esusu" | "adashe" | "alajo" | "thrift" | "cooperative" | "welfare" | "other">().notNull(),
+  description: varchar("description", { length: 300 }),
+  state: varchar("state", { length: 60 }),
+  area: varchar("area", { length: 120 }),
+  contactName: varchar("contact_name", { length: 120 }),
+  contactPhone: varchar("contact_phone", { length: 32 }),
+  registrationNo: varchar("registration_no", { length: 60 }),
+  showMemberNames: boolean("show_member_names").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A group's rules from a date (ADR-131). Immutable: a change is a new version. */
+export const coopRuleVersions = pgTable(
+  "coop_rule_versions",
+  {
+    id: uuid("id").primaryKey(),
+    spaceId: uuid("space_id").notNull(),
+    version: integer("version").notNull(),
+    effectiveFrom: date("effective_from").notNull(),
+    rules: jsonb("rules").$type<Record<string, unknown>>().notNull(),
+    createdByUserId: uuid("created_by_user_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("coop_rule_versions_space_id_version_key").on(table.spaceId, table.version)],
+);
+
 export const books = pgTable("books", {
   spaceId: uuid("space_id").primaryKey(),
   bookType: varchar("book_type", { length: 24 }).notNull(),

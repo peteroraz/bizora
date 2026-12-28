@@ -8,8 +8,8 @@ const allOr = <T extends z.ZodTypeAny>(item: T) => z.union([z.literal("all"), z.
  * One help article (ADR-095): how to do one thing in Bukzora, written for traders. The fields let Zora answer for the
  * person asking: only what their role may do, in their kind of business, with the screen to open.
  */
-/** The parts of the business app, and My Books (ADR-127), which a person keeps without a business. */
-export const helpModuleSchema = z.union([traderModuleSchema, z.literal("my-books")]);
+/** The parts of the business app, and My Books (ADR-127) and groups (ADR-131), which a person keeps without a business. */
+export const helpModuleSchema = z.union([traderModuleSchema, z.literal("my-books"), z.literal("cooperatives")]);
 
 export const helpArticleMetaSchema = z.object({
   id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "use lower-case words joined by -"),

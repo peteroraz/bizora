@@ -39,3 +39,4 @@ Creating your business takes about two minutes. You then answer six short questi
 - **Didn't get the email?** Check your spam folder. Then use **Resend email** on the banner at the top of Bukzora.
 - **"Terms of use" screen:** if Bukzora asks you to accept the Terms of use, it is because they changed or you have not accepted them yet. Read them and tap **Accept and continue**.
 - **Bukzora support's access:** the Terms let Bukzora support look at your records, read-only, only to help you. Every look is listed for you in **Settings**.
+- **No business?** To keep your own records or run a group (ajo, esusu, thrift, daily collection) without a business, use the link Bukzora sent you for **My Books** or **groups**. It makes an account with no business.

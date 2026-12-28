@@ -5,7 +5,7 @@ import { createContext, useContext } from "react";
 export type MeAccount = {
   user: { id: string; email: string | null; displayName: string };
   workspaces: { organizationId: string; organizationName: string }[];
-  features: { my_books: boolean; groups: boolean };
+  features: { my_books: boolean; cooperatives: boolean };
   myBooksPlan: {
     code: string;
     name: string;

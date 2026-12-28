@@ -40,6 +40,8 @@ export const CONFIRM_ACTIONS = [
   "correct_record",
   "move_record",
   "delete_book",
+  // Cooperatives (ADR-131): the rules decide what every member owes.
+  "change_group_rules",
   "invite_staff",
   "change_staff",
   "staff_pin",

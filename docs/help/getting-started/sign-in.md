@@ -54,3 +54,4 @@ Tap the business and shop name at the top of the screen (**Business and shop**).
 - **"Signed you out after 5 wrong tries":** too many wrong tries to open the screen lock. Sign in again with your password.
 - **"Your access to this business is suspended":** the owner has suspended you. Ask them to switch you back on.
 - **Can't sign in with Google, but the email is yours?** Sign in with your password, then link Google from **Settings**.
+- **No business, only My Books or a group?** Signing in opens **My books**, or **My groups** if you signed up to run a group.
