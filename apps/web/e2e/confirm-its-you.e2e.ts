@@ -28,6 +28,8 @@ test("downloading the business's records asks Confirm it's you; Cancel stops it,
   await page.goto("/app/settings?tab=organization");
   await signedInLongAgo(email);
 
+  // While the settings page settles, the tab can briefly show twice; wait for the one that stays.
+  await expect(page.getByTestId("export-download")).toHaveCount(1);
   await page.getByTestId("export-download").click();
   const screen = page.getByTestId("screen-lock");
   await expect(screen.getByRole("heading", { name: "Confirm it's you" })).toBeVisible();
