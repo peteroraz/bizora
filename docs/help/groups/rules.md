@@ -44,3 +44,4 @@ Tap **Change the details** to change the name, what the group is for, the area, 
 - A new rule change can't start before the last change's date.
 - The owner turns on **Keep members' next of kin** in **Change the details**. Only the owner and the treasurer see it.
 - Until the group has a treasurer or chairman, its page asks you to add one. See "A group's officers and invite links".
+- The group's page, its rules and its details need the network. With no network they say so; tap **Try again** when you're back online.
