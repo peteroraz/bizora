@@ -56,6 +56,9 @@ function requestHash(input: BookEntryInput, extra: Record<string, string | null>
 
 const cancelHash = (entryId: string, action: string, extra = "") => createHash("sha256").update(`${action}:${entryId}:${extra}`).digest("hex");
 
+/** Records before 2000 are typing mistakes (a year like 0026 or 1926). */
+const EARLIEST_DAY_MS = Date.UTC(2000, 0, 1);
+
 const conflict = () => new ApiError("CONFLICT", "That record id was already used for a different record.", 409);
 const alreadyDone = () => new ApiError("ALREADY_CORRECTED", "This record was already corrected, removed or moved.", 409);
 
@@ -116,6 +119,12 @@ export class BookEntriesService {
     } catch (error) {
       // A record the book refused (or a limit reached) doesn't use up the day's records.
       for (const used of counted) await this.entitlements.giveBack(used).catch(() => undefined);
+      // The same record sent twice at once (a retry on a weak network): the other request saved it first. That is
+      // the same record, not a refusal, or the phone would mark a saved record as refused.
+      if (error instanceof ApiError && error.code === "CONFLICT") {
+        const saved = await this.spaceDb.run(space.spaceId, (tx) => this.sameRequest(tx, input.id, hash));
+        if (saved) return { entry: await this.view(space, saved), replayed: true };
+      }
       throw error;
     }
     await this.spaces.record(space, space.spaceId, "book.entry.created", "book_entry", id, { kind: input.kind, amountMinor: input.amountMinor });
@@ -124,6 +133,10 @@ export class BookEntriesService {
 
   /** Corrects a record (a cancelling record plus the corrected one) or, with no replacement, removes it. */
   async correct(space: SpaceContext, entryId: string, raw: unknown) {
+    return this.onceMoreIfClashed(() => this.correctOnce(space, entryId, raw));
+  }
+
+  private async correctOnce(space: SpaceContext, entryId: string, raw: unknown) {
     this.assertOpenBook(space);
     const input = bookEntryCorrectSchema.parse(raw ?? {});
     const reason = input.reason ? plainText(input.reason, 200) || null : null;
@@ -161,6 +174,23 @@ export class BookEntriesService {
    * cancelled in this book and added to the other, each under its own book's row-level security.
    */
   async move(space: SpaceContext, entryId: string, raw: unknown) {
+    return this.onceMoreIfClashed(() => this.moveOnce(space, entryId, raw));
+  }
+
+  /**
+   * The same correction or move sent twice at once: the second clashes on the first one's ids. Tried once more, it
+   * finds the first one done with the same ids and answers as a repeat.
+   */
+  private async onceMoreIfClashed<T>(work: () => Promise<T>): Promise<T> {
+    try {
+      return await work();
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "CONFLICT") return work();
+      throw error;
+    }
+  }
+
+  private async moveOnce(space: SpaceContext, entryId: string, raw: unknown) {
     this.assertOpenBook(space);
     const input = bookEntryMoveSchema.parse(raw ?? {});
     if (!space.permissions.includes("book.correct")) throw new ApiError("SPACE_FORBIDDEN", "Only the book's owner and editors can move records.", 403);
@@ -403,6 +433,10 @@ export class BookEntriesService {
 
     const occurredAt = new Date(input.occurredAt);
     if (occurredAt.getTime() > Date.now() + 10 * 60_000) throw new ApiError("VALIDATION_FAILED", "The date can't be in the future.", 400, [{ field: "occurredAt", message: "In the future." }]);
+    if (occurredAt.getTime() < EARLIEST_DAY_MS) throw new ApiError("VALIDATION_FAILED", "Check the date: it is before the year 2000.", 400, [{ field: "occurredAt", message: "Too early." }]);
+    if (input.dueOn && input.dueOn < dayIn(space.timeZone, occurredAt)) {
+      throw new ApiError("VALIDATION_FAILED", "The day it's due can't be before the day of the record.", 400, [{ field: "dueOn", message: "Before the record." }]);
+    }
     const evidenceIds = [...new Set(input.evidenceIds ?? [])];
     if (evidenceIds.length) await this.checkReceipts(tx, space, evidenceIds, input.allowRepeatReceipt === true);
     const source = input.readingId ? await this.sourceOf(tx, space, input.readingId) : "typed";

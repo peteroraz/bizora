@@ -25,4 +25,13 @@ describe("parseMemberList", () => {
       [2, "no_name"],
     ]);
   });
+
+  it("reports the same member twice in one list, whatever the case and spacing", () => {
+    const { members, problems } = read("Ada Obi 0803 123 4567\nada  obi 08031234567\nAda Obi\nAda Obi");
+    expect(members.map((member) => member.line)).toEqual([1, 3]);
+    expect(problems.map((problem) => [problem.line, problem.problem])).toEqual([
+      [2, "duplicate"],
+      [4, "duplicate"],
+    ]);
+  });
 });

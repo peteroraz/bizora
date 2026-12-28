@@ -34,3 +34,4 @@ related: [groups-rules, groups-officers, groups-members, my-books-start]
 - Starting a group is open to the pilot only for now. When someone adds you to their group, it shows in **My groups**.
 - Add your members from the group's **Members** page. See "Add and manage a group's members".
 - Rounds and collections come in the next steps of the pilot.
+- Groups need the network for now. With no network, **My groups** says so; tap **Try again** when you're back online.

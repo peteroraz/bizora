@@ -5,9 +5,10 @@ import { Badge, Button, buttonVariants, Card, EmptyState, FormField, Input, Page
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { formatPhone } from "@/i18n/format";
 import { api } from "../../../../../lib/api";
-import { type Group, type MembersView, useGroup } from "../../group-data";
+import { GroupOffline, type Group, type MembersView, useGroup } from "../../group-data";
 import { readMemberAmount, statusTone } from "./member-fields";
 
 type Filter = CoopMemberStatus | "all";
@@ -25,18 +26,27 @@ export default function GroupMembersPage() {
   const [filter, setFilter] = useState<Filter>("active");
   const [query, setQuery] = useState("");
 
+  const [listOffline, setListOffline] = useState(false);
+  const asked = useRef(0);
   const load = useCallback(async () => {
+    // Only the latest search is shown: an earlier, slower answer never replaces it.
+    const ask = ++asked.current;
     const params = new URLSearchParams();
     if (filter !== "all") params.set("status", filter);
     if (query.trim()) params.set("q", query.trim());
     const response = await api(`/api/v1/groups/${id}/members?${params}`).catch(() => null);
+    if (ask !== asked.current) return;
+    setListOffline(!response || response.status >= 500);
     if (response?.ok) setMembers((await response.json()).data as MembersView);
   }, [id, filter, query]);
   useEffect(() => {
-    void load();
-  }, [load]);
+    // A short pause while typing a search, so each letter isn't a request.
+    const wait = setTimeout(() => void load(), query ? 250 : 0);
+    return () => clearTimeout(wait);
+  }, [load, query]);
 
   if (view === null) return <Skeleton className="h-60 w-full" />;
+  if (view === "offline") return <GroupOffline onRetry={() => void reloadGroup()} />;
   if (view === "missing" || !view.group.permissions.includes("coop.members.read")) {
     return (
       <Card className="space-y-3">
@@ -77,7 +87,9 @@ export default function GroupMembersPage() {
         <FormField id="member-search" label={t("members.search")}>
           <Input id="member-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("members.searchHint")} autoComplete="off" />
         </FormField>
-        {members === null ? (
+        {listOffline ? (
+          <GroupOffline onRetry={() => void load()} />
+        ) : members === null ? (
           <Skeleton className="h-40 w-full" />
         ) : members.items.length === 0 ? (
           <EmptyState title={query ? t("members.noMatch") : t("members.emptyTitle")} description={!query && manage ? t("members.emptyLead") : ""} />
@@ -92,7 +104,7 @@ export default function GroupMembersPage() {
                         <span className="text-muted">{t("members.number", { no: member.memberNo })}</span> {member.name}
                       </span>
                       <span className="block text-sm text-muted">
-                        {[member.phone, member.contributionMinor ? t("members.ownAmountShort", { amount: amountText(BigInt(member.contributionMinor), group.currency) }) : null].filter(Boolean).join(" · ") || t("members.noPhone")}
+                        {[member.phone ? formatPhone(member.phone) : null, member.contributionMinor ? t("members.ownAmountShort", { amount: amountText(BigInt(member.contributionMinor), group.currency) }) : null].filter(Boolean).join(" · ") || t("members.noPhone")}
                       </span>
                     </span>
                     {member.status !== "active" ? <Badge tone={statusTone[member.status]}>{t(`members.statuses.${member.status}`)}</Badge> : null}
@@ -134,11 +146,12 @@ function AddMember({ group, today, onAdded }: { group: Group; today: string; onA
   const [added, setAdded] = useState<string | null>(null);
   // Made once per member being typed, so pressing Add twice on a slow network adds them once.
   const [memberId, setMemberId] = useState(() => crypto.randomUUID());
+  const moneyTerms = group.permissions.includes("coop.rules.manage");
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
-    const own = readMemberAmount(form, group.currency);
+    const own = moneyTerms ? readMemberAmount(form, group.currency) : null;
     if (own === false) {
       setError(t("badAmount"));
       return;
@@ -154,8 +167,7 @@ function AddMember({ group, today, onAdded }: { group: Group; today: string; onA
         name: form.get("name"),
         phone: String(form.get("phone") ?? "").trim() || null,
         joinedOn: form.get("joinedOn") || undefined,
-        contributionMinor: own,
-        payoutPosition: position ? Number(position) : null,
+        ...(moneyTerms ? { contributionMinor: own, payoutPosition: position ? Number(position) : null } : {}),
       }),
     }).catch(() => null);
     const payload = await response?.json().catch(() => null);
@@ -187,14 +199,16 @@ function AddMember({ group, today, onAdded }: { group: Group; today: string; onA
             <FormField id="member-joined" label={t("joinedOn")}>
               <Input id="member-joined" name="joinedOn" type="date" defaultValue={today} max={today} />
             </FormField>
-            {group.kind === "rotating" ? (
+            {moneyTerms && group.kind === "rotating" ? (
               <FormField id="member-position" label={t("payoutPosition")} hint={t("payoutPositionHint")}>
                 <Input id="member-position" name="payoutPosition" type="number" min={1} max={1000} inputMode="numeric" />
               </FormField>
             ) : null}
-            <FormField id="member-amount" label={t("ownAmount", { currency: group.currency })} hint={t("ownAmountHint")}>
-              <Input id="member-amount" name="contribution" inputMode="decimal" autoComplete="off" />
-            </FormField>
+            {moneyTerms ? (
+              <FormField id="member-amount" label={t("ownAmount", { currency: group.currency })} hint={t("ownAmountHint")}>
+                <Input id="member-amount" name="contribution" inputMode="decimal" autoComplete="off" />
+              </FormField>
+            ) : null}
           </div>
           {error ? (
             <p className="text-sm text-danger" role="alert">
@@ -240,7 +254,8 @@ function PasteList({ group, onAdded }: { group: Group; onAdded: () => void }) {
       return;
     }
     setDone(t("pasteAdded", { count: payload.data.added.length }));
-    setPreview(null);
+    // Lines left out (already in the group, repeated, or a bad phone) stay on screen.
+    setPreview(payload.data.problems.length > 0 ? { members: [], problems: payload.data.problems } : null);
     setText("");
     onAdded();
   }
@@ -267,13 +282,13 @@ function PasteList({ group, onAdded }: { group: Group; onAdded: () => void }) {
         </FormField>
         {preview ? (
           <div className="space-y-3" data-testid="paste-preview">
-            <p className="font-medium">{t("pasteRead", { count: preview.members.length })}</p>
+            {preview.members.length > 0 || !done ? <p className="font-medium">{t("pasteRead", { count: preview.members.length })}</p> : null}
             {preview.members.length > 0 ? (
               <ol className="max-h-64 list-decimal space-y-1 overflow-y-auto pl-6 text-sm">
                 {preview.members.map((member) => (
                   <li key={member.line}>
                     {member.name}
-                    <span className="text-muted"> · {member.phone ?? t("noPhone")}</span>
+                    <span className="text-muted"> · {member.phone ? formatPhone(member.phone) : t("noPhone")}</span>
                   </li>
                 ))}
               </ol>

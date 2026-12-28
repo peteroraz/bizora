@@ -5,6 +5,7 @@ import {
   coopMemberUpdateSchema,
   normalizePhoneToE164,
   parseMemberList,
+  memberKey,
   phoneCountryFor,
   spaceInviteRequestSchema,
   spaceMemberChangeSchema,
@@ -27,6 +28,12 @@ type MemberRow = typeof coopMembers.$inferSelect;
 
 /** Officers who check money: a group records contributions only once it has one besides the owner (owner, 16 Dec). */
 const CHECKING_ROLES = ["chairman", "treasurer"] as const;
+
+/** Days before 2000 are typing mistakes. */
+const EARLIEST_DAY = "2000-01-01";
+
+/** What a member pays and when they collect are money terms: only the owner sets them (ADR-133). */
+const MONEY_TERMS = "coop.rules.manage";
 
 function invalid(field: string, message: string): never {
   throw new ApiError("VALIDATION_FAILED", message, 400, [{ field, message }]);
@@ -100,15 +107,20 @@ export class CoopMembersService {
   async add(space: SpaceContext, raw: unknown) {
     this.assertGroup(space);
     const input = coopMemberCreateSchema.parse(raw ?? {});
+    this.assertMoneyTerms(space, input);
     const phone = this.phone(space, input.phone);
+    if (input.joinedOn) this.assertDay(space, "joinedOn", input.joinedOn);
     const bands = await this.bands();
     const added = await this.spaceDb.run(space.spaceId, async (tx) => {
+      // The group's row first, so the same member sent twice at once waits here and then finds the first one.
+      await tx.select({ id: coopGroups.spaceId }).from(coopGroups).where(eq(coopGroups.spaceId, space.spaceId)).for("update").limit(1);
       if (input.id) {
         // Added already (the phone sent it twice): the same member, unchanged.
         const [existing] = await tx.select().from(coopMembers).where(and(eq(coopMembers.id, input.id), eq(coopMembers.spaceId, space.spaceId))).limit(1);
         if (existing) return { row: existing, created: false };
       }
       const next = await this.makeRoom(tx, space, 1, bands);
+      if (input.payoutPosition) await this.assertPlaceFree(tx, space, input.payoutPosition, null);
       const [row] = await tx
         .insert(coopMembers)
         .values({
@@ -124,6 +136,11 @@ export class CoopMembersService {
         })
         .returning();
       return { row: row!, created: true };
+    }).catch((error: unknown) => {
+      // An id already used elsewhere (another group's member): never a second member with it.
+      const code = (error as { code?: string; cause?: { code?: string } }).code ?? (error as { cause?: { code?: string } }).cause?.code;
+      if (code === "23505") throw new ApiError("CONFLICT", "That member id was already used. Try again.", 409);
+      throw error;
     });
     if (added.created) await this.spaces.record(space, space.spaceId, "group.member.added", "coop_member", added.row.id, { memberNo: added.row.memberNo });
     return { member: view(added.row), created: added.created };
@@ -137,12 +154,23 @@ export class CoopMembersService {
     this.assertGroup(space);
     const input = coopMemberImportSchema.parse(raw ?? {});
     const parsed = parseMemberList(input.text, phoneCountryFor(space.currency), normalizePhoneToE164);
-    if (input.dryRun || parsed.members.length === 0) return { added: [], members: parsed.members, problems: parsed.problems, saved: false };
+    // Members already in the group (the same list pasted again, say after the network dropped) are shown, not added.
+    const known = new Set(
+      (await this.spaceDb.run(space.spaceId, (tx) => tx.select({ name: coopMembers.name, phone: coopMembers.phone }).from(coopMembers).where(eq(coopMembers.spaceId, space.spaceId)))).map((row) =>
+        memberKey(row.name, row.phone),
+      ),
+    );
+    const fresh = parsed.members.filter((member) => !known.has(memberKey(plainText(member.name, 120), member.phone)));
+    const problems = [
+      ...parsed.problems,
+      ...parsed.members.filter((member) => !fresh.includes(member)).map((member) => ({ line: member.line, text: [member.name, member.phone].filter(Boolean).join(" "), problem: "already_in" as const })),
+    ].sort((a, b) => a.line - b.line);
+    if (input.dryRun || fresh.length === 0) return { added: [], members: fresh, problems, saved: false };
     const today = dayIn(space.timeZone);
     const bands = await this.bands();
     const added = await this.spaceDb.run(space.spaceId, async (tx) => {
-      const first = await this.makeRoom(tx, space, parsed.members.length, bands);
-      const rows = parsed.members.map((member, index) => ({
+      const first = await this.makeRoom(tx, space, fresh.length, bands);
+      const rows = fresh.map((member, index) => ({
         id: newId(),
         spaceId: space.spaceId,
         memberNo: first + index,
@@ -153,13 +181,15 @@ export class CoopMembersService {
       }));
       return tx.insert(coopMembers).values(rows).returning();
     });
-    await this.spaces.record(space, space.spaceId, "group.members.imported", "space", space.spaceId, { added: added.length, problems: parsed.problems.length });
-    return { added: added.map(view), members: parsed.members, problems: parsed.problems, saved: true };
+    await this.spaces.record(space, space.spaceId, "group.members.imported", "space", space.spaceId, { added: added.length, problems: problems.length });
+    return { added: added.map(view), members: fresh, problems, saved: true };
   }
 
   async update(space: SpaceContext, memberId: string, raw: unknown) {
     this.assertGroup(space);
     const input = coopMemberUpdateSchema.parse(raw ?? {});
+    this.assertMoneyTerms(space, input);
+    if (input.leftOn) this.assertDay(space, "leftOn", input.leftOn);
     const phone = input.phone === undefined ? undefined : this.phone(space, input.phone);
     if (input.nextOfKin !== undefined && !space.permissions.includes("coop.members.private")) {
       throw new ApiError("FORBIDDEN", "Only the owner and the treasurer keep a member's next of kin.", 403);
@@ -172,6 +202,11 @@ export class CoopMembersService {
       if (row.status === "left" && status !== "left") await this.makeRoom(tx, space, 1, bands);
       const leftOn = status === "left" ? (input.leftOn ?? row.leftOn ?? dayIn(space.timeZone)) : null;
       if (leftOn && leftOn < row.joinedOn) invalid("leftOn", "The day they left can't be before they joined.");
+      // Someone who leaves gives up their place in the payout order; two members never share one.
+      let payoutPosition = input.payoutPosition;
+      if (status === "left") payoutPosition = null;
+      else if (payoutPosition) await this.assertPlaceFree(tx, space, payoutPosition, row.id);
+      else if (payoutPosition === undefined && row.status === "left" && row.payoutPosition) payoutPosition = null;
       const [updated] = await tx
         .update(coopMembers)
         .set({
@@ -180,7 +215,7 @@ export class CoopMembersService {
           status,
           leftOn,
           contributionMinor: input.contributionMinor === undefined ? undefined : input.contributionMinor ? BigInt(input.contributionMinor) : null,
-          payoutPosition: input.payoutPosition,
+          payoutPosition,
           updatedAt: new Date(),
         })
         .where(eq(coopMembers.id, row.id))
@@ -264,6 +299,31 @@ export class CoopMembersService {
     if (!(await this.officersReady(spaceId))) {
       throw new ApiError("NEEDS_SECOND_OFFICER", "Add a treasurer or chairman first: a group needs two officers before it records money.", 409);
     }
+  }
+
+  /** Only the owner sets or changes what a member pays and their place in the payout order. */
+  private assertMoneyTerms(space: SpaceContext, input: { contributionMinor?: string | null; payoutPosition?: number | null }) {
+    if ((input.contributionMinor !== undefined || input.payoutPosition !== undefined) && !space.permissions.includes(MONEY_TERMS)) {
+      throw new ApiError("SPACE_FORBIDDEN", "Only the owner sets what a member pays and their place in the payout order.", 403);
+    }
+  }
+
+  /** A day for joining or leaving: not in the future in the group's time zone, and not before 2000. */
+  private assertDay(space: SpaceContext, field: string, day: string) {
+    if (day > dayIn(space.timeZone)) invalid(field, "That day hasn't come yet.");
+    if (day < EARLIEST_DAY) invalid(field, "Check the date: it is before the year 2000.");
+  }
+
+  /** No two members who haven't left share a place in the payout order. */
+  private async assertPlaceFree(tx: DbExecutor, space: SpaceContext, position: number, except: string | null) {
+    // Held while checking, so two officers giving out the same place at once can't both succeed.
+    await tx.select({ id: coopGroups.spaceId }).from(coopGroups).where(eq(coopGroups.spaceId, space.spaceId)).for("update").limit(1);
+    const [taken] = await tx
+      .select({ memberNo: coopMembers.memberNo, name: coopMembers.name })
+      .from(coopMembers)
+      .where(and(eq(coopMembers.spaceId, space.spaceId), eq(coopMembers.payoutPosition, position), ne(coopMembers.status, "left"), except ? ne(coopMembers.id, except) : undefined))
+      .limit(1);
+    if (taken) invalid("payoutPosition", `No. ${taken.memberNo} ${taken.name} already has place ${position}. Choose another, or change theirs first.`);
   }
 
   async counts(tx: DbExecutor, spaceId: string) {

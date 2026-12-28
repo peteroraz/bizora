@@ -44,6 +44,7 @@ export class SpacesController {
   }
 
   @Post("spaces/:spaceId/invites")
+  @ConfirmItsYou("invite_to_space")
   @UseGuards(SpaceGuard)
   @RequireSpacePermission("space.members.manage")
   async invite(@CurrentSpace() space: SpaceContext, @Body() body: unknown) {
@@ -58,7 +59,6 @@ export class SpacesController {
   }
 
   @Patch("spaces/:spaceId/members/:memberId")
-
   @ConfirmItsYou("change_staff")
   @UseGuards(SpaceGuard)
   @RequireSpacePermission("space.members.manage")
@@ -67,12 +67,19 @@ export class SpacesController {
   }
 
   @Post("spaces/:spaceId/members/:memberId/remove")
-
   @ConfirmItsYou("change_staff")
   @UseGuards(SpaceGuard)
   @RequireSpacePermission("space.members.manage")
   async remove(@CurrentSpace() space: SpaceContext, @Param("memberId", new ParseUUIDPipe()) memberId: string) {
     return success(await this.spaces.remove(space, memberId), space.correlationId);
+  }
+
+  /** Leaving a shared book or a group yourself. Its last owner can't leave it. */
+  @Post("spaces/:spaceId/leave")
+  @UseGuards(SpaceGuard)
+  @RequireSpacePermission("space.members.read")
+  async leave(@CurrentSpace() space: SpaceContext) {
+    return success(await this.spaces.leave(space), space.correlationId);
   }
 
   /** What an invite link is for, shown before signing in. Rate-limited; the token is in the body, not the URL. */

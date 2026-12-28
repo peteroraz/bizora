@@ -1331,6 +1331,7 @@
       "plan_payment_recorded": "Bukzora don record your payment of {amount} for {reference}. Your plan go on soon.",
       "bizora_message": "Bukzora send you message: {summary}",
       "space_joined": "{name} don join.",
+      "space_left": "{name} don comot.",
       "space_removed": "Dem don remove you from this book or group.",
       "confirmation_received": "{name} talk say dem receive your payment.",
       "confirmation_not_received": "{name} talk say dem no receive your payment.",
@@ -1369,7 +1370,8 @@
       "owner_alert_move_record": "{name} move one record.",
       "owner_alert_delete_book": "{name} delete one book.",
       "owner_alert_other": "{name} do one big change.",
-      "owner_alert_change_group_rules": "{name} change group rules."
+      "owner_alert_change_group_rules": "{name} change group rules.",
+      "owner_alert_invite_to_space": "{name} invite person enter book or group."
     },
     "alertFallback": "Something need you. Open Bukzora to see am.",
     "alerts": {
@@ -3779,7 +3781,9 @@
         "problems": {
           "bad_phone": "the phone no be correct number.",
           "no_name": "name no dey.",
-          "too_many": "the list too long."
+          "too_many": "the list too long.",
+          "duplicate": "this member dey the list two times.",
+          "already_in": "e don dey the group before."
         },
         "pasteAdd": "{count, plural, one {Add # member} other {Add # members}}",
         "pasteAdded": "{count, plural, one {We don add # member.} other {We don add # members.}}",
@@ -3838,8 +3842,13 @@
         "copied": "E don copy",
         "openTitle": "Invites wey never answer",
         "until": "E go work reach {date}",
-        "cancelInvite": "Cancel"
-      }
+        "cancelInvite": "Cancel",
+        "leave": "Comot",
+        "leaveConfirm": "Comot from {group}? You no go see the records again. The owner fit invite you again."
+      },
+      "offlineTitle": "No network",
+      "offlineLead": "Groups need network for now. Check your connection, then try again.",
+      "tryAgain": "Try again"
     },
     "startGroups": {
       "title": "Run your group for Bukzora",
@@ -3977,7 +3986,8 @@
         "change_payment_details": "change the words for receipts and invoices, where customers dey see how to pay",
         "download": "download these records",
         "other": "do am",
-        "change_group_rules": "change the group rules"
+        "change_group_rules": "change the group rules",
+        "invite_to_space": "invite person enter this book or group"
       }
     }
   },

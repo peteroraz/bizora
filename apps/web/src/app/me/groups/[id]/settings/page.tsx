@@ -6,7 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { api } from "../../../../../lib/api";
-import { useGroup } from "../../group-data";
+import { GroupOffline, useGroup } from "../../group-data";
 import { ProfileFields, readProfile } from "../../profile-fields";
 
 /** A group's details (ADR-131): name and profile, for the owner and the secretary. */
@@ -14,11 +14,12 @@ export default function GroupSettingsPage() {
   const { id } = useParams<{ id: string }>();
   const t = useTranslations("me.groups");
   const router = useRouter();
-  const { view } = useGroup(id);
+  const { view, reload } = useGroup(id);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (view === null) return <Skeleton className="h-60 w-full" />;
+  if (view === "offline") return <GroupOffline onRetry={() => void reload()} />;
   if (view === "missing" || !view.group.permissions.includes("coop.profile.manage")) {
     return (
       <Card className="space-y-3">
