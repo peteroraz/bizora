@@ -22,6 +22,7 @@ import { SpaceDb } from "../spaces/space-db.js";
 import { dayIn, SpaceEntitlementsService } from "../spaces/space-entitlements.service.js";
 import { spaceNotFound } from "../spaces/space.guard.js";
 import { SpacesService } from "../spaces/spaces.service.js";
+import { CoopMembersService } from "./members.service.js";
 
 type Actor = { userId: string; correlationId: string; ip?: string | null; userAgent?: string | null };
 type Profile = { description?: string | null; state?: string | null; area?: string | null; contactName?: string | null; contactPhone?: string | null; registrationNo?: string | null; showMemberNames?: boolean };
@@ -52,6 +53,7 @@ export class GroupsService {
     @Inject(SpaceDb) private readonly spaceDb: SpaceDb,
     @Inject(SpacesService) private readonly spaces: SpacesService,
     @Inject(SpaceEntitlementsService) private readonly entitlements: SpaceEntitlementsService,
+    @Inject(CoopMembersService) private readonly members: CoopMembersService,
   ) {}
 
   async create(actor: Actor, raw: unknown) {
@@ -84,6 +86,7 @@ export class GroupsService {
   /** The group's profile, the rules that apply today, any change still to come, and every version. */
   async get(space: SpaceContext) {
     this.assertGroup(space);
+    const officersReady = await this.members.officersReady(space.spaceId);
     return this.spaceDb.run(space.spaceId, async (tx) => {
       const [group] = await tx.select().from(coopGroups).where(eq(coopGroups.spaceId, space.spaceId)).limit(1);
       if (!group) throw spaceNotFound();
@@ -92,6 +95,7 @@ export class GroupsService {
       // Today's rules: the latest version already in force; before the start date, the first version.
       const current = versions.find((version) => version.effectiveFrom <= today) ?? versions[versions.length - 1] ?? null;
       const upcoming = versions.filter((version) => version.effectiveFrom > today && version !== current).reverse();
+      const counts = await this.members.counts(tx, space.spaceId);
       return {
         group: {
           id: space.spaceId,
@@ -108,6 +112,10 @@ export class GroupsService {
           contactPhone: group.contactPhone,
           registrationNo: group.registrationNo,
           showMemberNames: group.showMemberNames,
+          keepPrivateDetails: group.keepPrivateDetails,
+          // A group records money only with an officer who checks it besides the owner (ADR-132).
+          officersReady,
+          members: counts,
           role: space.role,
           permissions: space.permissions,
           createdAt: group.createdAt.toISOString(),
@@ -123,12 +131,15 @@ export class GroupsService {
   async update(space: SpaceContext, raw: unknown) {
     this.assertGroup(space);
     const input = groupUpdateSchema.parse(raw ?? {});
+    if (input.keepPrivateDetails !== undefined && space.role !== "owner") {
+      throw new ApiError("FORBIDDEN", "Only the owner decides whether the group keeps members' next of kin.", 403);
+    }
     const name = input.name !== undefined ? plainText(input.name, 120) : undefined;
     if (name === "") invalid([{ field: "name", message: "Give the group a name." }]);
     const profile = this.profile(input);
     await this.spaceDb.run(space.spaceId, async (tx) => {
       if (name !== undefined) await tx.update(spaces).set({ name, updatedAt: new Date() }).where(eq(spaces.id, space.spaceId));
-      const changes = Object.fromEntries(Object.entries({ ...profile, showMemberNames: input.showMemberNames }).filter(([key, value]) => value !== undefined && key in input));
+      const changes = Object.fromEntries(Object.entries({ ...profile, showMemberNames: input.showMemberNames, keepPrivateDetails: input.keepPrivateDetails }).filter(([key, value]) => value !== undefined && key in input));
       if (Object.keys(changes).length > 0) await tx.update(coopGroups).set({ ...changes, updatedAt: new Date() }).where(eq(coopGroups.spaceId, space.spaceId));
     });
     await this.spaces.record(space, space.spaceId, "group.updated", "space", space.spaceId, { fields: Object.keys(input) });

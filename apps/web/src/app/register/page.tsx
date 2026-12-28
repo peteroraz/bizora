@@ -11,6 +11,7 @@ import { PasswordWithConfirmation } from "../../components/password-fields";
 import { TermsCheckbox } from "../../components/terms-checkbox";
 import { PublicFooter } from "../../components/public-footer";
 import { confirmPasswordError } from "../../lib/password";
+import { safePersonalReturn } from "../../lib/shop-mode";
 import { EmailInput, NameInput } from "../../components/typing";
 
 type Country = {
@@ -25,7 +26,9 @@ function RegisterForm() {
   const me = useTranslations("me");
   // From a My Books link (ADR-113): an account without a business, which opens My Books.
   // The pilot sign-up links: My Books (ADR-113) and groups (ADR-131). Both make an account without a business.
-  const start = useSearchParams().get("start");
+  const search = useSearchParams();
+  const start = search.get("start");
+  const returnTo = search.get("returnTo");
   const groups = start === "groups";
   const books = start === "books" || groups;
   const common = useTranslations("common");
@@ -117,7 +120,8 @@ function RegisterForm() {
       setError(payload.error?.message ?? t("failed"));
       return;
     }
-    router.push(groups ? "/me/groups" : books ? "/me" : "/app/onboarding");
+    // Someone who came from an invite to a group or book goes back to it (ADR-132).
+    router.push(safePersonalReturn(returnTo) ?? (groups ? "/me/groups" : books ? "/me" : "/app/onboarding"));
   }
 
   return (
@@ -130,7 +134,7 @@ function RegisterForm() {
           <p className="mt-1 text-sm text-muted">{me(groups ? "startGroups.lead" : "startBooks.lead")}</p>
         ) : null}
         <div className="mt-6">
-          <OauthButtons returnTo={groups ? "/me/groups" : books ? "/me" : "/setup"} />
+          <OauthButtons returnTo={safePersonalReturn(returnTo) ?? (groups ? "/me/groups" : books ? "/me" : "/setup")} />
         </div>
         <SafeForm
           className="mt-4 space-y-4"

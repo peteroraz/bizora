@@ -30,6 +30,8 @@ export default function GroupSettingsPage() {
     );
   }
   const { group } = view;
+  // Keeping next of kin is the owner's call: it is personal information about members (ADR-132).
+  const owner = group.role === "owner";
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     const form = new FormData(event.currentTarget);
@@ -37,7 +39,7 @@ export default function GroupSettingsPage() {
     setError(null);
     const response = await api(`/api/v1/groups/${id}`, {
       method: "PATCH",
-      body: JSON.stringify({ name: form.get("name"), ...readProfile(form), showMemberNames: form.get("showMemberNames") === "on" }),
+      body: JSON.stringify({ name: form.get("name"), ...readProfile(form), showMemberNames: form.get("showMemberNames") === "on", ...(owner ? { keepPrivateDetails: form.get("keepPrivateDetails") === "on" } : {}) }),
     }).catch(() => null);
     const payload = await response?.json().catch(() => null);
     if (!response?.ok) {
@@ -61,6 +63,12 @@ export default function GroupSettingsPage() {
             <Checkbox name="showMemberNames" label={t("form.showMemberNames")} defaultChecked={group.showMemberNames} />
             <p className="text-sm text-muted">{t("form.showMemberNamesHint")}</p>
           </div>
+          {owner ? (
+            <div className="space-y-1">
+              <Checkbox name="keepPrivateDetails" label={t("form.keepPrivateDetails")} defaultChecked={group.keepPrivateDetails} />
+              <p className="text-sm text-muted">{t("form.keepPrivateDetailsHint")}</p>
+            </div>
+          ) : null}
           {error ? (
             <p className="text-sm text-danger" role="alert">
               {error}

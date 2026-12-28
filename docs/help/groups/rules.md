@@ -7,13 +7,14 @@ roles: all
 screens: [/me/groups/[id], /me/groups/[id]/settings, /me/groups/[id]/rules]
 asks:
   - change the contribution amount
+  - raise the weekly contribution for everyone
   - change the rules of my group
   - who collects first
   - penalty for missed payment
   - withdrawal rules
   - how I go change group rules
   - two officers to approve
-related: [groups-start]
+related: [groups-start, groups-officers, groups-members]
 ---
 A group's rules are plain fields, with any other rules in your own words. A change never rewrites what applied before: past rounds keep the rules they ran under.
 
@@ -41,3 +42,5 @@ Tap **Change the details** to change the name, what the group is for, the area, 
 
 - Officers (chairman, treasurer, secretary, collector and auditor) see the group's page. Only the owner changes the rules.
 - A new rule change can't start before the last change's date.
+- The owner turns on **Keep members' next of kin** in **Change the details**. Only the owner and the treasurer see it.
+- Until the group has a treasurer or chairman, its page asks you to add one. See "A group's officers and invite links".

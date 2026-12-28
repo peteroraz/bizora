@@ -86,6 +86,8 @@ export const groupProfileSchema = z.object({
   contactPhone: z.string().trim().regex(/^\+?[0-9 ()-]{7,20}$/, "Enter a phone number.").nullable().optional(),
   registrationNo: optionalText(60),
   showMemberNames: z.boolean().optional(),
+  /** Keep members' next of kin, private to the owner and treasurer (ADR-132). Only the owner turns it on or off. */
+  keepPrivateDetails: z.boolean().optional(),
 });
 
 export const groupCreateSchema = groupProfileSchema.extend({
@@ -108,4 +110,91 @@ export const groupRuleChangeSchema = z.object({ effectiveFrom: day, rules: group
 /** The kind a label means, or the chosen kind for "other". */
 export function groupKindFor(label: GroupLabel, chosen?: GroupKind): GroupKind | null {
   return GROUP_LABEL_DEFAULTS[label].kind ?? chosen ?? null;
+}
+
+// ---- Members (CO2, ADR-132) ----
+
+export const COOP_MEMBER_STATUSES = ["active", "on_hold", "left"] as const;
+export type CoopMemberStatus = (typeof COOP_MEMBER_STATUSES)[number];
+
+/** The country a group's phone numbers are read in when typed without "+": by the group's money. */
+export function phoneCountryFor(currency: string): string {
+  return ({ NGN: "NG", GHS: "GH", KES: "KE", ZAR: "ZA", UGX: "UG", TZS: "TZ", RWF: "RW", XOF: "SN", XAF: "CM", USD: "US", GBP: "GB", EUR: "IE" } as Record<string, string>)[currency] ?? "NG";
+}
+
+const memberName = z.string().trim().min(1, "Type the member's name.").max(120);
+const memberPhone = z.string().trim().max(32).nullable().optional();
+const ownAmount = z.string().regex(/^[1-9]\d{0,14}$/, "Enter an amount more than 0, or leave it empty.").nullable().optional();
+
+/** Adding one member. The id can be made on the phone, so adding the same member twice adds them once. */
+export const coopMemberCreateSchema = z
+  .object({
+    id: z.string().uuid().optional(),
+    name: memberName,
+    phone: memberPhone,
+    joinedOn: day.optional(),
+    contributionMinor: ownAmount,
+    payoutPosition: z.number().int().min(1).max(1000).nullable().optional(),
+  })
+  .strict();
+
+export const nextOfKinSchema = z
+  .object({ name: z.string().trim().max(120), phone: z.string().trim().max(32).nullable().optional(), relationship: z.string().trim().max(60).nullable().optional() })
+  .strict();
+
+/** Changing a member. Leaving keeps their records; they can come back. Next of kin only where the group keeps it. */
+export const coopMemberUpdateSchema = z
+  .object({
+    name: memberName.optional(),
+    phone: memberPhone,
+    status: z.enum(COOP_MEMBER_STATUSES).optional(),
+    leftOn: day.nullable().optional(),
+    contributionMinor: ownAmount,
+    payoutPosition: z.number().int().min(1).max(1000).nullable().optional(),
+    nextOfKin: nextOfKinSchema.nullable().optional(),
+  })
+  .strict();
+
+export const COOP_IMPORT_MAX_LINES = 500;
+export const coopMemberImportSchema = z.object({ text: z.string().max(40_000), dryRun: z.boolean().optional() }).strict();
+
+export type PastedMember = { line: number; name: string; phone: string | null };
+export type PastedProblem = { line: number; text: string; problem: "bad_phone" | "no_name" | "too_many" };
+
+/**
+ * Reads a list pasted from WhatsApp or a note: one member a line, a name and a phone in any order, with the
+ * list's own numbering ("1.", "2)") or bullets left out. A line with no phone is a member with no phone. A phone
+ * that isn't a real number is reported, never guessed (CO2).
+ */
+export function parseMemberList(text: string, country: string, check: (phone: string, country: string) => string | null): { members: PastedMember[]; problems: PastedProblem[] } {
+  const members: PastedMember[] = [];
+  const problems: PastedProblem[] = [];
+  const lines = text.split(/\r?\n/);
+  lines.forEach((raw, index) => {
+    const line = index + 1;
+    const cleaned = raw.replace(/^\s*(?:\d{1,3}[.)]|[-*•·]|\[\d{1,2}\/\d{1,2}\/\d{2,4}[^\]]*\])\s*/, "").trim();
+    if (!cleaned) return;
+    if (members.length + problems.length >= COOP_IMPORT_MAX_LINES) {
+      if (problems.at(-1)?.problem !== "too_many") problems.push({ line, text: raw.trim().slice(0, 120), problem: "too_many" });
+      return;
+    }
+    // A run of 4 or more digits is a phone, real or not; shorter numbers ("Member 12") are part of the name.
+    const found = [...cleaned.matchAll(/\+?\d[\d\s().-]*\d/g)].find((match) => match[0].replace(/\D/g, "").length >= 4) ?? null;
+    const name = (found ? cleaned.replace(found[0], " ") : cleaned).replace(/[,;:|\t]+/g, " ").replace(/\s{2,}/g, " ").replace(/^[\s-]+|[\s-]+$/g, "").slice(0, 120);
+    if (!name) {
+      problems.push({ line, text: raw.trim().slice(0, 120), problem: "no_name" });
+      return;
+    }
+    if (!found) {
+      members.push({ line, name, phone: null });
+      return;
+    }
+    const phone = check(found[0], country);
+    if (!phone) {
+      problems.push({ line, text: raw.trim().slice(0, 120), problem: "bad_phone" });
+      return;
+    }
+    members.push({ line, name, phone });
+  });
+  return { members, problems };
 }

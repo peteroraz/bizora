@@ -13,7 +13,7 @@ asks:
   - daily collection alajo
   - what is a rotating group
   - what is a savings group
-related: [groups-rules, my-books-start]
+related: [groups-rules, groups-officers, groups-members, my-books-start]
 ---
 **My groups** keeps the records of a group you run: an ajo, esusu, adashe, daily collection, thrift, cooperative society or welfare fund. The group's money stays with the group, in its own account or with its collector. Bukzora only keeps the records.
 
@@ -27,9 +27,10 @@ related: [groups-rules, my-books-start]
 3. Type the **Name of the group** and choose the **Money**.
 4. Set the **Rules**: the **Contribution each round**, **How often**, the **First round**, and the rest. See "A group's rules and details".
 5. Fill in **About the group** if you like: what it's for, the area or market, and a contact person.
-6. Tap **Start the group**. You are its owner.
+6. Tap **Start the group**. You are its owner, and Bukzora takes you to **Officers** to invite your treasurer or chairman. See "A group's officers and invite links".
 
 ## Good to know
 
 - Starting a group is open to the pilot only for now. When someone adds you to their group, it shows in **My groups**.
-- Adding members, rounds and collections come in the next steps of the pilot.
+- Add your members from the group's **Members** page. See "Add and manage a group's members".
+- Rounds and collections come in the next steps of the pilot.

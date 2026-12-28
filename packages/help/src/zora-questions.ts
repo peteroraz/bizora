@@ -251,5 +251,7 @@ export const MY_BOOKS_QUESTIONS: { question: string; answers: string[] }[] = [
   { question: "how do i talk to someone at bukzora", answers: ["my-books-start"] },
   { question: "i want to run our market ajo here", answers: ["groups-start"] },
   { question: "we want to raise the weekly contribution", answers: ["groups-rules"] },
+  { question: "how do i put our whatsapp list of members in", answers: ["groups-members"] },
+  { question: "i want my treasurer to join the group", answers: ["groups-officers"] },
   { question: "when will bukzora read the receipt on my phone", answers: ["my-books-receipt-voice"] },
 ];

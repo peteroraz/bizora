@@ -69,6 +69,29 @@ export default function GroupPage() {
       <p className="text-sm">
         <Badge>{t(`roles.${group.role}`)}</Badge>
       </p>
+      {!group.officersReady ? (
+        <Card className="space-y-2 border-warning bg-warning-bg" data-testid="group-needs-officer">
+          <p className="font-medium">{t("needsOfficerTitle")}</p>
+          <p className="text-sm">{t("needsOfficerLead")}</p>
+          {can("space.members.manage") ? (
+            <Link href={`/me/groups/${id}/officers`} className={buttonVariants({ size: "sm" })}>
+              {t("inviteOfficer")}
+            </Link>
+          ) : null}
+        </Card>
+      ) : null}
+      <div className="grid gap-3 sm:grid-cols-2">
+        {can("coop.members.read") ? (
+          <Link href={`/me/groups/${id}/members`} className="block rounded-card border border-border bg-card p-4 hover:bg-secondary" data-testid="group-members-link">
+            <span className="block font-medium">{t("members.title")}</span>
+            <span className="block text-sm text-muted">{t("membersSummary", { active: group.members.active, onHold: group.members.on_hold })}</span>
+          </Link>
+        ) : null}
+        <Link href={`/me/groups/${id}/officers`} className="block rounded-card border border-border bg-card p-4 hover:bg-secondary">
+          <span className="block font-medium">{t("officers.title")}</span>
+          <span className="block text-sm text-muted">{t("officersSummary")}</span>
+        </Link>
+      </div>
       {group.description || facts.length > 0 ? (
         <Card className="space-y-2">
           {group.description ? <p className="whitespace-pre-line">{group.description}</p> : null}
@@ -125,10 +148,6 @@ export default function GroupPage() {
         </details>
       ) : null}
 
-      <Card className="space-y-1">
-        <p className="font-medium">{t("nextTitle")}</p>
-        <p className="text-sm text-muted">{t("nextLead")}</p>
-      </Card>
     </>
   );
 }
