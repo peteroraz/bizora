@@ -1,0 +1,134 @@
+"use client";
+
+import { Badge, buttonVariants, Card, PageHeader, Skeleton } from "@bizora/ui";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { type RuleVersion, useGroup, useRuleSentences } from "../group-data";
+
+/**
+ * A group's page (ADR-131): its profile, the rules that apply today in plain sentences, any change still to come, and
+ * every version before. Officers see it; the owner changes the rules, the owner and secretary the details.
+ */
+export default function GroupPage() {
+  const { id } = useParams<{ id: string }>();
+  const t = useTranslations("me.groups");
+  const { view } = useGroup(id);
+  const { sentences, day } = useRuleSentences(view && view !== "missing" ? view.group.currency : "NGN");
+
+  if (view === null) return <Skeleton className="h-60 w-full" />;
+  if (view === "missing") {
+    return (
+      <Card className="space-y-3">
+        <p>{t("missing")}</p>
+        <Link href="/me/groups" className={buttonVariants({ variant: "secondary" })}>
+          {t("back")}
+        </Link>
+      </Card>
+    );
+  }
+  const { group, rules, upcoming, versions } = view;
+  const can = (permission: string) => group.permissions.includes(permission);
+  const facts = [
+    [t("form.area"), [group.area, group.state].filter(Boolean).join(", ")],
+    [t("form.contactName"), [group.contactName, group.contactPhone].filter(Boolean).join(" · ")],
+    [t("form.registrationNo"), group.registrationNo],
+  ].filter(([, value]) => value) as [string, string][];
+  const Rules = ({ version }: { version: RuleVersion }) => (
+    <ul className="list-disc space-y-1 pl-5 text-sm">
+      {sentences(group.kind, version.rules).map((line) => (
+        <li key={line}>{line}</li>
+      ))}
+      {version.rules.otherRules ? <li className="whitespace-pre-line">{t("rules.other", { text: version.rules.otherRules })}</li> : null}
+    </ul>
+  );
+
+  return (
+    <>
+      <Link href="/me/groups" className="text-sm text-primary underline-offset-2 hover:underline">
+        {t("back")}
+      </Link>
+      <PageHeader
+        title={group.name}
+        description={`${t(`labels.${group.label}`)} · ${t(`kinds.${group.kind}`)}`}
+        actions={
+          <>
+            {can("coop.rules.manage") ? (
+              <Link href={`/me/groups/${id}/rules`} className={buttonVariants()}>
+                {t("changeRules")}
+              </Link>
+            ) : null}
+            {can("coop.profile.manage") ? (
+              <Link href={`/me/groups/${id}/settings`} className={buttonVariants({ variant: "outline" })}>
+                {t("changeDetails")}
+              </Link>
+            ) : null}
+          </>
+        }
+      />
+      <p className="text-sm">
+        <Badge>{t(`roles.${group.role}`)}</Badge>
+      </p>
+      {group.description || facts.length > 0 ? (
+        <Card className="space-y-2">
+          {group.description ? <p className="whitespace-pre-line">{group.description}</p> : null}
+          {facts.length > 0 ? (
+            <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+              {facts.map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-muted">{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+        </Card>
+      ) : null}
+
+      {rules ? (
+        <section className="space-y-2" aria-labelledby="group-rules">
+          <h2 id="group-rules" className="text-lg font-semibold">
+            {t("rulesNow")}
+          </h2>
+          <Card className="space-y-2" data-testid="group-rules-now">
+            <p className="text-sm text-muted">{t("versionFrom", { version: rules.version, date: day(rules.effectiveFrom) })}</p>
+            <Rules version={rules} />
+          </Card>
+        </section>
+      ) : null}
+
+      {upcoming.length > 0 ? (
+        <section className="space-y-2" aria-labelledby="group-upcoming">
+          <h2 id="group-upcoming" className="text-lg font-semibold">
+            {t("rulesComing")}
+          </h2>
+          {upcoming.map((version) => (
+            <Card key={version.id} className="space-y-2" data-testid="group-rules-upcoming">
+              <p className="text-sm text-muted">{t("versionFrom", { version: version.version, date: day(version.effectiveFrom) })}</p>
+              <Rules version={version} />
+            </Card>
+          ))}
+        </section>
+      ) : null}
+
+      {versions.length > 1 ? (
+        <details className="rounded-card border border-border bg-card">
+          <summary className="cursor-pointer p-4 font-medium">{t("history", { count: versions.length })}</summary>
+          <ul className="divide-y divide-border">
+            {versions.map((version) => (
+              <li key={version.id} className="space-y-2 p-4">
+                <p className="text-sm text-muted">{t("versionBy", { version: version.version, date: day(version.effectiveFrom), name: version.createdBy })}</p>
+                <Rules version={version} />
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+
+      <Card className="space-y-1">
+        <p className="font-medium">{t("nextTitle")}</p>
+        <p className="text-sm text-muted">{t("nextLead")}</p>
+      </Card>
+    </>
+  );
+}

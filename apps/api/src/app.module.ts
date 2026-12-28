@@ -21,6 +21,7 @@ import { SpacesModule } from "./modules/spaces/spaces.module.js";
 import { EvidenceModule } from "./modules/evidence/evidence.module.js";
 import { ConfirmationsModule } from "./modules/confirmations/confirmations.module.js";
 import { MyBooksModule } from "./modules/mybooks/mybooks.module.js";
+import { CoopModule } from "./modules/coop/coop.module.js";
 import { RbacModule } from "./modules/rbac/rbac.module.js";
 import { ReferenceModule } from "./modules/reference/reference.module.js";
 import { DocumentsModule } from "./modules/documents/documents.module.js";
@@ -113,6 +114,7 @@ export class AppModule {
         EvidenceModule,
         ConfirmationsModule,
         MyBooksModule,
+        CoopModule,
       ],
     };
   }

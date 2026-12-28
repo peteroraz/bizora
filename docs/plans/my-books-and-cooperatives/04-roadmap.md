@@ -62,9 +62,9 @@ Every item in the My Books MVP list (document 6, section 6.1) is delivered, in #
 
 | ID | Task | Depends on | Size | Deliverable | Acceptance and tests |
 |---|---|---|---|---|---|
-| CO1 | Groups and rules | F2, F3 | M | `coop_groups`, `coop_rule_versions`; set-up wizard by kind and label; profile; "run or join a group" in the sign-up choice | Rule validation tests; versions immutable |
-| CO2 | Members | CO1 | M | `coop_members`, private details, numbers, paste-a-list import, roles for officers | Member limit; officer roles; import refuses bad phones and reports them; recording a contribution is refused until the group has two active officers with accounts |
-| CO3 | Rounds and what is owed | CO2 | M | `coop_rounds`, `coop_obligations`; scheduled job; due list; arrears | Rounds made once per date (idempotent job); rule change applies from its date only; arrears worked out, never typed |
+| CO1 | Groups and rules | F2, F3 | M | `coop_groups`, `coop_rule_versions`; set-up wizard by kind and label; profile; "run or join a group" in the sign-up choice (ADR-131). Inviting the second officer moves to CO2, custom round dates to CO3 | Rule validation tests; versions immutable |
+| CO2 | Members | CO1 | M | `coop_members`, private details, numbers, paste-a-list import, roles for officers, the second officer's invite link from set-up | Member limit; officer roles; import refuses bad phones and reports them; recording a contribution is refused until the group has two active officers with accounts |
+| CO3 | Rounds and what is owed | CO2 | M | `coop_rounds`, `coop_obligations`; scheduled job; due list; arrears; custom round dates | Rounds made once per date (idempotent job); rule change applies from its date only; arrears worked out, never typed |
 | CO4 | Group ledger | CO1 | M | `coop_accounts`, journal tables, balance trigger, posting service | Trigger refuses unbalanced and edited entries; every posting rule in section 3.6 has a test |
 | CO5 | Record contribution and verify | CO3, CO4, F6 | L | Collections (offline), verify and reject, allocations (oldest first, chosen rounds, advances), reversals with approval; five numbers on screen | Separation of duties test; reported never posts; verified posts once; offline collection syncs once; part, advance and lump-sum allocation tests |
 | CO6 | Hand-overs | CO5 | S | Collector to treasurer or bank; collector balances report | Confirmed by someone else; collector balance equals the ledger |

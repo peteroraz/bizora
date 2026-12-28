@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Skeleton } from "@bizora/ui";
-import { BookOpen, CircleHelp, Store, UserRound } from "lucide-react";
+import { BookOpen, CircleHelp, Store, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -27,6 +27,7 @@ export function MeShell({ children }: { children: ReactNode }) {
   const t = useTranslations("me");
   const router = useRouter();
   const [account, setAccount] = useState<MeAccount | null>(null);
+  const [hasGroup, setHasGroup] = useState(false);
   const [failed, setFailed] = useState(false);
   // Opened while the sign-in is locked (ADR-125): the lock screen alone, and opening it loads the page.
   const [lockedAtStart, setLockedAtStart] = useState(false);
@@ -75,6 +76,7 @@ export function MeShell({ children }: { children: ReactNode }) {
         person.json(),
         spaces.json(),
       ]);
+      setHasGroup(Array.isArray(mine.items) && mine.items.some((item: { kind?: string }) => item.kind === "group"));
       setAccount({
         user: who.user,
         workspaces: who.workspaces ?? [],
@@ -90,6 +92,12 @@ export function MeShell({ children }: { children: ReactNode }) {
   }
 
   if (lockedAtStart) return <ScreenLock gate settingsHref="/me/account" />;
+  // My groups (ADR-131) shows once Cooperatives is on for the person, or they are in a group.
+  const inGroups = pathname === "/me/groups" || pathname.startsWith("/me/groups/");
+  const inBooks = !inGroups && pathname !== "/me/account" && pathname !== "/me/help";
+  const showGroups = Boolean(account && (account.features.cooperatives || hasGroup)) || inGroups;
+  const placeClass = (current: boolean) =>
+    `inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-control px-3 text-sm ${current ? "bg-secondary font-semibold" : "font-medium text-muted hover:bg-secondary"}`;
   return (
     <div className="min-h-screen bg-bg print:bg-white">
       <header className="sticky top-0 z-30 border-b border-border bg-card print:hidden">
@@ -98,14 +106,15 @@ export function MeShell({ children }: { children: ReactNode }) {
             aria-label={t("switcher.label")}
             className="flex items-center gap-1"
           >
-            <Link
-              href="/me"
-              aria-current={pathname === "/me/account" || pathname === "/me/help" ? undefined : "page"}
-              className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-control bg-secondary px-3 text-sm font-semibold"
-            >
-              <BookOpen className="h-4 w-4" aria-hidden="true" />{" "}
-              {t("switcher.books")}
+            {/* The place the person is in shows its name; on a small phone the others are icons, so all fits one line. */}
+            <Link href="/me" aria-current={inBooks ? "page" : undefined} title={t("switcher.books")} className={placeClass(inBooks)}>
+              <BookOpen className="h-4 w-4" aria-hidden="true" /> <span className={inBooks ? undefined : "sr-only sm:not-sr-only"}>{t("switcher.books")}</span>
             </Link>
+            {showGroups ? (
+              <Link href="/me/groups" aria-current={inGroups ? "page" : undefined} title={t("switcher.groups")} className={placeClass(inGroups)} data-testid="me-groups-link">
+                <Users className="h-4 w-4" aria-hidden="true" /> <span className={inGroups ? undefined : "sr-only sm:not-sr-only"}>{t("switcher.groups")}</span>
+              </Link>
+            ) : null}
             {account && account.workspaces.length > 0 ? (
               <Link
                 href="/select-workspace"

@@ -46,6 +46,10 @@ export const SPACE_PERMISSIONS = [
   "book.correct",
   // My Books downloads (ADR-123): the records as CSV, a printable statement, and the receipts as a ZIP.
   "book.export",
+  // Cooperatives (ADR-131): see the group's profile and rules; change the profile; change the rules.
+  "coop.read",
+  "coop.profile.manage",
+  "coop.rules.manage",
 ] as const;
 export type SpacePermission = (typeof SPACE_PERMISSIONS)[number];
 
@@ -59,12 +63,13 @@ const ROLE_PERMISSIONS: Record<SpaceKind, Partial<Record<SpaceRole, readonly Spa
     auditor: ["space.members.read", "space.evidence.read", "space.confirmations.read", "book.read", "book.export"],
   },
   group: {
-    owner: ["space.members.read", "space.members.manage", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage"],
-    chairman: ["space.members.read", "space.evidence.read", "space.confirmations.read"],
-    treasurer: ["space.members.read", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage"],
-    secretary: ["space.members.read"],
-    collector: ["space.members.read", "space.evidence.read", "space.evidence.add"],
-    auditor: ["space.members.read", "space.evidence.read", "space.confirmations.read"],
+    // The owner changes the rules; the owner and secretary keep the profile (section 1.4, roles). Officers see both.
+    owner: ["space.members.read", "space.members.manage", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "coop.read", "coop.profile.manage", "coop.rules.manage"],
+    chairman: ["space.members.read", "space.evidence.read", "space.confirmations.read", "coop.read"],
+    treasurer: ["space.members.read", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "coop.read"],
+    secretary: ["space.members.read", "coop.read", "coop.profile.manage"],
+    collector: ["space.members.read", "space.evidence.read", "space.evidence.add", "coop.read"],
+    auditor: ["space.members.read", "space.evidence.read", "space.confirmations.read", "coop.read"],
     // A plain member sees only their own records (document 1, section 1.4); evidence on them comes with CO10.
     member: [],
   },

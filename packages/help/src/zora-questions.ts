@@ -249,5 +249,7 @@ export const MY_BOOKS_QUESTIONS: { question: string; answers: string[] }[] = [
   { question: "lock the app when i leave my phone", answers: ["settings-screen-lock"] },
   { question: "i uploaded a receipt but there was no network", answers: ["my-books-receipt-voice"] },
   { question: "how do i talk to someone at bukzora", answers: ["my-books-start"] },
+  { question: "i want to run our market ajo here", answers: ["groups-start"] },
+  { question: "we want to raise the weekly contribution", answers: ["groups-rules"] },
   { question: "when will bukzora read the receipt on my phone", answers: ["my-books-receipt-voice"] },
 ];

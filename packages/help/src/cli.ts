@@ -24,4 +24,5 @@ if (problems.length) {
   console.error(`Help check: ${problems.length} problem${problems.length === 1 ? "" : "s"}\n${problems.map((problem) => `- ${problem}`).join("\n")}`);
   process.exit(1);
 }
-console.log(`Help check: ${articles.length} articles cover ${routes.filter((route) => route.startsWith("/app")).length} app screens.${waiver ? ` Help unchanged on this branch: ${waiver}` : ""}`);
+const personal = routes.filter((route) => route === "/me" || route.startsWith("/me/")).length;
+console.log(`Help check: ${articles.length} articles cover ${routes.filter((route) => route.startsWith("/app")).length} business screens and ${personal} My Books and group screens.${waiver ? ` Help unchanged on this branch: ${waiver}` : ""}`);

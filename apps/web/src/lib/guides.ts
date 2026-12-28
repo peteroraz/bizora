@@ -8,7 +8,7 @@ import type { HelpEntry } from "@bizora/help/search";
 export const GUIDES: HelpEntry[] = (bundle as { articles: HelpEntry[] }).articles;
 
 /** Parts of the app, in the order a trader learns them, then My Books (ADR-127), which needs no business. */
-export const GUIDE_GROUPS = ["home", "sales", "jobs", "stock", "customers", "debtors", "money", "staff", "online", "enquiries", "reports", "settings", "my-books"] as const;
+export const GUIDE_GROUPS = ["home", "sales", "jobs", "stock", "customers", "debtors", "money", "staff", "online", "enquiries", "reports", "settings", "my-books", "cooperatives"] as const;
 
 export type GuideGroup = (typeof GUIDE_GROUPS)[number];
 

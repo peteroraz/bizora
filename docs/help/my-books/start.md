@@ -36,5 +36,5 @@ related: [my-books-record, my-books-categories-people, my-books-reports]
 - After 2 weeks and after 4 weeks, My Books asks one question: how useful it is. Answering is up to you; **Not now** puts it away.
 - **Archive book** (in **Categories, people and book details**) hides a book you no longer use. **Bring it back** shows it again.
 - **Delete book** only works for a book with nothing in it. Otherwise, archive it.
-- If you also have a business on Bukzora, switch between **My books** and **My shop** at the top.
+- If you also have a business on Bukzora, switch between **My books** and **My shop** at the top. If you run or belong to a group, **My groups** is there too.
 - The totals in a book come from the records you add. They are not a bank balance.

@@ -24,7 +24,10 @@ function RegisterForm() {
   const t = useTranslations("register");
   const me = useTranslations("me");
   // From a My Books link (ADR-113): an account without a business, which opens My Books.
-  const books = useSearchParams().get("start") === "books";
+  // The pilot sign-up links: My Books (ADR-113) and groups (ADR-131). Both make an account without a business.
+  const start = useSearchParams().get("start");
+  const groups = start === "groups";
+  const books = start === "books" || groups;
   const common = useTranslations("common");
   const passwordText = useTranslations("password");
   const router = useRouter();
@@ -92,7 +95,7 @@ function RegisterForm() {
               email: form.get("email"),
               password,
               displayName: form.get("displayName"),
-              intent: "my_books",
+              intent: groups ? "groups" : "my_books",
               acceptTerms: true,
             }
           : {
@@ -114,20 +117,20 @@ function RegisterForm() {
       setError(payload.error?.message ?? t("failed"));
       return;
     }
-    router.push(books ? "/me" : "/app/onboarding");
+    router.push(groups ? "/me/groups" : books ? "/me" : "/app/onboarding");
   }
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-8">
       <Card className="w-full">
         <h1 className="text-2xl font-semibold">
-          {books ? me("startBooks.title") : t("title")}
+          {groups ? me("startGroups.title") : books ? me("startBooks.title") : t("title")}
         </h1>
         {books ? (
-          <p className="mt-1 text-sm text-muted">{me("startBooks.lead")}</p>
+          <p className="mt-1 text-sm text-muted">{me(groups ? "startGroups.lead" : "startBooks.lead")}</p>
         ) : null}
         <div className="mt-6">
-          <OauthButtons returnTo={books ? "/me" : "/setup"} />
+          <OauthButtons returnTo={groups ? "/me/groups" : books ? "/me" : "/setup"} />
         </div>
         <SafeForm
           className="mt-4 space-y-4"

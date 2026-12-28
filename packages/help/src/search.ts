@@ -28,7 +28,9 @@ const inMyBooks = (screen: string) => screen === "/me" || screen.startsWith("/me
 
 /** The articles to answer from in a place. Build the index from these, so the other place's words don't count. */
 export function helpFor<T extends Pick<HelpEntry, "module" | "screens">>(entries: readonly T[], place: HelpPlace): T[] {
-  return entries.filter((entry) => (place === "my-books" ? entry.module === "my-books" || entry.screens.some(inMyBooks) : entry.module !== "my-books"));
+  // My Books help covers groups too (ADR-131): both live under /me, outside any business.
+  const personal = (module: string) => module === "my-books" || module === "cooperatives";
+  return entries.filter((entry) => (place === "my-books" ? personal(entry.module) || entry.screens.some(inMyBooks) : !personal(entry.module)));
 }
 
 export type HelpSection = { heading: string | null; markdown: string };
