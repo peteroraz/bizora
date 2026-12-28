@@ -4,9 +4,10 @@ import { Badge, buttonVariants, Card, EmptyState, PageHeader, Skeleton } from "@
 import { Users } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../../../lib/api";
 import { useMe } from "../me-context";
+import { GroupOffline } from "./group-data";
 
 type Item = { id: string; name: string; kind: "rotating" | "savings"; label: string; role: string; currency: string };
 
@@ -14,13 +15,14 @@ type Item = { id: string; name: string; kind: "rotating" | "savings"; label: str
 export default function GroupsPage() {
   const t = useTranslations("me.groups");
   const me = useMe();
-  const [items, setItems] = useState<Item[] | null>(null);
+  const [items, setItems] = useState<Item[] | "offline" | null>(null);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     void api("/api/v1/groups")
-      .then(async (response) => setItems(response.ok ? ((await response.json()).data.items as Item[]) : []))
-      .catch(() => setItems([]));
+      .then(async (response) => setItems(response.status >= 500 ? "offline" : response.ok ? ((await response.json()).data.items as Item[]) : []))
+      .catch(() => setItems("offline"));
   }, []);
+  useEffect(load, [load]);
 
   const on = me.features.cooperatives;
   return (
@@ -29,7 +31,7 @@ export default function GroupsPage() {
         title={t("title")}
         description={t("lead")}
         actions={
-          on && items && items.length > 0 ? (
+          on && Array.isArray(items) && items.length > 0 ? (
             <Link href="/me/groups/new" className={buttonVariants()}>
               {t("start")}
             </Link>
@@ -37,7 +39,8 @@ export default function GroupsPage() {
         }
       />
       {items === null ? <Skeleton className="h-24 w-full" /> : null}
-      {items && items.length === 0 ? (
+      {items === "offline" ? <GroupOffline onRetry={load} /> : null}
+      {Array.isArray(items) && items.length === 0 ? (
         on ? (
           <EmptyState title={t("emptyTitle")} description={t("emptyLead")} action={<Link href="/me/groups/new" className={buttonVariants()}>{t("start")}</Link>} />
         ) : (
@@ -47,7 +50,7 @@ export default function GroupsPage() {
           </Card>
         )
       ) : null}
-      {items && items.length > 0 ? (
+      {Array.isArray(items) && items.length > 0 ? (
         <Card className="p-0">
           <ul className="divide-y divide-border" data-testid="groups-list">
             {items.map((item) => (

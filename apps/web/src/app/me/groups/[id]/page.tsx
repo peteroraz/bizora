@@ -4,7 +4,7 @@ import { Badge, buttonVariants, Card, PageHeader, Skeleton } from "@bizora/ui";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { type RuleVersion, useGroup, useRuleSentences } from "../group-data";
+import { GroupOffline, type RuleVersion, useGroup, useRuleSentences } from "../group-data";
 
 /**
  * A group's page (ADR-131): its profile, the rules that apply today in plain sentences, any change still to come, and
@@ -13,10 +13,11 @@ import { type RuleVersion, useGroup, useRuleSentences } from "../group-data";
 export default function GroupPage() {
   const { id } = useParams<{ id: string }>();
   const t = useTranslations("me.groups");
-  const { view } = useGroup(id);
-  const { sentences, day } = useRuleSentences(view && view !== "missing" ? view.group.currency : "NGN");
+  const { view, reload } = useGroup(id);
+  const { sentences, day } = useRuleSentences(view && typeof view === "object" ? view.group.currency : "NGN");
 
   if (view === null) return <Skeleton className="h-60 w-full" />;
+  if (view === "offline") return <GroupOffline onRetry={() => void reload()} />;
   if (view === "missing") {
     return (
       <Card className="space-y-3">

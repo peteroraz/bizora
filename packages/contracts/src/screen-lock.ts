@@ -42,6 +42,8 @@ export const CONFIRM_ACTIONS = [
   "delete_book",
   // Cooperatives (ADR-131): the rules decide what every member owes.
   "change_group_rules",
+  // Books and groups (ADR-133): who can open them, and with which role.
+  "invite_to_space",
   "invite_staff",
   "change_staff",
   "staff_pin",

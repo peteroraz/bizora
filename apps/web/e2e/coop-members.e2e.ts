@@ -76,7 +76,13 @@ test("Mama Nkechi invites her treasurer, pastes the member list, and keeps the r
   await expect(page.getByText("3 members added.")).toBeVisible();
   const list = page.getByTestId("member-list");
   await expect(list).toContainText("No. 1 Ada Obi");
+  await expect(list).toContainText("0803 123 4567");
   await expect(list).toContainText("No. 3 Ijeoma Okeke");
+  // Pasted again (the network dropped, say): nobody is added twice.
+  await page.getByLabel("The list").fill("1. Ada Obi 0803 123 4567\n2. Musa Bello 0805 222 3344");
+  await page.getByRole("button", { name: "Check the list" }).click();
+  await expect(page.getByTestId("paste-problems")).toContainText("Line 1: already in the group.");
+  await expect(page.getByTestId("paste-preview")).toContainText("No members read from the list.");
 
   // Kunle by hand, with his right number.
   await page.getByLabel("Name", { exact: true }).fill("Kunle Ade");

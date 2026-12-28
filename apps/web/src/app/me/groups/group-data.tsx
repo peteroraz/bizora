@@ -4,6 +4,7 @@ import type { CoopMemberStatus, GroupKind, GroupLabel, GroupRules } from "@bizor
 import { useFormatLocale } from "@/i18n/format-locale";
 import { formatCurrency, formatDay } from "@/i18n/format";
 import { useTranslations } from "next-intl";
+import { Button, Card } from "@bizora/ui";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../../../lib/api";
 
@@ -46,12 +47,19 @@ export type Plan = { code: string; name: string; members: number; collectors: nu
 export type MembersView = { items: Member[]; counts: MemberCounts; plan: Plan | null; largest: number | null };
 export type GroupView = { group: Group; today: string; rules: RuleVersion | null; upcoming: RuleVersion[]; versions: RuleVersion[] };
 
-/** One group's profile and rules (ADR-131); "missing" when it isn't the person's or doesn't exist. */
+/**
+ * One group's profile and rules (ADR-131); "missing" when it isn't the person's or doesn't exist, "offline" when the
+ * network didn't answer (groups need the network, ADR-133).
+ */
 export function useGroup(id: string) {
-  const [view, setView] = useState<GroupView | "missing" | null>(null);
+  const [view, setView] = useState<GroupView | "missing" | "offline" | null>(null);
   const load = useCallback(async () => {
     const response = await api(`/api/v1/groups/${id}`).catch(() => null);
-    if (!response?.ok) {
+    if (!response || response.status >= 500) {
+      setView("offline");
+      return;
+    }
+    if (!response.ok) {
       setView("missing");
       return;
     }
@@ -89,4 +97,18 @@ export function useRuleSentences(currency: string) {
     [t, money, day],
   );
   return { sentences, day };
+}
+
+/** No answer from the network: groups are kept online, so say so and offer to try again. */
+export function GroupOffline({ onRetry }: { onRetry: () => void }) {
+  const t = useTranslations("me.groups");
+  return (
+    <Card className="space-y-3" role="alert" data-testid="group-offline">
+      <p className="font-medium">{t("offlineTitle")}</p>
+      <p className="text-sm text-muted">{t("offlineLead")}</p>
+      <Button variant="secondary" onClick={onRetry}>
+        {t("tryAgain")}
+      </Button>
+    </Card>
+  );
 }

@@ -143,6 +143,13 @@ export class SpacesService {
       throw new ApiError("INVITE_EMAIL_MISMATCH", "This invite is for a different email. Sign in with the email it was sent to.", 403);
     }
     const result = await this.spaceDb.run(invite.spaceId, async (tx) => {
+      // Someone already in (the owner checking the link they just sent): the link stays open for the person it's for.
+      const [already] = await tx
+        .select({ id: spaceMembers.id, role: spaceMembers.role })
+        .from(spaceMembers)
+        .where(and(eq(spaceMembers.spaceId, invite.spaceId), eq(spaceMembers.userId, actor.userId), eq(spaceMembers.status, "active")))
+        .limit(1);
+      if (already) return { memberId: already.id, role: already.role, already: true };
       const used = await tx
         .update(spaceInvites)
         .set({ acceptedAt: new Date(), acceptedByUserId: actor.userId })
@@ -150,7 +157,6 @@ export class SpacesService {
         .returning({ id: spaceInvites.id });
       if (used.length === 0) throw inviteGone("LINK_ANSWERED", "This invite link was already used.");
       const [existing] = await tx.select().from(spaceMembers).where(and(eq(spaceMembers.spaceId, invite.spaceId), eq(spaceMembers.userId, actor.userId))).limit(1);
-      if (existing?.status === "active") return { memberId: existing.id, role: existing.role, already: true };
       if (existing) {
         // Someone removed earlier comes back with the role on this new invite.
         await tx.update(spaceMembers).set({ status: "active", role: invite.role, invitedByUserId: invite.createdByUserId, joinedAt: new Date(), removedAt: null, removedByUserId: null }).where(eq(spaceMembers.id, existing.id));
@@ -173,7 +179,7 @@ export class SpacesService {
         spaceId: invite.spaceId,
         kind: "space.joined",
         actorName: joiner?.displayName ?? null,
-        data: { role: result.role },
+        data: { role: result.role, spaceKind: invite.spaceKind },
       });
     }
     await this.record(actor, invite.spaceId, "space.invite.accepted", "space_member", result.memberId, { role: result.role, already: result.already });
@@ -222,6 +228,29 @@ export class SpacesService {
     return { id: memberId, removed: true };
   }
 
+  /** Leaves a shared book or a group. The owners hear of it; a last owner must make someone else owner first. */
+  async leave(space: SpaceContext) {
+    await this.spaceDb.run(space.spaceId, async (tx) => {
+      if (space.role === "owner") await this.assertAnotherOwner(tx, space, space.memberId);
+      await tx.update(spaceMembers).set({ status: "removed", removedAt: new Date(), removedByUserId: space.userId }).where(and(eq(spaceMembers.id, space.memberId), eq(spaceMembers.status, "active")));
+    });
+    await this.record(space, space.spaceId, "space.member.left", "space_member", space.memberId, { role: space.role });
+    const [owners, [leaver]] = await Promise.all([
+      this.spaceDb.run(space.spaceId, (tx) =>
+        tx.select({ userId: spaceMembers.userId }).from(spaceMembers).where(and(eq(spaceMembers.spaceId, space.spaceId), eq(spaceMembers.role, "owner"), eq(spaceMembers.status, "active"))),
+      ),
+      this.db.select({ displayName: users.displayName }).from(users).where(eq(users.id, space.userId)).limit(1),
+    ]);
+    await this.notifications.notify(this.db, {
+      userIds: owners.map((owner) => owner.userId).filter((id) => id !== space.userId),
+      spaceId: space.spaceId,
+      kind: "space.left",
+      actorName: leaver?.displayName ?? null,
+      data: { role: space.role, spaceKind: space.kind },
+    });
+    return { id: space.memberId, left: true };
+  }
+
   private async activeMember(tx: DbExecutor, space: SpaceContext, memberId: string) {
     const [target] = await tx
       .select({ id: spaceMembers.id, role: spaceMembers.role, userId: spaceMembers.userId })
@@ -254,9 +283,9 @@ export class SpacesService {
     if (invite.acceptedAt) throw inviteGone("LINK_ANSWERED", "This invite link was already used.");
     if (invite.expiresAt.getTime() <= Date.now()) throw inviteGone("LINK_EXPIRED", "This invite link has expired. Ask for a new one.");
     // A deleted book or group can't be joined, and its name is no longer shown.
-    const [space] = await this.db.select({ status: spaces.status }).from(spaces).where(eq(spaces.id, invite.spaceId)).limit(1);
+    const [space] = await this.db.select({ status: spaces.status, kind: spaces.kind }).from(spaces).where(eq(spaces.id, invite.spaceId)).limit(1);
     if (!space || space.status === "closed") throw inviteGone("LINK_REVOKED", "This book or group no longer exists.");
-    return invite;
+    return { ...invite, spaceKind: space.kind };
   }
 
   /** Writes an audit event for a space (ADR-107), as the tables' owner: audit is not a space table. No user: done by link. */

@@ -4,13 +4,13 @@ import { invitableRoles } from "@bizora/contracts";
 import { Badge, Button, buttonVariants, Card, FormField, PageHeader, Select, Skeleton } from "@bizora/ui";
 import { Copy } from "lucide-react";
 import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useFormatLocale } from "@/i18n/format-locale";
 import { formatDay } from "@/i18n/format";
 import { api } from "../../../../../lib/api";
-import { useGroup } from "../../group-data";
+import { GroupOffline, useGroup } from "../../group-data";
 
 type Officer = { id: string; userId: string; role: string; joinedAt: string; displayName: string | null; you: boolean };
 type OpenInvite = { id: string; role: string; email: string | null; expiresAt: string };
@@ -27,7 +27,8 @@ function OfficersScreen() {
   const first = useSearchParams().get("first") === "1";
   const t = useTranslations("me.groups");
   const locale = useFormatLocale();
-  const { view } = useGroup(id);
+  const router = useRouter();
+  const { view, reload } = useGroup(id);
   const [data, setData] = useState<Officers | null>(null);
   const [role, setRole] = useState<string>("treasurer");
   const [link, setLink] = useState<{ url: string; role: string } | null>(null);
@@ -35,8 +36,10 @@ function OfficersScreen() {
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const [listOffline, setListOffline] = useState(false);
   const load = useCallback(async () => {
     const response = await api(`/api/v1/groups/${id}/officers`).catch(() => null);
+    setListOffline(!response || response.status >= 500);
     if (response?.ok) setData((await response.json()).data as Officers);
   }, [id]);
   useEffect(() => {
@@ -44,6 +47,7 @@ function OfficersScreen() {
   }, [load]);
 
   if (view === null) return <Skeleton className="h-60 w-full" />;
+  if (view === "offline") return <GroupOffline onRetry={() => void reload()} />;
   if (view === "missing") {
     return (
       <Card className="space-y-3">
@@ -94,7 +98,9 @@ function OfficersScreen() {
         </Card>
       ) : null}
 
-      {data === null ? (
+      {listOffline ? (
+        <GroupOffline onRetry={() => void load()} />
+      ) : data === null ? (
         <Skeleton className="h-40 w-full" />
       ) : (
         <Card className="p-0">
@@ -137,6 +143,22 @@ function OfficersScreen() {
                       }}
                     >
                       {t("officers.remove")}
+                    </Button>
+                  </span>
+                ) : officer.you && officer.role !== "owner" ? (
+                  <span className="flex flex-wrap items-center gap-2">
+                    <Badge>{t(`roles.${officer.role}`)}</Badge>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={pending !== null}
+                      onClick={() => {
+                        if (window.confirm(t("officers.leaveConfirm", { group: group.name }))) {
+                          void call("leave", `/api/v1/spaces/${id}/leave`, { method: "POST", body: "{}" }).then((done) => done && router.push("/me/groups"));
+                        }
+                      }}
+                    >
+                      {t("officers.leave")}
                     </Button>
                   </span>
                 ) : (

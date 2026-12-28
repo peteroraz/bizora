@@ -203,6 +203,7 @@ const ACCOUNT_ONLY_ALLOWED: Record<string, number[]> = {
   "POST /api/v1/spaces/:spaceId/invites/:inviteId/revoke": [404],
   "PATCH /api/v1/spaces/:spaceId/members/:memberId": [404],
   "POST /api/v1/spaces/:spaceId/members/:memberId/remove": [404],
+  "POST /api/v1/spaces/:spaceId/leave": [404],
   "POST /api/v1/spaces/:spaceId/evidence": [404],
   "GET /api/v1/spaces/:spaceId/evidence/:evidenceId": [404],
   "POST /api/v1/spaces/:spaceId/evidence/:evidenceId/read": [404],

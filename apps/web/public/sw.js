@@ -101,6 +101,8 @@ const FRESH_MS = 6 * 3_600_000;
 let downUntil = 0;
 
 const OFFLINE_HTML = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bukzora</title><body style="font-family:system-ui,sans-serif;padding:2rem;max-width:28rem;margin:auto"><h1 style="font-size:1.25rem">No network</h1><p>This screen is not saved on this phone yet. Screens you open while online are saved for next time.</p><p>Sales, stock, customers and debts you record with no network are kept and sent when the network is back.</p><p><a href="/app">Go to Home</a> · <a href="/app/sales/new">New sale</a> · <a href="/me">My books</a></p></body></html>`;
+/** The same for My Books and groups: nothing about shops (ADR-133). */
+const OFFLINE_ME_HTML = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bukzora</title><body style="font-family:system-ui,sans-serif;padding:2rem;max-width:28rem;margin:auto"><h1 style="font-size:1.25rem">No network</h1><p>This screen needs the network, or it is not saved on this phone yet. Screens you open while online are saved for next time.</p><p>Records you add in a book with no network are kept on this phone and sent when the network is back. Groups need the network for now.</p><p><a href="/me">My books</a></p></body></html>`;
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -304,7 +306,7 @@ self.addEventListener("fetch", (event) => {
           const shop = await lockedScreen();
           if (shop) return shop;
         }
-        return new Response(OFFLINE_HTML, { headers: { "content-type": "text/html; charset=utf-8" } });
+        return new Response(url.pathname.startsWith("/me") || url.pathname === "/join" ? OFFLINE_ME_HTML : OFFLINE_HTML, { headers: { "content-type": "text/html; charset=utf-8" } });
       })(),
     );
     return;

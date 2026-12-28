@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Inject, Param, Patch, Post, Query } from "@nestjs/common";
 import { UseGuards } from "@nestjs/common";
 import { success } from "@bizora/contracts";
+import { ConfirmItsYou } from "../screen-lock/confirm-its-you.js";
 import { CurrentSpace, RequireSpacePermission, type SpaceContext } from "../spaces/space-context.js";
 import { SpaceGuard } from "../spaces/space.guard.js";
 import { CoopMembersService } from "./members.service.js";
@@ -48,12 +49,14 @@ export class CoopMembersController {
   }
 
   @Patch("officers/:officerId")
+  @ConfirmItsYou("change_staff")
   @RequireSpacePermission("space.members.manage")
   async changeOfficer(@CurrentSpace() space: SpaceContext, @Param("officerId") officerId: string, @Body() body: unknown) {
     return success(await this.members.changeOfficerRole(space, officerId, body), space.correlationId);
   }
 
   @Post("officers/invites")
+  @ConfirmItsYou("invite_to_space")
   @RequireSpacePermission("space.members.manage")
   async invite(@CurrentSpace() space: SpaceContext, @Body() body: unknown) {
     return success(await this.members.inviteOfficer(space, body), space.correlationId);

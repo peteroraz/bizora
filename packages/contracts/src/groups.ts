@@ -159,7 +159,13 @@ export const COOP_IMPORT_MAX_LINES = 500;
 export const coopMemberImportSchema = z.object({ text: z.string().max(40_000), dryRun: z.boolean().optional() }).strict();
 
 export type PastedMember = { line: number; name: string; phone: string | null };
-export type PastedProblem = { line: number; text: string; problem: "bad_phone" | "no_name" | "too_many" };
+/** duplicate: the same member twice in this list; already_in: already in the group (checked by the server). */
+export type PastedProblem = { line: number; text: string; problem: "bad_phone" | "no_name" | "too_many" | "duplicate" | "already_in" };
+
+/** The same member, for spotting one pasted twice: the name without case or extra spaces, and the phone. */
+export function memberKey(name: string, phone: string | null) {
+  return `${name.toLowerCase().replace(/\s+/g, " ").trim()}|${phone ?? ""}`;
+}
 
 /**
  * Reads a list pasted from WhatsApp or a note: one member a line, a name and a phone in any order, with the
@@ -169,6 +175,16 @@ export type PastedProblem = { line: number; text: string; problem: "bad_phone" |
 export function parseMemberList(text: string, country: string, check: (phone: string, country: string) => string | null): { members: PastedMember[]; problems: PastedProblem[] } {
   const members: PastedMember[] = [];
   const problems: PastedProblem[] = [];
+  const seen = new Set<string>();
+  const add = (member: PastedMember, raw: string) => {
+    const key = memberKey(member.name, member.phone);
+    if (seen.has(key)) {
+      problems.push({ line: member.line, text: raw.trim().slice(0, 120), problem: "duplicate" });
+      return;
+    }
+    seen.add(key);
+    members.push(member);
+  };
   const lines = text.split(/\r?\n/);
   lines.forEach((raw, index) => {
     const line = index + 1;
@@ -186,7 +202,7 @@ export function parseMemberList(text: string, country: string, check: (phone: st
       return;
     }
     if (!found) {
-      members.push({ line, name, phone: null });
+      add({ line, name, phone: null }, raw);
       return;
     }
     const phone = check(found[0], country);
@@ -194,7 +210,7 @@ export function parseMemberList(text: string, country: string, check: (phone: st
       problems.push({ line, text: raw.trim().slice(0, 120), problem: "bad_phone" });
       return;
     }
-    members.push({ line, name, phone });
+    add({ line, name, phone }, raw);
   });
   return { members, problems };
 }

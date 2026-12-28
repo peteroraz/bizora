@@ -7,9 +7,9 @@ import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { useFormatLocale } from "@/i18n/format-locale";
-import { formatDay } from "@/i18n/format";
+import { formatDay, formatPhone } from "@/i18n/format";
 import { api } from "../../../../../../lib/api";
-import { type Member, type NextOfKin, useGroup } from "../../../group-data";
+import { GroupOffline, type Member, type NextOfKin, useGroup } from "../../../group-data";
 import { readMemberAmount, statusTone } from "../member-fields";
 
 type MemberView = { member: Member & { nextOfKin?: NextOfKin | null }; keepsPrivateDetails: boolean; canSeePrivate: boolean };
@@ -23,21 +23,31 @@ export default function GroupMemberPage() {
   const { id, memberId } = useParams<{ id: string; memberId: string }>();
   const t = useTranslations("me.groups");
   const locale = useFormatLocale();
-  const { view } = useGroup(id);
-  const [data, setData] = useState<MemberView | "missing" | null>(null);
+  const { view, reload } = useGroup(id);
+  const [data, setData] = useState<MemberView | "missing" | "offline" | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const response = await api(`/api/v1/groups/${id}/members/${memberId}`).catch(() => null);
-    setData(response?.ok ? ((await response.json()).data as MemberView) : "missing");
+    setData(!response || response.status >= 500 ? "offline" : response.ok ? ((await response.json()).data as MemberView) : "missing");
   }, [id, memberId]);
   useEffect(() => {
     void load();
   }, [load]);
 
   if (view === null || data === null) return <Skeleton className="h-60 w-full" />;
+  if (view === "offline" || data === "offline") {
+    return (
+      <GroupOffline
+        onRetry={() => {
+          void reload();
+          void load();
+        }}
+      />
+    );
+  }
   if (view === "missing" || data === "missing") {
     return (
       <Card className="space-y-3">
@@ -51,6 +61,8 @@ export default function GroupMemberPage() {
   const { group } = view;
   const { member } = data;
   const manage = group.permissions.includes("coop.members.manage");
+  // What a member pays and their payout place are the owner's to set (ADR-133).
+  const moneyTerms = group.permissions.includes("coop.rules.manage");
   const editPrivate = manage && data.keepsPrivateDetails && data.canSeePrivate;
 
   async function change(body: Record<string, unknown>, key: string, message: string) {
@@ -70,7 +82,7 @@ export default function GroupMemberPage() {
 
   function onDetails(event: React.FormEvent<HTMLFormElement>) {
     const form = new FormData(event.currentTarget);
-    const own = readMemberAmount(form, group.currency);
+    const own = moneyTerms ? readMemberAmount(form, group.currency) : null;
     if (own === false) {
       setError(t("members.badAmount"));
       return;
@@ -80,8 +92,8 @@ export default function GroupMemberPage() {
       {
         name: form.get("name"),
         phone: String(form.get("phone") ?? "").trim() || null,
-        contributionMinor: own,
-        ...(group.kind === "rotating" ? { payoutPosition: position ? Number(position) : null } : {}),
+        ...(moneyTerms ? { contributionMinor: own } : {}),
+        ...(moneyTerms && group.kind === "rotating" ? { payoutPosition: position ? Number(position) : null } : {}),
       },
       "details",
       t("members.saved"),
@@ -99,7 +111,7 @@ export default function GroupMemberPage() {
   }
 
   const facts = [
-    [t("members.phone"), member.phone ?? t("members.noPhone")],
+    [t("members.phone"), member.phone ? formatPhone(member.phone) : t("members.noPhone")],
     [t("members.joinedOn"), formatDay(member.joinedOn, locale)],
     member.leftOn ? [t("members.leftOn"), formatDay(member.leftOn, locale)] : null,
     [t("members.ownAmountLabel"), member.contributionMinor ? amountText(BigInt(member.contributionMinor), group.currency) : t("members.groupAmount")],
@@ -179,16 +191,18 @@ export default function GroupMemberPage() {
                   <Input id="edit-name" name="name" maxLength={120} required autoComplete="off" defaultValue={member.name} />
                 </FormField>
                 <FormField id="edit-phone" label={t("members.phone")} hint={t("members.phoneHint")}>
-                  <Input id="edit-phone" name="phone" type="tel" inputMode="tel" maxLength={32} autoComplete="off" defaultValue={member.phone ?? ""} />
+                  <Input id="edit-phone" name="phone" type="tel" inputMode="tel" maxLength={32} autoComplete="off" defaultValue={formatPhone(member.phone)} />
                 </FormField>
-                {group.kind === "rotating" ? (
+                {moneyTerms && group.kind === "rotating" ? (
                   <FormField id="edit-position" label={t("members.payoutPosition")} hint={t("members.payoutPositionHint")}>
                     <Input id="edit-position" name="payoutPosition" type="number" min={1} max={1000} inputMode="numeric" defaultValue={member.payoutPosition ?? ""} />
                   </FormField>
                 ) : null}
-                <FormField id="edit-amount" label={t("members.ownAmount", { currency: group.currency })} hint={t("members.ownAmountHint")}>
-                  <Input id="edit-amount" name="contribution" inputMode="decimal" autoComplete="off" defaultValue={member.contributionMinor ? amountText(BigInt(member.contributionMinor), group.currency) : ""} />
-                </FormField>
+                {moneyTerms ? (
+                  <FormField id="edit-amount" label={t("members.ownAmount", { currency: group.currency })} hint={t("members.ownAmountHint")}>
+                    <Input id="edit-amount" name="contribution" inputMode="decimal" autoComplete="off" defaultValue={member.contributionMinor ? amountText(BigInt(member.contributionMinor), group.currency) : ""} />
+                  </FormField>
+                ) : null}
               </div>
               <SubmitButton pending={pending === "details"} pendingLabel={t("members.saving")}>
                 {t("members.save")}
