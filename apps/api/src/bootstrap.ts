@@ -29,7 +29,7 @@ export const BILLING_PAYMENT_PATH = /^\/api\/admin\/v1\/businesses\/[^/]+\/payme
 export const BILLING_PAYMENT_BODY_LIMIT = "1.5mb";
 export const PRODUCT_PHOTO_PATH = /^\/api\/v1\/products\/[^/]+\/photos$/;
 /** Online welcome photos and support screenshots: up to 600 KB each, shrunk on the phone (ADR-091). */
-export const PICTURE_PATHS = ["/api/v1/online/home-photos", "/api/v1/support/reports"];
+export const PICTURE_PATHS = ["/api/v1/online/home-photos", "/api/v1/support/reports", "/api/v1/me/support/reports"];
 /** Room for a 600 KB picture in base64 (about 800 KB) and the rest of the request. */
 export const PICTURE_BODY_LIMIT = "1mb";
 export const CSP_REPORT_PATH = "/api/v1/telemetry/csp";

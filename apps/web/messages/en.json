@@ -5079,7 +5079,43 @@
       "noHits": "Nothing matches those words. Try other words, or look through the guides below.",
       "failed": "The help didn't load. Check your connection and try again.",
       "open": "Open it",
-      "allGuides": "All Bukzora guides"
+      "allGuides": "All Bukzora guides",
+      "askSupport": "Ask Bukzora instead",
+      "support": {
+        "title": "Message Bukzora",
+        "lead": "Something not working, or an idea? Bukzora's team reads every message and replies here.",
+        "kindLabel": "What is it about?",
+        "kind": {
+          "problem": "Something is wrong",
+          "idea": "An idea"
+        },
+        "messageLabel": {
+          "problem": "What happened?",
+          "idea": "What would help you?"
+        },
+        "messageHint": {
+          "problem": "What you were doing, what you expected, and what happened instead. Up to 1,000 characters.",
+          "idea": "What you would like My Books to do, and how it would help you. Up to 1,000 characters."
+        },
+        "fromSearch": "I looked for help with: {question}\n\n",
+        "addPicture": "Add a screenshot",
+        "pictureAdded": "Screenshot added",
+        "removePicture": "Remove the screenshot",
+        "pictureFailed": "That picture could not be read. Try another one.",
+        "whatWeSee": "With your message, Bukzora's team sees your name and email, whether this phone was online, and how many records were waiting to send. Not your books. A screenshot can show your records: only add one if you're happy for the team to see it.",
+        "send": "Send to Bukzora",
+        "sent": "Sent. Bukzora will reply here.",
+        "failed": "It wasn't sent. Try again.",
+        "offline": "It wasn't sent: you seem to have no network. Try again when you're back online.",
+        "mine": "Your messages",
+        "none": "Anything you send shows here, with Bukzora's replies.",
+        "status": {
+          "open": "Received",
+          "waiting": "Waiting for you",
+          "solved": "Solved"
+        },
+        "reply": "Bukzora, {when}"
+      }
     },
     "keptReceipts": {
       "title": "Receipts on this phone",

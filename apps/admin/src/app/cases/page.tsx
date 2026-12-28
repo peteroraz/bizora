@@ -10,7 +10,7 @@ import { adminApi } from "@/lib/admin-api";
 import { caseTone, type CaseStatus } from "@/lib/cases";
 import { when } from "@/lib/format";
 
-type Row = { id: string; reference: string; title: string; status: CaseStatus; source: "report" | "staff"; businessId: string; business: string; owner: string | null; updatedAt: string; reports: number; screenshot: boolean };
+type Row = { id: string; reference: string; title: string; status: CaseStatus; source: "report" | "staff"; businessId: string | null; business: string | null; personId: string | null; person: string | null; owner: string | null; updatedAt: string; reports: number; screenshot: boolean };
 type Listing = { counts: { open: number; waiting: number; unassigned: number }; items: Row[] };
 
 const FILTERS = ["open", "waiting", "solved", "all"] as const;
@@ -86,9 +86,16 @@ export default function CasesPage() {
                   </span>
                 </TableCell>
                 <TableCell>
-                  <Link href={`/businesses/${row.businessId}`} className="underline-offset-2 hover:underline">
-                    {row.business}
-                  </Link>
+                  {row.businessId ? (
+                    <Link href={`/businesses/${row.businessId}`} className="underline-offset-2 hover:underline">
+                      {row.business}
+                    </Link>
+                  ) : (
+                    // From My Books (ADR-130): the person, with no business.
+                    <Link href={`/people/${row.personId}`} className="underline-offset-2 hover:underline">
+                      {t("myBooksPerson", { name: row.person ?? "" })}
+                    </Link>
+                  )}
                 </TableCell>
                 <TableCell>
                   <Badge tone={caseTone[row.status]}>{t(`status.${row.status}`)}</Badge>

@@ -12,7 +12,7 @@ import { CASE_STATUS_LIST, caseTone, type CaseStatus } from "@/lib/cases";
 import { when } from "@/lib/format";
 
 type Detail = {
-  case: { id: string; reference: string; title: string; status: CaseStatus; source: "report" | "staff"; businessId: string; business: string; owner: { id: string; name: string } | null; createdAt: string; solvedAt: string | null };
+  case: { id: string; reference: string; title: string; status: CaseStatus; source: "report" | "staff"; businessId: string | null; business: string | null; person: { id: string; name: string } | null; owner: { id: string; name: string } | null; createdAt: string; solvedAt: string | null };
   reports: {
     id: string;
     kind: "problem" | "idea";
@@ -27,7 +27,7 @@ type Detail = {
     sentAt: string;
     person: string;
     email: string | null;
-    role: string;
+    role: string | null;
     shop: string | null;
   }[];
   notes: { id: string; body: string; toTrader: boolean; at: string; author: string }[];
@@ -89,9 +89,15 @@ export default function CasePage() {
         </h1>
         <p className="flex flex-wrap items-center gap-2 text-muted">
           <Badge tone={caseTone[item.status]}>{t(`status.${item.status}`)}</Badge>
-          <Link href={`/businesses/${item.businessId}`} className="underline-offset-2 hover:underline">
-            {item.business}
-          </Link>
+          {item.businessId ? (
+            <Link href={`/businesses/${item.businessId}`} className="underline-offset-2 hover:underline">
+              {item.business}
+            </Link>
+          ) : item.person ? (
+            <Link href={`/people/${item.person.id}`} className="underline-offset-2 hover:underline">
+              {t("myBooksPerson", { name: item.person.name })}
+            </Link>
+          ) : null}
           <span>{t("opened", { when: when(item.createdAt) })}</span>
         </p>
       </div>
@@ -137,7 +143,7 @@ export default function CasePage() {
           {detail.reports.map((report) => (
             <div key={report.id} className="space-y-3 rounded-card border border-border p-4" data-testid="case-report">
               <p className="text-sm text-muted">
-                {t("reportBy", { name: report.person, role: report.role, when: when(report.sentAt) })} · {t(`kinds.${report.kind}`)}
+                {report.role ? t("reportBy", { name: report.person, role: report.role, when: when(report.sentAt) }) : t("reportFromMyBooks", { name: report.person, when: when(report.sentAt) })} · {t(`kinds.${report.kind}`)}
               </p>
               <p className="whitespace-pre-line">{report.message}</p>
               <dl className="grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2">

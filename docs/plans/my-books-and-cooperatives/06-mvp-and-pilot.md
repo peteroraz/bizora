@@ -45,7 +45,7 @@
 | Who | 20–30 people, starting with owners and staff of the businesses already in the business pilot, plus their contacts | **At least 2 real groups** (owner's decision): one **weekly adashe** (rotating, 10–20 members) and one **daily collector** (alajo savings, 20–50 traders). Both are found through the traders in the business pilot. A third (cooperative or workplace thrift) only if one is ready |
 | How long | 4 weeks | 8 weeks (two monthly cycles) |
 | How switched on | Per person in Admin (F3) | Per group owner in Admin; group plan free during the pilot |
-| Support | Help articles, Zora, and Call today in Admin extended to the new products | A set-up call with each organiser; a visit or call to each collector in week 1 |
+| Support | Help articles, Zora, and Call today in Admin extended to the new products; **Message Bukzora** from the My Books Help screen into the support inbox (ADR-130, owner decision 28 Dec) | A set-up call with each organiser; a visit or call to each collector in week 1 |
 
 **What is measured:**
 

@@ -254,7 +254,13 @@ function Updates() {
               ).includes(item.kind)
                 ? kinds(
                     `kind.${accountNotificationTextKey(item as Parameters<typeof accountNotificationTextKey>[0])}`,
-                    { name: item.actorName ?? kinds("someone"), ...planNoticeValues(item.data) },
+                    {
+                      name: item.actorName ?? kinds("someone"),
+                      // A support reply (ADR-130): its case number and the start of the reply.
+                      number: typeof item.data?.number === "string" ? item.data.number : "",
+                      summary: typeof item.data?.summary === "string" ? item.data.summary : "",
+                      ...planNoticeValues(item.data),
+                    },
                   )
                 : item.kind;
               return (
