@@ -14,13 +14,15 @@ asks:
   - withdrawal rules
   - how I go change group rules
   - two officers to approve
-related: [groups-start, groups-officers, groups-members]
+  - rounds on market days
+  - our own dates for contributions
+related: [groups-start, groups-officers, groups-members, groups-rounds]
 ---
 A group's rules are plain fields, with any other rules in your own words. A change never rewrites what applied before: past rounds keep the rules they ran under.
 
 ## The rules
 
-- **Contribution each round** and **How often**: every day, every week, every 2 weeks or every month, from the **First round**.
+- **Contribution each round** and **How often**: every day, every week, every 2 weeks or every month, from the **First round**. Or choose **On the group's own dates** and add each **Round date**, such as market days, with **Add another date**.
 - **Rotating groups:** **Who collects first** (a fixed list, by lot, or chosen by the organiser), and how many members collect each round.
 - **Admin fee**, if any, and the **Penalty for a missed payment** after some **Days of grace**. Leave them empty if there are none.
 - **Savings groups:** **Days' notice to withdraw**, the **Balance that must stay**, and the **Fee for a withdrawal**.
@@ -32,7 +34,7 @@ A group's rules are plain fields, with any other rules in your own words. A chan
 1. Open the group and tap **Change the rules**.
 2. Choose when the **New rules start on**: today or later.
 3. Change what you need, then tap **Save the new rules**. Bukzora may ask you to confirm it's you.
-4. The group's page shows **Rules now** and, until the date, **Rules coming**. **All rule versions** lists every version, with its date and who made it.
+4. The group's page shows **Rules now** and, until the date, **Rules coming**. Rounds from that date follow the new rules; rounds before it keep the old ones. **All rule versions** lists every version, with its date and who made it.
 
 ## Change the details (owner or secretary)
 

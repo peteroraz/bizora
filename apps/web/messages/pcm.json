@@ -3625,7 +3625,8 @@
           "daily": "Every day",
           "weekly": "Every week",
           "every_2_weeks": "Every 2 weeks",
-          "monthly": "Every month"
+          "monthly": "Every month",
+          "custom": "For the group own dates"
         },
         "startOn": "First round",
         "payoutOrder": "Who go collect first",
@@ -3672,17 +3673,24 @@
           "adminFee": "Enter the admin fee as money, or leave am empty.",
           "penalty": "Enter the penalty as money, or leave am empty.",
           "minBalance": "Enter the balance wey must remain as money, or leave am empty.",
-          "withdrawalFee": "Enter the withdrawal fee as money, or leave am empty."
+          "withdrawalFee": "Enter the withdrawal fee as money, or leave am empty.",
+          "customDates": "Add at least one round date."
         },
         "keepPrivateDetails": "Keep members next of kin",
-        "keepPrivateDetailsHint": "Na only you and the treasurer go see am. Leave am off if the group no need am."
+        "keepPrivateDetailsHint": "Na only you and the treasurer go see am. Leave am off if the group no need am.",
+        "customDates": "Round dates",
+        "customDatesHint": "Add each day wey contribution dey due, like market days. The first date na the first round.",
+        "customDateLabel": "Round date {number}",
+        "customDateAdd": "Add another date",
+        "customDateRemove": "Comot am"
       },
       "rules": {
         "each": {
           "daily": "{amount} every day.",
           "weekly": "{amount} every week.",
           "every_2_weeks": "{amount} every 2 weeks.",
-          "monthly": "{amount} every month."
+          "monthly": "{amount} every month.",
+          "custom": "{amount} for the group own dates."
         },
         "order": {
           "fixed": "Payout order: list wey members agree.",
@@ -3700,7 +3708,9 @@
           "corrections": "Corrections need {count, plural, one {one officer} other {two officers}} to approve."
         },
         "other": "Other rules: {text}",
-        "firstRound": "The group first round: {start}."
+        "firstRound": "The group first round: {start}.",
+        "dates": "Round dates: {dates}.",
+        "datesMore": "Round dates: {dates}, and {more} more."
       },
       "changeRules": "Change the rules",
       "changeDetails": "Change the details",
@@ -3811,7 +3821,10 @@
         "kinName": "Im name",
         "kinRelationship": "How dem relate",
         "saveKin": "Save next of kin",
-        "noKin": "Nothing dey."
+        "noKin": "Nothing dey.",
+        "joinedOnHint": "E go owe each round from this day.",
+        "pasteJoinedOn": "Day wey dem join",
+        "pasteJoinedOnHint": "Everybody for the list go owe each round from this day."
       },
       "officers": {
         "title": "Officers",
@@ -3848,7 +3861,52 @@
       },
       "offlineTitle": "No network",
       "offlineLead": "Groups need network for now. Check your connection, then try again.",
-      "tryAgain": "Try again"
+      "tryAgain": "Try again",
+      "rounds": {
+        "title": "Rounds",
+        "round": "Round {number}",
+        "today": "Today",
+        "collects": "{names} go collect",
+        "collectsLabel": "Who go collect",
+        "comingTitle": "Rounds wey dey come",
+        "comingLead": "Wetin each one suppose bring, from today members with their amounts.",
+        "madeTitle": "Rounds so far",
+        "emptyTitle": "No round yet",
+        "emptyLead": "Rounds go start {date}. Each round go show here for im day, with wetin every member owe.",
+        "owing": "{count, plural, =0 {nobody owe} one {# member owe} other {# members owe}}",
+        "older": "Show older rounds",
+        "paidLater": "To record contributions na the next thing. Until then, Bukzora dey show wetin dem owe, and nothing as paid.",
+        "missing": "This round no dey the group, or the group no be your own.",
+        "back": "Go back to rounds",
+        "expected": "Suppose bring",
+        "received": "Wetin don enter",
+        "rules": "Rules",
+        "rulesVersion": "Version {version}",
+        "whoOwes": "Wetin each member owe",
+        "nobody": "Nobody owe this round: no member don join by im day.",
+        "cancelled": "E no owe: e don comot the group",
+        "next": "Next: round {number} for {date}",
+        "noneComing": "No more round dey. Change the rules to add dates.",
+        "arrearsTitle": "{amount} wey dem owe for rounds wey don pass",
+        "arrearsLead": "{count, plural, one {# member dey} other {# members dey}} behind. See who to call.",
+        "arrearsShort": "{count, plural, one {# member} other {# members}} owe {amount}",
+        "noArrears": "Nobody dey behind.",
+        "memberTitle": "Im rounds",
+        "expectedSoFar": "E suppose don pay",
+        "stillOwed": "Wetin e owe for past rounds",
+        "nextLabel": "Next round",
+        "nextShort": "Round {number}, {date}"
+      },
+      "arrears": {
+        "title": "Who dey behind",
+        "emptyTitle": "Nobody dey behind",
+        "emptyLead": "Every member don cover the rounds wey don pass.",
+        "total": "{count, plural, one {# member} other {# members}} owe {amount} for rounds wey don pass.",
+        "rounds": "{count, plural, one {# round} other {# rounds}}, the first one due {date}",
+        "call": "Call {phone}",
+        "lead": "We work am out from the rounds and the money wey enter. Bukzora no dey add penalty by imself.",
+        "graceLead": "We work am out from the rounds and the money wey enter. The rules give {days, plural, one {# day} other {# days}} of grace; Bukzora no dey add penalty by imself."
+      }
     },
     "startGroups": {
       "title": "Run your group for Bukzora",

@@ -7,12 +7,12 @@ import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { useFormatLocale } from "@/i18n/format-locale";
-import { formatDay, formatPhone } from "@/i18n/format";
+import { formatCurrency, formatDay, formatPhone } from "@/i18n/format";
 import { api } from "../../../../../../lib/api";
-import { GroupOffline, type Member, type NextOfKin, useGroup } from "../../../group-data";
+import { GroupOffline, type Member, type MemberRounds, type NextOfKin, useGroup } from "../../../group-data";
 import { readMemberAmount, statusTone } from "../member-fields";
 
-type MemberView = { member: Member & { nextOfKin?: NextOfKin | null }; keepsPrivateDetails: boolean; canSeePrivate: boolean };
+type MemberView = { member: Member & { nextOfKin?: NextOfKin | null }; keepsPrivateDetails: boolean; canSeePrivate: boolean; rounds: MemberRounds };
 
 /**
  * One member of a group (ADR-132): their number and details, for officers to see. The owner and secretary change
@@ -139,6 +139,27 @@ export default function GroupMemberPage() {
             </div>
           ))}
         </dl>
+      </Card>
+
+      <Card className="space-y-1" data-testid="member-rounds">
+        <p className="font-medium">{t("rounds.memberTitle")}</p>
+        <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
+          <div>
+            <dt className="text-muted">{t("rounds.expectedSoFar")}</dt>
+            <dd className="tabular-nums">{formatCurrency(BigInt(data.rounds.expectedMinor), group.currency, locale)}</dd>
+          </div>
+          <div>
+            <dt className="text-muted">{t("rounds.stillOwed")}</dt>
+            <dd className="tabular-nums">{formatCurrency(BigInt(data.rounds.outstandingMinor), group.currency, locale)}</dd>
+          </div>
+          {data.rounds.next && member.status !== "left" ? (
+            <div>
+              <dt className="text-muted">{t("rounds.nextLabel")}</dt>
+              <dd>{t("rounds.nextShort", { number: data.rounds.next.number, date: formatDay(data.rounds.next.dueOn, locale) })}</dd>
+            </div>
+          ) : null}
+        </dl>
+        <p className="text-sm text-muted">{t("rounds.paidLater")}</p>
       </Card>
 
       {error ? (

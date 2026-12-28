@@ -23,6 +23,7 @@ import { SpaceDb } from "../spaces/space-db.js";
 import { dayIn } from "../spaces/space-entitlements.service.js";
 import { spaceNotFound } from "../spaces/space.guard.js";
 import { SpacesService } from "../spaces/spaces.service.js";
+import { CoopRoundsService } from "./rounds.service.js";
 
 type MemberRow = typeof coopMembers.$inferSelect;
 
@@ -67,6 +68,7 @@ export class CoopMembersService {
     @Inject(DB) private readonly db: AppDatabase,
     @Inject(SpaceDb) private readonly spaceDb: SpaceDb,
     @Inject(SpacesService) private readonly spaces: SpacesService,
+    @Inject(CoopRoundsService) private readonly rounds: CoopRoundsService,
   ) {}
 
   async list(space: SpaceContext, query: { status?: string; q?: string }) {
@@ -95,12 +97,14 @@ export class CoopMembersService {
 
   async get(space: SpaceContext, memberId: string) {
     this.assertGroup(space);
+    await this.rounds.catchUp(space.spaceId, space.timeZone);
     return this.spaceDb.run(space.spaceId, async (tx) => {
       const row = await this.member(tx, space, memberId);
+      const rounds = await this.rounds.forMember(tx, space, row.id);
       const keeps = await this.keepsPrivate(tx, space.spaceId);
       const canPrivate = keeps && space.permissions.includes("coop.members.private");
       const [privateRow] = canPrivate ? await tx.select().from(coopMemberPrivate).where(eq(coopMemberPrivate.memberId, row.id)).limit(1) : [];
-      return { member: { ...view(row), nextOfKin: canPrivate ? (privateRow?.nextOfKin ?? null) : undefined }, keepsPrivateDetails: keeps, canSeePrivate: canPrivate };
+      return { member: { ...view(row), nextOfKin: canPrivate ? (privateRow?.nextOfKin ?? null) : undefined }, keepsPrivateDetails: keeps, canSeePrivate: canPrivate, rounds };
     });
   }
 
@@ -108,6 +112,8 @@ export class CoopMembersService {
     this.assertGroup(space);
     const input = coopMemberCreateSchema.parse(raw ?? {});
     this.assertMoneyTerms(space, input);
+    // Rounds due by now are made first, with the members as they are before this change (ADR-134).
+    await this.rounds.catchUp(space.spaceId, space.timeZone);
     const phone = this.phone(space, input.phone);
     if (input.joinedOn) this.assertDay(space, "joinedOn", input.joinedOn);
     const bands = await this.bands();
@@ -135,6 +141,8 @@ export class CoopMembersService {
           createdByUserId: space.userId,
         })
         .returning();
+      // Joined before rounds already made: they owe those too (ADR-134).
+      await this.rounds.chargeNewMember(tx, space.spaceId, row!.id);
       return { row: row!, created: true };
     }).catch((error: unknown) => {
       // An id already used elsewhere (another group's member): never a second member with it.
@@ -166,7 +174,9 @@ export class CoopMembersService {
       ...parsed.members.filter((member) => !fresh.includes(member)).map((member) => ({ line: member.line, text: [member.name, member.phone].filter(Boolean).join(" "), problem: "already_in" as const })),
     ].sort((a, b) => a.line - b.line);
     if (input.dryRun || fresh.length === 0) return { added: [], members: fresh, problems, saved: false };
-    const today = dayIn(space.timeZone);
+    if (input.joinedOn) this.assertDay(space, "joinedOn", input.joinedOn);
+    const joinedOn = input.joinedOn ?? dayIn(space.timeZone);
+    await this.rounds.catchUp(space.spaceId, space.timeZone);
     const bands = await this.bands();
     const added = await this.spaceDb.run(space.spaceId, async (tx) => {
       const first = await this.makeRoom(tx, space, fresh.length, bands);
@@ -176,10 +186,12 @@ export class CoopMembersService {
         memberNo: first + index,
         name: plainText(member.name, 120),
         phone: member.phone,
-        joinedOn: today,
+        joinedOn,
         createdByUserId: space.userId,
       }));
-      return tx.insert(coopMembers).values(rows).returning();
+      const saved = await tx.insert(coopMembers).values(rows).returning();
+      for (const member of saved) await this.rounds.chargeNewMember(tx, space.spaceId, member.id);
+      return saved;
     });
     await this.spaces.record(space, space.spaceId, "group.members.imported", "space", space.spaceId, { added: added.length, problems: problems.length });
     return { added: added.map(view), members: fresh, problems, saved: true };
@@ -190,6 +202,7 @@ export class CoopMembersService {
     const input = coopMemberUpdateSchema.parse(raw ?? {});
     this.assertMoneyTerms(space, input);
     if (input.leftOn) this.assertDay(space, "leftOn", input.leftOn);
+    await this.rounds.catchUp(space.spaceId, space.timeZone);
     const phone = input.phone === undefined ? undefined : this.phone(space, input.phone);
     if (input.nextOfKin !== undefined && !space.permissions.includes("coop.members.private")) {
       throw new ApiError("FORBIDDEN", "Only the owner and the treasurer keep a member's next of kin.", 403);
@@ -230,6 +243,8 @@ export class CoopMembersService {
           .values({ memberId: row.id, spaceId: space.spaceId, nextOfKin })
           .onConflictDoUpdate({ target: coopMemberPrivate.memberId, set: { nextOfKin, updatedAt: new Date() } });
       }
+      // Leaving: charges for rounds from the day they left are cancelled (ADR-134).
+      if (updated!.status === "left" && updated!.leftOn && row.status !== "left") await this.rounds.cancelAfterLeaving(tx, space.spaceId, row.id, updated!.leftOn, space.userId);
       return { before: row, after: updated! };
     });
     // The log says what changed, not the private details themselves.

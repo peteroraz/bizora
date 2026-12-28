@@ -15,21 +15,21 @@ asks:
   - next of kin
   - how I go add members
   - how many members can a group have
-related: [groups-officers, groups-start, groups-rules]
+related: [groups-officers, groups-start, groups-rules, groups-rounds]
 ---
 Every member gets a number, in the order they were added: No. 1, No. 2 and so on. Members are never deleted. When someone leaves, mark them as left and their records stay.
 
 ## Add one member
 
 1. Open the group from **My groups**, then tap **Members**.
-2. Under **Add a member**, type the **Name** and the **Phone**. You can leave the phone empty.
+2. Under **Add a member**, type the **Name** and the **Phone**. You can leave the phone empty. **Joined on** is the day they owe rounds from: it starts at the group's first round.
 3. If you're the owner and they pay a different amount from the group's, type **Their own contribution**. For a rotating group you can also set their **Place in the payout order**. Two members can't have the same place.
 4. Tap **Add the member**. Bukzora shows the number they got.
 
 ## Paste a list from WhatsApp
 
 1. Copy the group's list from WhatsApp or a note: one member a line, with a name and a phone.
-2. Under **Paste a list**, paste it and tap **Check the list**.
+2. Under **Paste a list**, paste it, check **They joined on** (everyone on the list owes rounds from that day), and tap **Check the list**.
 3. Look at what Bukzora read. Numbering like "1." is left out. These lines are shown with their line number and aren't added: a phone that isn't a real number, a member who is already in the group, and the same member twice in the list. Pasting the same list again adds nobody twice.
 4. Tap **Add** to add the members that were read. Fix the other lines in the list, or add those members by hand.
 
@@ -39,7 +39,8 @@ Tap a member to see their details. The owner and the secretary can:
 
 - change their name or phone, then tap **Save** (only the owner changes their own contribution or place in the payout order);
 - tap **Put on hold** for someone who has paused, and **End the hold** when they're back;
-- tap **Mark as left** when they leave, and **They're back** if they return. Someone who leaves gives up their place in the payout order.
+- tap **Mark as left** when they leave, and **They're back** if they return. Someone who leaves gives up their place in the payout order, and no longer owes rounds from that day. Rounds before it stay owed.
+- **Put on hold** someone who has paused: they owe nothing for rounds while they are on hold.
 
 ## Good to know
 

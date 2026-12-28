@@ -253,5 +253,6 @@ export const MY_BOOKS_QUESTIONS: { question: string; answers: string[] }[] = [
   { question: "we want to raise the weekly contribution", answers: ["groups-rules"] },
   { question: "how do i put our whatsapp list of members in", answers: ["groups-members"] },
   { question: "i want my treasurer to join the group", answers: ["groups-officers"] },
+  { question: "who never pay their contribution for our ajo", answers: ["groups-rounds"] },
   { question: "when will bukzora read the receipt on my phone", answers: ["my-books-receipt-voice"] },
 ];

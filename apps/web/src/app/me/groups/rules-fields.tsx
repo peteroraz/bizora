@@ -1,8 +1,9 @@
 "use client";
 
-import { amountText, GROUP_FREQUENCIES, GROUP_PAYOUT_ORDERS, parseAmount, type GroupFrequency, type GroupKind, type GroupRules } from "@bizora/contracts";
-import { FormField, Input, Select, Textarea } from "@bizora/ui";
+import { amountText, GROUP_CUSTOM_DATES_MAX, GROUP_FREQUENCIES, GROUP_PAYOUT_ORDERS, parseAmount, type GroupFrequency, type GroupKind, type GroupRules } from "@bizora/contracts";
+import { Button, FormField, Input, Select, Textarea } from "@bizora/ui";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 
 /** Empty amount boxes mean 0, as people leave a fee or penalty empty when there is none. */
 function amount(form: FormData, name: string, currency: string, required: boolean): bigint | null {
@@ -30,11 +31,16 @@ export function readRules(form: FormData, kind: GroupKind, currency: string): { 
     withdrawal = { noticeDays: Math.min(90, whole(form, "noticeDays")), minBalanceMinor: min.toString(), feeMinor: withdrawalFee.toString() };
   }
   const otherRules = String(form.get("otherRules") ?? "").trim();
+  const frequency = String(form.get("frequency")) as GroupFrequency;
+  // Custom rounds (ADR-134): the dates typed, sorted; the first is the first round.
+  const customDates = frequency === "custom" ? [...new Set(form.getAll("customDate").map(String).filter(Boolean))].sort() : null;
+  if (customDates && customDates.length === 0) return { field: "customDates" };
   return {
     rules: {
       contributionMinor: contribution.toString(),
-      frequency: String(form.get("frequency")) as GroupFrequency,
-      startOn: String(form.get("startOn")),
+      frequency,
+      startOn: customDates?.[0] ?? String(form.get("startOn")),
+      customDates,
       payoutOrder: kind === "rotating" ? (String(form.get("payoutOrder")) as GroupRules["payoutOrder"]) : null,
       payoutsPerRound: kind === "rotating" ? Math.min(10, Math.max(1, whole(form, "payoutsPerRound"))) : 1,
       adminFeeMinor: fee.toString(),
@@ -52,6 +58,7 @@ const show = (minor: string | undefined, currency: string) => (minor && BigInt(m
 export function RulesFields({ kind, currency, defaults }: { kind: GroupKind; currency: string; defaults: Partial<GroupRules> & { frequency: GroupFrequency; startOn: string } }) {
   const t = useTranslations("me.groups.form");
   const field = (id: string) => `group-${id}`;
+  const [frequency, setFrequency] = useState<GroupFrequency>(defaults.frequency);
   return (
     <fieldset className="space-y-4">
       <legend className="text-lg font-semibold">{t("rulesTitle")}</legend>
@@ -60,7 +67,7 @@ export function RulesFields({ kind, currency, defaults }: { kind: GroupKind; cur
           <Input id={field("contribution")} name="contribution" inputMode="decimal" autoComplete="off" required defaultValue={show(defaults.contributionMinor, currency)} />
         </FormField>
         <FormField id={field("frequency")} label={t("frequency")}>
-          <Select id={field("frequency")} name="frequency" defaultValue={defaults.frequency}>
+          <Select id={field("frequency")} name="frequency" value={frequency} onChange={(event) => setFrequency(event.target.value as GroupFrequency)}>
             {GROUP_FREQUENCIES.map((frequency) => (
               <option key={frequency} value={frequency}>
                 {t(`frequencies.${frequency}`)}
@@ -68,10 +75,13 @@ export function RulesFields({ kind, currency, defaults }: { kind: GroupKind; cur
             ))}
           </Select>
         </FormField>
-        <FormField id={field("startOn")} label={t("startOn")}>
-          <Input id={field("startOn")} name="startOn" type="date" required defaultValue={defaults.startOn} />
-        </FormField>
+        {frequency !== "custom" ? (
+          <FormField id={field("startOn")} label={t("startOn")}>
+            <Input id={field("startOn")} name="startOn" type="date" required defaultValue={defaults.startOn} />
+          </FormField>
+        ) : null}
       </div>
+      {frequency === "custom" ? <CustomDates defaults={defaults.customDates?.length ? defaults.customDates : [""]} /> : null}
 
       {kind === "rotating" ? (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -137,6 +147,55 @@ export function RulesFields({ kind, currency, defaults }: { kind: GroupKind; cur
       <FormField id={field("otherRules")} label={t("otherRules")} hint={t("otherRulesHint")}>
         <Textarea id={field("otherRules")} name="otherRules" maxLength={2000} rows={3} defaultValue={defaults.otherRules ?? ""} />
       </FormField>
+    </fieldset>
+  );
+}
+
+/** The group's own round dates (ADR-134): one box a date, with Add another date. At least one. */
+function CustomDates({ defaults }: { defaults: string[] }) {
+  const t = useTranslations("me.groups.form");
+  const [dates, setDates] = useState(() => defaults.map((value, index) => ({ key: index, value })));
+  const [next, setNext] = useState(defaults.length);
+  return (
+    <fieldset className="space-y-2" data-testid="custom-dates">
+      <legend className="text-sm font-medium">{t("customDates")}</legend>
+      <p className="text-sm text-muted">{t("customDatesHint")}</p>
+      <ol className="space-y-2">
+        {dates.map((date, index) => (
+          <li key={date.key} className="flex items-center gap-2">
+            <label className="sr-only" htmlFor={`custom-date-${date.key}`}>
+              {t("customDateLabel", { number: index + 1 })}
+            </label>
+            <Input
+              id={`custom-date-${date.key}`}
+              name="customDate"
+              type="date"
+              required
+              className="max-w-xs"
+              value={date.value}
+              onChange={(event) => setDates((list) => list.map((item) => (item.key === date.key ? { ...item, value: event.target.value } : item)))}
+            />
+            {dates.length > 1 ? (
+              <Button type="button" variant="ghost" size="sm" onClick={() => setDates((list) => list.filter((item) => item.key !== date.key))}>
+                {t("customDateRemove")}
+              </Button>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+      {dates.length < GROUP_CUSTOM_DATES_MAX ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            setDates((list) => [...list, { key: next, value: "" }]);
+            setNext((value) => value + 1);
+          }}
+        >
+          {t("customDateAdd")}
+        </Button>
+      ) : null}
     </fieldset>
   );
 }
