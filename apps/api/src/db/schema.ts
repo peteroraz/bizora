@@ -3176,6 +3176,43 @@ export const coopObligations = pgTable("coop_obligations", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** A group's ledger account (ADR-135): a place money is held, what members have saved, or the group's income. */
+export const coopAccounts = pgTable(
+  "coop_accounts",
+  {
+    id: uuid("id").primaryKey(),
+    spaceId: uuid("space_id").notNull(),
+    code: varchar("code", { length: 64 }).notNull(),
+    type: varchar("type", { length: 10 }).$type<"asset" | "liability" | "income" | "expense">().notNull(),
+    officerId: uuid("officer_id"),
+    memberId: uuid("member_id"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("coop_accounts_space_id_code_key").on(table.spaceId, table.code)],
+);
+
+/** A group journal entry (ADR-135). Immutable and balanced; a mistake is undone by a reversing entry. */
+export const coopJournalEntries = pgTable("coop_journal_entries", {
+  id: uuid("id").primaryKey(),
+  spaceId: uuid("space_id").notNull(),
+  postedOn: date("posted_on").notNull(),
+  sourceType: varchar("source_type", { length: 16 }).$type<"collection" | "handover" | "payout" | "withdrawal" | "charge">().notNull(),
+  sourceId: uuid("source_id").notNull(),
+  memo: varchar("memo", { length: 200 }),
+  reversesEntryId: uuid("reverses_entry_id"),
+  createdByUserId: uuid("created_by_user_id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A line of a group journal entry: debit positive, credit negative. */
+export const coopJournalLines = pgTable("coop_journal_lines", {
+  id: uuid("id").primaryKey(),
+  entryId: uuid("entry_id").notNull(),
+  spaceId: uuid("space_id").notNull(),
+  accountId: uuid("account_id").notNull(),
+  amountMinor: bigint("amount_minor", { mode: "bigint" }).notNull(),
+});
+
 /** A group's rules from a date (ADR-131). Immutable: a change is a new version. */
 export const coopRuleVersions = pgTable(
   "coop_rule_versions",
