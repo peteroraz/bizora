@@ -98,3 +98,9 @@ variable "billing_export_table" {
   description = "Google's billing export table (ADR-093), once billing export is turned on: see docs/runbooks/costs.md."
   default     = ""
 }
+
+variable "moved_to" {
+  type        = string
+  description = "ADR-138: the production address, once Bukzora has moved there. Empty until the move."
+  default     = ""
+}

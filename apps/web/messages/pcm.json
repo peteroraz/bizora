@@ -4231,5 +4231,9 @@
     "gone": "Dem don use this invite, cancel am, or e don expire. Ask for new one.",
     "offline": "This one need network. Try again when network come back.",
     "failed": "Dem no add you. Try again."
+  },
+  "moved": {
+    "text": "Bukzora don move go {address}. This address na only for testing now.",
+    "go": "Go Bukzora"
   }
 }

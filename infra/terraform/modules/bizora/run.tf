@@ -307,6 +307,14 @@ resource "google_cloud_run_v2_service" "web" {
         name  = "PUBLIC_WEB_ORIGIN"
         value = local.web_origin
       }
+      # ADR-138: where Bukzora moved to. Shared links go there; the app's screens stay as the test copy, with a notice.
+      dynamic "env" {
+        for_each = var.moved_to == "" ? [] : [var.moved_to]
+        content {
+          name  = "BUKZORA_MOVED_TO"
+          value = env.value
+        }
+      }
       # ADR-082: marks calls passed on by the web and admin apps, so the API reads the visitor's address.
       env {
         name = "WEB_PROXY_SECRET"
