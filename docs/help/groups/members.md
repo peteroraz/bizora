@@ -49,5 +49,5 @@ Tap a member to see their details. The owner and the secretary can:
 - **Next of kin** is kept only if the owner turns on **Keep members' next of kin** in **Change the details**. Only the owner and the treasurer see it.
 - Every officer can see the member list. Only the owner and the secretary change it, and only the owner sets what a member pays and when they collect.
 - The join and leave dates can't be in the future.
-- A member's page shows their five numbers (expected so far, waiting to be checked, verified, still to pay, paid ahead) and **Record contribution** for them.
+- A member's page shows their five numbers (expected so far, waiting to be checked, verified, still to pay, paid ahead) and **Record contribution** for them. When they owe a penalty, it shows **Penalties owed**; tap it to see them.
 - Groups need the network for now, except recording a contribution, which waits on the phone. With no network, the screens say so; tap **Try again** when you're back online.

@@ -24,7 +24,7 @@ A group's rules are plain fields, with any other rules in your own words. A chan
 
 - **Contribution each round** and **How often**: every day, every week, every 2 weeks or every month, from the **First round**. Or choose **On the group's own dates** and add each **Round date**, such as market days, with **Add another date**.
 - **Rotating groups:** **Who collects first** (a fixed list, by lot, or chosen by the organiser), and how many members collect each round.
-- **Admin fee**, if any, and the **Penalty for a missed payment** after some **Days of grace**. Leave them empty if there are none.
+- **Admin fee**, if any, and the **Penalty for a missed payment** after some **Days of grace**. Leave them empty if there are none. Bukzora never adds the penalty by itself: the treasurer adds it on **Penalties**.
 - **Savings groups:** **Days' notice to withdraw**, the **Balance that must stay**, and the **Fee for a withdrawal**.
 - **Who must approve** payouts, withdrawals and corrections: **One officer** or **Two officers**, besides whoever asks.
 - **Other rules:** anything else members agreed.

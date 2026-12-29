@@ -34,6 +34,9 @@ export default function GroupPage() {
   }
   const { group, rules, upcoming, versions } = view;
   const can = (permission: string) => group.permissions.includes(permission);
+  // Penalties (ADR-137): shown when the rules have one, or any was added under earlier rules.
+  const penalties = group.rounds.numbers.penalties;
+  const penaltiesShown = BigInt(rules?.rules.penalty?.amountMinor ?? "0") > 0n || penalties.owed > 0 || penalties.toAdd > 0;
   const facts = [
     [t("form.area"), [group.area, group.state].filter(Boolean).join(", ")],
     [t("form.contactName"), [group.contactName, group.contactPhone].filter(Boolean).join(" · ")],
@@ -105,9 +108,18 @@ export default function GroupPage() {
         <Card className="space-y-2">
           <p className="font-medium">{t("numbers.title")}</p>
           <FiveNumbers numbers={group.rounds.numbers} currency={group.currency} testId="group-numbers" />
-          <Link href={`/me/groups/${id}/collections`} className="text-sm text-primary underline-offset-2 hover:underline">
-            {t("collections.all")}
-          </Link>
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            <Link href={`/me/groups/${id}/collections`} className="text-sm text-primary underline-offset-2 hover:underline">
+              {t("collections.all")}
+            </Link>
+            {penaltiesShown ? (
+              <Link href={`/me/groups/${id}/penalties`} className="text-sm text-primary underline-offset-2 hover:underline" data-testid="group-penalties">
+                {penalties.owed || penalties.toAdd
+                  ? t("penalties.summary", { amount: formatCurrency(BigInt(penalties.owedMinor), group.currency, locale), toAdd: penalties.toAdd })
+                  : t("penalties.title")}
+              </Link>
+            ) : null}
+          </div>
         </Card>
       ) : null}
       {can("coop.members.read") ? <RoundsCard id={id} group={group} /> : null}

@@ -46,6 +46,8 @@ export const CONFIRM_ACTIONS = [
   "invite_to_space",
   // Groups (ADR-136): verifying a contribution, or undoing a verified one.
   "check_group_money",
+  // Groups (ADR-137): adding or waiving a penalty.
+  "group_penalty",
   "invite_staff",
   "change_staff",
   "staff_pin",

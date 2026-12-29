@@ -1373,6 +1373,7 @@
       "owner_alert_change_group_rules": "{name} change group rules.",
       "owner_alert_invite_to_space": "{name} invite person enter book or group.",
       "owner_alert_check_group_money": "{name} check or undo group money.",
+      "owner_alert_group_penalty": "{name} add or forgive penalty for group.",
       "collection_rejected": "{name} refuse contribution wey you record for {summary}"
     },
     "alertFallback": "Something need you. Open Bukzora to see am.",
@@ -3908,8 +3909,9 @@
         "total": "{count, plural, one {# member} other {# members}} owe {amount} for rounds wey don pass.",
         "rounds": "{count, plural, one {# round} other {# rounds}}, the first one due {date}",
         "call": "Call {phone}",
-        "lead": "We work am out from the rounds and the money wey enter. Bukzora no dey add penalty by imself.",
-        "graceLead": "We work am out from the rounds and the money wey enter. The rules give {days, plural, one {# day} other {# days}} of grace; Bukzora no dey add penalty by imself."
+        "lead": "We work am out from the rounds and the money wey enter. Bukzora no dey add penalty by imself: the treasurer dey add am for Penalties.",
+        "graceLead": "We work am out from the rounds and the money wey enter. The rules give {days, plural, one {# day} other {# days}} of grace; Bukzora no dey add penalty by imself: the treasurer dey add am for Penalties.",
+        "penalties": "Add penalty for rounds wey late"
       },
       "numbers": {
         "title": "The group money",
@@ -4013,7 +4015,61 @@
         "rejectedNow": "We refuse {amount} from {name}.",
         "reversedNow": "We undo {amount} from {name}. E no count again.",
         "actionFailed": "E no work. Try again.",
-        "onlyVerified": "Na only contributions wey dem don check dey count for wetin members pay and the group money. Undo dey keep the record, with the reason."
+        "onlyVerified": "Na only contributions wey dem don check dey count for wetin members pay and the group money. Undo dey keep the record, with the reason.",
+        "paysLabel": "Wetin this money be for?",
+        "paysRounds": "Their rounds",
+        "paysPenalty": "Their penalty ({amount} wey dem owe)",
+        "forPenalty": "For the penalty"
+      },
+      "penalties": {
+        "title": "Penalties",
+        "summary": "Penalties: {amount} wey dem owe{toAdd, plural, =0 {} one {, # to add} other {, # to add}}",
+        "memberOwes": "Penalty wey dem owe: {amount}",
+        "rulesNow": "The rules: {amount} for round wey dem no pay {days, plural, =0 {for the day} one {inside # day} other {inside # days}}.",
+        "rulesNone": "The rules no get penalty now. Change the rules to put one.",
+        "tabsLabel": "Show penalties",
+        "tabs": {
+          "add": "To add",
+          "owed": "Dem owe",
+          "paid": "Dem don pay",
+          "waived": "Dem forgive"
+        },
+        "statuses": {
+          "owed": "Dem owe",
+          "paid": "Dem don pay",
+          "waived": "Dem forgive"
+        },
+        "empty": {
+          "add": "No penalty to add",
+          "addLead": "Every round wey pass im days of grace, dem pay am on time, or e don get im penalty.",
+          "owed": "Nobody owe penalty",
+          "paid": "Nobody don pay penalty yet",
+          "waived": "Nobody penalty dem forgive"
+        },
+        "addAll": "Add all {count} ({amount})",
+        "add": "Add penalty",
+        "addedNow": "We don add {count, plural, one {# penalty} other {# penalties}}: {amount}.",
+        "addedNone": "We no add any penalty. The list don change; look am again.",
+        "lateRound": "Round {number}, {date}: {unpaid} wey dem no pay on time",
+        "checkFirst": "Money from them dey wait make person check am. Check am first: e fit don come on time.",
+        "forRound": "For round {number}, {date}",
+        "addedBy": "{name} add am",
+        "partPaid": "{amount} don pay",
+        "waiverReason": "forgive: {reason}",
+        "waivedBy": "{name} forgive am",
+        "waive": "Forgive am",
+        "waiveWhy": "Why you wan forgive am?",
+        "waiveConfirm": "Forgive am",
+        "waiveWaiting": "E dey wait make another person agree to forgive am.",
+        "waiveAgree": "Agree to forgive am ({name} ask)",
+        "waiveAsked": "You don ask to forgive am. The rules need another person to agree.",
+        "decline": "No forgive am",
+        "takeBack": "Take back wetin I ask",
+        "cancel": "Cancel",
+        "failed": "E no work. Try again.",
+        "declinedNow": "{name} still owe the penalty.",
+        "waivedNow": "We don forgive {amount} of {name} penalty.",
+        "lead": "Bukzora no dey add penalty by imself, and e no dey hide am inside contribution. Money go pay member rounds first, then penalty, unless dem record am for the penalty. Penalty money na the group own, no be the pot own."
       }
     },
     "startGroups": {
@@ -4154,7 +4210,8 @@
         "other": "do am",
         "change_group_rules": "change the group rules",
         "invite_to_space": "invite person enter this book or group",
-        "check_group_money": "check or undo group money"
+        "check_group_money": "check or undo group money",
+        "group_penalty": "add or forgive group penalty"
       }
     }
   },

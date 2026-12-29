@@ -15,7 +15,8 @@ type ArrearsView = { today: string; graceDays: number; totals: Arrears; items: I
 
 /**
  * Arrears (ADR-134): members behind on rounds that have passed, the most owed first, with a phone to call. Worked out
- * from the rounds and the money received, never typed in. A penalty is never added by itself.
+ * from the rounds and the money received, never typed in. A penalty is never added by itself: the treasurer adds it
+ * on the Penalties page (ADR-137).
  */
 export default function GroupArrearsPage() {
   const { id } = useParams<{ id: string }>();
@@ -95,6 +96,11 @@ export default function GroupArrearsPage() {
             </ul>
           </Card>
           <p className="text-sm text-muted">{data.graceDays > 0 ? t("arrears.graceLead", { days: data.graceDays }) : t("arrears.lead")}</p>
+          {data.items.some((item) => item.pastGrace) ? (
+            <Link href={`/me/groups/${id}/penalties`} className="text-sm text-primary underline-offset-2 hover:underline" data-testid="arrears-penalties">
+              {t("arrears.penalties")}
+            </Link>
+          ) : null}
         </>
       )}
     </>

@@ -3168,7 +3168,7 @@ export const coopObligations = pgTable("coop_obligations", {
   spaceId: uuid("space_id").notNull(),
   roundId: uuid("round_id").notNull(),
   memberId: uuid("member_id").notNull(),
-  kind: varchar("kind", { length: 16 }).$type<"contribution">().notNull().default("contribution"),
+  kind: varchar("kind", { length: 16 }).$type<"contribution" | "penalty">().notNull().default("contribution"),
   amountMinor: bigint("amount_minor", { mode: "bigint" }).notNull(),
   cancelsObligationId: uuid("cancels_obligation_id"),
   reason: varchar("reason", { length: 200 }),
@@ -3202,6 +3202,8 @@ export const coopCollections = pgTable("coop_collections", {
   reversalReason: varchar("reversal_reason", { length: 200 }),
   reversedByUserId: uuid("reversed_by_user_id"),
   reversedAt: timestamp("reversed_at", { withTimezone: true }),
+  /** What the member said it is for: their rounds, or the penalty they owe (ADR-137). */
+  pays: varchar("pays", { length: 10 }).$type<"rounds" | "penalties">().notNull().default("rounds"),
 });
 
 /** How a verified collection pays a member's rounds, or money paid ahead (ADR-136). Immutable. */
@@ -3210,10 +3212,24 @@ export const coopAllocations = pgTable("coop_allocations", {
   spaceId: uuid("space_id").notNull(),
   collectionId: uuid("collection_id").notNull(),
   obligationId: uuid("obligation_id"),
-  kind: varchar("kind", { length: 10 }).$type<"round" | "advance">().notNull(),
+  kind: varchar("kind", { length: 10 }).$type<"round" | "penalty" | "advance">().notNull(),
   amountMinor: bigint("amount_minor", { mode: "bigint" }).notNull(),
   reversesAllocationId: uuid("reverses_allocation_id"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Waiving a penalty (ADR-137): asked with a reason, then waived by a cancelling charge, or declined. */
+export const coopWaivers = pgTable("coop_waivers", {
+  id: uuid("id").primaryKey(),
+  spaceId: uuid("space_id").notNull(),
+  obligationId: uuid("obligation_id").notNull(),
+  reason: varchar("reason", { length: 200 }).notNull(),
+  requestedByUserId: uuid("requested_by_user_id").notNull(),
+  requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
+  status: varchar("status", { length: 10 }).$type<"requested" | "waived" | "declined">().notNull().default("requested"),
+  decidedByUserId: uuid("decided_by_user_id"),
+  decidedAt: timestamp("decided_at", { withTimezone: true }),
+  cancelObligationId: uuid("cancel_obligation_id"),
 });
 
 /** A group's ledger account (ADR-135): a place money is held, what members have saved, or the group's income. */

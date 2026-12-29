@@ -7,7 +7,7 @@ import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { useFormatLocale } from "@/i18n/format-locale";
-import { formatDay, formatPhone } from "@/i18n/format";
+import { formatCurrency, formatDay, formatPhone } from "@/i18n/format";
 import { api } from "../../../../../../lib/api";
 import { FiveNumbers } from "../../../five-numbers";
 import { GroupOffline, type Member, type MemberRounds, type NextOfKin, useGroup } from "../../../group-data";
@@ -145,6 +145,13 @@ export default function GroupMemberPage() {
       <Card className="space-y-2" data-testid="member-rounds">
         <p className="font-medium">{t("rounds.memberTitle")}</p>
         <FiveNumbers numbers={data.rounds} currency={group.currency} testId="member-numbers" />
+        {BigInt(data.rounds.penaltiesOwedMinor ?? "0") > 0n ? (
+          <p className="text-sm text-warning" data-testid="member-penalties">
+            <Link href={`/me/groups/${id}/penalties?tab=owed&memberId=${member.id}`} className="underline-offset-2 hover:underline">
+              {t("penalties.memberOwes", { amount: formatCurrency(BigInt(data.rounds.penaltiesOwedMinor), group.currency, locale) })}
+            </Link>
+          </p>
+        ) : null}
         {data.rounds.next && member.status !== "left" ? (
           <p className="text-sm">{t("rounds.nextOne", { number: data.rounds.next.number, date: formatDay(data.rounds.next.dueOn, locale) })}</p>
         ) : null}

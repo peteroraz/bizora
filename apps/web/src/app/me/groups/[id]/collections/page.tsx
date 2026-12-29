@@ -20,6 +20,7 @@ type Collection = {
   receivedOn: string;
   reference: string | null;
   heldBy: string;
+  pays: "rounds" | "penalties";
   reportedBy: string | null;
   mine: boolean;
   status: "reported" | "verified" | "rejected" | "reversed";
@@ -179,6 +180,7 @@ function Collections() {
                   <span className="shrink-0 text-right">
                     <span className="block font-medium tabular-nums">{money(item.amountMinor)}</span>
                     <Badge tone={item.status === "verified" ? "success" : item.status === "reported" ? "warning" : "neutral"}>{t(`statuses.${item.status}`)}</Badge>
+                    {item.pays === "penalties" ? <span className="block text-xs text-muted">{t("forPenalty")}</span> : null}
                   </span>
                 </div>
                 <p className="text-xs text-muted">
