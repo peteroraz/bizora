@@ -58,8 +58,9 @@ test("Mama Nkechi sees her ajo's rounds, what each member owes, and who is behin
   await expect(ada.getByRole("link", { name: "Call 0803 123 4567" })).toHaveAttribute("href", "tel:+2348031234567");
   await ada.getByRole("link", { name: /Ada Obi/ }).click();
   await expect(page.getByTestId("member-rounds")).toContainText("₦20,000.00");
-  await expect(page.getByTestId("member-rounds")).toContainText("₦15,000.00");
-  await expect(page.getByTestId("member-rounds")).toContainText("Round 5");
+  // Still to pay: expected so far, today's round too, less what was verified (nothing yet).
+  await expect(page.getByTestId("member-numbers").locator('[data-number="outstanding"]')).toContainText("₦20,000.00");
+  await expect(page.getByTestId("member-rounds")).toContainText("Next: round 5");
 
   // From next week, the market days the group agreed.
   await page.goto(`/me/groups/${group}/rules`);

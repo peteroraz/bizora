@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useFormatLocale } from "@/i18n/format-locale";
 import { formatCurrency, formatDay } from "@/i18n/format";
+import { FiveNumbers } from "../five-numbers";
 import { type Group, GroupOffline, type RuleVersion, useGroup, useRuleSentences } from "../group-data";
 
 /**
@@ -15,6 +16,7 @@ import { type Group, GroupOffline, type RuleVersion, useGroup, useRuleSentences 
 export default function GroupPage() {
   const { id } = useParams<{ id: string }>();
   const t = useTranslations("me.groups");
+  const locale = useFormatLocale();
   const { view, reload } = useGroup(id);
   const { sentences, day } = useRuleSentences(view && typeof view === "object" ? view.group.currency : "NGN");
 
@@ -81,6 +83,31 @@ export default function GroupPage() {
               {t("inviteOfficer")}
             </Link>
           ) : null}
+        </Card>
+      ) : null}
+      {can("coop.collect") || can("coop.verify") ? (
+        <div className="flex flex-wrap gap-2">
+          {can("coop.collect") ? (
+            <Link href={`/me/groups/${id}/collections/new`} className={buttonVariants()} data-testid="record-contribution">
+              {t("collections.record")}
+            </Link>
+          ) : null}
+          {can("coop.verify") ? (
+            <Link href={`/me/groups/${id}/collections?status=reported`} className={buttonVariants({ variant: "secondary" })} data-testid="to-check">
+              {BigInt(group.rounds.numbers.reportedMinor) > 0n
+                ? t("collections.toCheckAmount", { amount: formatCurrency(BigInt(group.rounds.numbers.reportedMinor), group.currency, locale) })
+                : t("collections.toCheck")}
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
+      {can("coop.members.read") ? (
+        <Card className="space-y-2">
+          <p className="font-medium">{t("numbers.title")}</p>
+          <FiveNumbers numbers={group.rounds.numbers} currency={group.currency} testId="group-numbers" />
+          <Link href={`/me/groups/${id}/collections`} className="text-sm text-primary underline-offset-2 hover:underline">
+            {t("collections.all")}
+          </Link>
         </Card>
       ) : null}
       {can("coop.members.read") ? <RoundsCard id={id} group={group} /> : null}

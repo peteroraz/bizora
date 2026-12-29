@@ -2338,7 +2338,9 @@
       "owner_alert_delete_book": "{name} deleted a book.",
       "owner_alert_other": "{name} made an important change.",
       "owner_alert_change_group_rules": "{name} changed a group's rules.",
-      "owner_alert_invite_to_space": "{name} invited someone to a book or group."
+      "owner_alert_invite_to_space": "{name} invited someone to a book or group.",
+      "owner_alert_check_group_money": "{name} verified or undid a group's money.",
+      "collection_rejected": "{name} rejected a contribution you recorded for {summary}"
     },
     "alertFallback": "Something needs you. Open Bukzora to see it.",
     "alerts": {
@@ -5477,7 +5479,7 @@
         "emptyLead": "Rounds start on {date}. Each round appears here on its day, with what every member owes.",
         "owing": "{count, plural, =0 {nobody owes} one {# member owes} other {# members owe}}",
         "older": "Show older rounds",
-        "paidLater": "Recording contributions comes next. Until then, Bukzora shows what is owed, and nothing as paid.",
+        "paidLater": "Only verified contributions count as paid.",
         "missing": "This round isn't in the group, or the group isn't one of yours.",
         "back": "Back to rounds",
         "expected": "Should bring in",
@@ -5497,7 +5499,9 @@
         "expectedSoFar": "Expected so far",
         "stillOwed": "Owed for past rounds",
         "nextLabel": "Next round",
-        "nextShort": "Round {number}, {date}"
+        "nextShort": "Round {number}, {date}",
+        "nextOne": "Next: round {number} on {date}",
+        "paidOf": "{paid} of {expected}"
       },
       "arrears": {
         "title": "Who is behind",
@@ -5508,6 +5512,110 @@
         "call": "Call {phone}",
         "lead": "Worked out from the rounds and the money received. A penalty is never added by itself.",
         "graceLead": "Worked out from the rounds and the money received. The rules give {days, plural, one {# day} other {# days}} of grace; a penalty is never added by itself."
+      },
+      "numbers": {
+        "title": "The group's money",
+        "expected": "Expected so far",
+        "expectedHint": "What the rules say should be paid by today",
+        "reported": "Waiting to be checked",
+        "reportedHint": "Recorded, not yet verified",
+        "verified": "Verified",
+        "outstanding": "Still to pay",
+        "outstandingHint": "Expected so far, less what was verified",
+        "available": "Available",
+        "inBank": "{amount} in the bank",
+        "withTreasurer": "{amount} with the treasurer",
+        "withCollectors": "{amount} with collectors",
+        "ahead": "Paid ahead",
+        "aheadHint": "Pays their next rounds as they come"
+      },
+      "collections": {
+        "title": "Contributions",
+        "record": "Record contribution",
+        "recordLead": "Money a member paid. Someone else checks it before it counts.",
+        "toCheck": "To check",
+        "toCheckAmount": "To check: {amount}",
+        "all": "See all contributions",
+        "theirs": "Their contributions",
+        "member": "Member",
+        "pickMember": "Choose the member",
+        "amount": "Amount ({currency})",
+        "roundAmount": "Their round: {amount}",
+        "badAmount": "Enter an amount more than 0.",
+        "method": "How they paid",
+        "methods": {
+          "cash": "Cash",
+          "transfer": "Bank transfer",
+          "pos": "POS"
+        },
+        "receivedOn": "Day received",
+        "heldBy": "Where the money is now",
+        "holders": {
+          "collector": "With me (collector)",
+          "treasurer": "With the treasurer",
+          "bank": "In the group's bank account"
+        },
+        "reference": "Reference",
+        "referenceHint": "A transfer reference or a note, if any.",
+        "photo": "Photo of the receipt",
+        "photoHint": "Optional. Needs the network.",
+        "photoFailed": "The photo didn't upload. Try again, or remove it.",
+        "photoOffline": "The photo needs the network. Remove it to keep the record on this phone, or try again when you're online.",
+        "save": "Record it",
+        "saving": "Recording…",
+        "failed": "That wasn't recorded. Try again.",
+        "recorded": "{amount} from {name} recorded.",
+        "recordedLead": "It's waiting to be checked. Only then does it count.",
+        "kept": "{amount} from {name} kept on this phone.",
+        "keptLead": "No network. It will send by itself when the network is back, once, then wait to be checked.",
+        "seeMine": "See what I recorded",
+        "checkedBySomeoneElse": "The treasurer or chairman checks each contribution against the cash or the bank app. Nobody checks their own.",
+        "waitingTitle": "{count, plural, one {# contribution waiting on this phone} other {# contributions waiting on this phone}}",
+        "waitingRefused": "refused: {reason}",
+        "tabsLabel": "Show contributions",
+        "tabs": {
+          "reported": "To check",
+          "verified": "Verified",
+          "rejected": "Rejected",
+          "reversed": "Undone",
+          "mine": "Mine"
+        },
+        "statuses": {
+          "reported": "To check",
+          "verified": "Verified",
+          "rejected": "Rejected",
+          "reversed": "Undone"
+        },
+        "empty": {
+          "reported": "Nothing to check",
+          "verified": "Nothing verified yet",
+          "rejected": "Nothing rejected",
+          "reversed": "Nothing undone",
+          "mine": "You haven't recorded any"
+        },
+        "recordedBy": "Recorded by {name}",
+        "you": "you",
+        "verifiedBy": "verified by {name}",
+        "rejectedBy": "rejected by {name}",
+        "undoReason": "undone: {reason}",
+        "seeReceipt": "See the receipt",
+        "verify": "Verify",
+        "reject": "Reject",
+        "rejectWhy": "Why reject it?",
+        "rejectConfirm": "Reject it",
+        "someoneElse": "You recorded this. Someone else checks it.",
+        "reverse": "Undo",
+        "reverseWhy": "Why undo it?",
+        "reverseConfirm": "Undo it",
+        "reverseWaiting": "Waiting for someone else to agree to undo it.",
+        "reverseAgree": "Agree to undo ({name} asked)",
+        "reverseAsked": "Asked to undo. The rules need someone else to agree.",
+        "cancel": "Cancel",
+        "verifiedNow": "{amount} from {name} verified.",
+        "rejectedNow": "{amount} from {name} rejected.",
+        "reversedNow": "{amount} from {name} undone. It no longer counts.",
+        "actionFailed": "That didn't work. Try again.",
+        "onlyVerified": "Only verified contributions count towards what members paid and the group's money. Undoing keeps the record, with the reason."
       }
     },
     "startGroups": {
@@ -5647,7 +5755,8 @@
         "download": "download these records",
         "other": "do this",
         "change_group_rules": "change the group's rules",
-        "invite_to_space": "invite someone to this book or group"
+        "invite_to_space": "invite someone to this book or group",
+        "check_group_money": "verify or undo a group's money"
       }
     }
   },

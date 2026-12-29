@@ -157,7 +157,7 @@ function Waiting({ book, items }: { book: Book; items: WaitingRecord[] }) {
                       {typeof item.payload.note === "string" && item.payload.note ? <span className="font-normal text-muted"> · {item.payload.note}</span> : null}
                     </span>
                     <span className="block text-xs text-muted">
-                      {t(`kinds.${kind}`)} · {when(item.payload.occurredAt)}
+                      {t(`kinds.${kind}`)} · {when(String(item.payload.occurredAt))}
                     </span>
                     {item.status === "pending" ? (
                       <Badge>{item.error ? offline("stillWaiting", { reason: item.error.message }) : offline("waiting")}</Badge>

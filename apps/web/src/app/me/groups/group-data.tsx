@@ -36,8 +36,11 @@ export type MemberCounts = { active: number; on_hold: number; left: number };
 export type Arrears = { outstandingMinor: string; members: number };
 export type ComingRound = { number: number; dueOn: string; expectedMinor: string; collectors?: Collector[] };
 export type Collector = { memberNo: number; name: string };
-export type RoundsSummary = { last: { id: string; number: number; dueOn: string } | null; next: ComingRound | null; arrears: Arrears };
-export type MemberRounds = { expectedMinor: string; paidMinor: string; outstandingMinor: string; next: ComingRound | null };
+/** The five numbers (ADR-136): expected so far, reported and not yet checked, verified, outstanding, and available. */
+export type Numbers = { expectedMinor: string; reportedMinor: string; verifiedMinor: string; outstandingMinor: string; aheadMinor: string };
+export type GroupNumbers = Numbers & { available: { totalMinor: string; bankMinor: string; treasurerMinor: string; collectorsMinor: string } };
+export type RoundsSummary = { last: { id: string; number: number; dueOn: string } | null; next: ComingRound | null; arrears: Arrears; numbers: GroupNumbers };
+export type MemberRounds = Numbers & { next: ComingRound | null };
 
 /** The day members join by default: the group's first counted round, when that has come; otherwise today. */
 export function defaultJoinDay(group: Pick<Group, "roundsFrom">, today: string) {

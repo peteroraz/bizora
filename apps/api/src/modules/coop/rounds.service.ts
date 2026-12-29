@@ -11,6 +11,8 @@ import type { SpaceContext } from "../spaces/space-context.js";
 import { SpaceDb } from "../spaces/space-db.js";
 import { dayIn } from "../spaces/space-entitlements.service.js";
 import { spaceNotFound } from "../spaces/space.guard.js";
+import { chargesFor, useAdvances } from "./allocations.js";
+import { CoopLedgerService } from "./ledger.service.js";
 
 /** At most this many rounds are made in one go (a group nobody opened for a long time catches up over a few calls). */
 const MAX_MADE_AT_ONCE = 400;
@@ -31,6 +33,7 @@ export class CoopRoundsService {
   constructor(
     @Inject(DB) private readonly db: AppDatabase,
     @Inject(SpaceDb) private readonly spaceDb: SpaceDb,
+    @Inject(CoopLedgerService) private readonly ledger: CoopLedgerService,
   ) {}
 
   /** Makes the rounds that have fallen due, with what each member owes. Safe to run any number of times. */
@@ -71,6 +74,8 @@ export class CoopRoundsService {
           AND (m.status = 'active' OR (m.status = 'left' AND m.left_on > ${round.dueOn}::date))
         ON CONFLICT DO NOTHING`);
     }
+    // Money members paid ahead pays the rounds just made (ADR-136).
+    if (due.length) await useAdvances(tx, spaceId);
     return due.length;
   }
 
@@ -90,16 +95,16 @@ export class CoopRoundsService {
   }
 
   /**
-   * A member who left: charges for rounds on or after the day they left are cancelled, each by a row with the
-   * opposite amount. Nothing is paid before CO5; from then, only charges with nothing paid on them are cancelled.
+   * A member who left: what is still due on rounds from the day they left is cancelled, by a row with the opposite
+   * amount. What they already paid on those rounds stays paid.
    */
   async cancelAfterLeaving(tx: DbExecutor, spaceId: string, memberId: string, leftOn: string, userId: string) {
     await tx.execute(sql`
       INSERT INTO coop_obligations (id, space_id, round_id, member_id, kind, amount_minor, cancels_obligation_id, reason, created_by_user_id)
-      SELECT gen_random_uuid(), o.space_id, o.round_id, o.member_id, o.kind, -o.amount_minor, o.id, ${`Left the group on ${leftOn}`}, ${userId}::uuid
-      FROM coop_obligations o JOIN coop_rounds r ON r.id = o.round_id
-      WHERE o.space_id = ${spaceId}::uuid AND o.member_id = ${memberId}::uuid AND o.cancels_obligation_id IS NULL AND r.due_on >= ${leftOn}::date
-        AND NOT EXISTS (SELECT 1 FROM coop_obligations c WHERE c.cancels_obligation_id = o.id)`);
+      SELECT gen_random_uuid(), ${spaceId}::uuid, d.round_id, d.member_id, d.kind, -(d.charged - d.paid), d.id, ${`Left the group on ${leftOn}`}, ${userId}::uuid
+      FROM ${chargesFor(spaceId)} d JOIN coop_rounds r ON r.id = d.round_id
+      WHERE d.member_id = ${memberId}::uuid AND r.due_on >= ${leftOn}::date AND d.charged - d.paid > 0
+        AND NOT EXISTS (SELECT 1 FROM coop_obligations c WHERE c.cancels_obligation_id = d.id)`);
   }
 
   /** The rounds made so far, newest first, with what was expected; the next ones; and the arrears in short. */
@@ -111,13 +116,13 @@ export class CoopRoundsService {
     return this.spaceDb.run(space.spaceId, async (tx) => {
       const [group] = await tx.select({ kind: coopGroups.kind, roundsFrom: coopGroups.roundsFrom }).from(coopGroups).where(eq(coopGroups.spaceId, space.spaceId)).limit(1);
       if (!group) throw spaceNotFound();
-      const rows = rowsOf<{ id: string; number: number; due_on: string | Date; version: number; expected: string; owing: number; first_from: string | null }>(
+      const rows = rowsOf<{ id: string; number: number; due_on: string | Date; version: number; expected: string; paid: string; owing: number }>(
         await tx.execute(sql`
           SELECT r.id, r.number, r.due_on, v.version,
-            coalesce(sum(o.amount_minor), 0)::text AS expected,
-            count(DISTINCT o.member_id) FILTER (WHERE o.cancels_obligation_id IS NULL AND NOT EXISTS (SELECT 1 FROM coop_obligations c WHERE c.cancels_obligation_id = o.id))::int AS owing
+            coalesce(sum(d.charged), 0)::text AS expected, coalesce(sum(d.paid), 0)::text AS paid,
+            count(d.id) FILTER (WHERE d.charged - d.paid > 0)::int AS owing
           FROM coop_rounds r JOIN coop_rule_versions v ON v.id = r.rule_version_id
-          LEFT JOIN coop_obligations o ON o.round_id = r.id
+          LEFT JOIN ${chargesFor(space.spaceId)} d ON d.round_id = r.id
           WHERE r.space_id = ${space.spaceId}::uuid ${before ? sql`AND r.number < ${before}` : sql``}
           GROUP BY r.id, v.version ORDER BY r.number DESC LIMIT 31`),
       );
@@ -135,8 +140,7 @@ export class CoopRoundsService {
           dueOn: dayText(row.due_on),
           ruleVersion: row.version,
           expectedMinor: row.expected,
-          // Money received comes with CO5; until then nothing is paid.
-          paidMinor: "0",
+          paidMinor: row.paid,
           membersOwing: row.owing,
           collectors: collectors.get(row.number) ?? [],
         })),
@@ -160,12 +164,12 @@ export class CoopRoundsService {
         .where(and(eq(coopRounds.id, roundId), eq(coopRounds.spaceId, space.spaceId)))
         .limit(1);
       if (!round) throw roundNotFound();
-      const lines = rowsOf<{ member_id: string; member_no: number; name: string; phone: string | null; status: string; owed: string; cancelled_reason: string | null }>(
+      const lines = rowsOf<{ member_id: string; member_no: number; name: string; phone: string | null; status: string; owed: string; paid: string; cancelled_reason: string | null }>(
         await tx.execute(sql`
-          SELECT m.id AS member_id, m.member_no, m.name, m.phone, m.status, sum(o.amount_minor)::text AS owed,
-            max(o.reason) FILTER (WHERE o.cancels_obligation_id IS NOT NULL) AS cancelled_reason
-          FROM coop_obligations o JOIN coop_members m ON m.id = o.member_id
-          WHERE o.round_id = ${round.id}::uuid
+          SELECT m.id AS member_id, m.member_no, m.name, m.phone, m.status, sum(d.charged)::text AS owed, sum(d.paid)::text AS paid,
+            (SELECT max(c.reason) FROM coop_obligations c WHERE c.cancels_obligation_id = any(array_agg(d.id))) AS cancelled_reason
+          FROM ${chargesFor(space.spaceId)} d JOIN coop_members m ON m.id = d.member_id
+          WHERE d.round_id = ${round.id}::uuid
           GROUP BY m.id ORDER BY m.member_no`),
       );
       const collectors = round.kind === "rotating" ? ((await this.collectorsFor(tx, space.spaceId, [round.number])).get(round.number) ?? []) : [];
@@ -179,7 +183,7 @@ export class CoopRoundsService {
           contributionMinor: (round.rules as GroupRules).contributionMinor,
           passed: round.dueOn < today,
           expectedMinor: lines.reduce((sum, line) => sum + BigInt(line.owed), 0n).toString(),
-          paidMinor: "0",
+          paidMinor: lines.reduce((sum, line) => sum + BigInt(line.paid), 0n).toString(),
           collectors,
         },
         members: lines.map((line) => ({
@@ -189,9 +193,9 @@ export class CoopRoundsService {
           phone: line.phone,
           status: line.status,
           owedMinor: line.owed,
-          paidMinor: "0",
-          outstandingMinor: line.owed,
-          cancelledReason: BigInt(line.owed) === 0n ? line.cancelled_reason : null,
+          paidMinor: line.paid,
+          outstandingMinor: (BigInt(line.owed) - BigInt(line.paid)).toString(),
+          cancelledReason: line.cancelled_reason,
         })),
       };
     });
@@ -207,13 +211,12 @@ export class CoopRoundsService {
       const grace = (current?.rules as GroupRules | undefined)?.penalty?.graceDays ?? 0;
       const rows = rowsOf<{ member_id: string; member_no: number; name: string; phone: string | null; status: string; owed: string; rounds: number; oldest: string | Date }>(
         await tx.execute(sql`
-          SELECT m.id AS member_id, m.member_no, m.name, m.phone, m.status, sum(o.amount_minor)::text AS owed,
-            count(DISTINCT o.round_id) FILTER (WHERE o.cancels_obligation_id IS NULL AND NOT EXISTS (SELECT 1 FROM coop_obligations c WHERE c.cancels_obligation_id = o.id))::int AS rounds,
-            min(r.due_on) FILTER (WHERE o.cancels_obligation_id IS NULL AND NOT EXISTS (SELECT 1 FROM coop_obligations c WHERE c.cancels_obligation_id = o.id)) AS oldest
-          FROM coop_obligations o JOIN coop_rounds r ON r.id = o.round_id JOIN coop_members m ON m.id = o.member_id
-          WHERE o.space_id = ${space.spaceId}::uuid AND r.due_on < ${today}::date
-          GROUP BY m.id HAVING sum(o.amount_minor) > 0
-          ORDER BY sum(o.amount_minor) DESC, m.member_no`),
+          SELECT m.id AS member_id, m.member_no, m.name, m.phone, m.status, sum(d.charged - d.paid)::text AS owed,
+            count(*)::int AS rounds, min(r.due_on) AS oldest
+          FROM ${chargesFor(space.spaceId)} d JOIN coop_rounds r ON r.id = d.round_id JOIN coop_members m ON m.id = d.member_id
+          WHERE r.due_on < ${today}::date AND d.charged - d.paid > 0
+          GROUP BY m.id
+          ORDER BY sum(d.charged - d.paid) DESC, m.member_no`),
       );
       return {
         today,
@@ -238,20 +241,52 @@ export class CoopRoundsService {
     });
   }
 
-  /** One member's rounds in short, for their page: expected so far, still owed, and their next round. */
+  /** One member's rounds in short, for their page: the five numbers (with what they paid ahead) and their next round. */
   async forMember(tx: DbExecutor, space: SpaceContext, memberId: string) {
     const today = dayIn(space.timeZone);
-    const [row] = rowsOf<{ expected: string; owed_past: string; rounds: number }>(
-      await tx.execute(sql`
-        SELECT coalesce(sum(o.amount_minor) FILTER (WHERE r.due_on <= ${today}::date), 0)::text AS expected,
-          coalesce(sum(o.amount_minor) FILTER (WHERE r.due_on < ${today}::date), 0)::text AS owed_past,
-          count(DISTINCT o.round_id)::int AS rounds
-        FROM coop_obligations o JOIN coop_rounds r ON r.id = o.round_id
-        WHERE o.space_id = ${space.spaceId}::uuid AND o.member_id = ${memberId}::uuid`),
-    );
+    const numbers = await this.numbersIn(tx, space.spaceId, space.timeZone, memberId);
     const [last] = await tx.select({ number: coopRounds.number, dueOn: coopRounds.dueOn }).from(coopRounds).where(eq(coopRounds.spaceId, space.spaceId)).orderBy(desc(coopRounds.number)).limit(1);
     const [next] = await this.coming(tx, space.spaceId, today, last ?? null, 1);
-    return { expectedMinor: row?.expected ?? "0", paidMinor: "0", outstandingMinor: row?.owed_past ?? "0", next: next ?? null };
+    return { ...numbers, next: next ?? null };
+  }
+
+  /**
+   * The five numbers (section 1.4): expected so far, reported and not yet checked, verified, still outstanding, and
+   * the money available by where it is held. For the group, or for one member (with what they paid ahead).
+   */
+  async numbersIn(tx: DbExecutor, spaceId: string, timeZone: string, memberId?: string) {
+    const today = dayIn(timeZone);
+    const who = memberId ? sql`AND d.member_id = ${memberId}::uuid` : sql``;
+    const [owed] = rowsOf<{ expected: string; outstanding: string }>(
+      await tx.execute(sql`
+        SELECT coalesce(sum(d.charged), 0)::text AS expected, coalesce(sum(greatest(d.charged - d.paid, 0)), 0)::text AS outstanding
+        FROM (SELECT o.id, o.member_id,
+            o.amount_minor + coalesce((SELECT sum(c.amount_minor) FROM coop_obligations c WHERE c.cancels_obligation_id = o.id), 0) AS charged,
+            coalesce((SELECT sum(a.amount_minor) FROM coop_allocations a WHERE a.obligation_id = o.id), 0) AS paid
+          FROM coop_obligations o JOIN coop_rounds r ON r.id = o.round_id
+          WHERE o.space_id = ${spaceId}::uuid AND o.cancels_obligation_id IS NULL AND r.due_on <= ${today}::date) d
+        WHERE true ${who}`),
+    );
+    const [money] = rowsOf<{ reported: string; verified: string; ahead: string }>(
+      await tx.execute(sql`
+        SELECT coalesce(sum(c.amount_minor) FILTER (WHERE c.status = 'reported'), 0)::text AS reported,
+          coalesce(sum(c.amount_minor) FILTER (WHERE c.status = 'verified'), 0)::text AS verified,
+          coalesce((SELECT sum(a.amount_minor) FROM coop_allocations a JOIN coop_collections x ON x.id = a.collection_id
+            WHERE a.space_id = ${spaceId}::uuid AND a.kind = 'advance' ${memberId ? sql`AND x.member_id = ${memberId}::uuid` : sql``}), 0)::text AS ahead
+        FROM coop_collections c WHERE c.space_id = ${spaceId}::uuid ${memberId ? sql`AND c.member_id = ${memberId}::uuid` : sql``}`),
+    );
+    const numbers = { expectedMinor: owed!.expected, reportedMinor: money!.reported, verifiedMinor: money!.verified, outstandingMinor: owed!.outstanding, aheadMinor: money!.ahead };
+    if (memberId) return numbers;
+    const balances = await this.ledger.balances(tx, spaceId);
+    return {
+      ...numbers,
+      available: {
+        totalMinor: balances.heldMinor.toString(),
+        bankMinor: balances.places.bank.toString(),
+        treasurerMinor: balances.places.treasurer.toString(),
+        collectorsMinor: balances.places.collectors.reduce((sum, item) => sum + item.heldMinor, 0n).toString(),
+      },
+    };
   }
 
   /** For the group's page: the last round made, the next one, and the arrears in short. */
@@ -259,7 +294,7 @@ export class CoopRoundsService {
     const today = dayIn(timeZone);
     const [last] = await tx.select({ id: coopRounds.id, number: coopRounds.number, dueOn: coopRounds.dueOn }).from(coopRounds).where(eq(coopRounds.spaceId, spaceId)).orderBy(desc(coopRounds.number)).limit(1);
     const [next] = await this.coming(tx, spaceId, today, last ?? null, 1);
-    return { last: last ?? null, next: next ?? null, arrears: await this.arrearsTotals(tx, spaceId, today) };
+    return { last: last ?? null, next: next ?? null, arrears: await this.arrearsTotals(tx, spaceId, today), numbers: await this.numbersIn(tx, spaceId, timeZone) };
   }
 
   /** The next rounds after today and after the last one made, numbered on from it. */
@@ -310,8 +345,8 @@ export class CoopRoundsService {
     const [row] = rowsOf<{ owed: string | null; members: number }>(
       await tx.execute(sql`
         SELECT sum(owed)::text AS owed, count(*)::int AS members FROM (
-          SELECT o.member_id, sum(o.amount_minor) AS owed FROM coop_obligations o JOIN coop_rounds r ON r.id = o.round_id
-          WHERE o.space_id = ${spaceId}::uuid AND r.due_on < ${today}::date GROUP BY o.member_id HAVING sum(o.amount_minor) > 0) owing`),
+          SELECT d.member_id, sum(d.charged - d.paid) AS owed FROM ${chargesFor(spaceId)} d JOIN coop_rounds r ON r.id = d.round_id
+          WHERE r.due_on < ${today}::date AND d.charged - d.paid > 0 GROUP BY d.member_id) owing`),
     );
     return { outstandingMinor: row?.owed ?? "0", members: row?.members ?? 0 };
   }

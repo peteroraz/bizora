@@ -33,5 +33,5 @@ related: [groups-rules, groups-officers, groups-members, my-books-start]
 
 - Starting a group is open to the pilot only for now. When someone adds you to their group, it shows in **My groups**.
 - Add your members from the group's **Members** page. See "Add and manage a group's members".
-- Each round appears under **Rounds** on its day, with what every member owes. See "Rounds and who is behind". Recording contributions comes in the next step of the pilot.
+- Each round appears under **Rounds** on its day, with what every member owes. See "Rounds and who is behind". Record what members pay with **Record contribution**; see "Record contributions and check them".
 - Groups need the network for now. With no network, **My groups** says so; tap **Try again** when you're back online.

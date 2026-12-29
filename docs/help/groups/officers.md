@@ -26,10 +26,10 @@ Officers run the group with you, each with their own Bukzora account. A group ne
 
 1. Open the group from **My groups**, then tap **Officers**.
 2. Under **Invite an officer**, choose **Their role**:
-   - **Chairman:** sees everything and approves money, with the treasurer.
-   - **Treasurer:** checks and approves money, and sees next of kin.
+   - **Chairman:** sees everything and checks contributions, with the treasurer.
+   - **Treasurer:** records and checks contributions, and sees next of kin.
    - **Secretary:** keeps the member list.
-   - **Collector:** collects contributions. The group's plan limits how many collectors it has.
+   - **Collector:** records contributions. The group's plan limits how many collectors it has.
    - **Auditor:** looks over the records without changing them.
 3. Tap **Make an invite link**, then **Send on WhatsApp** or **Copy link**. Send it only to that person. Bukzora may ask you to confirm it's you first.
 4. They open the link, sign in or create an account, and tap **Join**.

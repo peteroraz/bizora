@@ -15,12 +15,14 @@ export type WaitingRecord = {
   id: string;
   userId: string;
   spaceId: string;
+  /** Where it goes: a book's records (the default) or a group's contributions (ADR-136). */
+  target?: "book" | "group";
   /** Shown while waiting; never sent. */
   bookName: string;
   currency: string;
   personName: string | null;
-  /** The record exactly as it will be sent to POST /api/v1/books/:spaceId/entries. */
-  payload: { id: string; kind: string; amountMinor: string; occurredAt: string } & Record<string, unknown>;
+  /** The record exactly as it will be sent: to POST /api/v1/books/:spaceId/entries, or a group's collections. */
+  payload: { id: string; amountMinor: string } & Record<string, unknown>;
   savedAt: string;
   status: "pending" | "rejected";
   attempts: number;
@@ -29,7 +31,7 @@ export type WaitingRecord = {
 };
 
 /** Sends one record. Returns the HTTP status and, when refused, the reason; throws when the network is down. */
-export type SendRecord = (spaceId: string, payload: WaitingRecord["payload"]) => Promise<{ status: number; error?: { code: string; message: string } }>;
+export type SendRecord = (spaceId: string, payload: WaitingRecord["payload"], target?: WaitingRecord["target"]) => Promise<{ status: number; error?: { code: string; message: string } }>;
 
 const STORE = OUTBOX_STORE;
 
@@ -121,7 +123,7 @@ export async function flush(userId: string, send: SendRecord, now: number = Date
   for (const [index, item] of due.entries()) {
     let answer: Awaited<ReturnType<SendRecord>> | null;
     try {
-      answer = await send(item.spaceId, item.payload);
+      answer = await send(item.spaceId, item.payload, item.target);
     } catch {
       answer = null;
     }

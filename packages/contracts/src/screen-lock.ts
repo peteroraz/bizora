@@ -44,6 +44,8 @@ export const CONFIRM_ACTIONS = [
   "change_group_rules",
   // Books and groups (ADR-133): who can open them, and with which role.
   "invite_to_space",
+  // Groups (ADR-136): verifying a contribution, or undoing a verified one.
+  "check_group_money",
   "invite_staff",
   "change_staff",
   "staff_pin",
