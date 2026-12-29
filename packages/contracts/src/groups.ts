@@ -235,6 +235,9 @@ export type CollectionMethod = (typeof COLLECTION_METHODS)[number];
 /** Where the money is now: with the collector who took it, the treasurer, or the group's bank account. */
 export const COLLECTION_HOLDERS = ["collector", "treasurer", "bank"] as const;
 export type CollectionHolder = (typeof COLLECTION_HOLDERS)[number];
+/** Money pays rounds first, then penalties, then ahead; or the penalty first when the member said it is for that. */
+export const COLLECTION_PAYS = ["rounds", "penalties"] as const;
+export type CollectionPays = (typeof COLLECTION_PAYS)[number];
 export const COLLECTION_STATUSES = ["reported", "verified", "rejected", "reversed"] as const;
 export type CollectionStatus = (typeof COLLECTION_STATUSES)[number];
 
@@ -248,6 +251,8 @@ export const coopCollectionCreateSchema = z
     reference: optionalText(80),
     note: optionalText(200),
     heldBy: z.enum(COLLECTION_HOLDERS).optional(),
+    /** What the member said it is for: their rounds (the usual) or the penalty they owe (ADR-137). */
+    pays: z.enum(COLLECTION_PAYS).optional(),
     evidenceId: z.string().uuid().nullable().optional(),
   })
   .strict();
@@ -258,6 +263,20 @@ export const coopCollectionVerifySchema = z.object({ rounds: z.array(z.string().
 const reason = z.string().trim().min(2, "Say why, in a few words.").max(200);
 export const coopCollectionRejectSchema = z.object({ reason }).strict();
 export const coopCollectionReverseSchema = z.object({ reason: reason.optional() }).strict();
+
+/**
+ * Penalties (ADR-137): the treasurer adds the rules' penalty for rounds not paid by the end of the days of grace.
+ * Each item is one member and one round; up to 500 at once ("Add all").
+ */
+export const COOP_PENALTIES_AT_ONCE = 500;
+export const coopPenaltyAddSchema = z
+  .object({ items: z.array(z.object({ memberId: z.string().uuid(), roundId: z.string().uuid() }).strict()).min(1, "Choose who the penalty is for.").max(COOP_PENALTIES_AT_ONCE) })
+  .strict();
+/** Waiving: the reason is needed to ask; agreeing to someone else's request needs none. */
+export const coopPenaltyWaiveSchema = z.object({ reason: reason.optional() }).strict();
+export const coopPenaltyDeclineSchema = z.object({}).strict();
+export const PENALTY_STATUSES = ["owed", "paid", "waived"] as const;
+export type PenaltyStatus = (typeof PENALTY_STATUSES)[number];
 
 /** Where a collection's money is by default: the bank for a transfer or POS; for cash, whoever took it. */
 export function defaultHolder(method: CollectionMethod, reporterIsCollector: boolean): CollectionHolder {

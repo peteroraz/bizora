@@ -46,7 +46,7 @@ const positive = (amount: bigint, what: string) => {
  *
  * | Event | Debit | Credit |
  * |---|---|---|
- * | Verified collection | Where it is held | Member's savings (savings group) or the pot (rotating) |
+ * | Verified collection | Where it is held | Member's savings (savings group) or the pot (rotating); what paid a penalty, the group's penalties |
  * | Confirmed hand-over | Treasurer or bank | The collector |
  * | Paid payout | The pot | Treasurer or bank |
  * | Settled withdrawal | Member's savings | Treasurer or bank |
@@ -54,9 +54,17 @@ const positive = (amount: bigint, what: string) => {
  */
 @Injectable()
 export class CoopLedgerService {
-  /** A verified contribution: the money is now held at `holder`, and owed to the member (savings) or to the pot (rotating). */
-  verifiedCollection(tx: DbExecutor, input: { spaceId: string; collectionId: string; memberId: string; groupKind: "rotating" | "savings"; holder: Place; amountMinor: bigint; on: string; userId: string; memo?: string }) {
+  /**
+   * A verified contribution: the money is now held at `holder`, and owed to the member (savings) or to the pot
+   * (rotating). The part that paid a penalty (ADR-137) is the group's penalty income instead.
+   */
+  verifiedCollection(tx: DbExecutor, input: { spaceId: string; collectionId: string; memberId: string; groupKind: "rotating" | "savings"; holder: Place; amountMinor: bigint; penaltyMinor?: bigint; on: string; userId: string; memo?: string }) {
     const amount = positive(input.amountMinor, "A collection");
+    const penalty = input.penaltyMinor ?? 0n;
+    if (penalty < 0n || penalty > amount) throw new Error("A collection's penalty part must be between 0 and the collection.");
+    const owed: Line[] = [];
+    if (amount - penalty > 0n) owed.push({ account: input.groupKind === "savings" ? { kind: "member", memberId: input.memberId } : { kind: "pot_payable" }, amountMinor: -(amount - penalty) });
+    if (penalty > 0n) owed.push({ account: { kind: "penalties" }, amountMinor: -penalty });
     return this.post(tx, {
       spaceId: input.spaceId,
       sourceType: "collection",
@@ -64,10 +72,7 @@ export class CoopLedgerService {
       postedOn: input.on,
       memo: input.memo,
       userId: input.userId,
-      lines: [
-        { account: input.holder, amountMinor: amount },
-        { account: input.groupKind === "savings" ? { kind: "member", memberId: input.memberId } : { kind: "pot_payable" }, amountMinor: -amount },
-      ],
+      lines: [{ account: input.holder, amountMinor: amount }, ...owed],
     });
   }
 

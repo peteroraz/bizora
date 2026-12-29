@@ -2340,6 +2340,7 @@
       "owner_alert_change_group_rules": "{name} changed a group's rules.",
       "owner_alert_invite_to_space": "{name} invited someone to a book or group.",
       "owner_alert_check_group_money": "{name} verified or undid a group's money.",
+      "owner_alert_group_penalty": "{name} added or waived a penalty in a group.",
       "collection_rejected": "{name} rejected a contribution you recorded for {summary}"
     },
     "alertFallback": "Something needs you. Open Bukzora to see it.",
@@ -5510,8 +5511,9 @@
         "total": "{amount} owed for past rounds, by {count, plural, one {# member} other {# members}}.",
         "rounds": "{count, plural, one {# round} other {# rounds}}, the first due {date}",
         "call": "Call {phone}",
-        "lead": "Worked out from the rounds and the money received. A penalty is never added by itself.",
-        "graceLead": "Worked out from the rounds and the money received. The rules give {days, plural, one {# day} other {# days}} of grace; a penalty is never added by itself."
+        "lead": "Worked out from the rounds and the money received. A penalty is never added by itself: the treasurer adds it on Penalties.",
+        "graceLead": "Worked out from the rounds and the money received. The rules give {days, plural, one {# day} other {# days}} of grace; a penalty is never added by itself: the treasurer adds it on Penalties.",
+        "penalties": "Add penalties for late rounds"
       },
       "numbers": {
         "title": "The group's money",
@@ -5615,7 +5617,61 @@
         "rejectedNow": "{amount} from {name} rejected.",
         "reversedNow": "{amount} from {name} undone. It no longer counts.",
         "actionFailed": "That didn't work. Try again.",
-        "onlyVerified": "Only verified contributions count towards what members paid and the group's money. Undoing keeps the record, with the reason."
+        "onlyVerified": "Only verified contributions count towards what members paid and the group's money. Undoing keeps the record, with the reason.",
+        "paysLabel": "What is this money for?",
+        "paysRounds": "Their rounds",
+        "paysPenalty": "Their penalty ({amount} owed)",
+        "forPenalty": "For the penalty"
+      },
+      "penalties": {
+        "title": "Penalties",
+        "summary": "Penalties: {amount} owed{toAdd, plural, =0 {} one {, # to add} other {, # to add}}",
+        "memberOwes": "Penalties owed: {amount}",
+        "rulesNow": "The rules: {amount} for a round not paid {days, plural, =0 {on its day} one {within # day} other {within # days}}.",
+        "rulesNone": "The rules have no penalty now. Change the rules to set one.",
+        "tabsLabel": "Show penalties",
+        "tabs": {
+          "add": "To add",
+          "owed": "Owed",
+          "paid": "Paid",
+          "waived": "Waived"
+        },
+        "statuses": {
+          "owed": "Owed",
+          "paid": "Paid",
+          "waived": "Waived"
+        },
+        "empty": {
+          "add": "No penalties to add",
+          "addLead": "Every round past its days of grace was paid in time, or already has its penalty.",
+          "owed": "No penalties owed",
+          "paid": "No penalties paid yet",
+          "waived": "No penalties waived"
+        },
+        "addAll": "Add all {count} ({amount})",
+        "add": "Add penalty",
+        "addedNow": "{count, plural, one {# penalty} other {# penalties}} added: {amount}.",
+        "addedNone": "No penalty added. The list has changed; look again.",
+        "lateRound": "Round {number}, {date}: {unpaid} not paid in time",
+        "checkFirst": "A contribution from them is waiting to be checked. Check it first: it may have come in time.",
+        "forRound": "For round {number}, {date}",
+        "addedBy": "Added by {name}",
+        "partPaid": "{amount} paid",
+        "waiverReason": "waive: {reason}",
+        "waivedBy": "waived by {name}",
+        "waive": "Waive",
+        "waiveWhy": "Why waive it?",
+        "waiveConfirm": "Waive it",
+        "waiveWaiting": "Waiting for someone else to agree to waive it.",
+        "waiveAgree": "Agree to waive ({name} asked)",
+        "waiveAsked": "Asked to waive it. The rules need someone else to agree.",
+        "decline": "Don't waive",
+        "takeBack": "Take back my request",
+        "cancel": "Cancel",
+        "failed": "That didn't work. Try again.",
+        "declinedNow": "{name}'s penalty stays owed.",
+        "waivedNow": "{amount} of {name}'s penalty waived.",
+        "lead": "A penalty is never added by itself, and never hidden in a contribution. Money pays a member's rounds first, then penalties, unless it was recorded for the penalty. Penalty money is the group's, not the pot's."
       }
     },
     "startGroups": {
@@ -5756,7 +5812,8 @@
         "other": "do this",
         "change_group_rules": "change the group's rules",
         "invite_to_space": "invite someone to this book or group",
-        "check_group_money": "verify or undo a group's money"
+        "check_group_money": "verify or undo a group's money",
+        "group_penalty": "add or waive a group penalty"
       }
     }
   },

@@ -19,7 +19,7 @@ asks:
   - why my contribution was rejected
   - part payment
   - pay ahead
-related: [groups-rounds, groups-members, groups-officers]
+related: [groups-rounds, groups-members, groups-officers, groups-penalties]
 ---
 A collector, the treasurer or the owner records money a member paid. Someone else checks it against the cash counted or the bank app. **Only verified contributions count** towards what members paid and the group's money.
 
@@ -44,6 +44,7 @@ Nobody checks a contribution they recorded themselves; someone else does.
 ## How payments count
 
 - A payment pays the member's oldest unpaid rounds first. A part payment leaves the rest of that round to pay.
+- For a penalty, choose **Their penalty** under **What is this money for?** See "Add a penalty for a late round, or waive one".
 - Money paid beyond what is owed is **paid ahead**. It pays their next rounds as they come.
 - The group's page shows five numbers: **Expected so far**, **Waiting to be checked**, **Verified**, **Still to pay** and **Available**, with where the money is (bank, treasurer, collectors). A member's page shows theirs.
 

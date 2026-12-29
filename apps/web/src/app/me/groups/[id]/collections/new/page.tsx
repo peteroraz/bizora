@@ -1,6 +1,6 @@
 "use client";
 
-import { type CollectionHolder, type CollectionMethod, COLLECTION_METHODS, defaultHolder, parseAmount } from "@bizora/contracts";
+import { type CollectionHolder, type CollectionMethod, type CollectionPays, COLLECTION_METHODS, defaultHolder, parseAmount } from "@bizora/contracts";
 import { buttonVariants, Card, FormField, Input, PageHeader, SafeForm, Select, Skeleton, SubmitButton } from "@bizora/ui";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
@@ -16,7 +16,8 @@ import { GroupOffline, type Member, useGroup } from "../../../group-data";
 /**
  * Record a contribution (ADR-136): the member, the amount, cash, transfer or POS, the day, a reference, and where the
  * money is now. With no network it is kept on the phone and sent when the network is back, once. It waits to be
- * checked by someone else; only then does it count.
+ * checked by someone else; only then does it count. When the member owes a penalty, the collector says whether the
+ * money is for their rounds or the penalty (ADR-137).
  */
 function RecordContribution() {
   const { id } = useParams<{ id: string }>();
@@ -31,6 +32,8 @@ function RecordContribution() {
   const [memberId, setMemberId] = useState(preselected ?? "");
   const [method, setMethod] = useState<CollectionMethod>("cash");
   const [heldBy, setHeldBy] = useState<CollectionHolder | null>(null);
+  const [pays, setPays] = useState<CollectionPays>("rounds");
+  const [penaltiesOwed, setPenaltiesOwed] = useState<Map<string, bigint>>(new Map());
   const [photo, setPhoto] = useState<File | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,6 +43,17 @@ function RecordContribution() {
     void api(`/api/v1/groups/${id}/members`)
       .then(async (response) => (response.ok ? setMembers(((await response.json()).data.items as Member[]).filter((member) => member.status !== "left").sort((a, b) => a.memberNo - b.memberNo)) : setMembers([])))
       .catch(() => setMembers([]));
+    // What each member owes in penalties, so the money can go to the penalty when they say so.
+    void api(`/api/v1/groups/${id}/penalties`)
+      .then(async (response) => {
+        if (!response.ok) return;
+        const owed = new Map<string, bigint>();
+        for (const item of (await response.json()).data.items as { member: { id: string }; status: string; dueMinor: string }[]) {
+          if (item.status === "owed") owed.set(item.member.id, (owed.get(item.member.id) ?? 0n) + BigInt(item.dueMinor));
+        }
+        setPenaltiesOwed(owed);
+      })
+      .catch(() => undefined);
   }, [id]);
 
   if (view === null) return <Skeleton className="h-60 w-full" />;
@@ -59,6 +73,8 @@ function RecordContribution() {
   const where = heldBy ?? defaultHolder(method, isCollector);
   const chosen = members?.find((member) => member.id === memberId) ?? null;
   const roundAmount = chosen?.contributionMinor ?? view.rules?.rules.contributionMinor ?? null;
+  const penaltyOwed = chosen ? (penaltiesOwed.get(chosen.id) ?? 0n) : 0n;
+  const paysNow: CollectionPays = penaltyOwed > 0n ? pays : "rounds";
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     const formElement = event.currentTarget;
@@ -87,6 +103,7 @@ function RecordContribution() {
       receivedOn: String(form.get("receivedOn")),
       reference: String(form.get("reference") ?? "").trim() || null,
       heldBy: where,
+      ...(paysNow === "penalties" ? { pays: paysNow } : {}),
       ...(evidenceId ? { evidenceId } : {}),
     };
     const name = chosen ? `${groups("members.number", { no: chosen.memberNo })} ${chosen.name}` : "";
@@ -106,6 +123,7 @@ function RecordContribution() {
     // Ready for the next member: a new id, the same day and method.
     setRecordId(crypto.randomUUID());
     setMemberId("");
+    setPays("rounds");
     setPhoto(null);
     (formElement.elements.namedItem("amount") as HTMLInputElement).value = "";
     (formElement.elements.namedItem("reference") as HTMLInputElement).value = "";
@@ -142,6 +160,17 @@ function RecordContribution() {
               </Select>
             )}
           </FormField>
+          {penaltyOwed > 0n ? (
+            <fieldset className="space-y-2" data-testid="collection-pays">
+              <legend className="text-sm font-medium">{t("paysLabel")}</legend>
+              {(["rounds", "penalties"] as const).map((value) => (
+                <label key={value} className="flex items-center gap-2 text-sm">
+                  <input type="radio" name="pays" value={value} checked={pays === value} onChange={() => setPays(value)} />
+                  {value === "rounds" ? t("paysRounds") : t("paysPenalty", { amount: formatCurrency(penaltyOwed, group.currency, locale) })}
+                </label>
+              ))}
+            </fieldset>
+          ) : null}
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField id="collection-amount" label={t("amount", { currency: group.currency })} hint={roundAmount ? t("roundAmount", { amount: formatCurrency(BigInt(roundAmount), group.currency, locale) }) : undefined}>
               <Input id="collection-amount" name="amount" inputMode="decimal" autoComplete="off" required />

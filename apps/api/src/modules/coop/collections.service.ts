@@ -37,8 +37,9 @@ type Row = typeof coopCollections.$inferSelect;
  *   once. A group records money only once it has a treasurer or chairman besides the owner (16 Dec).
  * - Someone else with verify permission checks it and verifies or rejects it. Nobody checks their own: the database
  *   refuses it too.
- * - Only verified money counts. Verifying pays the member's rounds (chosen rounds first, then the oldest unpaid, then
- *   ahead) and posts to the group's ledger once. Rejecting posts nothing.
+ * - Only verified money counts. Verifying pays the member's rounds (chosen rounds first, then the oldest unpaid), then
+ *   any penalty, then ahead; money recorded for the penalty pays that first (ADR-137). It posts to the group's ledger
+ *   once. Rejecting posts nothing.
  * - A verified collection is undone only by a reversal with a reason: the ledger entry and the allocations are
  *   mirrored, and the original stays. With two approvers for corrections in the rules, someone else completes it.
  */
@@ -63,9 +64,11 @@ export class CoopCollectionsService {
     if (heldBy === "collector" && space.role !== "collector") invalid("heldBy", "Only a collector holds money as the collector. Choose the treasurer or the bank.");
     if (input.receivedOn > dayIn(space.timeZone)) invalid("receivedOn", "That day hasn't come yet.");
     if (input.receivedOn < "2000-01-01") invalid("receivedOn", "Check the date: it is before the year 2000.");
-    const hash = createHash("sha256")
-      .update(JSON.stringify([input.memberId, input.amountMinor, input.method, input.receivedOn, reference, note, heldBy, input.evidenceId ?? null]))
-      .digest("hex");
+    const pays = input.pays ?? "rounds";
+    // What it pays joins the hash only when it isn't the usual, so records kept on phones before ADR-137 still match.
+    const hashed: unknown[] = [input.memberId, input.amountMinor, input.method, input.receivedOn, reference, note, heldBy, input.evidenceId ?? null];
+    if (pays !== "rounds") hashed.push(pays);
+    const hash = createHash("sha256").update(JSON.stringify(hashed)).digest("hex");
 
     // A record sent again (an offline retry) is answered with the first one, before any other check.
     const earlier = await this.spaceDb.run(space.spaceId, (tx) => this.sameRequest(tx, space, input.id, hash));
@@ -92,6 +95,7 @@ export class CoopCollectionsService {
             note,
             heldBy,
             holderOfficerId: heldBy === "collector" ? space.memberId : null,
+            pays,
             requestHash: hash,
             reportedByUserId: space.userId,
           })
@@ -106,7 +110,7 @@ export class CoopCollectionsService {
         if (again) return again;
         throw new ApiError("CONFLICT", "That record's id was already used for a different record.", 409);
       });
-    await this.spaces.record(space, space.spaceId, "coop.collection.report", "coop_collection", saved.id, { memberId: saved.memberId, amountMinor: saved.amountMinor.toString(), method: saved.method, heldBy: saved.heldBy });
+    await this.spaces.record(space, space.spaceId, "coop.collection.report", "coop_collection", saved.id, { memberId: saved.memberId, amountMinor: saved.amountMinor.toString(), method: saved.method, heldBy: saved.heldBy, pays: saved.pays });
     return { collection: await this.view(space, saved), replayed: false };
   }
 
@@ -154,7 +158,7 @@ export class CoopCollectionsService {
       if (row.status !== "reported") throw new ApiError("CONFLICT", `This collection was already ${row.status}.`, 409);
       this.assertNotOwn(space, row);
       const [group] = await tx.select({ kind: coopGroups.kind }).from(coopGroups).where(eq(coopGroups.spaceId, space.spaceId)).limit(1);
-      await allocateCollection(tx, { spaceId: space.spaceId, collectionId: row.id, memberId: row.memberId, amountMinor: row.amountMinor, rounds: input.rounds });
+      const { penaltyMinor } = await allocateCollection(tx, { spaceId: space.spaceId, collectionId: row.id, memberId: row.memberId, amountMinor: row.amountMinor, rounds: input.rounds, pays: row.pays });
       await this.ledger.verifiedCollection(tx, {
         spaceId: space.spaceId,
         collectionId: row.id,
@@ -162,6 +166,7 @@ export class CoopCollectionsService {
         groupKind: group!.kind,
         holder: placeOf(row),
         amountMinor: row.amountMinor,
+        penaltyMinor,
         on: dayIn(space.timeZone),
         userId: space.userId,
       });
@@ -310,6 +315,7 @@ type CollectionRow = {
   reference: string | null;
   note: string | null;
   held_by: string;
+  pays: string;
   reported_by_user_id: string;
   reported_by: string | null;
   reported_at: string | Date;
@@ -323,7 +329,7 @@ type CollectionRow = {
   evidence_id: string | null;
 };
 
-const COLLECTION_COLUMNS = sql`c.id, c.member_id, m.member_no, m.name AS member_name, c.amount_minor::text AS amount_minor, c.method, c.received_on, c.reference, c.note, c.held_by,
+const COLLECTION_COLUMNS = sql`c.id, c.member_id, m.member_no, m.name AS member_name, c.amount_minor::text AS amount_minor, c.method, c.received_on, c.reference, c.note, c.held_by, c.pays,
   c.reported_by_user_id, ru.display_name AS reported_by, c.reported_at, c.status, vu.display_name AS checked_by, coalesce(c.verified_at, c.rejected_at) AS checked_at, c.reject_reason,
   c.reversal_requested_by_user_id, xu.display_name AS reversal_requested_by, c.reversal_reason,
   (SELECT l.evidence_id FROM evidence_links l WHERE l.entity_type = 'coop_collection' AND l.entity_id = c.id LIMIT 1) AS evidence_id`;
@@ -340,6 +346,7 @@ function viewOf(row: CollectionRow, userId: string) {
     reference: row.reference,
     note: row.note,
     heldBy: row.held_by,
+    pays: row.pays,
     reportedBy: row.reported_by,
     reportedAt: text(row.reported_at),
     mine: row.reported_by_user_id === userId,

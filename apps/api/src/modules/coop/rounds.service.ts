@@ -13,6 +13,7 @@ import { dayIn } from "../spaces/space-entitlements.service.js";
 import { spaceNotFound } from "../spaces/space.guard.js";
 import { chargesFor, useAdvances } from "./allocations.js";
 import { CoopLedgerService } from "./ledger.service.js";
+import { penaltiesOwed, penaltiesToAdd } from "./penalty-queries.js";
 
 /** At most this many rounds are made in one go (a group nobody opened for a long time catches up over a few calls). */
 const MAX_MADE_AT_ONCE = 400;
@@ -264,7 +265,7 @@ export class CoopRoundsService {
             o.amount_minor + coalesce((SELECT sum(c.amount_minor) FROM coop_obligations c WHERE c.cancels_obligation_id = o.id), 0) AS charged,
             coalesce((SELECT sum(a.amount_minor) FROM coop_allocations a WHERE a.obligation_id = o.id), 0) AS paid
           FROM coop_obligations o JOIN coop_rounds r ON r.id = o.round_id
-          WHERE o.space_id = ${spaceId}::uuid AND o.cancels_obligation_id IS NULL AND r.due_on <= ${today}::date) d
+          WHERE o.space_id = ${spaceId}::uuid AND o.cancels_obligation_id IS NULL AND o.kind = 'contribution' AND r.due_on <= ${today}::date) d
         WHERE true ${who}`),
     );
     const [money] = rowsOf<{ reported: string; verified: string; ahead: string }>(
@@ -276,10 +277,14 @@ export class CoopRoundsService {
         FROM coop_collections c WHERE c.space_id = ${spaceId}::uuid ${memberId ? sql`AND c.member_id = ${memberId}::uuid` : sql``}`),
     );
     const numbers = { expectedMinor: owed!.expected, reportedMinor: money!.reported, verifiedMinor: money!.verified, outstandingMinor: owed!.outstanding, aheadMinor: money!.ahead };
-    if (memberId) return numbers;
+    // Penalties are their own charges, beside the five numbers (ADR-137).
+    const owedPenalties = await penaltiesOwed(tx, spaceId, memberId);
+    if (memberId) return { ...numbers, penaltiesOwedMinor: owedPenalties.owedMinor };
     const balances = await this.ledger.balances(tx, spaceId);
+    const toAdd = (await penaltiesToAdd(tx, spaceId, today)).filter((row) => !row.waiting).length;
     return {
       ...numbers,
+      penalties: { owedMinor: owedPenalties.owedMinor, owed: owedPenalties.count, toAdd },
       available: {
         totalMinor: balances.heldMinor.toString(),
         bankMinor: balances.places.bank.toString(),
