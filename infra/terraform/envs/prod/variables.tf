@@ -38,6 +38,37 @@ variable "wif_mode" {
   description = "GitHub identity allowed to deploy. main_branch or production_environment."
 }
 
+variable "custom_domain" {
+  type        = string
+  description = "Public web hostname without a scheme. bukzora.baseportals.app for production."
+}
+
+variable "email_provider" {
+  type        = string
+  description = "Email adapter. Production uses resend (it refuses console)."
+}
+
+variable "email_from" {
+  type        = string
+  description = "From address for outbound email."
+}
+
+variable "google_oauth_client_id" {
+  type        = string
+  description = "Google OAuth client id. Empty leaves Google sign-in off."
+}
+
+variable "ai_provider" {
+  type        = string
+  description = "AI capture of photos and voice notes: off or vertex (ADR-018)."
+}
+
+variable "vertex_thinking" {
+  type        = string
+  description = "How much the model thinks before answering (ADR-094, ADR-119): minimal, low, medium or high. Empty leaves the model's default."
+  default     = ""
+}
+
 variable "api_max_instances" {
   type        = number
   description = "Maximum bizora-api instances (ADR-036)."

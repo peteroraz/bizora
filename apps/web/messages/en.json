@@ -5833,5 +5833,9 @@
     "gone": "This invite has been used, cancelled or has run out. Ask for a new one.",
     "offline": "This needs the network. Try again when you're back online.",
     "failed": "You weren't added. Try again."
+  },
+  "moved": {
+    "text": "Bukzora has moved to {address}. This address is now only for testing.",
+    "go": "Go to Bukzora"
   }
 }

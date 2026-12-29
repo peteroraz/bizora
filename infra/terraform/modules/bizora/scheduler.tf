@@ -44,6 +44,9 @@ resource "google_cloud_scheduler_job" "plan_reminders" {
   schedule    = "0 8 * * *"
   time_zone   = "Africa/Lagos"
 
+  # ADR-138: once Bukzora has moved, the old copy no longer reminds real owners about their plans.
+  paused = var.moved_to != ""
+
   attempt_deadline = "180s"
 
   retry_config {

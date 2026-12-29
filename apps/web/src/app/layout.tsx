@@ -5,6 +5,7 @@ import { ThemeProvider, ToastProvider, themeBootScript, themeColor, themeColorDa
 import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { MOVED_HEADER } from "../lib/moved";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -41,12 +42,24 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = await getLocale();
   const messages = await getMessages();
   // The content security policy's nonce for this page (ADR-036); set by the middleware.
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const incoming = await headers();
+  const nonce = incoming.get("x-nonce") ?? undefined;
+  // ADR-138: on the old address, a notice that Bukzora has moved and this is the test copy. Rendered here, no script.
+  const moved = incoming.get(MOVED_HEADER);
+  const t = await getTranslations("moved");
   return (
     <html lang={locale} className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
       <body>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: errorReporterScript }} />
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+        {moved ? (
+          <p role="status" className="border-b border-warning bg-warning-bg px-4 py-2 text-center text-sm text-warning" data-testid="moved-notice">
+            {t("text", { address: new URL(moved).host })}{" "}
+            <a href={`${moved}/login`} className="font-medium underline">
+              {t("go")}
+            </a>
+          </p>
+        ) : null}
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ThemeProvider>
             <ToastProvider>{children}</ToastProvider>

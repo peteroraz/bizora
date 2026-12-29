@@ -21,4 +21,5 @@ module "bizora" {
   google_oauth_client_id    = var.google_oauth_client_id
   ai_provider               = var.ai_provider
   vertex_thinking           = var.vertex_thinking
+  moved_to                  = var.moved_to
 }

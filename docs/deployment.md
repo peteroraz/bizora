@@ -1,6 +1,6 @@
 # Deployment
 
-Bukzora runs on Cloud Run and Cloud SQL in `europe-west1`.
+Bukzora runs on Cloud Run and Cloud SQL in `europe-west1`. Production is at **https://bukzora.baseportals.app** (Admin: **https://admin-bukzora.baseportals.app**); the launch, with staging's data copied in, is in [runbooks/production-launch.md](runbooks/production-launch.md) (ADR-138).
 
 | | Staging | Production |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ Bukzora runs on Cloud Run and Cloud SQL in `europe-west1`.
 | GitHub environment | `staging` | `production` |
 | Cloud SQL tier | `db-f1-micro` | `db-g1-small` |
 | Point-in-time recovery | off | on |
-| API min instances | 0 | 1 |
+| API min instances | 1 | 1 |
 | Web min instances | 0 | 1 |
 | `INVITE_TOKEN_EXPOSE` | `false` (from #44; was `true`) | `false` |
 
@@ -82,7 +82,7 @@ If the organization policy blocks `allUsers`, allow `allUsers` to hold `roles/ru
 
 ## AI capture (Vertex AI)
 
-Photo, scan and voice capture (ADR-018) uses Gemini on Vertex AI in the same Google Cloud project. Terraform turns it on when `ai_provider = "vertex"` (staging's `terraform.tfvars` has this; production stays `off` until you choose).
+Photo, scan and voice capture (ADR-018) uses Gemini on Vertex AI in the same Google Cloud project. Terraform turns it on when `ai_provider = "vertex"` (staging's and production's `terraform.tfvars` have this).
 
 Applying does three things:
 
@@ -340,7 +340,7 @@ Auth and invitation-accept routes use `@nestjs/throttler` with its counts kept i
 
 ## Custom domain
 
-Staging serves the web app at `https://bizora-staging.baseportals.app`. Production stays on its run.app URL. A global external HTTPS load balancer for `https://bizora.baseportals.app` is not part of this setup.
+Staging serves the web app at `https://bizora-staging.baseportals.app` and production at `https://bukzora.baseportals.app` (ADR-138), each through a Cloud Run domain mapping. No load balancer is used.
 
 `.app` is on the HSTS preload list, so browsers will only use HTTPS. Google's managed certificate can take from 15 minutes to 24 hours after the DNS record exists. The run.app URL keeps answering during that wait. Set the GitHub variable `WEB_CUSTOM_DOMAIN` only after `https://bizora-staging.baseportals.app/health` returns 200. The deploy smoke test uses that hostname when the variable is set, and the run.app origin otherwise.
 
@@ -364,7 +364,7 @@ email_provider = "resend"
 email_from     = "Bukzora <no-reply@mail.baseportals.app>"
 ```
 
-`google_oauth_client_id` is set in `infra/terraform/envs/staging/terraform.tfvars`. Add a version of `bizora-email-api-key` before the apply that sets `email_provider = "resend"`. Add a version of `bizora-google-oauth-client-secret` before applying that client id. Cloud Run mounts `latest` and a missing version stops the new revision. Production stays on `console` until it has its own from-address and secret version, and leaves the Google client id empty.
+`google_oauth_client_id` is set in `infra/terraform/envs/staging/terraform.tfvars`. Add a version of `bizora-email-api-key` before the apply that sets `email_provider = "resend"`. Add a version of `bizora-google-oauth-client-secret` before applying that client id. Cloud Run mounts `latest` and a missing version stops the new revision. Production uses Resend with the same from-address and staging's key, and staging's Google client with production's addresses added (ADR-138).
 
 Do not put client secrets in tfvars or git.
 
@@ -421,7 +421,7 @@ Apply after the Resend key version and the Google client-secret version exist. C
 
 ## Known limitations
 
-- Staging's public web origin is `https://bizora-staging.baseportals.app` once its DNS record and managed certificate are in place. The run.app host keeps serving. Production does not have a custom domain or a load balancer yet.
+- Staging's public web origin is `https://bizora-staging.baseportals.app`; production's is `https://bukzora.baseportals.app` (ADR-138). Both use Cloud Run domain mappings; the run.app hosts keep serving. After the move, staging sends shared links to production and shows that it is the test copy (`moved_to`).
 - Staging sends mail with Resend from `no-reply@mail.baseportals.app`. From #44 (ADR-042):
   - production refuses the console provider, so production needs the Resend key before it starts;
   - invitation links are no longer returned by the API on staging (`INVITE_TOKEN_EXPOSE=false`, set by the deploy and in `terraform.tfvars`).

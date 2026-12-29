@@ -83,6 +83,17 @@ variable "email_from" {
   default     = ""
 }
 
+variable "moved_to" {
+  type        = string
+  description = "ADR-138: the address Bukzora moved to, such as https://bukzora.baseportals.app. Set on the old environment only: shared links go there and the app shows that it is the test copy. Empty changes nothing."
+  default     = ""
+
+  validation {
+    condition     = var.moved_to == "" || can(regex("^https://[a-z0-9][a-z0-9.-]+[a-z0-9]$", var.moved_to))
+    error_message = "moved_to must be empty or https:// and a host, with nothing after it."
+  }
+}
+
 variable "custom_domain" {
   type        = string
   description = "Public web hostname without a scheme. Empty keeps the run.app origin. Staging uses bizora-staging.baseportals.app. Production load balancing is not created here."
