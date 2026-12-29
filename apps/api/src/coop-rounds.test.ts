@@ -88,7 +88,8 @@ describe("Cooperatives CO3: rounds and what is owed (ADR-134)", () => {
 
     const ada = (await request(h.http).get(G(weekly, "/members?q=Ada")).set(as("nkechi")).expect(200)).body.data.items[0];
     const page = (await request(h.http).get(G(weekly, `/members/${ada.id}`)).set(as("nkechi")).expect(200)).body.data;
-    expect(page.rounds).toMatchObject({ expectedMinor: "2000000", outstandingMinor: "1500000", next: { number: 5, dueOn: lagosDay(7) } });
+    // Outstanding: expected so far (today's round too) less what was verified (ADR-136).
+    expect(page.rounds).toMatchObject({ expectedMinor: "2000000", outstandingMinor: "2000000", next: { number: 5, dueOn: lagosDay(7) } });
     const group = (await request(h.http).get(G(weekly)).set(as("nkechi")).expect(200)).body.data.group;
     expect(group.rounds).toMatchObject({ last: { number: 4 }, next: { number: 5 }, arrears: { outstandingMinor: "4000000", members: 3 } });
   });

@@ -228,3 +228,39 @@ export function parseMemberList(text: string, country: string, check: (phone: st
   });
   return { members, problems };
 }
+
+/** Recording money a member paid (ADR-136). The id is made on the phone, so an offline record is saved once. */
+export const COLLECTION_METHODS = ["cash", "transfer", "pos"] as const;
+export type CollectionMethod = (typeof COLLECTION_METHODS)[number];
+/** Where the money is now: with the collector who took it, the treasurer, or the group's bank account. */
+export const COLLECTION_HOLDERS = ["collector", "treasurer", "bank"] as const;
+export type CollectionHolder = (typeof COLLECTION_HOLDERS)[number];
+export const COLLECTION_STATUSES = ["reported", "verified", "rejected", "reversed"] as const;
+export type CollectionStatus = (typeof COLLECTION_STATUSES)[number];
+
+export const coopCollectionCreateSchema = z
+  .object({
+    id: z.string().uuid(),
+    memberId: z.string().uuid(),
+    amountMinor: positiveMinor,
+    method: z.enum(COLLECTION_METHODS),
+    receivedOn: day,
+    reference: optionalText(80),
+    note: optionalText(200),
+    heldBy: z.enum(COLLECTION_HOLDERS).optional(),
+    evidenceId: z.string().uuid().nullable().optional(),
+  })
+  .strict();
+export type CoopCollectionCreate = z.infer<typeof coopCollectionCreateSchema>;
+
+/** Verifying: optionally, the rounds it pays first (in this order); the rest pays the oldest unpaid, then ahead. */
+export const coopCollectionVerifySchema = z.object({ rounds: z.array(z.string().uuid()).max(100).optional() }).strict();
+const reason = z.string().trim().min(2, "Say why, in a few words.").max(200);
+export const coopCollectionRejectSchema = z.object({ reason }).strict();
+export const coopCollectionReverseSchema = z.object({ reason: reason.optional() }).strict();
+
+/** Where a collection's money is by default: the bank for a transfer or POS; for cash, whoever took it. */
+export function defaultHolder(method: CollectionMethod, reporterIsCollector: boolean): CollectionHolder {
+  if (method !== "cash") return "bank";
+  return reporterIsCollector ? "collector" : "treasurer";
+}

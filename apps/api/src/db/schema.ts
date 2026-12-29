@@ -3176,6 +3176,46 @@ export const coopObligations = pgTable("coop_obligations", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** Money a member paid, as reported by a collector or the treasurer, and checked by someone else (ADR-136). */
+export const coopCollections = pgTable("coop_collections", {
+  id: uuid("id").primaryKey(),
+  spaceId: uuid("space_id").notNull(),
+  memberId: uuid("member_id").notNull(),
+  amountMinor: bigint("amount_minor", { mode: "bigint" }).notNull(),
+  method: varchar("method", { length: 10 }).$type<"cash" | "transfer" | "pos">().notNull(),
+  receivedOn: date("received_on").notNull(),
+  reference: varchar("reference", { length: 80 }),
+  note: varchar("note", { length: 200 }),
+  heldBy: varchar("held_by", { length: 10 }).$type<"collector" | "treasurer" | "bank">().notNull(),
+  holderOfficerId: uuid("holder_officer_id"),
+  requestHash: char("request_hash", { length: 64 }).notNull(),
+  reportedByUserId: uuid("reported_by_user_id").notNull(),
+  reportedAt: timestamp("reported_at", { withTimezone: true }).notNull().defaultNow(),
+  status: varchar("status", { length: 10 }).$type<"reported" | "verified" | "rejected" | "reversed">().notNull().default("reported"),
+  verifiedByUserId: uuid("verified_by_user_id"),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }),
+  rejectedByUserId: uuid("rejected_by_user_id"),
+  rejectedAt: timestamp("rejected_at", { withTimezone: true }),
+  rejectReason: varchar("reject_reason", { length: 200 }),
+  reversalRequestedByUserId: uuid("reversal_requested_by_user_id"),
+  reversalRequestedAt: timestamp("reversal_requested_at", { withTimezone: true }),
+  reversalReason: varchar("reversal_reason", { length: 200 }),
+  reversedByUserId: uuid("reversed_by_user_id"),
+  reversedAt: timestamp("reversed_at", { withTimezone: true }),
+});
+
+/** How a verified collection pays a member's rounds, or money paid ahead (ADR-136). Immutable. */
+export const coopAllocations = pgTable("coop_allocations", {
+  id: uuid("id").primaryKey(),
+  spaceId: uuid("space_id").notNull(),
+  collectionId: uuid("collection_id").notNull(),
+  obligationId: uuid("obligation_id"),
+  kind: varchar("kind", { length: 10 }).$type<"round" | "advance">().notNull(),
+  amountMinor: bigint("amount_minor", { mode: "bigint" }).notNull(),
+  reversesAllocationId: uuid("reverses_allocation_id"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 /** A group's ledger account (ADR-135): a place money is held, what members have saved, or the group's income. */
 export const coopAccounts = pgTable(
   "coop_accounts",

@@ -7,8 +7,9 @@ import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { useFormatLocale } from "@/i18n/format-locale";
-import { formatCurrency, formatDay, formatPhone } from "@/i18n/format";
+import { formatDay, formatPhone } from "@/i18n/format";
 import { api } from "../../../../../../lib/api";
+import { FiveNumbers } from "../../../five-numbers";
 import { GroupOffline, type Member, type MemberRounds, type NextOfKin, useGroup } from "../../../group-data";
 import { readMemberAmount, statusTone } from "../member-fields";
 
@@ -141,25 +142,22 @@ export default function GroupMemberPage() {
         </dl>
       </Card>
 
-      <Card className="space-y-1" data-testid="member-rounds">
+      <Card className="space-y-2" data-testid="member-rounds">
         <p className="font-medium">{t("rounds.memberTitle")}</p>
-        <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
-          <div>
-            <dt className="text-muted">{t("rounds.expectedSoFar")}</dt>
-            <dd className="tabular-nums">{formatCurrency(BigInt(data.rounds.expectedMinor), group.currency, locale)}</dd>
-          </div>
-          <div>
-            <dt className="text-muted">{t("rounds.stillOwed")}</dt>
-            <dd className="tabular-nums">{formatCurrency(BigInt(data.rounds.outstandingMinor), group.currency, locale)}</dd>
-          </div>
-          {data.rounds.next && member.status !== "left" ? (
-            <div>
-              <dt className="text-muted">{t("rounds.nextLabel")}</dt>
-              <dd>{t("rounds.nextShort", { number: data.rounds.next.number, date: formatDay(data.rounds.next.dueOn, locale) })}</dd>
-            </div>
+        <FiveNumbers numbers={data.rounds} currency={group.currency} testId="member-numbers" />
+        {data.rounds.next && member.status !== "left" ? (
+          <p className="text-sm">{t("rounds.nextOne", { number: data.rounds.next.number, date: formatDay(data.rounds.next.dueOn, locale) })}</p>
+        ) : null}
+        <div className="flex flex-wrap gap-2">
+          {group.permissions.includes("coop.collect") ? (
+            <Link href={`/me/groups/${id}/collections/new?member=${member.id}`} className={buttonVariants({ size: "sm" })}>
+              {t("collections.record")}
+            </Link>
           ) : null}
-        </dl>
-        <p className="text-sm text-muted">{t("rounds.paidLater")}</p>
+          <Link href={`/me/groups/${id}/collections?memberId=${member.id}&status=verified`} className={buttonVariants({ size: "sm", variant: "secondary" })}>
+            {t("collections.theirs")}
+          </Link>
+        </div>
       </Card>
 
       {error ? (

@@ -15,7 +15,7 @@ asks:
   - who never pay
   - members wey dey owe
   - round number
-related: [groups-members, groups-rules, groups-officers]
+related: [groups-contributions, groups-members, groups-rules, groups-officers]
 ---
 A round is each day a contribution is due, set by the group's rules. Bukzora makes each round on its day, with what every member owes for it. Round numbers count from the group's first round, so they match what members call them.
 
@@ -35,7 +35,7 @@ A round is each day a contribution is due, set by the group's rules. Bukzora mak
 
 - Who owes a round: members who had joined by its day and hadn't left, at their own amount or the group's. Members on hold owe nothing while on hold.
 - A rule change applies to rounds from its date. Past rounds keep what they were.
-- Arrears are worked out from the rounds and the money received, never typed in. A penalty is never added by itself.
-- Recording contributions comes in the next step of the pilot. Until then, Bukzora shows what is owed and nothing as paid.
+- Arrears are worked out from the rounds and the verified money, never typed in. A penalty is never added by itself.
+- Only verified contributions count as paid. Each round shows what was paid of what was expected. See "Record contributions and check them".
 - Rounds from more than a month before the group was started on Bukzora aren't counted: they were settled before.
 - Every officer sees the rounds.

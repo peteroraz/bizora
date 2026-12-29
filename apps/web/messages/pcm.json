@@ -1371,7 +1371,9 @@
       "owner_alert_delete_book": "{name} delete one book.",
       "owner_alert_other": "{name} do one big change.",
       "owner_alert_change_group_rules": "{name} change group rules.",
-      "owner_alert_invite_to_space": "{name} invite person enter book or group."
+      "owner_alert_invite_to_space": "{name} invite person enter book or group.",
+      "owner_alert_check_group_money": "{name} check or undo group money.",
+      "collection_rejected": "{name} refuse contribution wey you record for {summary}"
     },
     "alertFallback": "Something need you. Open Bukzora to see am.",
     "alerts": {
@@ -3875,7 +3877,7 @@
         "emptyLead": "Rounds go start {date}. Each round go show here for im day, with wetin every member owe.",
         "owing": "{count, plural, =0 {nobody owe} one {# member owe} other {# members owe}}",
         "older": "Show older rounds",
-        "paidLater": "To record contributions na the next thing. Until then, Bukzora dey show wetin dem owe, and nothing as paid.",
+        "paidLater": "Na only contributions wey dem don check dey count as paid.",
         "missing": "This round no dey the group, or the group no be your own.",
         "back": "Go back to rounds",
         "expected": "Suppose bring",
@@ -3895,7 +3897,9 @@
         "expectedSoFar": "E suppose don pay",
         "stillOwed": "Wetin e owe for past rounds",
         "nextLabel": "Next round",
-        "nextShort": "Round {number}, {date}"
+        "nextShort": "Round {number}, {date}",
+        "nextOne": "Next: round {number} for {date}",
+        "paidOf": "{paid} out of {expected}"
       },
       "arrears": {
         "title": "Who dey behind",
@@ -3906,6 +3910,110 @@
         "call": "Call {phone}",
         "lead": "We work am out from the rounds and the money wey enter. Bukzora no dey add penalty by imself.",
         "graceLead": "We work am out from the rounds and the money wey enter. The rules give {days, plural, one {# day} other {# days}} of grace; Bukzora no dey add penalty by imself."
+      },
+      "numbers": {
+        "title": "The group money",
+        "expected": "Wetin suppose don enter",
+        "expectedHint": "Wetin the rules talk say make dem pay reach today",
+        "reported": "Dey wait for check",
+        "reportedHint": "Dem record am, dem never check",
+        "verified": "Dem don check",
+        "outstanding": "Wetin remain",
+        "outstandingHint": "Wetin suppose don enter, minus wetin dem don check",
+        "available": "Money wey dey",
+        "inBank": "{amount} for bank",
+        "withTreasurer": "{amount} with treasurer",
+        "withCollectors": "{amount} with collectors",
+        "ahead": "E don pay ahead",
+        "aheadHint": "E go pay im next rounds as dem dey come"
+      },
+      "collections": {
+        "title": "Contributions",
+        "record": "Record contribution",
+        "recordLead": "Money wey member pay. Another person go check am before e count.",
+        "toCheck": "To check",
+        "toCheckAmount": "To check: {amount}",
+        "all": "See all contributions",
+        "theirs": "Im contributions",
+        "member": "Member",
+        "pickMember": "Choose the member",
+        "amount": "Amount ({currency})",
+        "roundAmount": "Im round: {amount}",
+        "badAmount": "Put amount wey pass 0.",
+        "method": "How e pay",
+        "methods": {
+          "cash": "Cash",
+          "transfer": "Bank transfer",
+          "pos": "POS"
+        },
+        "receivedOn": "Day wey e enter",
+        "heldBy": "Where the money dey now",
+        "holders": {
+          "collector": "With me (collector)",
+          "treasurer": "With the treasurer",
+          "bank": "For the group bank account"
+        },
+        "reference": "Reference",
+        "referenceHint": "Transfer reference or small note, if e dey.",
+        "photo": "Photo of the receipt",
+        "photoHint": "If you like. E need network.",
+        "photoFailed": "The photo no upload. Try again, or comot am.",
+        "photoOffline": "The photo need network. Comot am to keep the record for this phone, or try again when network come.",
+        "save": "Record am",
+        "saving": "E dey record…",
+        "failed": "E no record. Try again.",
+        "recorded": "We don record {amount} from {name}.",
+        "recordedLead": "E dey wait for check. Na after check e go count.",
+        "kept": "We keep {amount} from {name} for this phone.",
+        "keptLead": "No network. E go send by imself when network come back, once, then wait for check.",
+        "seeMine": "See wetin I record",
+        "checkedBySomeoneElse": "Treasurer or chairman dey check each contribution against the cash or the bank app. Nobody dey check im own.",
+        "waitingTitle": "{count, plural, one {# contribution dey wait for this phone} other {# contributions dey wait for this phone}}",
+        "waitingRefused": "dem refuse am: {reason}",
+        "tabsLabel": "Show contributions",
+        "tabs": {
+          "reported": "To check",
+          "verified": "Dem don check",
+          "rejected": "Dem refuse",
+          "reversed": "Dem undo",
+          "mine": "My own"
+        },
+        "statuses": {
+          "reported": "To check",
+          "verified": "Dem don check",
+          "rejected": "Dem refuse",
+          "reversed": "Dem undo"
+        },
+        "empty": {
+          "reported": "Nothing to check",
+          "verified": "Nothing don check yet",
+          "rejected": "Nothing dem refuse",
+          "reversed": "Nothing dem undo",
+          "mine": "You never record any"
+        },
+        "recordedBy": "{name} record am",
+        "you": "you",
+        "verifiedBy": "{name} check am",
+        "rejectedBy": "{name} refuse am",
+        "undoReason": "dem undo am: {reason}",
+        "seeReceipt": "See the receipt",
+        "verify": "E correct",
+        "reject": "Refuse",
+        "rejectWhy": "Why you refuse am?",
+        "rejectConfirm": "Refuse am",
+        "someoneElse": "Na you record this one. Another person go check am.",
+        "reverse": "Undo",
+        "reverseWhy": "Why you wan undo am?",
+        "reverseConfirm": "Undo am",
+        "reverseWaiting": "E dey wait for another person to agree to undo am.",
+        "reverseAgree": "Agree to undo ({name} ask)",
+        "reverseAsked": "We don ask to undo am. The rules need another person to agree.",
+        "cancel": "Cancel",
+        "verifiedNow": "{amount} from {name} don check.",
+        "rejectedNow": "We refuse {amount} from {name}.",
+        "reversedNow": "We undo {amount} from {name}. E no count again.",
+        "actionFailed": "E no work. Try again.",
+        "onlyVerified": "Na only contributions wey dem don check dey count for wetin members pay and the group money. Undo dey keep the record, with the reason."
       }
     },
     "startGroups": {
@@ -4045,7 +4153,8 @@
         "download": "download these records",
         "other": "do am",
         "change_group_rules": "change the group rules",
-        "invite_to_space": "invite person enter this book or group"
+        "invite_to_space": "invite person enter this book or group",
+        "check_group_money": "check or undo group money"
       }
     }
   },

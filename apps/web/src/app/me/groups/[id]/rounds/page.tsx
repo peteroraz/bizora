@@ -126,7 +126,7 @@ export default function GroupRoundsPage() {
                           <span className="block text-sm text-muted">{[day(round.dueOn), turn(round.collectors)].filter(Boolean).join(" · ")}</span>
                         </span>
                         <span className="text-right text-sm">
-                          <span className="block tabular-nums">{money(round.expectedMinor)}</span>
+                          <span className="block tabular-nums">{t("rounds.paidOf", { paid: money(round.paidMinor), expected: money(round.expectedMinor) })}</span>
                           <span className="block text-muted">{t("rounds.owing", { count: round.membersOwing })}</span>
                         </span>
                       </Link>
