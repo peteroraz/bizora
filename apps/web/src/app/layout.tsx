@@ -6,16 +6,14 @@ import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { MOVED_HEADER } from "../lib/moved";
+import { siteOrigin } from "../lib/storefront";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("public");
-  // Shared links need absolute addresses for their preview pictures; use the address the visitor came in on.
-  const incoming = await headers();
-  const host = incoming.get("x-forwarded-host") ?? incoming.get("host") ?? "localhost:3000";
-  const protocol = incoming.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  // Shared links and search engines need absolute addresses: always the site's own address (ADR-139), never a copy's.
   return {
-    metadataBase: new URL(`${protocol}://${host}`),
+    metadataBase: new URL(await siteOrigin()),
     title: "Bukzora",
     description: t("lead"),
     manifest: "/manifest.webmanifest",

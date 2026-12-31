@@ -52,7 +52,7 @@ Everything runs on staging (bizora-staging.baseportals.app), including real pilo
 ### Staging after the move
 
 - A new Terraform variable `moved_to`, set on staging to `https://bukzora.baseportals.app`, gives the web app `BUKZORA_MOVED_TO`.
-  - Shared links (home page, online shops, receipts, statements, confirmation and invite links, guides) go to the same page on production with a **307** (temporary, so staging's address can be used again).
+  - Shared links (home page, online shops, receipts, statements, confirmation and invite links, guides) go to the same page on production with a **308** (permanent since ADR-139, so search engines move them too; it was a 307 at first).
   - The app's screens, sign-in and the API stay on staging, with a notice rendered on the server (no JavaScript) that Bukzora has moved and this address is for testing.
   - Printed QR posters keep working.
 - With `moved_to` set, staging's plan-reminder job is paused, so the test copy never reminds real owners about their plans.

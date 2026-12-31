@@ -5,12 +5,14 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AddToList } from "../../../../components/online/add-to-list";
+import { JsonLd } from "../../../../components/json-ld";
 import { ContactBar } from "../../../../components/online/contact-bar";
 import { priceText, unitText, whatsappHref } from "../../../../components/online/item-text";
 import { OrderListBar } from "../../../../components/online/order-list-bar";
 import { EnquiryButton } from "../../../../components/online/enquiry-button";
 import { ShareRow } from "../../../../components/online/share-row";
 import { formatPhone } from "../../../../i18n/format";
+import { itemSchema } from "../../../../lib/search-engines";
 import { loadStorefrontItem, photoSrc, siteOrigin } from "../../../../lib/storefront";
 
 type Params = { params: Promise<{ handle: string; slug: string }> };
@@ -41,12 +43,15 @@ export default async function StorefrontItemPage({ params }: Params) {
   const t = await getTranslations("storefront");
   const locale = formatLocale(await getLocale());
   const color = storefront.color ?? themeColor;
-  const url = `${await siteOrigin()}/${storefront.handle}/p/${item.slug}`;
+  const origin = await siteOrigin();
+  const url = `${origin}/${storefront.handle}/p/${item.slug}`;
   const price = priceText(item, storefront.currency, locale, t);
   const unit = unitText(item, t);
   const ask = storefront.whatsapp ? whatsappHref(storefront.whatsapp, t("askText", { business: storefront.name, item: item.name, link: url })) : null;
   return (
     <div className="min-h-screen bg-card pb-24 text-fg sm:pb-10" data-testid="storefront-item-page">
+      {/* ADR-139: the item described for search engines (price and stock only as the page shows them). */}
+      {storefront.showOnGoogle ? <JsonLd data={itemSchema(storefront, item, origin, item.photos.map((photo) => `${origin}${photoSrc(storefront.handle, photo)}`))} /> : null}
       <div className="h-2" style={{ backgroundColor: color }} aria-hidden="true" />
       <main className="mx-auto max-w-3xl px-4 pt-4">
         <a href={`/${storefront.handle}/shop`} className="inline-flex h-10 items-center text-sm text-muted hover:text-fg hover:underline">

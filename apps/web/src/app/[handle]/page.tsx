@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { WelcomeView } from "../../components/online/welcome-view";
+import { JsonLd } from "../../components/json-ld";
 import { ShopHeading } from "../../components/shop-heading";
 import { loadProfile } from "../../lib/public-profile";
+import { storeSchema } from "../../lib/search-engines";
 import { loadStorefront, siteOrigin } from "../../lib/storefront";
 
 type Params = { params: Promise<{ handle: string }> };
@@ -42,7 +44,17 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function BusinessProfilePage({ params }: Params) {
   const { handle } = await params;
   const storefront = await loadStorefront(handle);
-  if (storefront) return <WelcomeView storefront={storefront} url={`${await siteOrigin()}/${storefront.handle}`} />;
+  if (storefront) {
+    const origin = await siteOrigin();
+    const description = storefront.headline ?? storefront.about ?? (await getTranslations("profile"))("defaultAbout", { business: storefront.name });
+    return (
+      <>
+        {/* ADR-139: the shop described for search engines, only when the owner lets Google list it. */}
+        {storefront.showOnGoogle ? <JsonLd data={storeSchema(storefront, origin, description)} /> : null}
+        <WelcomeView storefront={storefront} url={`${origin}/${storefront.handle}`} />
+      </>
+    );
+  }
   const profile = await loadProfile(handle);
   if (!profile) notFound();
   const t = await getTranslations("profile");

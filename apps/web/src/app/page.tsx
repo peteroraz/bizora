@@ -1,10 +1,14 @@
+import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { JsonLd } from "../components/json-ld";
 import { PublicFooter } from "../components/public-footer";
 import { formatCurrency } from "../i18n/format";
 import { SAMPLE_RECEIPTS } from "../lib/landing-samples";
+import { siteSchema } from "../lib/search-engines";
+import { siteOrigin } from "../lib/storefront";
 import "./landing.css";
 
 /** Optional: a WhatsApp number for "Chat with us" (international digits, e.g. 447700900123). */
@@ -23,6 +27,18 @@ const FREE_PLAN = ["shops", "staff", "phones", "reads", "photos", "online"] as c
 const STOREFRONT_ITEMS = ["one", "two", "three"] as const;
 const QUESTIONS = ["internet", "phones", "staff", "online", "price", "currency", "data"] as const;
 
+/** ADR-139: what search engines show for Bukzora's front page. */
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("public");
+  const title = t("seoTitle");
+  return {
+    title: { absolute: title },
+    description: t("lead"),
+    alternates: { canonical: "/" },
+    openGraph: { title, description: t("lead"), siteName: "Bukzora", type: "website", url: "/" },
+  };
+}
+
 /** The public homepage (ADR-025): for any kind of business, anywhere. */
 export default async function HomePage() {
   if ((await cookies()).get("bizora_session")?.value) redirect("/app");
@@ -31,6 +47,7 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen bg-canvas text-fg">
+      <JsonLd data={siteSchema(await siteOrigin(), t("lead"))} />
       <section className="bg-[var(--landing-ink)] text-[var(--landing-on-ink)]">
         <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 pt-6 sm:px-8" aria-label={t("navLabel")}>
           <span className="text-lg font-semibold tracking-tight">{t("brand")}</span>

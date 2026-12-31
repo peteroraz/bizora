@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { contentSecurityPolicy, newNonce } from "./lib/csp";
 import { MOVED_HEADER, movedLink, movedTo } from "./lib/moved";
+import { searchEnginesMayList } from "./lib/search-engines";
 import { cookiePair, passNeedsRenewal, REFRESH_COOKIE, REFRESH_PATH, SESSION_COOKIE } from "./lib/session-pass";
 
 const apiOrigin = process.env.API_ORIGIN ?? "http://localhost:3001";
@@ -15,10 +16,10 @@ const WEB_PROXY_HEADER = "x-bizora-web-proxy";
 export async function middleware(request: NextRequest) {
   // Requests passed on to the API carry the web app's secret, so the API reads the visitor's address (ADR-082).
   if (request.nextUrl.pathname.startsWith("/api/")) return NextResponse.next({ request: { headers: throughWeb(request.headers) } });
-  // ADR-138: on the old address, shared links go to the new one (temporary, so the old address can be reused).
+  // ADR-138: on the old address, shared links go to the new one. Permanent (ADR-139), so search engines move them too.
   const moved = movedTo(process.env.BUKZORA_MOVED_TO);
   const link = movedLink(request.nextUrl, moved);
-  if (link) return NextResponse.redirect(link, 307);
+  if (link) return NextResponse.redirect(link, 308);
   const setCookies = RENEW_PATHS.test(request.nextUrl.pathname) ? await renewPass(request) : [];
   // The page rendered for this request already sees the new pass; the browser keeps it for the next ones.
   for (const header of setCookies) {
@@ -37,6 +38,8 @@ export async function middleware(request: NextRequest) {
   if (moved) headers.set(MOVED_HEADER, moved);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set("Content-Security-Policy", policy);
+  // ADR-139: only the real address is listed; run.app copies and the old address after the move are not.
+  if (!searchEnginesMayList(request.headers.get("host"), process.env.PUBLIC_WEB_ORIGIN, moved !== null)) response.headers.set("X-Robots-Tag", "noindex, nofollow");
   for (const header of setCookies) response.headers.append("set-cookie", header);
   return response;
 }
