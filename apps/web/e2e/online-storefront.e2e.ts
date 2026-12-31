@@ -177,6 +177,12 @@ test("ADR-078: the owner puts items online, and a customer sees prices and stock
   expect(sitemap).toContain(`/${handle}/shop`);
   const robots = await (await visitor.request.get("/robots.txt")).text();
   expect(robots).toContain("Disallow: /app");
+  // ADR-139: the front page is listed too, and an item tells search engines its price and stock in their format. (An
+  // item page nobody opened yet: pages keep a storefront for a minute, so ones seen before the switch show it later.)
+  expect(sitemap).toMatch(/<loc>[^<]*\/<\/loc>/);
+  await visitor.goto(`/${handle}/p/beans-25kg`);
+  const described = JSON.parse((await visitor.locator('script[type="application/ld+json"]').first().textContent()) ?? "{}");
+  expect(described).toMatchObject({ "@type": "Product", name: "Beans 25kg", offers: { price: "40000.00", priceCurrency: "NGN", availability: "https://schema.org/InStock" } });
 
   // Taken offline: the link shows the business's details again.
   await page.getByRole("switch", { name: "Show my storefront online" }).click();
