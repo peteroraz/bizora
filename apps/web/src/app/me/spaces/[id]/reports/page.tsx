@@ -12,24 +12,7 @@ import { PeriodPicker, periodTitle, shift, type Period } from "../../../../../co
 import { api } from "../../../../../lib/api";
 import { BookHeader, BookMissing, type Book, useBook } from "../book-setup";
 import { useRecordText } from "../records/shared";
-
-/** Today on this phone, as YYYY-MM-DD. */
-const today = () => new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-
-/** The first and last day of the week (Monday first), month or year holding `day`. */
-function bounds(period: Period, day: string) {
-  const date = new Date(`${day}T00:00:00Z`);
-  const iso = (value: Date) => value.toISOString().slice(0, 10);
-  if (period === "week") {
-    const monday = new Date(date);
-    monday.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
-    const sunday = new Date(monday);
-    sunday.setUTCDate(monday.getUTCDate() + 6);
-    return { from: iso(monday), to: iso(sunday) };
-  }
-  if (period === "month") return { from: iso(new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1))), to: iso(new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0))) };
-  return { from: `${date.getUTCFullYear()}-01-01`, to: `${date.getUTCFullYear()}-12-31` };
-}
+import { bounds, today } from "./days";
 
 /** Saves a small download the browser fetched, with the name the server gave it. Returns an error code, or "" when saved. */
 async function save(path: string, fallback: string) {
@@ -80,14 +63,14 @@ function Reports({ book }: { book: Book }) {
   const { money } = useRecordText(book.currency);
   const locale = useFormatLocale();
   const [period, setPeriod] = useState<Period>("month");
-  const [day, setDay] = useState(today);
+  const [day, setDay] = useState(() => today(book.timeZone));
   const [report, setReport] = useState<BookReport | null>(null);
   const [failed, setFailed] = useState(false);
   const [downloading, setDownloading] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const range = bounds(period, day);
   const query = `from=${range.from}&to=${range.to}`;
-  const atLatest = range.to >= today();
+  const atLatest = range.to >= today(book.timeZone);
 
   const load = useCallback(async () => {
     setFailed(false);
