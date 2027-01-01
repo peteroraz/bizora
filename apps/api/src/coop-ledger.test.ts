@@ -63,7 +63,7 @@ describe("Cooperatives CO4: the group ledger (ADR-135)", () => {
       await ledger.verifiedCollection(tx, { ...at, collectionId: randomUUID(), memberId: members.Ada!, groupKind: "savings", holder: { kind: "collector", officerId: collector }, amountMinor: N(5000) });
       await ledger.verifiedCollection(tx, { ...at, collectionId: randomUUID(), memberId: members.Musa!, groupKind: "savings", holder: { kind: "bank" }, amountMinor: N(3000) });
       // The collector hands ₦4,000 to the treasurer.
-      await ledger.confirmedHandover(tx, { ...at, handoverId: randomUUID(), collectorOfficerId: collector, to: { kind: "treasurer" }, amountMinor: N(4000) });
+      await ledger.confirmedHandover(tx, { ...at, handoverId: randomUUID(), from: { kind: "collector", officerId: collector }, to: { kind: "treasurer" }, amountMinor: N(4000) });
       // A ₦200 penalty for Musa, a ₦100 fee for Ada.
       await ledger.charged(tx, { ...at, chargeId: randomUUID(), memberId: members.Musa!, kind: "penalty", amountMinor: N(200) });
       await ledger.charged(tx, { ...at, chargeId: randomUUID(), memberId: members.Ada!, kind: "fee", amountMinor: N(100) });
@@ -114,7 +114,7 @@ describe("Cooperatives CO4: the group ledger (ADR-135)", () => {
   it("refuses amounts of 0 or less, and a hand-over to a collector", async () => {
     await expect(spaceDb.run(thrift, (tx) => ledger.charged(tx, { spaceId: thrift, on: today, userId, chargeId: randomUUID(), memberId: members.Ada!, kind: "fee", amountMinor: 0n }))).rejects.toThrow(/more than 0/);
     await expect(
-      spaceDb.run(thrift, (tx) => ledger.confirmedHandover(tx, { spaceId: thrift, on: today, userId, handoverId: randomUUID(), collectorOfficerId: collector, to: { kind: "collector", officerId: collector }, amountMinor: N(1) })),
+      spaceDb.run(thrift, (tx) => ledger.confirmedHandover(tx, { spaceId: thrift, on: today, userId, handoverId: randomUUID(), from: { kind: "collector", officerId: collector }, to: { kind: "collector", officerId: collector }, amountMinor: N(1) })),
     ).rejects.toThrow(/treasurer or the bank/);
   });
 

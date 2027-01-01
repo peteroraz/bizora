@@ -3220,6 +3220,33 @@ export const coopAllocations = pgTable("coop_allocations", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** Money a collector or the treasurer handed over to the treasurer or the bank, confirmed by someone else (ADR-141). */
+export const coopHandovers = pgTable("coop_handovers", {
+  id: uuid("id").primaryKey(),
+  spaceId: uuid("space_id").notNull(),
+  fromPlace: varchar("from_place", { length: 10 }).$type<"collector" | "treasurer">().notNull(),
+  fromOfficerId: uuid("from_officer_id"),
+  toPlace: varchar("to_place", { length: 10 }).$type<"treasurer" | "bank">().notNull(),
+  amountMinor: bigint("amount_minor", { mode: "bigint" }).notNull(),
+  handedOn: date("handed_on").notNull(),
+  reference: varchar("reference", { length: 80 }),
+  note: varchar("note", { length: 200 }),
+  requestHash: char("request_hash", { length: 64 }).notNull(),
+  reportedByUserId: uuid("reported_by_user_id").notNull(),
+  reportedAt: timestamp("reported_at", { withTimezone: true }).notNull().defaultNow(),
+  status: varchar("status", { length: 10 }).$type<"reported" | "confirmed" | "rejected" | "reversed">().notNull().default("reported"),
+  confirmedByUserId: uuid("confirmed_by_user_id"),
+  confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+  rejectedByUserId: uuid("rejected_by_user_id"),
+  rejectedAt: timestamp("rejected_at", { withTimezone: true }),
+  rejectReason: varchar("reject_reason", { length: 200 }),
+  reversalRequestedByUserId: uuid("reversal_requested_by_user_id"),
+  reversalRequestedAt: timestamp("reversal_requested_at", { withTimezone: true }),
+  reversalReason: varchar("reversal_reason", { length: 200 }),
+  reversedByUserId: uuid("reversed_by_user_id"),
+  reversedAt: timestamp("reversed_at", { withTimezone: true }),
+});
+
 /** Waiving a penalty (ADR-137): asked with a reason, then waived by a cancelling charge, or declined. */
 export const coopWaivers = pgTable("coop_waivers", {
   id: uuid("id").primaryKey(),

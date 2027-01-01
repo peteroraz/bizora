@@ -1,5 +1,6 @@
 "use client";
 
+import { handoverFromFor } from "@bizora/contracts";
 import { Badge, buttonVariants, Card, PageHeader, Skeleton } from "@bizora/ui";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -102,6 +103,16 @@ export default function GroupPage() {
                 : t("collections.toCheck")}
             </Link>
           ) : null}
+          {can("coop.collect") && handoverFromFor(group.role) ? (
+            <Link href={`/me/groups/${id}/handovers/new`} className={buttonVariants({ variant: "outline" })} data-testid="hand-over">
+              {t("handovers.record")}
+            </Link>
+          ) : null}
+          {can("coop.verify") && group.rounds.numbers.handovers.waiting > 0 ? (
+            <Link href={`/me/groups/${id}/handovers?status=reported`} className={buttonVariants({ variant: "secondary" })} data-testid="handovers-to-confirm">
+              {t("handovers.toConfirmAmount", { amount: formatCurrency(BigInt(group.rounds.numbers.handovers.waitingMinor), group.currency, locale) })}
+            </Link>
+          ) : null}
         </div>
       ) : null}
       {can("coop.members.read") ? (
@@ -111,6 +122,9 @@ export default function GroupPage() {
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             <Link href={`/me/groups/${id}/collections`} className="text-sm text-primary underline-offset-2 hover:underline">
               {t("collections.all")}
+            </Link>
+            <Link href={`/me/groups/${id}/handovers`} className="text-sm text-primary underline-offset-2 hover:underline" data-testid="group-handovers">
+              {t("handovers.all")}
             </Link>
             {penaltiesShown ? (
               <Link href={`/me/groups/${id}/penalties`} className="text-sm text-primary underline-offset-2 hover:underline" data-testid="group-penalties">

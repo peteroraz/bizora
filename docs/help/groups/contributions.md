@@ -19,7 +19,7 @@ asks:
   - why my contribution was rejected
   - part payment
   - pay ahead
-related: [groups-rounds, groups-members, groups-officers, groups-penalties]
+related: [groups-rounds, groups-members, groups-officers, groups-penalties, groups-handovers]
 ---
 A collector, the treasurer or the owner records money a member paid. Someone else checks it against the cash counted or the bank app. **Only verified contributions count** towards what members paid and the group's money.
 
@@ -60,3 +60,4 @@ If the group's rules ask for two approvers for corrections, someone else taps **
 - Rejected contributions stay under **Rejected**, with the reason. **Mine** shows what you recorded.
 - Bukzora may ask you to confirm it's you before you verify or undo.
 - The group needs a treasurer or chairman besides the owner before it can record money.
+- A collector hands the cash they collected to the treasurer or the bank with **Hand over money**. See "Hand over money to the treasurer or the bank".
