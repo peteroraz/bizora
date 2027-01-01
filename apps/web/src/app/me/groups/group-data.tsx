@@ -42,6 +42,8 @@ export type GroupNumbers = Numbers & {
   available: { totalMinor: string; bankMinor: string; treasurerMinor: string; collectorsMinor: string };
   /** Penalties, beside the five numbers (ADR-137): owed, and rounds past grace with none added yet. */
   penalties: { owedMinor: string; owed: number; toAdd: number };
+  /** Hand-overs waiting to be confirmed (ADR-141). */
+  handovers: { waiting: number; waitingMinor: string };
 };
 export type RoundsSummary = { last: { id: string; number: number; dueOn: string } | null; next: ComingRound | null; arrears: Arrears; numbers: GroupNumbers };
 export type MemberRounds = Numbers & { next: ComingRound | null; penaltiesOwedMinor: string };

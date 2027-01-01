@@ -283,3 +283,40 @@ export function defaultHolder(method: CollectionMethod, reporterIsCollector: boo
   if (method !== "cash") return "bank";
   return reporterIsCollector ? "collector" : "treasurer";
 }
+
+/**
+ * Hand-overs (ADR-141, CO6): a collector hands the cash they hold to the treasurer or pays it into the group's bank
+ * account; or the treasurer pays their cash into the bank. Recorded by whoever handed it over, confirmed by someone
+ * else. The id is made on the phone, so a hand-over recorded with no network is saved once.
+ */
+export const HANDOVER_FROM = ["collector", "treasurer"] as const;
+export type HandoverFrom = (typeof HANDOVER_FROM)[number];
+export const HANDOVER_TO = ["treasurer", "bank"] as const;
+export type HandoverTo = (typeof HANDOVER_TO)[number];
+export const HANDOVER_STATUSES = ["reported", "confirmed", "rejected", "reversed"] as const;
+export type HandoverStatus = (typeof HANDOVER_STATUSES)[number];
+
+export const coopHandoverCreateSchema = z
+  .object({
+    id: z.string().uuid(),
+    from: z.enum(HANDOVER_FROM),
+    to: z.enum(HANDOVER_TO),
+    amountMinor: positiveMinor,
+    handedOn: day,
+    reference: optionalText(80),
+    note: optionalText(200),
+    evidenceId: z.string().uuid().nullable().optional(),
+  })
+  .strict()
+  .refine((value) => value.from === "collector" || value.to === "bank", { message: "The treasurer's cash goes to the bank.", path: ["to"] });
+export type CoopHandoverCreate = z.infer<typeof coopHandoverCreateSchema>;
+export const coopHandoverConfirmSchema = z.object({}).strict();
+export const coopHandoverRejectSchema = z.object({ reason }).strict();
+export const coopHandoverReverseSchema = z.object({ reason: reason.optional() }).strict();
+
+/** Where a person hands money over from, by their role in the group: a collector's own cash, or the treasurer's. */
+export function handoverFromFor(role: string): HandoverFrom | null {
+  if (role === "collector") return "collector";
+  if (role === "treasurer" || role === "owner") return "treasurer";
+  return null;
+}

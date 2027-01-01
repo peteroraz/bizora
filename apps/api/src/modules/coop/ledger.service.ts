@@ -47,7 +47,7 @@ const positive = (amount: bigint, what: string) => {
  * | Event | Debit | Credit |
  * |---|---|---|
  * | Verified collection | Where it is held | Member's savings (savings group) or the pot (rotating); what paid a penalty, the group's penalties |
- * | Confirmed hand-over | Treasurer or bank | The collector |
+ * | Confirmed hand-over | Treasurer or bank | The collector, or the treasurer's cash (ADR-141) |
  * | Paid payout | The pot | Treasurer or bank |
  * | Settled withdrawal | Member's savings | Treasurer or bank |
  * | Fee or penalty charged | Member's savings | Fees or penalties |
@@ -76,10 +76,14 @@ export class CoopLedgerService {
     });
   }
 
-  /** A collector handed money to the treasurer or paid it into the bank, and someone else confirmed it. */
-  confirmedHandover(tx: DbExecutor, input: { spaceId: string; handoverId: string; collectorOfficerId: string; to: Place; amountMinor: bigint; on: string; userId: string; memo?: string }) {
+  /**
+   * Money moved between the group's places, confirmed by someone else (ADR-141): a collector handed it to the
+   * treasurer or paid it into the bank, or the treasurer paid their cash into the bank.
+   */
+  confirmedHandover(tx: DbExecutor, input: { spaceId: string; handoverId: string; from: Place; to: Place; amountMinor: bigint; on: string; userId: string; memo?: string }) {
     const amount = positive(input.amountMinor, "A hand-over");
     if (input.to.kind === "collector") throw new ApiError("VALIDATION_FAILED", "A hand-over goes to the treasurer or the bank.", 400);
+    if (input.from.kind === "bank" || input.from.kind === input.to.kind) throw new ApiError("VALIDATION_FAILED", "A hand-over comes from a collector or the treasurer, and goes somewhere else.", 400);
     return this.post(tx, {
       spaceId: input.spaceId,
       sourceType: "handover",
@@ -89,7 +93,7 @@ export class CoopLedgerService {
       userId: input.userId,
       lines: [
         { account: input.to, amountMinor: amount },
-        { account: { kind: "collector", officerId: input.collectorOfficerId }, amountMinor: -amount },
+        { account: input.from, amountMinor: -amount },
       ],
     });
   }

@@ -33,5 +33,5 @@ related: [groups-rules, groups-officers, groups-members, my-books-start]
 
 - Starting a group is open to the pilot only for now. When someone adds you to their group, it shows in **My groups**.
 - Add your members from the group's **Members** page. See "Add and manage a group's members".
-- Each round appears under **Rounds** on its day, with what every member owes. See "Rounds and who is behind". Record what members pay with **Record contribution**; see "Record contributions and check them". If the rules set a penalty, **Penalties** on the group's page shows the late rounds to add one for; see "Add a penalty for a late round, or waive one".
+- Each round appears under **Rounds** on its day, with what every member owes. See "Rounds and who is behind". Record what members pay with **Record contribution**; see "Record contributions and check them". If the rules set a penalty, **Penalties** on the group's page shows the late rounds to add one for; see "Add a penalty for a late round, or waive one". Collectors pass the cash on with **Hand over money**, and **Who holds the money** shows what each collector, the treasurer and the bank hold; see "Hand over money to the treasurer or the bank".
 - Groups need the network for now. With no network, **My groups** says so; tap **Try again** when you're back online.

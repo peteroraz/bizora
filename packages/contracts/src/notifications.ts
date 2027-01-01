@@ -121,7 +121,7 @@ export type PushPayload = {
  * Notifications for a person rather than a business (ADR-112): from their books and groups. Shown in the app and sent
  * as phone alerts, never with amounts (ADR-016).
  */
-export const ACCOUNT_NOTIFICATION_KINDS = ["confirmation.answered", "space.joined", "space.left", "space.removed", "ai.credits_low", "ai.credits_out", "support.reply", "collection.rejected"] as const;
+export const ACCOUNT_NOTIFICATION_KINDS = ["confirmation.answered", "space.joined", "space.left", "space.removed", "ai.credits_low", "ai.credits_out", "support.reply", "collection.rejected", "handover.reported", "handover.rejected"] as const;
 export type AccountNotificationKind = (typeof ACCOUNT_NOTIFICATION_KINDS)[number];
 export type AccountNotificationItem = { kind: string; spaceId: string | null; data?: Record<string, unknown> | null };
 
@@ -144,6 +144,9 @@ export function accountNotificationHref(item: AccountNotificationItem) {
   // Someone joining or leaving a group opens its officers (ADR-133); a book opens the book.
   // A rejected contribution (ADR-136) opens the group's rejected collections.
   if (item.kind === "collection.rejected") return `/me/groups/${item.spaceId}/collections?status=rejected`;
+  // Hand-overs (ADR-141): one to confirm opens those waiting; a rejected one opens the rejected list.
+  if (item.kind === "handover.reported") return `/me/groups/${item.spaceId}/handovers?status=reported`;
+  if (item.kind === "handover.rejected") return `/me/groups/${item.spaceId}/handovers?status=rejected`;
   if (item.data?.spaceKind === "group") return `/me/groups/${item.spaceId}${item.kind === "space.joined" || item.kind === "space.left" ? "/officers" : ""}`;
   return `/me/spaces/${item.spaceId}`;
 }

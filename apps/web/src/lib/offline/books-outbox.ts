@@ -15,8 +15,8 @@ export type WaitingRecord = {
   id: string;
   userId: string;
   spaceId: string;
-  /** Where it goes: a book's records (the default) or a group's contributions (ADR-136). */
-  target?: "book" | "group";
+  /** Where it goes: a book's records (the default), a group's contributions (ADR-136) or its hand-overs (ADR-141). */
+  target?: "book" | "group" | "handover";
   /** Shown while waiting; never sent. */
   bookName: string;
   currency: string;

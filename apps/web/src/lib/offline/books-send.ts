@@ -4,11 +4,11 @@ import type { SendRecord } from "./books-outbox";
 import type { ReceiptIo } from "./books-receipts";
 
 /**
- * Sends one waiting record to its book (ADR-115), or a contribution to its group (ADR-136). A network failure throws,
- * so the record keeps waiting.
+ * Sends one waiting record to its book (ADR-115), or a contribution or a hand-over to its group (ADR-136, ADR-141). A
+ * network failure throws, so the record keeps waiting.
  */
 export const sendToBook: SendRecord = async (spaceId, payload, target) => {
-  const path = target === "group" ? `/api/v1/groups/${spaceId}/collections` : `/api/v1/books/${spaceId}/entries`;
+  const path = target === "group" ? `/api/v1/groups/${spaceId}/collections` : target === "handover" ? `/api/v1/groups/${spaceId}/handovers` : `/api/v1/books/${spaceId}/entries`;
   const response = await api(path, { method: "POST", body: JSON.stringify(payload) }, { background: true });
   const body = (await response.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null;
   return { status: response.status, ...(body?.error ? { error: { code: body.error.code ?? `HTTP_${response.status}`, message: body.error.message ?? "" } } : {}) };

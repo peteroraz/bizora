@@ -257,6 +257,8 @@ export const MY_BOOKS_QUESTIONS: { question: string; answers: string[] }[] = [
   { question: "i want my treasurer to join the group", answers: ["groups-officers"] },
   { question: "who never pay their contribution for our ajo", answers: ["groups-rounds"] },
   { question: "how do i record the money a member gave me", answers: ["groups-contributions"] },
+  { question: "i want to give the treasurer the cash i collected", answers: ["groups-handovers"] },
+  { question: "how much money is the collector still holding", answers: ["groups-handovers"] },
   { question: "how do i add a penalty for a member who paid late", answers: ["groups-penalties"] },
   { question: "can i waive a penalty", answers: ["groups-penalties"] },
   { question: "when will bukzora read the receipt on my phone", answers: ["my-books-receipt-voice"] },

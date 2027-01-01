@@ -282,8 +282,13 @@ export class CoopRoundsService {
     if (memberId) return { ...numbers, penaltiesOwedMinor: owedPenalties.owedMinor };
     const balances = await this.ledger.balances(tx, spaceId);
     const toAdd = (await penaltiesToAdd(tx, spaceId, today)).filter((row) => !row.waiting).length;
+    // Hand-overs waiting to be confirmed (ADR-141).
+    const [handovers] = rowsOf<{ count: number; minor: string }>(
+      await tx.execute(sql`SELECT count(*)::int AS count, coalesce(sum(amount_minor), 0)::text AS minor FROM coop_handovers WHERE space_id = ${spaceId}::uuid AND status = 'reported'`),
+    );
     return {
       ...numbers,
+      handovers: { waiting: handovers?.count ?? 0, waitingMinor: handovers?.minor ?? "0" },
       penalties: { owedMinor: owedPenalties.owedMinor, owed: owedPenalties.count, toAdd },
       available: {
         totalMinor: balances.heldMinor.toString(),

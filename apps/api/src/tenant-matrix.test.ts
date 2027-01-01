@@ -38,7 +38,7 @@ function idFor(path: string, param: string): string {
   if (param === "memberId" && has("groups")) return randomUUID();
   if (param === "officerId") return ids.spaceMember!;
   if (param === "roundId") return randomUUID();
-  if (param === "collectionId") return randomUUID();
+  if (param === "collectionId" || param === "handoverId") return randomUUID();
   if (param === "penaltyId") return randomUUID();
   if (param === "inviteId") return ids.spaceInvite!;
   if (param === "evidenceId") return ids.evidence!;
@@ -236,6 +236,11 @@ const ACCOUNT_ONLY_ALLOWED: Record<string, number[]> = {
   "POST /api/v1/groups/:spaceId/collections/:collectionId/verify": [404],
   "POST /api/v1/groups/:spaceId/collections/:collectionId/reject": [404],
   "POST /api/v1/groups/:spaceId/collections/:collectionId/reverse": [404],
+  "POST /api/v1/groups/:spaceId/handovers": [404],
+  "GET /api/v1/groups/:spaceId/handovers": [404],
+  "POST /api/v1/groups/:spaceId/handovers/:handoverId/confirm": [404],
+  "POST /api/v1/groups/:spaceId/handovers/:handoverId/reject": [404],
+  "POST /api/v1/groups/:spaceId/handovers/:handoverId/reverse": [404],
   "GET /api/v1/groups/:spaceId/penalties": [404],
   "POST /api/v1/groups/:spaceId/penalties": [404],
   "POST /api/v1/groups/:spaceId/penalties/:penaltyId/waive": [404],
