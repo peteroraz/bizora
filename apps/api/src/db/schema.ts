@@ -2972,7 +2972,7 @@ export const evidenceFiles = pgTable(
     id: uuid("id").primaryKey(),
     spaceId: uuid("space_id").notNull(),
     sha256: char("sha256", { length: 64 }).notNull(),
-    contentType: varchar("content_type", { length: 40 }).notNull(),
+    contentType: varchar("content_type", { length: 120 }).notNull(),
     bytes: integer("bytes").notNull(),
     originalName: varchar("original_name", { length: 200 }),
     objectName: varchar("object_name", { length: 200 }).notNull(),
@@ -3002,7 +3002,9 @@ export const evidenceExtractions = pgTable("evidence_extractions", {
   spaceId: uuid("space_id").notNull(),
   /** Null for a spoken record, which has no file (ADR-116). */
   evidenceId: uuid("evidence_id"),
-  target: varchar("target", { length: 32 }).$type<"transfer_receipt" | "money_record_voice">().notNull(),
+  target: varchar("target", { length: 32 }).$type<"transfer_receipt" | "money_record_voice" | "money_records_file">().notNull(),
+  /** For a file read into several records (ADR-140): which one, in the order found. */
+  part: smallint("part"),
   model: varchar("model", { length: 80 }).notNull(),
   fields: jsonb("fields").$type<Record<string, { value: string | null; confidence: string }>>().notNull(),
   tokensIn: integer("tokens_in").notNull().default(0),
@@ -3335,7 +3337,7 @@ export const bookEntries = pgTable("book_entries", {
   movedToEntryId: uuid("moved_to_entry_id"),
   movedFromSpaceId: uuid("moved_from_space_id"),
   movedFromEntryId: uuid("moved_from_entry_id"),
-  source: varchar("source", { length: 12 }).$type<"typed" | "receipt" | "voice" | "group_copy" | "moved">().notNull().default("typed"),
+  source: varchar("source", { length: 12 }).$type<"typed" | "receipt" | "voice" | "file" | "group_copy" | "moved">().notNull().default("typed"),
   requestSha256: char("request_sha256", { length: 64 }).notNull(),
   createdByUserId: uuid("created_by_user_id").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

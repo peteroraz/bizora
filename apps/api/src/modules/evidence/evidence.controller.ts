@@ -1,5 +1,5 @@
 import { Controller, Get, Headers, Inject, Param, ParseUUIDPipe, Post, Req, Res, UseGuards } from "@nestjs/common";
-import { success } from "@bizora/contracts";
+import { evidenceExtension, success } from "@bizora/contracts";
 import type { Request, Response } from "express";
 import { CurrentSpace, RequireSpacePermission, type SpaceContext } from "../spaces/space-context.js";
 import { SpaceGuard } from "../spaces/space.guard.js";
@@ -29,12 +29,14 @@ export class EvidenceController {
   @RequireSpacePermission("space.evidence.read")
   async file(@CurrentSpace() space: SpaceContext, @Param("evidenceId", new ParseUUIDPipe()) evidenceId: string, @Res() res: Response) {
     const file = await this.evidence.file(space, evidenceId);
-    const extension = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif", "application/pdf": "pdf" }[file.contentType] ?? "bin";
+    const extension = evidenceExtension(file.contentType);
     res.setHeader("Content-Type", file.contentType);
     res.setHeader("Content-Length", String(file.bytes.length));
     res.setHeader("Cache-Control", "private, no-store");
     res.setHeader("Content-Security-Policy", "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
-    res.setHeader("Content-Disposition", `inline; filename="receipt-${evidenceId.slice(0, 8)}.${extension}"`);
+    // Photos, PDFs and voice notes open in the browser; Word, Excel and CSV files download (ADR-140).
+    const opens = file.contentType.startsWith("image/") || file.contentType.startsWith("audio/") || file.contentType === "application/pdf";
+    res.setHeader("Content-Disposition", `${opens ? "inline" : "attachment"}; filename="proof-${evidenceId.slice(0, 8)}.${extension}"`);
     res.end(file.bytes);
   }
 

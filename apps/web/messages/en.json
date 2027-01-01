@@ -303,6 +303,7 @@
       "While Bukzora is being tried with a small number of businesses (the pilot), we count how it is used, to find problems and improve it: for example how many sales were made offline, whether a change sent from a phone was refused, or whether a voice download failed. These counts never include what was said or typed, amounts, names or phone numbers.",
       "To let you work with no network, the app keeps some records on the phone or computer you use: your products, prices and stock, the names of customers you may sell to (names only, never their phone numbers or emails), and the work you do until it is sent. It stays on that device and is removed when you sign out of Shop mode, once nothing is waiting to be sent. Keep your phones locked.",
       "When you say a sale, the speech is turned into words on the phone itself. The recording never leaves the phone and is not kept. Only the sale you check and confirm is sent. The speech model is downloaded once from Bukzora and kept on the phone until you remove it in Settings.",
+      "In My Books, files you upload as proof (photos, PDFs, voice notes, Word, Excel and CSV files) are kept unchanged and private to the book, on the records you attach them to. Google Cloud reads them, when you ask, to fill in records for you to check. A voice note you upload is kept like any other file. A record you speak live in the app is read once and not kept.",
       "If you turn on alerts on a phone, Bukzora sends each new notification to that phone through the push service of the phone's browser (Google for Chrome and Android, Apple for Safari, Mozilla for Firefox, Microsoft for Edge on Windows). The alert is encrypted so that service cannot read it. It holds what the notification shows, such as a sale number and who acted, never amounts. Alerts can show on the lock screen unless your phone's settings hide them. Turning alerts off, or signing out, stops them.",
       "This page will be replaced after counsel reviews it. Until then, do not treat it as a finished privacy notice."
     ],
@@ -4746,7 +4747,7 @@
         "lend": "I lent",
         "borrow": "I borrowed",
         "repay": "Paid back",
-        "receipt": "Upload receipt",
+        "receipt": "Upload receipt or file",
         "voice": "Speak a record"
       },
       "kinds": {
@@ -4849,7 +4850,9 @@
         "left": "Still owed",
         "receipts": "Receipts and proof",
         "receiptBy": "Receipt uploaded by {name}",
-        "viewReceipt": "View"
+        "viewReceipt": "View",
+        "openVoice": "Play",
+        "downloadFile": "Download"
       }
     },
     "offline": {
@@ -4870,11 +4873,11 @@
       "refusedAll": "{count, plural, one {# record was} other {# records were}} not taken by the book. Open the book to see why."
     },
     "prefill": {
-      "receiptTitle": "Upload a receipt",
+      "receiptTitle": "Upload a receipt or file",
       "voiceTitle": "Speak a record",
       "typeInstead": "Type it instead",
-      "receiptLead": "Choose a photo, screenshot or PDF of a transfer receipt or an invoice. Bukzora reads it and fills the record for you to check. The file is kept unchanged on the record. With no network, it is kept on this phone and read when the network is back.",
-      "pick": "Choose a receipt or invoice",
+      "receiptLead": "Choose a photo, PDF, voice note, Word or Excel file (or CSV). Bukzora reads it and fills the record for you to check; a voice note or a list becomes several records. The file is kept unchanged on each record. With no network, photos and PDFs are kept on this phone and read when the network is back.",
+      "pick": "Choose a file",
       "uploading": "Uploading…",
       "reading": "Reading the receipt…",
       "iphoneHelp": "On iPhone: in your bank app, share the receipt and choose Save Image (or take a screenshot), then choose it here.",
@@ -4899,13 +4902,38 @@
       "filledFromVoice": "Filled from what you said.",
       "checkMarked": "Fields marked Please check need a look before you save. Anything Bukzora couldn't read is left empty.",
       "receiptAttached": "The receipt will be kept on this record.",
-      "addAnyway": "Add anyway"
+      "addAnyway": "Add anyway",
+      "camera": "Take a photo",
+      "kinds": "Photos, PDFs, voice notes (WhatsApp too), Word, Excel and CSV files, up to 10 MB.",
+      "readingFile": "Reading the file…",
+      "fileNeedsNetwork": "Voice notes, Word and Excel files need the network to be read. Try again when you're back online, or type the record.",
+      "fileReadFailed": "The file could not be read. Type the record; the file stays on it.",
+      "fileNoRecords": "Bukzora found no money records in this file. Type the record; the file stays on it.",
+      "fileAttachedType": "Your file is attached. Type the record below."
+    },
+    "fileRecords": {
+      "title": "Check the records",
+      "found": "{count, plural, one {Bukzora found # record} other {Bukzora found # records}} in {name}.",
+      "lead": "Check each one and fix anything marked Please check. Untick any you don't want, then save.",
+      "more": "The file had more than 50 records; only the first 50 are here. Upload the rest in another file.",
+      "recordOf": "Record {n} of {count}",
+      "include": "Save this",
+      "saved": "Saved",
+      "kept": "Waiting on this phone",
+      "needsPerson": "Say who it is with.",
+      "needsSettles": "Choose what is being paid back.",
+      "needsWhen": "Choose the date.",
+      "chooseSettles": "Choose…",
+      "fileKept": "The file is kept unchanged on each record you save.",
+      "someNotSaved": "{count, plural, one {# record wasn't saved} other {# records weren't saved}}. Fix what it says and tap Save again.",
+      "saving": "Saving…",
+      "save": "{count, plural, =0 {Nothing to save} one {Save # record} other {Save # records}}"
     },
     "share": {
       "title": "Which book is this for?",
-      "lead": "Choose the book for this receipt or invoice. Bukzora reads it there and fills a record for you to check.",
-      "none": "No receipt was shared. Open Bukzora from your bank app's Share button and choose Bukzora.",
-      "noBooks": "Start a book first, then share the receipt again.",
+      "lead": "Choose the book for this receipt, voice note or file. Bukzora reads it there and fills the records for you to check.",
+      "none": "Nothing was shared. Open Bukzora from another app's Share button (your bank app, WhatsApp or Files) and choose Bukzora.",
+      "noBooks": "Start a book first, then share the file again.",
       "off": "My Books isn't switched on for you yet.",
       "file": "File: {name}"
     },
@@ -4989,8 +5017,8 @@
     },
     "proof": {
       "label": "Proof of the transaction (you can leave it empty)",
-      "hint": "A receipt, invoice or photo. It is kept unchanged on the record.",
-      "attach": "Attach a receipt, invoice or photo",
+      "hint": "A receipt, invoice, photo, voice note, Word or Excel file. It is kept unchanged on the record.",
+      "attach": "Attach a receipt, photo, voice note or file",
       "uploading": "Uploading…",
       "remove": "Remove {name}",
       "full": "A record can have at most {max} pieces of proof.",
@@ -5001,7 +5029,7 @@
       "add": "Add proof",
       "cancel": "Done",
       "addAnyway": "Add anyway",
-      "uploadHome": "Upload receipt or invoice"
+      "uploadHome": "Upload a receipt or file"
     },
     "reports": {
       "link": "Reports and downloads",

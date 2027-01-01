@@ -29,9 +29,9 @@ test("Ada fills records from a receipt and from her voice, checks them, and is w
 
   await page.goto(`/me/spaces/${book}`);
   await page.getByRole("link", { name: "Upload receipt" }).click();
-  await expect(page.getByRole("heading", { name: "Upload a receipt" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Upload a receipt or file" })).toBeVisible();
   await expect(page.getByText("On iPhone: in your bank app")).toBeVisible();
-  await page.getByLabel("Choose a receipt").setInputFiles(receipt);
+  await page.getByLabel("Choose a file", { exact: true }).setInputFiles(receipt);
 
   // The form opens filled, with what needs a look marked, and the receipt never called a confirmed payment.
   await expect(page.getByTestId("prefill-note")).toContainText("Filled from your receipt. Receipt uploaded by you; it is not a confirmed payment.");
@@ -53,7 +53,7 @@ test("Ada fills records from a receipt and from her voice, checks them, and is w
   // The same receipt again: Bukzora says so, and asks before adding it to a second record.
   await page.getByRole("link", { name: "Okafor household" }).click();
   await page.getByRole("link", { name: "Upload receipt" }).click();
-  await page.getByLabel("Choose a receipt").setInputFiles(receipt);
+  await page.getByLabel("Choose a file", { exact: true }).setInputFiles(receipt);
   await expect(page.getByText("This receipt was uploaded to this book before.")).toBeVisible();
   await page.getByRole("button", { name: "Save record" }).click();
   await expect(page.getByText(/This receipt is already on a record from \d+ \w+\. Add anyway\?/)).toBeVisible();

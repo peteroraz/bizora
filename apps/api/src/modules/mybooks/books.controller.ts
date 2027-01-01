@@ -11,6 +11,7 @@ import { assertPersonSignIn, SpaceGuard } from "../spaces/space.guard.js";
 import { BookEntriesService } from "./book-entries.service.js";
 import { BookConfirmationsService } from "./book-confirmations.service.js";
 import { BookVoiceService } from "./book-voice.service.js";
+import { BookFilesService } from "./book-files.service.js";
 import { BooksService } from "./books.service.js";
 
 type AuthedRequest = Request & { correlationId?: string; [AUTH_IDENTITY_KEY]?: Awaited<ReturnType<SessionService["requireIdentity"]>> };
@@ -118,6 +119,7 @@ export class BookEntriesController {
   constructor(
     @Inject(BookEntriesService) private readonly entries: BookEntriesService,
     @Inject(BookVoiceService) private readonly voice: BookVoiceService,
+    @Inject(BookFilesService) private readonly files: BookFilesService,
     @Inject(BookConfirmationsService) private readonly links: BookConfirmationsService,
   ) {}
 
@@ -149,6 +151,14 @@ export class BookEntriesController {
   @RequireSpacePermission("book.record")
   async readVoice(@CurrentSpace() space: SpaceContext, @Body() body: unknown) {
     return success({ reading: await this.voice.read(space, body) }, space.correlationId);
+  }
+
+  /** A voice note, Word, Excel or CSV file already uploaded, read into the records it lists (ADR-140). */
+  @Post("files/:evidenceId/read")
+  @HttpCode(200)
+  @RequireSpacePermission("book.record")
+  async readFile(@CurrentSpace() space: SpaceContext, @Param("evidenceId", new ParseUUIDPipe()) evidenceId: string) {
+    return success({ reading: await this.files.read(space, evidenceId) }, space.correlationId);
   }
 
   @Get("entries")

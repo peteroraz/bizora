@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import {
   BOOK_RECEIPTS_ZIP_MAX_BYTES,
+  evidenceExtension,
   BOOK_RECEIPTS_ZIP_MAX_FILES,
   BOOK_STATEMENT_MAX_RECORDS,
   bookPeriodSchema,
@@ -383,8 +384,8 @@ export class BookReportsService {
 }
 
 function extensionOf(contentType: string, originalName: string | null) {
-  const known: Record<string, string> = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/heic": ".heic", "application/pdf": ".pdf" };
-  if (known[contentType]) return known[contentType];
+  const known = evidenceExtension(contentType);
+  if (known !== "bin") return `.${known}`;
   const fromName = originalName?.match(/\.[a-z0-9]{1,5}$/i)?.[0];
   return fromName ? fromName.toLowerCase() : "";
 }

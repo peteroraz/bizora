@@ -543,6 +543,39 @@ export type VoiceRecordField = (typeof VOICE_RECORD_FIELDS)[number];
 export type VoiceRecordReading = Record<VoiceRecordField, { value: string | null; confidence: ReceiptConfidence }>;
 
 /**
+ * Files that are read into several records to check (ADR-140): voice notes, Word and Excel files, and CSV. Photos and
+ * PDFs are read as one receipt. Every kind is kept unchanged as the records' proof.
+ */
+export const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+export const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+export const EVIDENCE_AUDIO_TYPES = ["audio/ogg", "audio/mpeg", "audio/wav", "audio/mp4", "audio/aac", "audio/webm", "audio/amr"] as const;
+export const EVIDENCE_RECORDS_TYPES = [...EVIDENCE_AUDIO_TYPES, DOCX_TYPE, XLSX_TYPE, "text/csv"] as const;
+export const readsAsRecords = (contentType: string) => (EVIDENCE_RECORDS_TYPES as readonly string[]).includes(contentType);
+/** At most this many records are read from one file; the person is told when there were more. */
+export const FILE_RECORDS_MAX = 50;
+
+const EVIDENCE_EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/heic": "heic",
+  "image/heif": "heif",
+  "application/pdf": "pdf",
+  "audio/ogg": "ogg",
+  "audio/mpeg": "mp3",
+  "audio/wav": "wav",
+  "audio/mp4": "m4a",
+  "audio/aac": "aac",
+  "audio/webm": "webm",
+  "audio/amr": "amr",
+  [DOCX_TYPE]: "docx",
+  [XLSX_TYPE]: "xlsx",
+  "text/csv": "csv",
+};
+/** The file name ending for a kept file's type, without the dot ("bin" for one it doesn't know). */
+export const evidenceExtension = (contentType: string) => EVIDENCE_EXTENSIONS[contentType] ?? "bin";
+
+/**
  * Request confirmation on a Money Out record (ADR-117). The recipient's name is as the sender knows them; the phone
  * only opens WhatsApp on the sender's phone and is never sent to Bukzora.
  */

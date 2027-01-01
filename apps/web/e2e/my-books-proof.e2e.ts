@@ -30,7 +30,7 @@ test("Ada chooses the book for an uploaded invoice, attaches proof to a typed re
 
   // From the My Books home: upload first, then choose which book it belongs to.
   await page.goto("/me");
-  await page.getByLabel("Upload receipt or invoice").setInputFiles(receipt);
+  await page.getByLabel("Upload a receipt or file").setInputFiles(receipt);
   await expect(page.getByRole("heading", { name: "Which book is this for?" })).toBeVisible();
   await expect(page.getByTestId("share-file")).toHaveText("File: gtb-transfer.jpg");
   await expect(page.getByRole("link", { name: /Church building fund/ })).toBeVisible();
@@ -44,7 +44,7 @@ test("Ada chooses the book for an uploaded invoice, attaches proof to a typed re
   await page.getByTestId("add-buttons").getByRole("link", { name: "Money out" }).click();
   await page.getByLabel("Amount (NGN)").fill("40000");
   await page.getByLabel("To whom (you can leave it empty)").fill("Musa the welder");
-  await page.getByLabel("Attach a receipt, invoice or photo").setInputFiles(invoice);
+  await page.getByLabel("Attach a receipt, photo, voice note or file").setInputFiles(invoice);
   await expect(page.getByTestId("proof-picker")).toContainText("welder-invoice.pdf");
   await page.getByRole("button", { name: "Save record" }).click();
   await expect(page.getByTestId("total-out")).toHaveText("₦65,000.00");
@@ -63,7 +63,7 @@ test("Ada chooses the book for an uploaded invoice, attaches proof to a typed re
   await page.getByTestId("book-records").getByRole("link", { name: /Uche/ }).click();
   await expect(page.getByText("No proof on this record yet.")).toBeVisible();
   await page.getByRole("button", { name: "Add proof" }).click();
-  await page.getByLabel("Attach a receipt, invoice or photo").setInputFiles(photo);
+  await page.getByLabel("Attach a receipt, photo, voice note or file").setInputFiles(photo);
   await expect(page.getByTestId("record-receipts")).toContainText("Receipt uploaded by Ada Okafor");
   await page.reload();
   await expect(page.getByTestId("record-receipts")).toContainText("Receipt uploaded by Ada Okafor");

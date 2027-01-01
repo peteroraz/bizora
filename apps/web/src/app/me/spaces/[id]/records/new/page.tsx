@@ -14,7 +14,8 @@ import { type Book, BookMissing, type Category, type Person, useBook } from "../
 import { type Entry, type EntryKind, nowLocal, toLocal, useRecordText } from "../shared";
 import type { UploadedProof } from "../../../../proof";
 import { ProofPicker } from "../../../../proof-picker";
-import { type CheckField, type Mode, type Prefill, prefillFromKept, ReceiptStep, VoiceStep } from "./prefill";
+import { FileRecords } from "./file-records";
+import { type CheckField, type FileFound, type Mode, type Prefill, prefillFromKept, ReceiptStep, VoiceStep } from "./prefill";
 
 const MODES: Mode[] = ["in", "out", "lend", "borrow", "repay"];
 const modeOf = (kind: EntryKind): Mode => (kind === "repay_in" || kind === "repay_out" ? "repay" : kind);
@@ -31,6 +32,8 @@ function RecordForm() {
   const [old, setOld] = useState<Entry | null | "missing">(corrects ? null : "missing");
   const from = corrects ? null : search.get("from");
   const [prefill, setPrefill] = useState<Prefill | null>(null);
+  // A voice note or a document that listed several records (ADR-140).
+  const [found, setFound] = useState<FileFound | null>(null);
   const prefillT = useTranslations("me.prefill");
   const keptT = useTranslations("me.keptReceipts");
   const me = useMe();
@@ -74,12 +77,13 @@ function RecordForm() {
       <Skeleton className="h-60 w-full" />
     );
   }
+  if (found && !prefill) return <FileRecords book={loaded.book} categories={loaded.categories} found={found} />;
   // Upload Receipt and Speak a record fill the same form, to be checked before saving (ADR-116).
   if ((from === "receipt" || from === "voice") && !prefill) {
     return (
       <>
         <PageHeader title={from === "receipt" ? prefillT("receiptTitle") : prefillT("voiceTitle")} description={loaded.book.name} />
-        {from === "receipt" ? <ReceiptStep book={loaded.book} onReady={setPrefill} /> : <VoiceStep book={loaded.book} onReady={setPrefill} />}
+        {from === "receipt" ? <ReceiptStep book={loaded.book} onReady={setPrefill} onMany={setFound} /> : <VoiceStep book={loaded.book} onReady={setPrefill} />}
         <Link href={`/me/spaces/${loaded.book.id}/records/new?kind=out`} className="text-sm font-medium text-primary">
           {prefillT("typeInstead")}
         </Link>
@@ -233,7 +237,7 @@ function Form({
       <PageHeader title={correcting ? t("correctTitle") : t(`newTitle.${mode}`)} description={book.name} />
       {prefill ? (
         <Card className="space-y-1" data-testid="prefill-note">
-          <p className="text-sm font-medium">{prefill.source === "receipt" ? prefillT("filledFromReceipt") : prefillT("filledFromVoice")}</p>
+          <p className="text-sm font-medium">{prefill.source === "receipt" ? prefillT("filledFromReceipt") : prefill.source === "file" ? prefillT("fileAttachedType") : prefillT("filledFromVoice")}</p>
           {prefill.check.length ? <p className="text-sm text-muted">{prefillT("checkMarked")}</p> : null}
           {prefill.notices.map((notice) => (
             <p key={notice} className="text-sm text-warning" role="status">

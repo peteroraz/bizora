@@ -52,8 +52,8 @@ test("Ada chooses a receipt with no network; it is read when the network is back
     // No network: the receipt is kept on the phone, and the book says so.
     await context.setOffline(true);
     await page.getByRole("link", { name: "Upload receipt" }).click();
-    await expect(page.getByText("With no network, it is kept on this phone")).toBeVisible();
-    await page.getByLabel("Choose a receipt or invoice").setInputFiles(receipt("gtb-transfer.jpg"));
+    await expect(page.getByText("With no network, photos and PDFs are kept on this phone")).toBeVisible();
+    await page.getByLabel("Choose a file", { exact: true }).setInputFiles(receipt("gtb-transfer.jpg"));
     const kept = page.getByTestId("kept-receipts");
     await expect(kept).toContainText("gtb-transfer.jpg");
     await expect(kept).toContainText("Waiting for network");
@@ -79,7 +79,7 @@ test("Ada chooses a receipt with no network; it is read when the network is back
     await page.goto("/me");
     await expect(page.getByRole("heading", { name: "My Books" })).toBeVisible();
     await context.setOffline(true);
-    await page.getByLabel("Upload receipt or invoice").setInputFiles(receipt("opay-receipt.jpg"));
+    await page.getByLabel("Upload a receipt or file").setInputFiles(receipt("opay-receipt.jpg"));
     await expect(page.getByRole("heading", { name: "Which book is this for?" })).toBeVisible();
     await page.getByTestId("share-books").getByRole("link", { name: /Okafor household/ }).click();
     await expect(page.getByTestId("kept-receipts")).toContainText("opay-receipt.jpg");

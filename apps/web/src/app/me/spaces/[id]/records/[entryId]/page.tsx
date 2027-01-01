@@ -274,9 +274,11 @@ function Proof({ book, entry, canAdd, done }: { book: Book; entry: Entry; canAdd
                 <span className="min-w-0">
                   <span className="block font-medium">{t("detail.receiptBy", { name: receipt.uploadedBy ?? entry.createdBy ?? "" })}</span>
                   {receipt.originalName ? <span className="block truncate text-xs text-muted">{receipt.originalName}</span> : null}
+                  {/* A voice note kept as proof plays here (ADR-140). */}
+                  {receipt.contentType.startsWith("audio/") ? <audio controls preload="none" src={`/api/v1/spaces/${book.id}/evidence/${receipt.id}`} className="mt-1 h-8 w-full max-w-[16rem]" data-testid="record-voice-note" /> : null}
                 </span>
                 <a href={`/api/v1/spaces/${book.id}/evidence/${receipt.id}`} target="_blank" rel="noopener noreferrer" className="shrink-0 font-medium text-primary">
-                  {t("detail.viewReceipt")}
+                  {receipt.contentType.startsWith("image/") || receipt.contentType === "application/pdf" ? t("detail.viewReceipt") : receipt.contentType.startsWith("audio/") ? t("detail.openVoice") : t("detail.downloadFile")}
                 </a>
               </li>
             ))}
