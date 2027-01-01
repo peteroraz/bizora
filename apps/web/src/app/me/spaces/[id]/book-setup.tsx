@@ -37,6 +37,8 @@ export type Book = {
   name: string;
   status: "active" | "archived";
   currency: string;
+  /** The book's own time zone: its days, weeks and months are counted in it. */
+  timeZone?: string;
   type: string;
   totalMeaning: string;
   description: string | null;

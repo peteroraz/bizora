@@ -27,7 +27,8 @@ test("the owner sees this month's sales, the week, a table of days and a downloa
   await page.getByRole("tab", { name: "Week" }).click();
   await expect(page.getByTestId("report-net")).toHaveText("₦150,000.00");
   await page.getByRole("tab", { name: "Year" }).click();
-  await expect(page.getByTestId("report-period")).toHaveText(String(new Date().getFullYear()));
+  // The shop's year, in its own time zone (not the test machine's: around New Year they differ).
+  await expect(page.getByTestId("report-period")).toHaveText(new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos", year: "numeric" }).format(new Date()));
   await expect(page.getByTestId("report-net")).toHaveText("₦150,000.00");
 
   const download = page.waitForEvent("download");
