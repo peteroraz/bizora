@@ -490,12 +490,13 @@ export class BookEntriesService {
    * How the record was filled: from a receipt or a spoken record, when it was saved from this person's own reading in
    * this book; otherwise typed. Proof attached to a typed record doesn't make it a receipt record.
    */
-  private async sourceOf(tx: DbExecutor, space: SpaceContext, readingId: string): Promise<"typed" | "receipt" | "voice"> {
+  private async sourceOf(tx: DbExecutor, space: SpaceContext, readingId: string): Promise<"typed" | "receipt" | "voice" | "file"> {
     const [reading] = await tx
       .select({ target: evidenceExtractions.target })
       .from(evidenceExtractions)
       .where(and(eq(evidenceExtractions.id, readingId), eq(evidenceExtractions.spaceId, space.spaceId), eq(evidenceExtractions.createdByUserId, space.userId)))
       .limit(1);
+    if (reading?.target === "money_records_file") return "file";
     return reading?.target === "money_record_voice" ? "voice" : reading?.target === "transfer_receipt" ? "receipt" : "typed";
   }
 

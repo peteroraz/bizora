@@ -3143,7 +3143,7 @@
         "lend": "I lend",
         "borrow": "I borrow",
         "repay": "Dem pay back",
-        "receipt": "Upload receipt",
+        "receipt": "Upload receipt or file",
         "voice": "Talk the record"
       },
       "kinds": {
@@ -3246,7 +3246,9 @@
         "left": "Wetin remain",
         "receipts": "Receipts and proof",
         "receiptBy": "{name} upload the receipt",
-        "viewReceipt": "See am"
+        "viewReceipt": "See am",
+        "openVoice": "Play am",
+        "downloadFile": "Download am"
       }
     },
     "offline": {
@@ -3267,11 +3269,11 @@
       "refusedAll": "The book no take {count, plural, one {# record} other {# records}}. Open the book to see why."
     },
     "prefill": {
-      "receiptTitle": "Upload receipt",
+      "receiptTitle": "Upload receipt or file",
       "voiceTitle": "Talk the record",
       "typeInstead": "Type am instead",
-      "receiptLead": "Choose photo, screenshot or PDF of transfer receipt or invoice. Bukzora go read am and fill the record make you check am. The file go stay for the record as e be. If network no dey, we go keep am for this phone and read am when network come back.",
-      "pick": "Choose receipt or invoice",
+      "receiptLead": "Choose photo, PDF, voice note, Word or Excel file (or CSV). Bukzora go read am and fill the record make you check am; voice note or list fit turn plenty records. The file go stay for each record as e be. If network no dey, we go keep photo and PDF for this phone and read am when network come back.",
+      "pick": "Choose file",
       "uploading": "E dey upload…",
       "reading": "E dey read the receipt…",
       "iphoneHelp": "For iPhone: for your bank app, share the receipt and choose Save Image (or take screenshot), then choose am here.",
@@ -3296,13 +3298,38 @@
       "filledFromVoice": "We fill am from wetin you talk.",
       "checkMarked": "Check the ones wey get Abeg check am before you save. Anything wey Bukzora no fit read, e leave am empty.",
       "receiptAttached": "The receipt go stay for this record.",
-      "addAnyway": "Add am anyway"
+      "addAnyway": "Add am anyway",
+      "camera": "Snap photo",
+      "kinds": "Photo, PDF, voice note (WhatsApp own too), Word, Excel and CSV file, reach 10 MB.",
+      "readingFile": "E dey read the file…",
+      "fileNeedsNetwork": "Voice note, Word and Excel file need network before we fit read am. Try again when network come back, or type the record.",
+      "fileReadFailed": "We no fit read the file. Type the record; the file go still dey am.",
+      "fileNoRecords": "Bukzora no see any money record for this file. Type the record; the file go still dey am.",
+      "fileAttachedType": "Your file don attach. Type the record for down."
+    },
+    "fileRecords": {
+      "title": "Check the records",
+      "found": "{count, plural, one {Bukzora see # record} other {Bukzora see # records}} for {name}.",
+      "lead": "Check each one and fix anything wey get Abeg check am. Remove tick for the ones you no want, then save.",
+      "more": "The file get pass 50 records; na only the first 50 dey here. Upload the rest for another file.",
+      "recordOf": "Record {n} of {count}",
+      "include": "Save this one",
+      "saved": "E don save",
+      "kept": "E dey wait for this phone",
+      "needsPerson": "Talk who you do am with.",
+      "needsSettles": "Choose wetin dem dey pay back.",
+      "needsWhen": "Choose the date.",
+      "chooseSettles": "Choose…",
+      "fileKept": "The file go stay for each record wey you save, as e be.",
+      "someNotSaved": "{count, plural, one {# record no save} other {# records no save}}. Fix wetin e talk and press Save again.",
+      "saving": "E dey save…",
+      "save": "{count, plural, =0 {Nothing to save} one {Save # record} other {Save # records}}"
     },
     "share": {
       "title": "Which book this one be for?",
-      "lead": "Choose the book for this receipt or invoice. Bukzora go read am there and fill record make you check am.",
-      "none": "No receipt come. Open Bukzora from the Share button for your bank app and choose Bukzora.",
-      "noBooks": "Start book first, then share the receipt again.",
+      "lead": "Choose the book for this receipt, voice note or file. Bukzora go read am there and fill the records make you check am.",
+      "none": "Nothing come. Open Bukzora from another app Share button (your bank app, WhatsApp or Files) and choose Bukzora.",
+      "noBooks": "Start book first, then share the file again.",
       "off": "My Books never open for you yet.",
       "file": "File: {name}"
     },
@@ -3386,8 +3413,8 @@
     },
     "proof": {
       "label": "Proof of the transaction (you fit leave am empty)",
-      "hint": "Receipt, invoice or photo. E go stay for the record as e be.",
-      "attach": "Attach receipt, invoice or photo",
+      "hint": "Receipt, invoice, photo, voice note, Word or Excel file. E go stay for the record as e be.",
+      "attach": "Attach receipt, photo, voice note or file",
       "uploading": "E dey upload…",
       "remove": "Comot {name}",
       "full": "One record fit get only {max} proof.",
@@ -3398,7 +3425,7 @@
       "add": "Add proof",
       "cancel": "Done",
       "addAnyway": "Add am anyway",
-      "uploadHome": "Upload receipt or invoice"
+      "uploadHome": "Upload receipt or file"
     },
     "reports": {
       "link": "Reports and downloads",

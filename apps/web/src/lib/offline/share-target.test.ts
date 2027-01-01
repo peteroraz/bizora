@@ -5,13 +5,34 @@ import { SHARE_CACHE, SHARED_RECEIPT } from "./share";
 const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8");
 
 describe("ADR-116: receipts shared from another app (Android Share › Bukzora)", () => {
-  it("is offered by the installed app for photos and PDFs, posted to /me/share", () => {
+  it("is offered by the installed app for photos, PDFs, voice notes and documents, posted to /me/share", () => {
     const manifest = JSON.parse(read("public/manifest.webmanifest"));
     expect(manifest.share_target).toEqual({
       action: "/me/share",
       method: "POST",
       enctype: "multipart/form-data",
-      params: { files: [{ name: "receipt", accept: ["image/*", "application/pdf"] }] },
+      // ADR-140: voice notes (WhatsApp's too), Word, Excel and CSV files as well as photos and PDFs.
+      params: {
+        files: [
+          {
+            name: "receipt",
+            accept: [
+              "image/*",
+              "application/pdf",
+              "audio/*",
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+              "text/csv",
+              ".opus",
+              ".ogg",
+              ".m4a",
+              ".docx",
+              ".xlsx",
+              ".csv",
+            ],
+          },
+        ],
+      },
     });
   });
 

@@ -1,8 +1,8 @@
 "use client";
 
-import { amountText, type ReceiptReading, type VoiceRecordReading } from "@bizora/contracts";
+import { amountText, readsAsRecords, type ReceiptReading, type VoiceRecordReading } from "@bizora/contracts";
 import { Button, Card } from "@bizora/ui";
-import { Mic, Square, Upload } from "lucide-react";
+import { Camera, Mic, Square, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -11,7 +11,7 @@ import { blobToCapture, recorderOptions, recordingType, VOICE_INPUT } from "../.
 import { keepReceipt, type KeptReceipt } from "../../../../../../lib/offline/books-receipts";
 import { SHARE_CACHE, SHARED_RECEIPT } from "../../../../../../lib/offline/share";
 import { useMe } from "../../../../me-context";
-import { PROOF_ACCEPT, PROOF_MAX_BYTES, uploadProof } from "../../../../proof";
+import { looksLikeRecordsFile, PROOF_ACCEPT, PROOF_MAX_BYTES, uploadProof } from "../../../../proof";
 import type { Book } from "../../book-setup";
 import type { EntryKind } from "../shared";
 import { whenFrom } from "./when";
@@ -25,9 +25,12 @@ export type Prefill = {
   check: CheckField[];
   evidenceIds: string[];
   readingId: string | null;
-  source: "receipt" | "voice";
+  source: "receipt" | "voice" | "file";
   notices: string[];
 };
+
+/** A voice note or a document read into several records to check (ADR-140); each saved record keeps the file. */
+export type FileFound = { evidenceId: string; name: string; contentType: string; records: { id: string; fields: VoiceRecordReading }[]; more: boolean; notices: string[] };
 
 const VOICE_MAX_SECONDS = 60;
 
@@ -36,13 +39,14 @@ const errorOf = async (response: Response | null) => ((await response?.json().ca
 /**
  * Upload a receipt (photo, screenshot or PDF), keep it unchanged, and read it if the day's reads allow. With no
  * network, the file is kept on this phone and read when the network is back (ADR-128); the book's page shows it.
+ * A voice note, Word, Excel or CSV file is read into every record it lists instead (ADR-140); that needs the network.
  */
-export function ReceiptStep({ book, onReady }: { book: Book; onReady: (prefill: Prefill) => void }) {
+export function ReceiptStep({ book, onReady, onMany }: { book: Book; onReady: (prefill: Prefill) => void; onMany: (found: FileFound) => void }) {
   const t = useTranslations("me.prefill");
   const kept = useTranslations("me.keptReceipts");
   const me = useMe();
   const router = useRouter();
-  const [busy, setBusy] = useState<"upload" | "read" | null>(null);
+  const [busy, setBusy] = useState<"upload" | "read" | "readFile" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const started = useRef(false);
 
@@ -65,6 +69,12 @@ export function ReceiptStep({ book, onReady }: { book: Book; onReady: (prefill: 
     setBusy("upload");
     const uploaded = typeof navigator !== "undefined" && navigator.onLine === false ? ({ error: "network" } as const) : await uploadProof(book.id, file, name);
     if ("error" in uploaded && uploaded.error === "network") {
+      // Only photos and PDFs wait on the phone; voice notes and documents are read online (ADR-140).
+      if (looksLikeRecordsFile(file, name)) {
+        setBusy(null);
+        setError(t("fileNeedsNetwork"));
+        return;
+      }
       await keepOnPhone(file, name);
       return;
     }
@@ -75,6 +85,24 @@ export function ReceiptStep({ book, onReady }: { book: Book; onReady: (prefill: 
     }
     const evidence = uploaded.proof;
     const notices = uploaded.proof.usedOn > 0 ? [t("alreadyUsed")] : [];
+    if (readsAsRecords(evidence.contentType)) {
+      setBusy("readFile");
+      const read = await api(`/api/v1/books/${book.id}/files/${evidence.id}/read`, { method: "POST" }, { waitMs: 100_000 }).catch(() => null);
+      setBusy(null);
+      if (!read?.ok) {
+        // The file stays attached; the person types the record (the day's reads may be used up, or reading is off).
+        notices.push((await errorOf(read))?.message ?? t("fileReadFailed"));
+        onReady({ mode: "out", values: {}, check: [], evidenceIds: [evidence.id], readingId: null, source: "file", notices });
+        return;
+      }
+      const reading = (await read.json()).data.reading as { records: { id: string; fields: VoiceRecordReading }[]; more: boolean };
+      if (!reading.records.length) {
+        onReady({ mode: "out", values: {}, check: [], evidenceIds: [evidence.id], readingId: null, source: "file", notices: [...notices, t("fileNoRecords")] });
+        return;
+      }
+      onMany({ evidenceId: evidence.id, name, contentType: evidence.contentType, records: reading.records, more: reading.more, notices });
+      return;
+    }
     setBusy("read");
     const read = await api(`/api/v1/spaces/${book.id}/evidence/${evidence.id}/read`, { method: "POST" }, { waitMs: 45_000 }).catch(() => null);
     setBusy(null);
@@ -107,7 +135,7 @@ export function ReceiptStep({ book, onReady }: { book: Book; onReady: (prefill: 
       <p className="text-sm">{t("receiptLead")}</p>
       <label className={`inline-flex cursor-pointer items-center gap-2 rounded-control bg-primary px-4 py-2.5 text-sm font-medium text-primary-fg ${busy ? "pointer-events-none opacity-60" : ""}`}>
         <Upload className="h-4 w-4" aria-hidden="true" />
-        {busy === "upload" ? t("uploading") : busy === "read" ? t("reading") : t("pick")}
+        {busy === "upload" ? t("uploading") : busy === "read" ? t("reading") : busy === "readFile" ? t("readingFile") : t("pick")}
         {/* A plain input: the styled Input is full width, and even hidden it pushed the page wider than the phone. */}
         <input
           type="file"
@@ -122,6 +150,25 @@ export function ReceiptStep({ book, onReady }: { book: Book; onReady: (prefill: 
           }}
         />
       </label>
+      {/* The camera, plainly: snap the receipt or invoice and it is read like any photo (ADR-140). */}
+      <label className={`ml-2 inline-flex cursor-pointer items-center gap-2 rounded-control border border-border px-4 py-2.5 text-sm font-medium ${busy ? "pointer-events-none opacity-60" : ""}`}>
+        <Camera className="h-4 w-4" aria-hidden="true" />
+        {t("camera")}
+        <input
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="sr-only"
+          aria-label={t("camera")}
+          disabled={Boolean(busy)}
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = "";
+            if (file) void use(file, file.name || "photo.jpg");
+          }}
+        />
+      </label>
+      <p className="text-xs text-muted">{t("kinds")}</p>
       <p className="text-xs text-muted">{t("iphoneHelp")}</p>
       {error ? (
         <p className="text-sm text-danger" role="alert">

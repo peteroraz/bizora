@@ -30,3 +30,4 @@ Records are never changed or wiped. Correcting, removing or moving a record keep
 - You can correct records you added today. For anything else, ask the book's owner.
 - A record can only move to another book in the same money.
 - Correcting a record needs the network.
+- The record's proof shows under it: **View** opens a photo or PDF, a voice note plays there, and a Word or Excel file downloads with **Download**. Correcting or removing the record keeps its proof.

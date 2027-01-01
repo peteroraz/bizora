@@ -1,3 +1,6 @@
+import { isUtf8 } from "node:buffer";
+import { DOCX_TYPE, XLSX_TYPE } from "@bizora/contracts";
+import { zipNames } from "./zip-read.js";
 import { GoogleAuth } from "google-auth-library";
 
 /** Where original evidence files are kept (ADR-109). Objects are written once and never replaced. */
@@ -66,15 +69,42 @@ export class MemoryEvidenceStore implements EvidenceStore {
 }
 
 /** The file's real kind, from its first bytes, whatever name or type the phone gave it. Null when not allowed. */
-export function sniffEvidenceType(bytes: Buffer): "image/jpeg" | "image/png" | "image/webp" | "image/heic" | "image/heif" | "application/pdf" | null {
+/**
+ * What a file really is, from its bytes (ADR-109, ADR-140): photos, PDFs, voice notes, Word and Excel files, and CSV
+ * (text, known by its name). Its claimed type and name are never trusted alone.
+ */
+export function sniffEvidenceType(bytes: Buffer, name?: string | null): string | null {
+  const ascii = (from: number, to: number) => (bytes.length >= to ? bytes.toString("latin1", from, to) : "");
   if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
   if (bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
-  if (bytes.length >= 12 && bytes.toString("latin1", 0, 4) === "RIFF" && bytes.toString("latin1", 8, 12) === "WEBP") return "image/webp";
-  if (bytes.length >= 5 && bytes.toString("latin1", 0, 5) === "%PDF-") return "application/pdf";
-  if (bytes.length >= 12 && bytes.toString("latin1", 4, 8) === "ftyp") {
-    const brand = bytes.toString("latin1", 8, 12);
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "image/webp";
+  if (ascii(0, 5) === "%PDF-") return "application/pdf";
+  if (ascii(4, 8) === "ftyp") {
+    const brand = ascii(8, 12);
     if (["heic", "heix", "heim", "heis"].includes(brand)) return "image/heic";
     if (["mif1", "msf1", "heif"].includes(brand)) return "image/heif";
+    // Voice notes and recordings: M4A, and the MP4 and 3GP kinds phones record in.
+    if (["M4A ", "M4B ", "mp42", "mp41", "isom", "iso2", "3gp4", "3gp5", "3gp6", "3g2a", "dash"].includes(brand)) return "audio/mp4";
+    return null;
   }
+  // Voice notes: WhatsApp's (Ogg Opus), MP3, WAV, AAC, WebM and AMR.
+  if (ascii(0, 4) === "OggS") return "audio/ogg";
+  if (ascii(0, 3) === "ID3" || (bytes.length >= 2 && bytes[0] === 0xff && (bytes[1]! & 0xe6) === 0xe2)) return "audio/mpeg";
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WAVE") return "audio/wav";
+  if (bytes.length >= 2 && bytes[0] === 0xff && (bytes[1]! & 0xf6) === 0xf0) return "audio/aac";
+  if (bytes.length >= 4 && bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) return "audio/webm";
+  if (ascii(0, 5) === "#!AMR") return "audio/amr";
+  // Word and Excel files are ZIPs with a known part inside.
+  if (bytes.length >= 4 && bytes.readUInt32LE(0) === 0x04034b50) {
+    const names = zipNames(bytes) ?? [];
+    if (names.includes("word/document.xml")) return DOCX_TYPE;
+    if (names.includes("xl/workbook.xml")) return XLSX_TYPE;
+    return null;
+  }
+  // CSV: text (valid UTF-8, no NUL bytes) with a .csv name.
+  if (name && /\.csv$/i.test(name.trim()) && !bytes.includes(0) && isUtf8(bytes)) return "text/csv";
   return null;
 }
+
+/** An old Word or Excel file (.doc, .xls), which can't be read: the person is asked to save it in the newer kind. */
+export const isOldOfficeFile = (bytes: Buffer) => bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]));

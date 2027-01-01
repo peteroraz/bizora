@@ -259,6 +259,7 @@ const ACCOUNT_ONLY_ALLOWED: Record<string, number[]> = {
   "POST /api/v1/books/:spaceId/entries/:entryId/move": [404],
   "GET /api/v1/books/:spaceId/owed": [404],
   "POST /api/v1/books/:spaceId/voice": [404],
+  "POST /api/v1/books/:spaceId/files/:evidenceId/read": [404],
   "POST /api/v1/books/:spaceId/entries/:entryId/confirmations": [404],
   "GET /api/v1/books/:spaceId/confirmations": [404],
   // Reports and downloads (ADR-123): someone else's book is not there.

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import { EVIDENCE_MAX_BYTES, type AiCredits, type ReceiptReading } from "@bizora/contracts";
+import { EVIDENCE_MAX_BYTES, readsAsRecords, type AiCredits, type ReceiptReading } from "@bizora/contracts";
 import { and, count, eq, isNull } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
 import { meter } from "../../common/meter.js";
@@ -13,7 +13,7 @@ import { SpacesService } from "../spaces/spaces.service.js";
 import type { CaptureUsage } from "../capture/capture-model.js";
 import { AiCreditsService } from "../credits/ai-credits.service.js";
 import { cleanReceipt, plainText } from "./clean-receipt.js";
-import { EVIDENCE_STORE, sniffEvidenceType, type EvidenceStore } from "./evidence-store.js";
+import { EVIDENCE_STORE, isOldOfficeFile, sniffEvidenceType, type EvidenceStore } from "./evidence-store.js";
 import { RECEIPT_READER, type ReceiptReader } from "./receipt-reader.js";
 
 const READ_TIMEOUT_MS = 60_000;
@@ -44,10 +44,12 @@ export class EvidenceService {
   async upload(space: SpaceContext, body: unknown, fileName: string | undefined) {
     if (!this.store) throw new ApiError("EVIDENCE_UNAVAILABLE", "Receipts can't be kept just now. Try again later.", 503);
     const bytes = Buffer.isBuffer(body) ? body : null;
-    if (!bytes || bytes.length === 0) throw new ApiError("VALIDATION_FAILED", "Choose a photo, screenshot or PDF.", 400);
+    if (!bytes || bytes.length === 0) throw new ApiError("VALIDATION_FAILED", "Choose a photo, PDF, voice note, Word or Excel file.", 400);
     if (bytes.length > EVIDENCE_MAX_BYTES) throw new ApiError("PAYLOAD_TOO_LARGE", "This file is over 10 MB. Use a smaller photo or a screenshot.", 413);
-    const contentType = sniffEvidenceType(bytes);
-    if (!contentType) throw new ApiError("UNSUPPORTED_FILE", "Upload a photo, screenshot or PDF of the receipt.", 415);
+    // ADR-140: photos, PDFs, voice notes, Word and Excel files, and CSV.
+    const contentType = sniffEvidenceType(bytes, fileName);
+    if (!contentType && isOldOfficeFile(bytes)) throw new ApiError("UNSUPPORTED_FILE", "This is an old Word or Excel file. Save it as .docx or .xlsx (or as a PDF) and upload it again.", 415);
+    if (!contentType) throw new ApiError("UNSUPPORTED_FILE", "Upload a photo, PDF, voice note, Word or Excel file (or CSV).", 415);
     const sha256 = createHash("sha256").update(bytes).digest("hex");
     const objectName = `space/${space.spaceId}/${sha256}`;
     const originalName = fileName ? plainText(fileName.replace(/[/\\]/g, " "), 200) || null : null;
@@ -103,6 +105,8 @@ export class EvidenceService {
       throw new ApiError("FEATURE_OFF", "Reading receipts in groups comes with group plans. Type the details instead.", 403);
     }
     const row = await this.row(space, evidenceId);
+    // Voice notes and documents are read into records (ADR-140), not as one receipt.
+    if (readsAsRecords(row.contentType)) throw new ApiError("VALIDATION_FAILED", "This file is read into records, not as a receipt.", 400);
     const plan = await this.entitlements.myBooksPlan(space.userId);
     const { bytes } = await this.file(space, evidenceId);
     const ticket = await this.credits.start({ scope: "user", scopeId: space.userId, allowance: plan.limits.ai_credits_per_month, timeZone: space.timeZone });
