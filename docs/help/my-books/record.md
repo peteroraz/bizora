@@ -34,4 +34,5 @@ Each time money comes in, goes out, is lent, borrowed or paid back, add a record
 - **With no network**, the record waits on the phone under **Waiting to send** and goes when the network is back. Records waiting are not in the totals yet. A receipt chosen with no network waits too, to be read and checked: see "Fill a record from a receipt or by speaking".
 - **Owed to you** and **You owe** are what was lent and borrowed, less what was paid back.
 - To find a record, use **Search records**: a name, note or reference.
+- Collecting the same amount from many people (rent, dues, a levy)? Tap **Collections** under the records. See "Collect rent, dues or a levy from a list of people".
 - You can attach a receipt, invoice or photo as **Proof of the transaction**. See "Fill a record from a receipt or by speaking".
