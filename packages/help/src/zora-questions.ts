@@ -243,6 +243,8 @@ export const MY_BOOKS_QUESTIONS: { question: string; answers: string[] }[] = [
   { question: "i want to talk instead of typing", answers: ["my-books-receipt-voice"] },
   { question: "can i upload my excel sheet of expenses", answers: ["my-books-receipt-voice"] },
   { question: "upload a whatsapp voice note", answers: ["my-books-receipt-voice"] },
+  { question: "i have 50 tenants and each pays rent once a year", answers: ["my-books-collections"] },
+  { question: "mark who has paid the monthly dues", answers: ["my-books-collections"] },
   { question: "i typed the wrong amount", answers: ["my-books-correct"] },
   { question: "the record is in the wrong book", answers: ["my-books-correct"] },
   { question: "how will the person say they collected the money", answers: ["my-books-confirmation"] },

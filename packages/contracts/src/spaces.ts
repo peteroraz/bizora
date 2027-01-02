@@ -46,6 +46,8 @@ export const SPACE_PERMISSIONS = [
   "book.correct",
   // My Books downloads (ADR-123): the records as CSV, a printable statement, and the receipts as a ZIP.
   "book.export",
+  // My Books collections (ADR-143): make lists and collections (rent, dues, levies). Payments are records (book.record).
+  "book.collect",
   // Cooperatives (ADR-131): see the group's profile and rules; change the profile; change the rules.
   "coop.read",
   "coop.profile.manage",
@@ -61,8 +63,8 @@ export type SpacePermission = (typeof SPACE_PERMISSIONS)[number];
 
 const ROLE_PERMISSIONS: Record<SpaceKind, Partial<Record<SpaceRole, readonly SpacePermission[]>>> = {
   book: {
-    owner: ["space.members.read", "space.members.manage", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "book.read", "book.manage", "book.record", "book.correct", "book.export"],
-    editor: ["space.members.read", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "book.read", "book.record", "book.correct", "book.export"],
+    owner: ["space.members.read", "space.members.manage", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "book.read", "book.manage", "book.record", "book.correct", "book.export", "book.collect"],
+    editor: ["space.members.read", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "book.read", "book.record", "book.correct", "book.export", "book.collect"],
     contributor: ["space.members.read", "space.evidence.read", "space.evidence.add", "space.confirmations.read", "space.confirmations.manage", "book.read", "book.record"],
     viewer: ["space.members.read", "space.evidence.read", "space.confirmations.read", "book.read"],
     // Auditors read and download everything, and change nothing (product spec 1.3).
@@ -374,6 +376,8 @@ export const bookEntrySchema = z
     allowRepeatReceipt: z.boolean().optional(),
     /** The reading (receipt or voice) the form was filled from, so what the person kept can be measured. */
     readingId: z.string().uuid().optional().nullable(),
+    /** ADR-143: the person's line in a collection this Money in pays. */
+    collectionDueId: z.string().uuid().optional().nullable(),
   })
   .superRefine((value, ctx) => {
     const lending = value.kind === "lend" || value.kind === "borrow";
@@ -382,6 +386,7 @@ export const bookEntrySchema = z
     if (value.dueOn && !lending) ctx.addIssue({ code: "custom", path: ["dueOn"], message: "Only lending and borrowing have a due date." });
     if (repaying && !value.settlesEntryId) ctx.addIssue({ code: "custom", path: ["settlesEntryId"], message: "Choose what is being paid back." });
     if (!repaying && value.settlesEntryId) ctx.addIssue({ code: "custom", path: ["settlesEntryId"], message: "Only paying back settles something owed." });
+    if (value.collectionDueId && value.kind !== "in") ctx.addIssue({ code: "custom", path: ["collectionDueId"], message: "A collection is paid with money in." });
   });
 export type BookEntryInput = z.infer<typeof bookEntrySchema>;
 

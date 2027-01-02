@@ -37,7 +37,7 @@ function idFor(path: string, param: string): string {
   // A group member (ADR-132): the space is B's, so any member id must come back as not found.
   if (param === "memberId" && has("groups")) return randomUUID();
   if (param === "officerId") return ids.spaceMember!;
-  if (param === "roundId") return randomUUID();
+  if (param === "roundId" || param === "listId" || param === "dueId") return randomUUID();
   if (param === "collectionId" || param === "handoverId") return randomUUID();
   if (param === "penaltyId") return randomUUID();
   if (param === "inviteId") return ids.spaceInvite!;
@@ -265,6 +265,18 @@ const ACCOUNT_ONLY_ALLOWED: Record<string, number[]> = {
   "GET /api/v1/books/:spaceId/owed": [404],
   "POST /api/v1/books/:spaceId/voice": [404],
   "POST /api/v1/books/:spaceId/files/:evidenceId/read": [404],
+  "GET /api/v1/books/:spaceId/lists": [404],
+  "POST /api/v1/books/:spaceId/lists": [404],
+  "GET /api/v1/books/:spaceId/lists/:listId": [404],
+  "PATCH /api/v1/books/:spaceId/lists/:listId": [404],
+  "POST /api/v1/books/:spaceId/lists/:listId/people": [404],
+  "POST /api/v1/books/:spaceId/lists/:listId/files/:evidenceId": [404],
+  "DELETE /api/v1/books/:spaceId/lists/:listId/people/:personId": [404],
+  "GET /api/v1/books/:spaceId/collections": [404],
+  "POST /api/v1/books/:spaceId/collections": [404],
+  "GET /api/v1/books/:spaceId/collections/:collectionId": [404],
+  "PATCH /api/v1/books/:spaceId/collections/:collectionId/dues/:dueId": [404],
+  "POST /api/v1/books/:spaceId/collections/:collectionId/close": [404],
   "POST /api/v1/books/:spaceId/entries/:entryId/confirmations": [404],
   "GET /api/v1/books/:spaceId/confirmations": [404],
   // Reports and downloads (ADR-123): someone else's book is not there.
