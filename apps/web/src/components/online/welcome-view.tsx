@@ -11,6 +11,7 @@ import { OrderListBar } from "./order-list-bar";
 import { ShareRow } from "./share-row";
 import { Slideshow } from "./slideshow";
 import { StorefrontFooter } from "./storefront-footer";
+import { orderPay, PayLink, StorefrontPayGate } from "./storefront-pay";
 
 /**
  * A storefront's welcome page (ADR-079): the owner's photos, full width, with one big button into the goods and
@@ -116,11 +117,13 @@ export async function WelcomeView({ storefront, url }: { storefront: PublicStore
 
         <footer className="space-y-6 border-t border-border py-8">
           <ShareRow url={url} title={storefront.name} cardBase={`/${storefront.handle}/card`} label={t("share")} />
+          <PayLink storefront={storefront} />
           <StorefrontFooter />
         </footer>
       </main>
+      <StorefrontPayGate storefront={storefront} color={color} />
       {storefront.whatsapp ? (
-        <OrderListBar handle={storefront.handle} business={storefront.name} whatsapp={storefront.whatsapp} currency={storefront.currency} link={url} color={color} fallback={null} />
+        <OrderListBar handle={storefront.handle} business={storefront.name} whatsapp={storefront.whatsapp} currency={storefront.currency} link={url} color={color} pay={await orderPay(storefront)} fallback={null} />
       ) : null}
       {!storefront.whatsapp ? <ContactBar order={order} phone={storefront.phone} color={color} label={t("whatsapp")} call={t("call")} /> : null}
     </div>

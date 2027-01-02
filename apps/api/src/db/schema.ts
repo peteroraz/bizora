@@ -1656,6 +1656,22 @@ export const expenseConfirmations = pgTable(
   (table) => [index("expense_confirmations_lookup_idx").on(table.tenantId, table.businessId, table.periodStart, table.periodEnd)],
 );
 
+/** The shop's official payment account, one row per set, change or removal (ADR-142, migration 0098). */
+export const onlinePaymentAccounts = pgTable("online_payment_accounts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  tenantId: uuid("tenant_id").notNull(),
+  businessId: uuid("business_id").notNull(),
+  removal: boolean("removal").notNull().default(false),
+  bankName: varchar("bank_name", { length: 120 }),
+  accountName: varchar("account_name", { length: 160 }),
+  accountNumber: varchar("account_number", { length: 34 }),
+  showsFrom: timestamp("shows_from", { withTimezone: true }).notNull(),
+  setByUserId: uuid("set_by_user_id").notNull(),
+  setAt: timestamp("set_at", { withTimezone: true }).notNull().defaultNow(),
+  cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+  cancelledByUserId: uuid("cancelled_by_user_id"),
+});
+
 /** Bukzora Online storefront settings, one row per business (migration 0057, ADR-078). */
 export const onlineSettings = pgTable(
   "online_settings",

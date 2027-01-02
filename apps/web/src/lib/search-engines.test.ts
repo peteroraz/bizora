@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { itemSchema, jsonLd, minorToDecimal, searchEnginesMayList, storeSchema } from "./search-engines";
 
 const store: PublicStorefront = {
+  paymentAccount: null,
   handle: "vigotech",
   name: "VIGOTECH",
   about: null,

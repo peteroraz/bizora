@@ -10,6 +10,7 @@ import { OrderListBar } from "./order-list-bar";
 import { ShareRow } from "./share-row";
 import { ShopFilter } from "./shop-filter";
 import { StorefrontFooter } from "./storefront-footer";
+import { orderPay, PayLink, StorefrontPayGate } from "./storefront-pay";
 
 /**
  * A storefront's goods and services (ADR-078, ADR-079): search and group chips, featured items first, then the rest
@@ -95,9 +96,11 @@ export async function StorefrontView({ storefront, url }: { storefront: PublicSt
 
         <footer className="space-y-6 border-t border-border py-8">
           <ShareRow url={url} title={storefront.name} cardBase={`/${storefront.handle}/card`} label={t("share")} />
+          <PayLink storefront={storefront} />
           <StorefrontFooter />
         </footer>
       </main>
+      <StorefrontPayGate storefront={storefront} color={color} />
       {storefront.whatsapp ? (
         <OrderListBar
           handle={storefront.handle}
@@ -106,6 +109,7 @@ export async function StorefrontView({ storefront, url }: { storefront: PublicSt
           currency={storefront.currency}
           link={url}
           color={color}
+          pay={await orderPay(storefront)}
           fallback={<ContactBar order={order} phone={storefront.phone} color={color} label={t("whatsapp")} call={t("call")} />}
         />
       ) : (

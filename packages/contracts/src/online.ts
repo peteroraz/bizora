@@ -94,6 +94,12 @@ export type PublicOnlineItem = {
 
 export type PublicStorefront = {
   handle: string;
+  /**
+   * ADR-142: the one account the shop takes payment into, as the owner set it in Bukzora. Shown before a customer opens
+   * WhatsApp, so a stranger holding the shop's WhatsApp line can't send another. `changedOn` is the day a change took
+   * effect, shown for 30 days after.
+   */
+  paymentAccount: PublicPaymentAccount | null;
   name: string;
   about: string | null;
   headline: string | null;
@@ -203,4 +209,32 @@ export type OnlineOrder = {
   handledAt: string | null;
   handledByName: string | null;
   createdAt: string;
+};
+
+/**
+ * The shop's official payment account (ADR-142). The first one shows at once; every change or removal after it waits
+ * 24 hours, and the owners are emailed each time, so someone who gets into the account can't switch it quietly.
+ */
+export const PAYMENT_ACCOUNT_DELAY_HOURS = 24;
+/** How long the storefront says "Payment account changed on …" after a change. */
+export const PAYMENT_ACCOUNT_CHANGED_NOTICE_DAYS = 30;
+
+export const paymentAccountSchema = z.object({
+  bankName: z.string().trim().min(2, "Enter the bank's name.").max(120),
+  accountName: z.string().trim().min(2, "Enter the name on the account.").max(160),
+  accountNumber: z
+    .string()
+    .transform((value) => value.replace(/[\s-]/g, "").toUpperCase())
+    .pipe(z.string().regex(/^[A-Z0-9]{5,34}$/, "Use the account number's digits (and letters, for an IBAN).")),
+});
+export type PaymentAccountInput = z.infer<typeof paymentAccountSchema>;
+
+export type PublicPaymentAccount = { bankName: string; accountName: string; accountNumber: string; since: string; changedOn: string | null };
+
+/** What the owner's screen shows: the account customers see now, and a change waiting to take effect. */
+export type PaymentAccountView = {
+  current: (PublicPaymentAccount & { setBy: string | null }) | null;
+  pending: { bankName: string | null; accountName: string | null; accountNumber: string | null; removal: boolean; showsFrom: string; setBy: string | null; setAt: string } | null;
+  /** Only the owner sets or changes it. */
+  canChange: boolean;
 };

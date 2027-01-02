@@ -161,6 +161,8 @@ export const ZORA_QUESTIONS: { question: string; answers: string[] }[] = [
   { question: "my drawer money is short every evening", answers: ["getting-started-problems-and-fixes", "money-cash-and-counts"] },
   { question: "i need the bukzora handbook", answers: ["getting-started-guides-and-manual"] },
   { question: "share bukzora instructions with my workers", answers: ["getting-started-guides-and-manual"] },
+  { question: "someone hacked my whatsapp and is collecting payments from my customers", answers: ["online-storefront"] },
+  { question: "show customers where to pay me on my shop page", answers: ["online-storefront"] },
 ];
 
 /** Questions Bukzora's help does not cover: Zora should say it isn't sure, not answer with confidence. */

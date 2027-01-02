@@ -13,6 +13,7 @@ import { checkTypedPhone, PhoneInput } from "../phone-input";
 import { SentenceInput } from "../typing";
 import { failure, type OnlineOverview, type OwnerListing } from "./online-types";
 import { HomePhotos } from "./home-photos";
+import { PaymentAccountCard } from "./payment-account";
 import { ShareRow } from "./share-row";
 
 const ListingEditor = lazy(() => import("./listing-editor"));
@@ -166,6 +167,8 @@ export function OnlineScreen() {
       <HomePhotos photos={data.homePhotos} onChange={() => void load()} {...(data.showLimits ? { max: data.showLimits.homePhotos, plan: data.showLimits.plan } : {})} />
 
       <DetailsForm data={data} busy={busy} onSave={(body) => saveSettings(body, t("details.saved"))} />
+
+      <PaymentAccountCard />
 
       <Suspense fallback={null}>
         {picking ? <ItemPicker currency={data.currency} onClose={() => setPicking(false)} onAdded={() => void load()} /> : null}

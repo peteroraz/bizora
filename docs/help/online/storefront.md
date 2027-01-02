@@ -4,7 +4,7 @@ title: Your shop online (Bukzora Online)
 short: "Bukzora Online gives your business its own web page with your items and prices. Open Bukzora Online, turn on Show my storefront online, add items, and share the link."
 module: online
 roles: [OWNER, ADMINISTRATOR]
-screens: [/app/online, /[handle], /[handle]/shop, /[handle]/p/[slug], /[handle]/poster]
+screens: [/app/online, /[handle], /[handle]/shop, /[handle]/p/[slug], /[handle]/poster, /[handle]/pay]
 asks:
   - how do I put my shop online
   - create my online store
@@ -15,6 +15,10 @@ asks:
   - show my shop on google
   - why are only 5 items on my storefront
   - not shown on your plan
+  - show my payment details on my shop
+  - change where customers pay
+  - my whatsapp was hacked
+  - stop scammers using my whatsapp to collect payment
 related: [online-orders-and-enquiries, settings-your-brand, settings-plan-and-upgrades]
 ---
 Bukzora Online gives your business its own page. Customers see your items, prices and what is in stock, then message you on WhatsApp or send an order. Costs and stock numbers are never shown.
@@ -38,6 +42,24 @@ Tap an item to change:
 - the **Price**: **Show my price**, **Ask for price** or **Do not show a price**;
 - **Stock**: show In stock, Few left or Out of stock, or ask customers to check with you;
 - **Feature this item at the top**, **Show New until**, or a **Promotion** with dates.
+
+## Where customers pay
+
+If someone ever takes over your WhatsApp line, they could ask your customers to pay them instead. To stop that, set your official payment details. Only the owner can do this.
+
+1. Open **Bukzora Online**, find **Where customers pay** and tap **Set payment details**.
+2. Fill in where payments go, then tap **Save**. Bukzora may ask you to confirm it's you.
+
+What customers see:
+- When they tap a WhatsApp button on your shop, Bukzora first shows your payment details and warns them not to pay anywhere else. They tap **Continue to WhatsApp** to chat.
+- Their message to you ends with a link to your **How to pay** page, so the details stay in their own chat.
+
+Changes are slow and loud:
+- The details show at once when you set them. A later change, or **Stop showing it**, waits **24 hours**, and every owner gets an email.
+- If you didn't ask for it, tap **Cancel change** within the 24 hours, then change your password.
+- For 30 days, your shop says when the details changed.
+
+Keep WhatsApp safe: turn on two-step verification with a PIN, and never share the 6-digit code WhatsApp sends you.
 
 ## Share it
 

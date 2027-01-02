@@ -7,6 +7,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AddToList } from "../../../../components/online/add-to-list";
 import { JsonLd } from "../../../../components/json-ld";
 import { ContactBar } from "../../../../components/online/contact-bar";
+import { orderPay, StorefrontPayGate } from "../../../../components/online/storefront-pay";
 import { priceText, unitText, whatsappHref } from "../../../../components/online/item-text";
 import { OrderListBar } from "../../../../components/online/order-list-bar";
 import { EnquiryButton } from "../../../../components/online/enquiry-button";
@@ -118,6 +119,7 @@ export default async function StorefrontItemPage({ params }: Params) {
           </section>
         </div>
       </main>
+      <StorefrontPayGate storefront={storefront} color={color} />
       {storefront.whatsapp ? (
         <OrderListBar
           handle={storefront.handle}
@@ -126,6 +128,7 @@ export default async function StorefrontItemPage({ params }: Params) {
           currency={storefront.currency}
           link={`${await siteOrigin()}/${storefront.handle}`}
           color={color}
+          pay={await orderPay(storefront)}
           fallback={<ContactBar order={ask} phone={storefront.phone} color={color} label={t("ask")} call={t("call")} />}
         />
       ) : (

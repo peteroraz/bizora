@@ -12,6 +12,7 @@ import { BrandingService } from "../branding/branding.service.js";
 import { EntitlementService } from "../entitlements/entitlement.service.js";
 import { homePhotoList } from "./online-home-photos.service.js";
 import { availabilityOf, listedItems, shownOnline } from "./online.service.js";
+import { PaymentAccountService } from "./payment-account.service.js";
 
 const notFound = () => new ApiError("NOT_FOUND", "This page is not available.", 404);
 
@@ -26,6 +27,7 @@ export class OnlinePublicService {
     @Inject(DB) private readonly db: AppDatabase,
     @Inject(BrandingService) private readonly branding: BrandingService,
     @Inject(EntitlementService) private readonly entitlements: EntitlementService,
+    @Inject(PaymentAccountService) private readonly paymentAccounts: PaymentAccountService,
   ) {}
 
   async storefront(handle: string): Promise<PublicStorefront> {
@@ -39,6 +41,8 @@ export class OnlinePublicService {
     const today = localDate(new Date(), live.timezone);
     return {
       handle: live.handle,
+      // ADR-142: the one account the owner set in Bukzora, shown before WhatsApp opens.
+      paymentAccount: await this.paymentAccounts.publicAccount(this.db, live.tenantId, live.businessId, live.timezone),
       name: profile.name,
       about: profile.about,
       headline: live.settings.headline,

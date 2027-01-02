@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
 import { shopPrice, whatsappHref } from "./item-text";
 import { useOrderList } from "./order-list-store";
+import type { OrderPay } from "./pay-gate";
 
 const VIA = ["whatsapp", "facebook", "instagram", "tiktok", "linkedin", "copy", "more"];
 
@@ -18,7 +19,7 @@ const VIA = ["whatsapp", "facebook", "instagram", "tiktok", "linkedin", "copy", 
  * so the business has it even if the chat is lost, and staff make the sale from it. If saving fails, the customer can
  * still send the list on WhatsApp without a number.
  */
-export default function OrderListSheet({ handle, business, whatsapp, currency, link, color, onClose }: { handle: string; business: string; whatsapp: string; currency: string; link: string; color: string; onClose: () => void }) {
+export default function OrderListSheet({ handle, business, whatsapp, currency, link, color, pay = null, onClose }: { handle: string; business: string; whatsapp: string; currency: string; link: string; color: string; pay?: OrderPay | null; onClose: () => void }) {
   const t = useTranslations("storefront.list");
   const locale = useFormatLocale();
   const list = useOrderList(handle);
@@ -41,6 +42,8 @@ export default function OrderListSheet({ handle, business, whatsapp, currency, l
       ...list.lines.map(lineText),
       ...(total !== null ? [t("messageTotal", { total: shopPrice(total, currency, locale) })] : []),
       t("messageLink", { link }),
+      // ADR-142: the shop's payment page, in the customer's own chat.
+      ...(pay ? ["", pay.payLine] : []),
     ].join("\n");
 
   async function send(event: FormEvent<HTMLFormElement>) {
@@ -143,6 +146,14 @@ export default function OrderListSheet({ handle, business, whatsapp, currency, l
             <p className="text-sm text-danger" role="alert">
               {error}
             </p>
+          ) : null}
+          {pay ? (
+            <div className="space-y-1 rounded-card border border-border p-3 text-sm" data-testid="order-list-pay">
+              <p className="font-medium">{pay.title}</p>
+              <p>{[pay.account.bankName, pay.account.accountName].join(" · ")}</p>
+              <p className="font-mono font-semibold tracking-wide">{pay.account.accountNumber}</p>
+              <p className="text-xs text-muted">{pay.warning}</p>
+            </div>
           ) : null}
           <button type="submit" disabled={pending || list.lines.length === 0} className="flex h-12 w-full items-center justify-center rounded-control font-semibold text-white disabled:opacity-70" style={{ backgroundColor: color }} data-testid="order-list-send">
             {pending ? t("sending") : t("send")}
