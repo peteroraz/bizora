@@ -3381,8 +3381,67 @@ export const bookEntries = pgTable("book_entries", {
   movedFromSpaceId: uuid("moved_from_space_id"),
   movedFromEntryId: uuid("moved_from_entry_id"),
   source: varchar("source", { length: 12 }).$type<"typed" | "receipt" | "voice" | "file" | "group_copy" | "moved">().notNull().default("typed"),
+  /** ADR-143: the person's line in a collection this Money in pays. */
+  collectionDueId: uuid("collection_due_id"),
   requestSha256: char("request_sha256", { length: 64 }).notNull(),
   createdByUserId: uuid("created_by_user_id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** ADR-143: a list of a book's people, kept and used again for collections. */
+export const bookLists = pgTable("book_lists", {
+  id: uuid("id").primaryKey(),
+  spaceId: uuid("space_id").notNull(),
+  name: varchar("name", { length: 80 }).notNull(),
+  archived: boolean("archived").notNull().default(false),
+  createdByUserId: uuid("created_by_user_id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const bookListPeople = pgTable(
+  "book_list_people",
+  {
+    listId: uuid("list_id").notNull(),
+    personId: uuid("person_id").notNull(),
+    spaceId: uuid("space_id").notNull(),
+    position: integer("position").notNull().default(0),
+    addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow(),
+    removedAt: timestamp("removed_at", { withTimezone: true }),
+  },
+  (table) => [primaryKey({ columns: [table.listId, table.personId] })],
+);
+
+/** ADR-143: rent, dues or a levy collected from a list, fixed or any amount, once, monthly or yearly. */
+export const bookCollections = pgTable("book_collections", {
+  id: uuid("id").primaryKey(),
+  spaceId: uuid("space_id").notNull(),
+  listId: uuid("list_id").notNull(),
+  name: varchar("name", { length: 80 }).notNull(),
+  amountMinor: bigint("amount_minor", { mode: "bigint" }),
+  repeat: varchar("repeat", { length: 8 }).$type<"once" | "monthly" | "yearly">().notNull(),
+  startsOn: date("starts_on", { mode: "string" }).notNull(),
+  categoryId: uuid("category_id"),
+  closedAt: timestamp("closed_at", { withTimezone: true }),
+  requestHash: char("request_hash", { length: 64 }).notNull(),
+  createdByUserId: uuid("created_by_user_id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const bookCollectionPeriods = pgTable("book_collection_periods", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  spaceId: uuid("space_id").notNull(),
+  collectionId: uuid("collection_id").notNull(),
+  startsOn: date("starts_on", { mode: "string" }).notNull(),
+  endsOn: date("ends_on", { mode: "string" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const bookCollectionDues = pgTable("book_collection_dues", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  spaceId: uuid("space_id").notNull(),
+  periodId: uuid("period_id").notNull(),
+  personId: uuid("person_id").notNull(),
+  amountMinor: bigint("amount_minor", { mode: "bigint" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

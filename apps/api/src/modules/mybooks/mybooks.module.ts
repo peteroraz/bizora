@@ -7,6 +7,8 @@ import type { AppEnv } from "@bizora/config/env";
 import { APP_ENV } from "../../tokens.js";
 import { BookEntriesService } from "./book-entries.service.js";
 import { BookVoiceService } from "./book-voice.service.js";
+import { BookCollectionsController } from "./book-collections.controller.js";
+import { BookCollectionsService } from "./book-collections.service.js";
 import { BookFilesService } from "./book-files.service.js";
 import { FakeRecordsFileReader, RECORDS_FILE_READER, VertexRecordsFileReader } from "./records-file-reader.js";
 import { BookConfirmationsService } from "./book-confirmations.service.js";
@@ -21,8 +23,9 @@ import { EvidenceModule } from "../evidence/evidence.module.js";
 /** Bukzora My Books (ADR-113). Never touches business tables. */
 @Module({
   imports: [IdentityModule, TenantModule, SpacesModule, ConfirmationsModule, CreditsModule, EvidenceModule],
-  controllers: [BooksController, BookController, BookEntriesController, BookReportsController],
+  controllers: [BooksController, BookController, BookEntriesController, BookReportsController, BookCollectionsController],
   providers: [
+    BookCollectionsService,
     BooksService,
     BookEntriesService,
     BookVoiceService,

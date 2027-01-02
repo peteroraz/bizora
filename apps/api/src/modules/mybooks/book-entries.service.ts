@@ -15,6 +15,7 @@ import {
 } from "@bizora/contracts";
 import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { ApiError } from "../../common/errors.js";
+import { paidOnDues } from "./collection-sums.js";
 import { newId } from "../../common/ids.js";
 import type { AppDatabase, DbExecutor } from "../../db/database.js";
 import { bookCategories, bookEntries, bookPeople, confirmationRequests, evidenceExtractions, evidenceFiles, evidenceLinks, spaceMembers, spaces } from "../../db/schema.js";
@@ -49,6 +50,8 @@ function requestHash(input: BookEntryInput, extra: Record<string, string | null>
     dueOn: input.dueOn ?? null,
     settlesEntryId: input.settlesEntryId ?? null,
     evidenceIds: [...(input.evidenceIds ?? [])].sort(),
+    // Only when given, so records saved before collections (ADR-143) keep the same fingerprint.
+    ...(input.collectionDueId ? { collectionDueId: input.collectionDueId } : {}),
     ...extra,
   };
   return createHash("sha256").update(JSON.stringify(fields)).digest("hex");
@@ -155,7 +158,11 @@ export class BookEntriesService {
         let replacementId: string | null = null;
         if (input.replacement) {
           if (input.replacement.id === input.id) throw new ApiError("VALIDATION_FAILED", "The corrected record needs its own id.", 400);
-          replacementId = await this.insertEntry(tx, space, input.replacement, requestHash(input.replacement, { replaces: original.id }), { replacesEntryId: original.id });
+          replacementId = await this.insertEntry(tx, space, input.replacement, requestHash(input.replacement, { replaces: original.id }), {
+            replacesEntryId: original.id,
+            // A corrected collection payment keeps paying the same person's line, while it is still money in from them.
+            carriesDueId: original.collectionDueId,
+          });
         }
         return { cancelId: input.id, replacementId, replayed: false };
       }),
@@ -389,7 +396,7 @@ export class BookEntriesService {
 
   // ---------------------------------------------------------------------------------------------------------------
 
-  private async insertEntry(tx: DbExecutor, space: SpaceContext, input: BookEntryInput, hash: string, links: { replacesEntryId?: string }) {
+  private async insertEntry(tx: DbExecutor, space: SpaceContext, input: BookEntryInput, hash: string, links: { replacesEntryId?: string; carriesDueId?: string | null }) {
     const taken = await tx.select({ id: bookEntries.id }).from(bookEntries).where(eq(bookEntries.id, input.id)).limit(1);
     if (taken.length) throw conflict();
     const direction = bookEntryDirection(input.kind);
@@ -417,6 +424,9 @@ export class BookEntriesService {
     } else if (input.personName) {
       personId = await this.personNamed(tx, space.spaceId, input.personName);
     }
+
+    const collectionDueId = await this.collectionLine(tx, space, input, personId, links.carriesDueId ?? null);
+    if (collectionDueId && !personId) personId = collectionDueId.personId;
 
     if (input.categoryId) {
       const [category] = await tx
@@ -455,12 +465,48 @@ export class BookEntriesService {
       dueOn: input.dueOn ?? null,
       settlesEntryId,
       replacesEntryId: links.replacesEntryId ?? null,
+      collectionDueId: collectionDueId?.id ?? null,
       requestSha256: hash,
       createdByUserId: space.userId,
     });
     if (evidenceIds.length) await tx.insert(evidenceLinks).values(evidenceIds.map((evidenceId) => ({ evidenceId, spaceId: space.spaceId, entityType: "book_entry", entityId: input.id })));
     if (input.readingId) await this.keepAccepted(tx, space, input.readingId, { kind: input.kind, amountMinor: input.amountMinor, occurredAt: occurredAt.toISOString(), personName: input.personName ?? null, categoryId, note: input.note ?? null, reference: input.reference ?? null });
     return input.id;
+  }
+
+  /**
+   * ADR-143: the collection line a Money in pays. It must be this book's, still open, the same person, and never more
+   * than is left of a fixed amount; the line is held while checking, so two payments at once can't both fit. A
+   * correction keeps the line it had while it is still money in from the same person.
+   */
+  private async collectionLine(tx: DbExecutor, space: SpaceContext, input: BookEntryInput, personId: string | null, carried: string | null) {
+    const asked = input.collectionDueId ?? null;
+    const dueId = asked ?? carried;
+    if (!dueId) return null;
+    const refuse = (message: string) => {
+      if (!asked) return null;
+      throw new ApiError("VALIDATION_FAILED", message, 400, [{ field: "collectionDueId", message }]);
+    };
+    if (input.kind !== "in") return refuse("A collection is paid with money in.");
+    const rows = rowsOf<{ id: string; person_id: string; amount_minor: string | null; closed: boolean }>(
+      await tx.execute(sql`
+        SELECT d.id, d.person_id, d.amount_minor::text AS amount_minor, (c.closed_at IS NOT NULL) AS closed
+        FROM book_collection_dues d JOIN book_collection_periods p ON p.id = d.period_id JOIN book_collections c ON c.id = p.collection_id
+        WHERE d.id = ${dueId}::uuid AND d.space_id = ${space.spaceId}::uuid FOR UPDATE OF d`),
+    );
+    const due = rows[0];
+    if (!due) return refuse("That collection line is not in this book.");
+    if (personId && personId !== due.person_id) return refuse("That payment is from someone else on the list.");
+    if (due.closed && asked) refuse("That collection is closed.");
+    if (due.amount_minor !== null) {
+      const paid = (await paidOnDues(tx, [due.id])).get(due.id) ?? 0n;
+      const left = BigInt(due.amount_minor) - paid;
+      if (BigInt(input.amountMinor) > left) {
+        if (left <= 0n) return refuse("They have already paid all of it.");
+        return refuse(`Only ${left.toString()} is left for them to pay.`);
+      }
+    }
+    return { id: due.id, personId: due.person_id };
   }
 
   /**

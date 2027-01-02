@@ -32,6 +32,7 @@ related: [my-books-record, my-books-categories-people, my-books-reports]
 - Your plan says how many books you can have, shown as "2 of 5 books on your plan".
 - Books someone else shared with you are under **Shared with you**.
 - Receipts chosen with no network show at the top, under **Receipts on this phone**, until you check and save them.
+- Tap **Collections** to collect rent, dues or a levy from a list of people. See "Collect rent, dues or a levy from a list of people".
 - Tap **Upload a receipt or file** to fill records from a photo, PDF, voice note, Word or Excel file. See "Fill records from a receipt, a file, or by speaking".
 - Stuck, or have an idea? Tap **Help** at the top, then **Message Bukzora**. Bukzora's team reads every message; their reply shows under **Your messages** and in your notifications.
 - After 2 weeks and after 4 weeks, My Books asks one question: how useful it is. Answering is up to you; **Not now** puts it away.
