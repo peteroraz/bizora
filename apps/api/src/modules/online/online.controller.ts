@@ -9,6 +9,8 @@ import { OnlineEnquiryService } from "./online-enquiry.service.js";
 import { OnlineOrderService } from "./online-order.service.js";
 import { OnlinePublicService } from "./online-public.service.js";
 import { OnlineService } from "./online.service.js";
+import { PaymentAccountService } from "./payment-account.service.js";
+import { ConfirmItsYou } from "../screen-lock/confirm-its-you.js";
 
 /** The owner's Bukzora Online screen (ADR-078). */
 @Controller("api/v1/online")
@@ -17,7 +19,38 @@ export class OnlineController {
   constructor(
     @Inject(OnlineService) private readonly online: OnlineService,
     @Inject(OnlineHomePhotoService) private readonly homePhotos: OnlineHomePhotoService,
+    @Inject(PaymentAccountService) private readonly paymentAccounts: PaymentAccountService,
   ) {}
+
+  /** ADR-142: the account customers pay into, and a change waiting to take effect. */
+  @Get("payment-account")
+  @RequirePermissions(Permission.ONLINE_MANAGE)
+  async paymentAccount(@CurrentTenant() tenant: TenantContext) {
+    return success({ paymentAccount: await this.paymentAccounts.view(tenant) }, tenant.correlationId);
+  }
+
+  /** The owner only. The first account shows at once; a change waits 24 hours. */
+  @Put("payment-account")
+  @ConfirmItsYou("change_payment_details", { href: () => "/app/online" })
+  @RequirePermissions(Permission.ONLINE_MANAGE)
+  async setPaymentAccount(@CurrentTenant() tenant: TenantContext, @Body() body: unknown) {
+    return success(await this.paymentAccounts.set(tenant, body), tenant.correlationId);
+  }
+
+  @Delete("payment-account")
+  @ConfirmItsYou("change_payment_details", { href: () => "/app/online" })
+  @RequirePermissions(Permission.ONLINE_MANAGE)
+  async removePaymentAccount(@CurrentTenant() tenant: TenantContext) {
+    return success(await this.paymentAccounts.remove(tenant), tenant.correlationId);
+  }
+
+  /** Cancelling a waiting change is always safe, so it asks nothing more. */
+  @Post("payment-account/cancel")
+  @HttpCode(200)
+  @RequirePermissions(Permission.ONLINE_MANAGE)
+  async cancelPaymentAccount(@CurrentTenant() tenant: TenantContext) {
+    return success(await this.paymentAccounts.cancel(tenant), tenant.correlationId);
+  }
 
   @Get()
   @RequirePermissions(Permission.ONLINE_MANAGE)

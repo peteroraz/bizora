@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { lazy, Suspense, useState } from "react";
+import type { OrderPay } from "./pay-gate";
 import { useOrderList } from "./order-list-store";
 
 const OrderListSheet = lazy(() => import("./order-list-sheet"));
@@ -10,7 +11,7 @@ const OrderListSheet = lazy(() => import("./order-list-sheet"));
  * The bar at the bottom of a storefront once the customer has items on their list (ADR-079). Otherwise the page's
  * own WhatsApp and Call buttons show; `fallback` is that bar.
  */
-export function OrderListBar({ handle, business, whatsapp, currency, link, color, fallback }: { handle: string; business: string; whatsapp: string; currency: string; link: string; color: string; fallback?: React.ReactNode }) {
+export function OrderListBar({ handle, business, whatsapp, currency, link, color, fallback, pay = null }: { handle: string; business: string; whatsapp: string; currency: string; link: string; color: string; fallback?: React.ReactNode; pay?: OrderPay | null }) {
   const t = useTranslations("storefront.list");
   const list = useOrderList(handle);
   const [open, setOpen] = useState(false);
@@ -27,7 +28,7 @@ export function OrderListBar({ handle, business, whatsapp, currency, link, color
       </div>
       {open ? (
         <Suspense fallback={null}>
-          <OrderListSheet handle={handle} business={business} whatsapp={whatsapp} currency={currency} link={link} color={color} onClose={() => setOpen(false)} />
+          <OrderListSheet handle={handle} business={business} whatsapp={whatsapp} currency={currency} link={link} color={color} pay={pay} onClose={() => setOpen(false)} />
         </Suspense>
       ) : null}
     </>
